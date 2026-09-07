@@ -33,7 +33,6 @@ export const connectGoogleDrive = async (): Promise<string> => {
 
 export const disconnectGoogleDrive = async () => {
   cachedAccessToken = null;
-  await supabase.auth.signOut();
 };
 
 export const uploadDraftToDrive = async (title: string, content: string, token: string): Promise<{ id: string; name: string; webViewLink?: string }> => {

@@ -93,35 +93,108 @@ export const fetchLiveVoiceConfig = async () => {
   }
 };
 
-const getClientFallbackCAResponse = (message: string, profile?: UserProfile) => {
-  const query = (message || "").toLowerCase();
-  const name = profile?.name || "Taxpayer";
-  let text = "";
-  let functionCalls: any[] = [];
+const callOpenRouterDirectly = async (
+  message: string,
+  history: any[],
+  profile?: UserProfile,
+  onStream?: (text: string, sources?: { uri: string; title: string }[]) => void,
+  onToolCall?: (toolId: string, data: any) => void,
+  onDraftCall?: (title: string, content: string, type: string) => void
+): Promise<{ text: string; sources: { uri: string; title: string }[]; thought?: string; functionCalls?: any[]; mode?: string } | null> => {
+  const customKey = (typeof window !== 'undefined' && localStorage.getItem('openrouter_key')) || '';
+  const apiKey = customKey.trim() || 
+                 (import.meta as any).env?.VITE_OPENROUTER_API_KEY || 
+                 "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";
 
-  if (query.includes("minimizer") || query.includes("save tax") || query.includes("minimize tax") || query.includes("tax planning") || query.includes("savings")) {
-    text = `### 💼 Professional CA Advisory: Tax Savings & Legal Optimization\n\nHello **${name}**, let's optimize your tax structure legally under the **Indian Income Tax Act u/s 80C, 80D, and 80G**.\n\nKey tax-saving options:\n1. **Section 80C Deductions (limit: ₹1.5L)**: Invest in ELSS Mutual Funds, PPF, or Tax-Saving FDs.\n2. **Section 80D (Health Insurance)**: Medical insurance premium deduction up to ₹25,000 (₹50,000 for senior citizen parents).\n3. **Section 80CCD(1B) (NPS)**: Save an additional ₹50,000 u/s 80CCD(1B) above 80C.\n\nI have launched the **Tax Minimizer Engine** on your screen to calculate your live tax rebate!`;
-    functionCalls.push({ name: "activate_tool", args: { toolId: "tax_minimizer" } });
-  } else if (query.includes("slab") || query.includes("regime") || query.includes("old vs new") || query.includes("rate") || query.includes("estimator") || query.includes("calculate")) {
-    text = `### 📊 Personal Income Tax Slab Comparison (Finance Act 2025 vs Finance Act 2026)\n\nHello **${name}**, under the **New Tax Regime** (Finance Act 2026):\n- **Standard Deduction**: ₹75,000\n- **Up to ₹4 Lakhs**: Exempt (Nil)\n- **₹4 Lakhs - ₹8 Lakhs**: 5% (Section 87A rebate up to ₹8L taxable)\n- **₹8 Lakhs - ₹12 Lakhs**: 10%\n- **₹12 Lakhs - ₹16 Lakhs**: 15%\n- **₹16 Lakhs - ₹20 Lakhs**: 20%\n- **₹20 Lakhs - ₹24 Lakhs**: 25%\n- **Above ₹24 Lakhs**: 30%\n\nI have pre-loaded the **Income Tax Estimator** on your screen to view your comparative liability!`;
-    functionCalls.push({ name: "activate_tool", args: { toolId: "income_tax_estimator" } });
-  } else if (query.includes("gst") || query.includes("indirect tax") || query.includes("igst") || query.includes("cgst")) {
-    text = `### 🧾 GST Compliance & Statutory Schedules\n\nHello **${name}**, goods and services are classified under standard statutory schedules:\n- **0% (Exempt)**: Grains, fresh milk, statutory healthcare, education.\n- **5%**: Essential commodities, tea, coffee, life-saving medicines.\n- **12%**: Business software licenses, computers, state cloud infrastructure.\n- **18%**: Standard commercial services, consulting, SaaS, legal advisory.\n- **28%**: Luxury vehicles, aerated beverages.\n\nI have launched the **GST Calculator Tool** on your screen.`;
-    functionCalls.push({ name: "activate_tool", args: { toolId: "gst_calculator" } });
-  } else if (query.includes("capital gain") || query.includes("ltcg") || query.includes("stcg") || query.includes("equity") || query.includes("property") || query.includes("gold")) {
-    text = `### 📈 Capital Gains Tax Reforms (Finance Act Amendments)\n\nHello **${name}**, key capital gains tax rules:\n1. **LTCG**: Flat **12.5%** on listed equities, mutual funds, real estate, and gold (with **₹1.25 Lakhs** exemption limit for listed equities).\n2. **STCG**: **20%** flat on listed equities.\n\nI have opened the **Capital Gains Calculator** in your workspace.`;
-    functionCalls.push({ name: "activate_tool", args: { toolId: "capital_gains_calculator" } });
-  } else if (query.includes("hra") || query.includes("rent")) {
-    text = `### 🏠 HRA Exemption Rules u/s 10(13A)\n\nHello **${name}**, House Rent Allowance (HRA) exemption is the minimum of:\n1. Actual HRA received\n2. Rent paid minus 10% of basic salary\n3. 50% of basic salary (Metros: Mumbai, Delhi, Kolkata, Chennai) or 40% (Non-Metros)\n\nI have launched the **HRA Exemption Calculator** on your screen.`;
-    functionCalls.push({ name: "activate_tool", args: { toolId: "hra_calculator" } });
-  } else if (query.includes("nps") || query.includes("pension")) {
-    text = `### ☂️ National Pension System (NPS) Statutory Benefits\n\nHello **${name}**, NPS deductions include:\n- **Section 80CCD(1B)**: Invest up to ₹50,000 for an exclusive deduction over Section 80C.\n- **Section 80CCD(2)**: Employer contribution up to 10% or 14% of basic salary.\n\nI have launched the **NPS Calculator** on your screen.`;
-    functionCalls.push({ name: "activate_tool", args: { toolId: "nps_calculator" } });
-  } else {
-    text = `### 🏛️ Senior Chartered Accountant Advisor\n\nHello **${name}**, I am your Senior Financial & Tax Advisory Assistant.\n\nI can help you compute taxes, analyze capital gains, check GST schedules, or optimize Section 80C/80D investments.\n\nWhich compliance tool or calculation would you like me to open for you?`;
+  const models = [
+    "minimax/minimax-m3:free",
+    "minimax/minimax-m2.7:free",
+    "liquid/lfm-2.5-2.6b:free",
+    "openrouter/free"
+  ];
+
+  const systemInstruction = getSystemInstruction(profile);
+  const openRouterMessages: any[] = [
+    { role: "system", content: systemInstruction }
+  ];
+
+  if (Array.isArray(history)) {
+    for (const item of history.slice(-6)) {
+      if (item.content) {
+        openRouterMessages.push({
+          role: item.role === 'model' || item.role === 'assistant' ? 'assistant' : 'user',
+          content: typeof item.content === 'string' ? item.content : JSON.stringify(item.content)
+        });
+      }
+    }
   }
 
-  return { text, functionCalls };
+  openRouterMessages.push({ role: "user", content: message });
+
+  for (const model of models) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer": typeof window !== 'undefined' ? window.location.origin : "https://personal-ca-app.vercel.app",
+          "X-Title": "Personal CA Platform"
+        },
+        body: JSON.stringify({
+          model,
+          messages: openRouterMessages,
+          max_tokens: 2500,
+          temperature: 0.3
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) {
+        continue;
+      }
+
+      const data = await res.json();
+      const answer = data.choices?.[0]?.message?.content;
+      if (answer && answer.trim().length > 0) {
+        const queryLower = message.toLowerCase();
+        const functionCalls: any[] = [];
+        
+        if (queryLower.includes("calculator") || queryLower.includes("estimate") || queryLower.includes("calculate tax")) {
+          functionCalls.push({ name: "activate_tool", args: { toolId: "income_tax_estimator" } });
+          if (onToolCall) onToolCall("income_tax_estimator", {});
+        } else if (queryLower.includes("gst")) {
+          functionCalls.push({ name: "activate_tool", args: { toolId: "gst_calculator" } });
+          if (onToolCall) onToolCall("gst_calculator", {});
+        } else if (queryLower.includes("capital gain") || queryLower.includes("ltcg") || queryLower.includes("stcg")) {
+          functionCalls.push({ name: "activate_tool", args: { toolId: "capital_gains_calculator" } });
+          if (onToolCall) onToolCall("capital_gains_calculator", {});
+        } else if (queryLower.includes("minimizer") || queryLower.includes("save tax")) {
+          functionCalls.push({ name: "activate_tool", args: { toolId: "tax_minimizer" } });
+          if (onToolCall) onToolCall("tax_minimizer", {});
+        }
+
+        if (onStream) {
+          onStream(answer, []);
+        }
+
+        return {
+          text: answer,
+          sources: [],
+          thought: `Dynamic AI Engine active via ${model}`,
+          functionCalls,
+          mode: "openrouter_direct"
+        };
+      }
+    } catch (err) {
+      console.warn(`[Client AI] Model ${model} unavailable, trying fallback:`, err);
+    }
+  }
+  return null;
 };
 
 export const sendMessageToAI = async (
@@ -210,8 +283,26 @@ export const sendMessageToAI = async (
 
     return { text: finalResultText, sources, thought, functionCalls: data.functionCalls, mode: data.mode };
   } catch (error: any) {
-    console.warn("Chat API offline/busy, falling back gracefully:", error.message || error);
+    console.warn("Server /api/chat unreachable, attempting direct OpenRouter connection:", error.message || error);
     
+    // Priority 2: Direct browser client call to OpenRouter
+    const directResult = await callOpenRouterDirectly(
+      message, 
+      chatHistory, 
+      profile, 
+      onStream, 
+      onToolCall, 
+      onDraftCall
+    );
+
+    if (directResult && directResult.text) {
+      chatHistory.push(userMessage);
+      chatHistory.push({ role: 'assistant', content: directResult.text });
+      return directResult;
+    }
+
+    // Priority 3: Offline Statutory Engine
+    console.warn("External models unreachable, falling back to local Statutory Knowledge Engine.");
     const fallback = generateStatutoryAdvisory(message, profile);
     const fallbackText = fallback.text;
 
@@ -235,7 +326,7 @@ export const sendMessageToAI = async (
     return { 
       text: fallbackText, 
       sources: fallback.sources?.map(s => ({ uri: '#', title: s })) || [], 
-      thought: fallback.thought || "Statutory Knowledge Engine active.", 
+      thought: fallback.thought || "Offline Statutory Knowledge Engine active.", 
       functionCalls: fallback.functionCalls,
       mode: "statutory_engine"
     };

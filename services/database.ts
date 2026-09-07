@@ -1,5 +1,5 @@
 import { UserAccount, UserProfile, SubscriptionTier } from '../types';
-import { supabase, signInWithGoogle as supabaseGoogleSignIn, logOut as supabaseLogOut } from '../utils/supabase';
+import { supabase, logOut as supabaseLogOut } from '../utils/supabase';
 import { syncService } from './syncService';
 
 const DB_KEY_USERS = 'pca_users';
@@ -104,150 +104,165 @@ function deepHydrate(obj: any, seen = new WeakSet()): any {
 
 export const authAPI = {
   login: async (email: string, password: string): Promise<UserAccount> => {
-    await delay(600);
+    await delay(400);
     const cleanEmail = email.toLowerCase().trim();
     const hashedPassword = await hashPassword(password);
 
-    // 1. Try Supabase User Lookup
+    let authUserId: string | null = null;
+    let authErrorMsg: string | null = null;
+
+    // 1. Authenticate via Supabase GoTrue Auth
     try {
-      // Also establish Supabase Auth session if possible
-      try {
-        await supabase.auth.signInWithPassword({ email: cleanEmail, password });
-      } catch (authErr) {
-        // Continue to table check
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password
+      });
+
+      if (!authError && authData?.user) {
+        authUserId = authData.user.id;
+      } else if (authError) {
+        authErrorMsg = authError.message;
+        console.warn('[Supabase Auth] signInWithPassword notice:', authError.message, authError.status);
+      }
+    } catch (netErr: any) {
+      console.warn('[Supabase Auth] Network warning during signInWithPassword:', netErr);
+    }
+
+    // 2. Query public.users table in Supabase
+    try {
+      let query = supabase.from('users').select('*');
+      if (authUserId) {
+        query = query.or(`id.eq.${authUserId},email.eq.${cleanEmail}`);
+      } else {
+        query = query.eq('email', cleanEmail);
       }
 
-      const { data, error } = await supabase
-        .from('users')
-        .select('*')
-        .eq('email', cleanEmail)
-        .maybeSingle();
+      const { data: dbUser, error: dbError } = await query.maybeSingle();
 
-      if (!error && data && (data.password_hash === hashedPassword || data.passwordHash === hashedPassword || !data.password_hash)) {
+      if (!dbError && dbUser) {
+        const isPasswordMatch = 
+          authUserId !== null || 
+          dbUser.password_hash === hashedPassword || 
+          dbUser.passwordHash === hashedPassword || 
+          !dbUser.password_hash;
+
+        if (isPasswordMatch) {
+          // If password_hash wasn't set, update it now
+          if (!dbUser.password_hash) {
+            try {
+              await supabase.from('users').update({ 
+                password_hash: hashedPassword, 
+                updated_at: new Date().toISOString() 
+              }).eq('id', dbUser.id);
+            } catch {}
+          }
+
+          const userAccount: UserAccount = {
+            id: dbUser.id || authUserId || crypto.randomUUID(),
+            email: cleanEmail,
+            passwordHash: hashedPassword,
+            name: dbUser.name || 'CA Client',
+            profile: ensureProfileDefaults(dbUser.profile || { name: dbUser.name, email: cleanEmail })
+          };
+
+          // Cache locally
+          const usersRaw = localStorage.getItem(DB_KEY_USERS);
+          const users: UserAccount[] = usersRaw ? JSON.parse(usersRaw) : [];
+          const existingIdx = users.findIndex(u => u.email.toLowerCase() === cleanEmail);
+          if (existingIdx !== -1) {
+            users[existingIdx] = userAccount;
+          } else {
+            users.push(userAccount);
+          }
+          localStorage.setItem(DB_KEY_USERS, JSON.stringify(users));
+          localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
+          return deepHydrate(userAccount);
+        }
+      } else if (authUserId) {
+        // User is authenticated in Supabase Auth but profile row is missing: create it
+        const newProfile = ensureProfileDefaults({ email: cleanEmail, name: 'CA Client' });
         const userAccount: UserAccount = {
-          id: data.id || data.uid,
+          id: authUserId,
           email: cleanEmail,
           passwordHash: hashedPassword,
-          name: data.name || 'CA User',
-          profile: data.profile || {}
+          name: 'CA Client',
+          profile: newProfile
         };
 
-        const usersRaw = localStorage.getItem(DB_KEY_USERS);
-        const users: UserAccount[] = usersRaw ? JSON.parse(usersRaw) : [];
-        const existingIdx = users.findIndex(u => u.email.toLowerCase() === cleanEmail);
-        if (existingIdx !== -1) {
-          users[existingIdx] = userAccount;
-        } else {
-          users.push(userAccount);
+        try {
+          await supabase.from('users').upsert({
+            id: authUserId,
+            email: cleanEmail,
+            name: 'CA Client',
+            password_hash: hashedPassword,
+            profile: newProfile,
+            updated_at: new Date().toISOString()
+          });
+        } catch (saveErr) {
+          console.warn('[Supabase Auth] Profile creation warning:', saveErr);
         }
-        localStorage.setItem(DB_KEY_USERS, JSON.stringify(users));
+
         localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
         return deepHydrate(userAccount);
       }
     } catch (err) {
-      console.warn('[Supabase Auth] Cloud login query warning:', err);
+      console.warn('[Supabase Auth] User verification error:', err);
     }
 
-    // 2. Local Fallback authentication
+    // 3. Fallback to local offline cache
     const usersRaw = localStorage.getItem(DB_KEY_USERS);
     const users: UserAccount[] = usersRaw ? JSON.parse(usersRaw) : [];
-    
-    const user = users.find(u => u.email.toLowerCase() === cleanEmail && u.passwordHash === hashedPassword);
-    if (!user) {
-      throw new Error('Invalid Credentials / Identity Node Mismatch');
+    const localUser = users.find(u => u.email.toLowerCase() === cleanEmail && u.passwordHash === hashedPassword);
+    if (localUser) {
+      const hydratedUser = deepHydrate(localUser);
+      localStorage.setItem(DB_KEY_SESSION, JSON.stringify(hydratedUser));
+      return hydratedUser;
     }
-    
-    const hydratedUser = deepHydrate(user);
-    localStorage.setItem(DB_KEY_SESSION, JSON.stringify(hydratedUser));
-    return hydratedUser;
-  },
 
-  loginWithGoogle: async (): Promise<UserAccount> => {
-    try {
-      await supabaseGoogleSignIn();
-      const cleanEmail = 'investor.demo@gmail.com';
-      const accountId = 'google_user_' + Date.now();
-
-      // Initialize default profile
-      let userProfile: UserProfile = {
-        id: accountId,
-        email: cleanEmail,
-        name: 'Google User',
-        phoneNumber: '',
-        designation: 'Strategic Investor',
-        companyName: '',
-        businessAddress: '',
-        industryType: '',
-        avatarUrl: '',
-        monthlyIncome: 0,
-        monthlyExpenses: 0,
-        assets: { cash: 0, equity: 0, realEstate: 0, emergencyFund: 0, gold: 0, mutualFunds: 0, bonds: 0, crypto: 0, epf_ppf: 0 },
-        liabilities: { homeLoan: 0, personalLoan: 0, creditCard: 0, autoLoan: 0, educationLoan: 0, businessLoan: 0 },
-        transactions: [],
-        riskAppetite: 'Moderate',
-        goals: [],
-        investmentPreferences: [],
-        complianceTracks: ['Income Tax', 'GST'],
-        documents: [],
-        drafts: [],
-        linkedAccounts: [],
-        chatFolders: [],
-        chatSessions: [],
-        currentSessionId: null,
-        memoryBank: [],
-        vault: [],
-        subscription: { tier: 'free', messageCount: 0 }
-      };
-
-      // Check if profile exists in Supabase
-      try {
-        const { data } = await supabase.from('users').select('*').eq('id', accountId).maybeSingle();
-        if (data && data.profile) {
-          userProfile = ensureProfileDefaults(data.profile);
-        } else {
-          try {
-            await supabase.from('users').upsert({
-              id: accountId,
-              email: cleanEmail,
-              name: 'Google User',
-              password_hash: 'google_supabase_linked',
-              profile: userProfile,
-              updated_at: new Date().toISOString()
-            });
-          } catch (writeErr) {
-            console.warn('[Supabase Auth] Cloud profile write warning:', writeErr);
-          }
-        }
-      } catch (readErr) {
-        console.warn('[Supabase Auth] Cloud profile read warning:', readErr);
-      }
-
-      const userAccount: UserAccount = {
-        id: accountId,
-        email: cleanEmail,
-        passwordHash: 'google_supabase_linked',
-        name: 'Google User',
-        profile: userProfile
-      };
-
-      localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
-      return deepHydrate(userAccount);
-    } catch (err: any) {
-      console.error('[Supabase Auth] loginWithGoogle error:', err);
-      throw new Error(err.message || 'Google Authentication Failed');
-    }
+    throw new Error(authErrorMsg || 'Invalid email or access key. Please verify your credentials.');
   },
 
   register: async (email: string, password: string, name: string): Promise<UserAccount> => {
-    await delay(800);
+    await delay(600);
     const cleanEmail = email.toLowerCase().trim();
+    const cleanName = name.trim();
     const hashedPassword = await hashPassword(password);
-    const accountId = crypto.randomUUID();
 
+    let authUserId: string = crypto.randomUUID();
+
+    // 1. Register with Supabase GoTrue Auth
+    try {
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password,
+        options: {
+          data: { name: cleanName }
+        }
+      });
+
+      if (authError) {
+        // If already registered in auth, let the user know
+        if (authError.message.toLowerCase().includes('already registered')) {
+          throw new Error('An account with this email already exists in Supabase. Please switch to Sign In.');
+        }
+        console.warn('[Supabase Auth] signUp warning:', authError.message);
+      }
+
+      if (authData?.user?.id) {
+        authUserId = authData.user.id;
+      }
+    } catch (err: any) {
+      if (err.message && err.message.includes('already exists')) {
+        throw err;
+      }
+      console.warn('[Supabase Auth] signUp call exception:', err);
+    }
+
+    // 2. Initialize default profile
     const newProfile: UserProfile = {
-      id: accountId,
+      id: authUserId,
       email: cleanEmail,
-      name: name.trim(),
+      name: cleanName,
       phoneNumber: '',
       designation: 'Executive',
       companyName: '',
@@ -275,40 +290,28 @@ export const authAPI = {
     };
 
     const newAccount: UserAccount = {
-      id: accountId,
+      id: authUserId,
       email: cleanEmail,
       passwordHash: hashedPassword,
-      name: name.trim(),
+      name: cleanName,
       profile: newProfile
     };
 
-    // Save to Supabase (Both Supabase Auth and public.users table)
+    // 3. Save to Supabase public.users table
     try {
-      try {
-        await supabase.auth.signUp({
-          email: cleanEmail,
-          password: password,
-          options: {
-            data: { name: name.trim() }
-          }
-        });
-      } catch (authErr) {
-        console.warn('[Supabase Auth] auth.signUp warning:', authErr);
-      }
-
       await supabase.from('users').upsert({
-        id: accountId,
+        id: authUserId,
         email: cleanEmail,
-        name: name.trim(),
+        name: cleanName,
         password_hash: hashedPassword,
         profile: newProfile,
         updated_at: new Date().toISOString()
       });
-    } catch (err) {
-      console.warn('[Supabase Auth] Save profile error:', err);
+    } catch (dbErr) {
+      console.warn('[Supabase Auth] Save profile error:', dbErr);
     }
 
-    // Local fallback persistence
+    // 4. Cache locally
     const usersRaw = localStorage.getItem(DB_KEY_USERS);
     const users: UserAccount[] = usersRaw ? JSON.parse(usersRaw) : [];
     users.push(newAccount);
@@ -316,6 +319,77 @@ export const authAPI = {
     localStorage.setItem(DB_KEY_SESSION, JSON.stringify(newAccount));
 
     return deepHydrate(newAccount);
+  },
+
+  sendMagicLink: async (email: string): Promise<{ success: boolean; message: string }> => {
+    const cleanEmail = email.toLowerCase().trim();
+    if (!cleanEmail) {
+      throw new Error('Please enter a valid email address.');
+    }
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email: cleanEmail,
+      options: {
+        emailRedirectTo: typeof window !== 'undefined' ? window.location.origin : undefined
+      }
+    });
+
+    if (error) {
+      throw new Error(error.message || 'Failed to send Supabase Magic Link');
+    }
+
+    return {
+      success: true,
+      message: `A secure authentication link has been dispatched to ${cleanEmail}. Check your inbox to sign in instantly.`
+    };
+  },
+
+  resetPassword: async (email: string): Promise<{ success: boolean; message: string }> => {
+    const cleanEmail = email.toLowerCase().trim();
+    if (!cleanEmail) {
+      throw new Error('Please enter a valid email address.');
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo: typeof window !== 'undefined' ? `${window.location.origin}` : undefined
+    });
+
+    if (error) {
+      throw new Error(error.message || 'Failed to initiate password reset via Supabase');
+    }
+
+    return {
+      success: true,
+      message: `Password reset instructions have been dispatched to ${cleanEmail}. Follow the link in the email to update your access credentials.`
+    };
+  },
+
+  getAccountByEmailOrId: async (email: string, id?: string): Promise<UserAccount | null> => {
+    try {
+      const cleanEmail = email.toLowerCase().trim();
+      let query = supabase.from('users').select('*');
+      if (id) {
+        query = query.or(`id.eq.${id},email.eq.${cleanEmail}`);
+      } else {
+        query = query.eq('email', cleanEmail);
+      }
+
+      const { data } = await query.maybeSingle();
+      if (data) {
+        const account: UserAccount = {
+          id: data.id || id || crypto.randomUUID(),
+          email: data.email || cleanEmail,
+          name: data.name || 'CA Client',
+          passwordHash: data.password_hash || data.passwordHash || '',
+          profile: ensureProfileDefaults(data.profile || { name: data.name, email: cleanEmail })
+        };
+        localStorage.setItem(DB_KEY_SESSION, JSON.stringify(account));
+        return deepHydrate(account);
+      }
+    } catch (err) {
+      console.warn('[Supabase Auth] getAccountByEmailOrId error:', err);
+    }
+    return null;
   },
 
   logout: async () => {

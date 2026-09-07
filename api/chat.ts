@@ -33,7 +33,7 @@ export default async function handler(req: any, res: any) {
     for (const model of OPENROUTER_MODELS) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const timeoutId = setTimeout(() => controller.abort(), 14000);
 
         const messages: any[] = [
           {

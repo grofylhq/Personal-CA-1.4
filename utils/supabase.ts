@@ -30,20 +30,12 @@ export const supabaseKey =
 
 export const supabase = createClient(supabaseUrl, supabaseKey);
 
-// Supabase Google Auth helper
-export const signInWithGoogle = async () => {
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: window.location.origin
-    }
-  });
-  if (error) throw error;
-  return data;
-};
-
 // Supabase Sign Out helper
 export const logOut = async () => {
-  const { error } = await supabase.auth.signOut();
-  if (error) console.error('[Supabase Auth] Sign out error:', error);
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) console.error('[Supabase Auth] Sign out error:', error);
+  } catch (err) {
+    console.error('[Supabase Auth] Sign out exception:', err);
+  }
 };

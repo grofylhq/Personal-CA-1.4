@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Message, UserProfile, AppView, ChatSession, UserAccount, SubscriptionTier, DraftDocument, ChatFolder } from './types';
 import { sendMessageToAI, transcribeAudio, resetChatSession, clearChatSession, initializeAI } from './services/aiService';
 import { authAPI, userAPI, ensureUserDefaults, ensureProfileDefaults } from './services/database';
+import { supabase } from './utils/supabase';
 import { syncService } from './services/syncService';
 import ToolsPanel from './components/ToolsPanel';
 import NewsPanel from './components/NewsPanel';
@@ -685,6 +686,26 @@ const App: React.FC = () => {
     return () => unsubscribe();
   }, []);
 
+  // Supabase Auth real-time state listener (Magic link, Session sync, Password resets)
+  useEffect(() => {
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        if (session?.user?.email) {
+          const userAccount = await authAPI.getAccountByEmailOrId(session.user.email, session.user.id);
+          if (userAccount) {
+            handleLogin(userAccount);
+          }
+        }
+      } else if (event === 'SIGNED_OUT') {
+        setCurrentUser(null);
+      }
+    });
+
+    return () => {
+      authListener?.subscription?.unsubscribe();
+    };
+  }, []);
+
   const handleLogin = (account: UserAccount) => {
     const safeAccount = ensureUserDefaults(account);
     if (!safeAccount) return;
@@ -1268,7 +1289,14 @@ Our premium shared statutory AI engine is currently experiencing high query volu
 
   if (!currentUser) {
     if (showAuth) {
-      return <AuthScreen onLogin={handleLogin} />;
+      return (
+        <AuthScreen 
+          onLogin={handleLogin} 
+          onBack={() => setShowAuth(false)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+      );
     }
     return <LandingPage onGetStarted={() => setShowAuth(true)} />;
   }
