@@ -44,22 +44,13 @@ const StartupOpportunities: React.FC = () => {
 
   const fetchOpportunities = async (forceRefresh: boolean = false, isSilent: boolean = false) => {
     const now = Date.now();
-    const lastFetch = localStorage.getItem('startup_opportunities_last_fetch');
-
-    // If we have cached opportunities and this is not a forced refresh, and the cache is less than 30 mins old, skip fetch
-    if (!forceRefresh && !isSilent && opportunities.length > 0 && lastFetch && (now - parseInt(lastFetch, 10) < 1800000)) {
-      setIsLoading(false);
-      return;
-    }
 
     if (isSilent) {
       setIsBackgroundSyncing(true);
     } else if (forceRefresh) {
       setIsRefreshing(true);
-    } else {
-      if (opportunities.length === 0) {
-        setIsLoading(true);
-      }
+    } else if (opportunities.length === 0) {
+      setIsLoading(true);
     }
     setError(null);
 

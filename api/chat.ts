@@ -5,10 +5,11 @@ const DEFAULT_OPENROUTER_KEY = "sk-or-v1-abe0e1e9e24ff2729d78c5cdfc3c43c7b5f8415
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || DEFAULT_OPENROUTER_KEY;
 
 const OPENROUTER_MODELS = [
-  "minimax/minimax-m3:free",
-  "minimax/minimax-m2.7:free",
-  "liquid/lfm-2.5-2.6b:free",
-  "openrouter/free"
+  "openrouter/free",
+  "inclusionai/ling-3.0-flash-fin:free",
+  "nvidia/nemotron-3-super-120b-a12b:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "liquid/lfm-2.5-2.6b:free"
 ];
 
 export default async function handler(req: any, res: any) {

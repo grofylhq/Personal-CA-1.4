@@ -218,14 +218,9 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
 
   const handleRefresh = async (isManual = false) => {
     const now = Date.now();
-    const lastFetch = localStorage.getItem('intel_hub_last_fetch');
-    
-    if (!isManual && news.length > 0 && lastFetch && (now - parseInt(lastFetch, 10) < 1800000)) {
-      setIsLoading(false);
-      return;
+    if (news.length === 0 || isManual) {
+      setIsLoading(true);
     }
-
-    setIsLoading(true);
     setErrorMessage(null);
     try {
       const updates = await fetchRealTimeIntel(profile);

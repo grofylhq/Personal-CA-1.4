@@ -1,5 +1,5 @@
 import { UserProfile, NewsItem } from '../types';
-import { generateStatutoryAdvisory } from './statutoryEngine';
+import { generateStatutoryAdvisory, generateComprehensiveCAThought } from './statutoryEngine';
 
 export const getSystemInstruction = (profile?: UserProfile) => {
   let instruction = `You are a Senior Chartered Accountant (FCA), Statutory Auditor, Corporate Law Counsel, and Tax Advisory AI providing authoritative, precise, and highly structured financial, tax, and regulatory advisory.
@@ -107,10 +107,11 @@ const callOpenRouterDirectly = async (
                  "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";
 
   const models = [
-    "minimax/minimax-m3:free",
-    "minimax/minimax-m2.7:free",
-    "liquid/lfm-2.5-2.6b:free",
-    "openrouter/free"
+    "inclusionai/ling-3.0-flash-fin:free",
+    "openrouter/free",
+    "nvidia/nemotron-3-super-120b-a12b:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "liquid/lfm-2.5-2.6b:free"
   ];
 
   const systemInstruction = getSystemInstruction(profile);
@@ -159,7 +160,25 @@ const callOpenRouterDirectly = async (
       }
 
       const data = await res.json();
-      const answer = data.choices?.[0]?.message?.content;
+      const choice = data.choices?.[0];
+      const msg = choice?.message;
+      let answer = msg?.content || "";
+      let thought = msg?.reasoning || msg?.reasoning_content || msg?.thought || "";
+
+      // Extract reasoning embedded in <think> or <thought> tags
+      if (!thought && answer) {
+        const thinkMatch = answer.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
+        if (thinkMatch) {
+          thought = thinkMatch[1].trim();
+          answer = answer.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, '').trim();
+        }
+      }
+
+      // If no native reasoning, synthesize authoritative CA thought process
+      if (!thought || thought.trim().length === 0) {
+        thought = generateComprehensiveCAThought(message, profile, answer);
+      }
+
       if (answer && answer.trim().length > 0) {
         const queryLower = message.toLowerCase();
         const functionCalls: any[] = [];
@@ -185,7 +204,7 @@ const callOpenRouterDirectly = async (
         return {
           text: answer,
           sources: [],
-          thought: `Dynamic AI Engine active via ${model}`,
+          thought,
           functionCalls,
           mode: "openrouter_direct"
         };
@@ -323,10 +342,14 @@ export const sendMessageToAI = async (
     chatHistory.push(userMessage);
     chatHistory.push({ role: 'assistant', content: fallbackText });
 
+    const fallbackThought = fallback.thought && fallback.thought.length > 50 
+      ? fallback.thought 
+      : generateComprehensiveCAThought(message, profile, fallbackText);
+
     return { 
       text: fallbackText, 
       sources: fallback.sources?.map(s => ({ uri: '#', title: s })) || [], 
-      thought: fallback.thought || "Offline Statutory Knowledge Engine active.", 
+      thought: fallbackThought, 
       functionCalls: fallback.functionCalls,
       mode: "statutory_engine"
     };

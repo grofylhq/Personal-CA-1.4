@@ -1489,7 +1489,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                      {subTier === 'free' ? 'Upgrade AI Capacity' : 'Premium CA Services'}
                    </h4>
                    
-                   {subTier === 'free' ? (
+                   {subTier === 'free' && (
                      <div className="mt-2 w-full space-y-1">
                        <div className="flex justify-between items-center text-[9px] font-bold text-slate-300">
                          <span>Sandbox Messages</span>
@@ -1503,8 +1503,6 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                        </div>
                        <p className="text-[8px] font-medium text-slate-400 italic pt-1">Click to view plans & unlock unlimited chat</p>
                      </div>
-                   ) : (
-                     <p className="text-[9px] font-semibold text-emerald-300 mt-1">Unlimited Professional Advisory Active</p>
                    )}
                  </div>
                </button>

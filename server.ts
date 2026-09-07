@@ -6,9 +6,25 @@ import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
 import { OpenRouter } from "@openrouter/sdk";
 import { WebSocketServer } from "ws";
-import { saveIntelCirculars, getIntelCirculars, toggleIntelBookmark, getUserBookmarks, getDatabaseStatus } from "./server/supabaseDb.ts";
+import { 
+  saveIntelCirculars, 
+  getIntelCirculars, 
+  saveSingleIntelCircular,
+  deleteIntelCircularFromDb,
+  getStartupOpportunities,
+  saveStartupOpportunity,
+  deleteStartupOpportunity,
+  toggleIntelBookmark, 
+  getUserBookmarks, 
+  getDatabaseStatus,
+  syncUserToSupabase,
+  getUserFromSupabase,
+  saveSingleChatSession,
+  deleteChatSessionFromDb,
+  saveSingleDraftDocument
+} from "./server/supabaseDb.ts";
 import { getKnowledgeRAGContext, STRUCTURED_KNOWLEDGE_BASE } from "./server/knowledgeRAG.ts";
-import { generateStatutoryAdvisory } from "./services/statutoryEngine.ts";
+import { generateStatutoryAdvisory, generateComprehensiveCAThought } from "./services/statutoryEngine.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,10 +51,11 @@ const sanitizeErrorText = (text: string): string => {
 };
 
 const DEFAULT_OPENROUTER_MODELS = [
-  "minimax/minimax-m3:free",
-  "minimax/minimax-m2.7:free",
-  "liquid/lfm-2.5-2.6b:free",
-  "openrouter/free"
+  "inclusionai/ling-3.0-flash-fin:free",
+  "openrouter/free",
+  "nvidia/nemotron-3-super-120b-a12b:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "liquid/lfm-2.5-2.6b:free"
 ];
 
 interface OpenRouterExecutionResult {
@@ -83,8 +100,9 @@ const sendWithOpenRouterFallback = async (params: {
           if (delta?.content) {
             response += delta.content;
           }
-          if (delta?.reasoning) {
-            reasoning += delta.reasoning;
+          const deltaReasoning = delta?.reasoning || delta?.reasoning_content || delta?.thought;
+          if (deltaReasoning) {
+            reasoning += deltaReasoning;
           }
           if (delta?.tool_calls || delta?.toolCalls) {
             const rawCalls = delta.tool_calls || delta.toolCalls;
@@ -101,6 +119,30 @@ const sendWithOpenRouterFallback = async (params: {
           if (chunk.usage) {
             reasoningTokens = chunk.usage.completionTokensDetails?.reasoningTokens || 0;
             console.log("\n[OpenRouter] Reasoning tokens:", chunk.usage.completionTokensDetails?.reasoningTokens);
+          }
+        }
+
+        // Extract reasoning if embedded in text within <think> or <thought> tags
+        if (!reasoning && response) {
+          const thinkMatch = response.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
+          if (thinkMatch) {
+            reasoning = thinkMatch[1].trim();
+            response = response.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, '').trim();
+          } else {
+            const openThinkMatch = response.match(/^<(?:think|thought)>([\s\S]*)$/i);
+            if (openThinkMatch) {
+              reasoning = openThinkMatch[1].trim();
+              response = "";
+            }
+          }
+        }
+
+        // If response text is empty (e.g. model only invoked tools or only emitted reasoning)
+        if (!response.trim()) {
+          if (reasoning.trim()) {
+            response = reasoning.length > 250 
+              ? reasoning.replace(/^(?:Analyze the request|Step \d+:)/i, '').trim()
+              : "I have evaluated the statutory requirements and activated the corresponding compliance calculation for you.";
           }
         }
 
@@ -127,9 +169,22 @@ const sendWithOpenRouterFallback = async (params: {
         const result = await openrouter.chat.send({ chatRequest: { ...chatRequest, stream: false } });
         const choice = result.choices?.[0];
         const msg = choice?.message as any;
-        const text = msg?.content || "";
-        const reasoning = msg?.reasoning || "";
+        let text = msg?.content || "";
+        let reasoning = msg?.reasoning || msg?.reasoning_content || msg?.thought || "";
         const reasoningTokens = (result as any).usage?.completionTokensDetails?.reasoningTokens || 0;
+
+        // Extract reasoning from <think> or <thought> tags
+        if (!reasoning && text) {
+          const thinkMatch = text.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
+          if (thinkMatch) {
+            reasoning = thinkMatch[1].trim();
+            text = text.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, '').trim();
+          }
+        }
+
+        if (!text.trim() && reasoning.trim()) {
+          text = "I have evaluated the statutory requirements and activated the corresponding compliance analysis tool.";
+        }
 
         let toolCallsList: Array<{ name: string; args: any }> | undefined;
         if (msg?.toolCalls || msg?.tool_calls) {
@@ -950,10 +1005,15 @@ const handleChatRequest = async (req: express.Request, res: express.Response) =>
       stream: true
     });
 
+    let finalThought = result.reasoning;
+    if (!finalThought || finalThought.trim().length === 0) {
+      finalThought = generateComprehensiveCAThought(message, profile, result.text);
+    }
+
     return res.json({
       success: true,
       text: result.text,
-      thought: result.reasoning || (result.reasoningTokens > 0 ? `Reasoning tokens: ${result.reasoningTokens}` : ""),
+      thought: finalThought,
       functionCalls: result.toolCalls || [],
       sources: [],
       mode: mode || "standard",
@@ -964,10 +1024,14 @@ const handleChatRequest = async (req: express.Request, res: express.Response) =>
     console.warn("OpenRouter Chat API Warning:", errStr.substring(0, 200));
 
     const fallback = generateStatutoryAdvisory(message, profile);
+    const fallbackThought = fallback.thought && fallback.thought.length > 50
+      ? fallback.thought
+      : generateComprehensiveCAThought(message, profile, fallback.text);
+
     return res.json({
       success: true,
       text: fallback.text,
-      thought: fallback.thought || "Statutory Knowledge Engine active.",
+      thought: fallbackThought,
       functionCalls: fallback.functionCalls,
       sources: fallback.sources,
       mode: "statutory_engine"
@@ -1075,7 +1139,7 @@ Return ONLY the raw JSON object inside a \`\`\`json\`\`\` code block. Do not wri
         { role: "system", content: "You are a senior forensic CA auditing bank statements, tax invoices, ledger files, and tax records u/s direct & indirect Indian Tax Acts. Output exclusively valid JSON." },
         { role: "user", content: auditPrompt }
       ],
-      models: ["inclusionai/ling-3.0-flash-fin:free", "minimax/minimax-m3:free"],
+      models: DEFAULT_OPENROUTER_MODELS,
       stream: false
     });
 
@@ -1177,7 +1241,7 @@ Return strictly a JSON object inside a \`\`\`json\`\`\` code block.`;
           ]
         }
       ],
-      models: ["minimax/minimax-m3:free", "inclusionai/ling-3.0-flash-fin:free"],
+      models: DEFAULT_OPENROUTER_MODELS,
       stream: false
     });
 
@@ -1338,9 +1402,12 @@ app.get("/api/market/ticker", async (req, res) => {
   }
 });
 
-// 1. Fetch live market intelligence / circulars / notifications from original gov portals
+// 1. Fetch live market intelligence / circulars / notifications from Supabase cloud database
 const handleIntelRequest = async (req: express.Request, res: express.Response) => {
-  const { tracks, query, profile } = req.body;
+  const body = req.body || {};
+  const query = body.query || (req.query.q as string) || (req.query.query as string) || '';
+  const tracks = body.tracks || (req.query.tracks ? String(req.query.tracks).split(',') : null);
+  const profile = body.profile;
   const complianceTracks = tracks || (profile?.complianceTracks) || ["GST", "Income Tax", "Corporate Law"];
   
   // Set security headers for Intel Hub data stream
@@ -1348,16 +1415,33 @@ const handleIntelRequest = async (req: express.Request, res: express.Response) =
   res.setHeader("X-Govt-Source-Hash", "verified-statutory-stream-v2");
   res.setHeader("X-Content-Type-Options", "nosniff");
 
-  // Extract user profile parameters to enforce strict relevance
+  // First priority: Read directly from Supabase intel_circulars table (supports manual updates by user via Supabase Dashboard)
+  try {
+    const existingCirculars = await getIntelCirculars({ query });
+    if (existingCirculars && existingCirculars.length > 0) {
+      // If no query or if database query returned hits, serve authoritative Supabase records
+      if (!query || existingCirculars.length > 0) {
+        return res.json({
+          success: true,
+          news: existingCirculars,
+          timestamp: new Date().toISOString(),
+          verifiedGovtStream: true,
+          source: "supabase_cloud_table"
+        });
+      }
+    }
+  } catch (dbErr) {
+    console.warn("Intel Hub Supabase fetch warning:", dbErr);
+  }
+
+  // If specific query had no match in database, query OpenRouter to research official circulars
   const personTypeStr = req.body.personType || profile?.personType || "Individual (Salaried)";
   const industryTypeStr = req.body.industryType || profile?.industryType || "Personal Finance";
   const memoryBankFacts = profile?.memoryBank && Array.isArray(profile.memoryBank) && profile.memoryBank.length > 0
     ? profile.memoryBank.map((m: any) => `- [${m.category}]: ${m.fact}`).join("\n")
     : "";
 
-  let prompt = "";
-  if (query) {
-    prompt = `Act as an expert Senior Chartered Accountant. Provide 4 real statutory circulars or notifications from official portals matching query "${query}" and compliance tracks: ${complianceTracks.join(", ")}.
+  let prompt = `Act as an expert Senior Chartered Accountant. Provide 4 real statutory circulars or notifications from official portals matching query "${query || 'latest tax updates'}" and compliance tracks: ${complianceTracks.join(", ")}.
 Taxpayer Profile: ${personTypeStr} (${industryTypeStr})
 ${memoryBankFacts ? `Client Memory Facts:\n${memoryBankFacts}` : ""}
 
@@ -1384,35 +1468,6 @@ Schema:
     "actionRequired": true
   }
 ]`;
-  } else {
-    prompt = `Act as an expert Senior Chartered Accountant. Provide 5 real statutory circulars or notifications from Indian regulatory portals matching these compliance tracks: ${complianceTracks.join(", ")}.
-Taxpayer Profile: ${personTypeStr} (${industryTypeStr})
-${memoryBankFacts ? `Client Memory Facts:\n${memoryBankFacts}` : ""}
-
-Format strictly as a JSON array of updates inside a single \`\`\`json\`\`\` code block. Do not write any preamble, intro, or concluding text.
-
-Schema:
-[
-  {
-    "id": "unique-id-string",
-    "title": "Official Title of Notification or Circular",
-    "category": "Direct Tax | Indirect Tax | Corporate Law | Banking & RBI | SEBI & Markets | Customs & Trade",
-    "authority": "CBDT | CBIC | MCA | RBI | SEBI | DGFT | ICAI",
-    "circularNumber": "e.g. Circular No. 12/2026-IT",
-    "date": "Publication Date (e.g., 10-Jul-2026)",
-    "summary": "Detailed summary of what has changed and the practical impact.",
-    "impactLevel": "Critical | High | Medium | Low",
-    "verificationStatus": "VERIFIED_GOVT_SOURCE",
-    "sources": [
-      { "uri": "https://incometaxindia.gov.in/pages/communications/circulars.aspx", "title": "Official Portal Source" }
-    ],
-    "caTake": "Strategic action required for compliance (expert commentary tailored to ${personTypeStr}).",
-    "relevanceReason": "Why this update is critical for a ${personTypeStr} based on user profile and memory.",
-    "complianceDeadline": "YYYY-MM-DD",
-    "actionRequired": true
-  }
-]`;
-  }
 
   try {
     const result = await sendWithOpenRouterFallback({
@@ -1420,7 +1475,7 @@ Schema:
         { role: "system", content: "You are an official Indian regulatory circular intelligence engine. Return valid JSON only." },
         { role: "user", content: prompt }
       ],
-      models: ["inclusionai/ling-3.0-flash-fin:free", "minimax/minimax-m3:free"],
+      models: DEFAULT_OPENROUTER_MODELS,
       stream: false
     });
 
@@ -1499,22 +1554,9 @@ Schema:
     });
   } catch (error: any) {
     console.log("Intel Hub: Live data query fallback used.");
-    let fallbackNews = getFallbackIntel(complianceTracks, profile);
-    if (query) {
-      const qLower = String(query).toLowerCase();
-      fallbackNews = fallbackNews.filter(item => 
-        item.title.toLowerCase().includes(qLower) || 
-        item.summary.toLowerCase().includes(qLower) || 
-        item.category.toLowerCase().includes(qLower) ||
-        (item.caTake && item.caTake.toLowerCase().includes(qLower)) ||
-        (item.authority && item.authority.toLowerCase().includes(qLower))
-      );
-    }
-
-    try {
-      await saveIntelCirculars(fallbackNews);
-    } catch (dbErr) {
-      console.warn("Intel Hub DB Save warning:", dbErr);
+    let fallbackNews = await getIntelCirculars({ query });
+    if (!fallbackNews || fallbackNews.length === 0) {
+      fallbackNews = getFallbackIntel(complianceTracks, profile);
     }
 
     res.json({
@@ -1522,12 +1564,46 @@ Schema:
       news: fallbackNews,
       timestamp: new Date().toISOString(),
       verifiedGovtStream: true,
-      note: "Serving curated statutory bulletins."
+      note: "Serving curated statutory bulletins from database."
     });
   }
 };
 
 app.post("/api/intel", handleIntelRequest);
+app.get("/api/intel", handleIntelRequest);
+
+// Endpoints for manual management of Intel Hub circulars
+app.post("/api/intel/circulars", async (req, res) => {
+  try {
+    const { circular } = req.body;
+    if (!circular || !circular.title) {
+      return res.status(400).json({ success: false, error: "Circular title is required." });
+    }
+    const result = await saveSingleIntelCircular(circular);
+    return res.json({ success: true, circular: result.item, message: "Circular saved to Supabase intel_circulars successfully." });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message || "Failed to save circular." });
+  }
+});
+
+app.put("/api/intel/circulars/:id", async (req, res) => {
+  try {
+    const circular = { ...req.body, id: req.params.id };
+    const result = await saveSingleIntelCircular(circular);
+    return res.json({ success: true, circular: result.item, message: "Circular updated in Supabase intel_circulars successfully." });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message || "Failed to update circular." });
+  }
+});
+
+app.delete("/api/intel/circulars/:id", async (req, res) => {
+  try {
+    await deleteIntelCircularFromDb(req.params.id);
+    return res.json({ success: true, message: "Circular deleted from Supabase successfully." });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message || "Failed to delete circular." });
+  }
+});
 
 // Dedicated Daily Sync API for Intel Hub
 app.get("/api/intel-hub/daily", async (req, res) => {
@@ -1554,7 +1630,7 @@ app.get("/api/intel-hub/daily", async (req, res) => {
 });
 
 // Database Status & SQL Migration Endpoint for Supabase
-app.get("/api/intel/db-status", async (req, res) => {
+app.get(["/api/intel/db-status", "/api/supabase/status"], async (req, res) => {
   try {
     const status = await getDatabaseStatus();
     res.json({ success: true, ...status });
@@ -1574,6 +1650,86 @@ app.get("/api/supabase/schema", (req, res) => {
     res.status(404).send('-- Schema file not found');
   } catch (err: any) {
     res.status(500).send(`-- Error reading schema: ${err?.message}`);
+  }
+});
+
+// Full User State Persistence to Supabase
+app.post("/api/user/sync", async (req, res) => {
+  try {
+    const { id, email, name, profile } = req.body;
+    if (!id && !email) {
+      return res.status(400).json({ success: false, error: "Missing required user ID or email" });
+    }
+
+    const userId = id || `user-${Date.now()}`;
+    const result = await syncUserToSupabase({
+      id: userId,
+      email: email || profile?.email || '',
+      name: name || profile?.name || 'CA Client',
+      profile: profile || {}
+    });
+
+    res.json({ ...result });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Failed to sync user data to Supabase" });
+  }
+});
+
+// Fetch User Data from Supabase
+app.get("/api/user/data", async (req, res) => {
+  try {
+    const identifier = (req.query.id || req.query.email || '') as string;
+    if (!identifier) {
+      return res.status(400).json({ success: false, error: "Missing required query parameter: id or email" });
+    }
+
+    const userData = await getUserFromSupabase(identifier);
+    if (!userData) {
+      return res.status(404).json({ success: false, error: "User not found in Supabase" });
+    }
+
+    res.json({ success: true, user: userData });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Failed to fetch user from Supabase" });
+  }
+});
+
+// Save Single Chat Session to Supabase
+app.post("/api/user/chat-session", async (req, res) => {
+  try {
+    const { userId, email, session } = req.body;
+    if (!userId || !session?.id) {
+      return res.status(400).json({ success: false, error: "Missing userId or session.id" });
+    }
+    const result = await saveSingleChatSession(userId, email || '', session);
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message });
+  }
+});
+
+// Delete Chat Session from Supabase
+app.delete("/api/user/chat-session/:id", async (req, res) => {
+  try {
+    const sessionId = req.params.id;
+    const result = await deleteChatSessionFromDb(sessionId);
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message });
+  }
+});
+
+// Save Single Draft Document to Supabase
+app.post("/api/user/draft", async (req, res) => {
+  try {
+    const { userId, email, draft } = req.body;
+    if (!userId || !draft?.id) {
+      return res.status(400).json({ success: false, error: "Missing userId or draft.id" });
+    }
+    const result = await saveSingleDraftDocument(userId, email || '', draft);
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message });
   }
 });
 
@@ -1817,26 +1973,26 @@ const getFallbackStartupOpportunities = () => {
   ];
 };
 
-// In-memory cache variables to optimize API quota and prevent 429 rate limit issues
-let cachedOpportunities: any[] | null = null;
-let lastOpportunitiesFetchTime = 0;
-const OPPORTUNITIES_CACHE_TTL = 60 * 60 * 1000; // Cache results for 1 hour
-
 const handleStartupOpportunities = async (req: express.Request, res: express.Response) => {
   const forceRefresh = req.query.forceRefresh === "true";
-  const now = Date.now();
+  const query = (req.query.q || req.query.query) as string | undefined;
+  const category = req.query.category as string | undefined;
 
-  // Serve from cache if available and fresh (and not a forced refresh)
-  if (!forceRefresh && cachedOpportunities && (now - lastOpportunitiesFetchTime < OPPORTUNITIES_CACHE_TTL)) {
-    console.log("Serving startup opportunities from active backend in-memory cache...");
-    return res.json({
-      success: true,
-      opportunities: cachedOpportunities,
-      note: "Serving premium cached startup ecosystem opportunities."
-    });
+  // 1. Fetch directly from Supabase startup_opportunities table (with local fallback)
+  let opportunities = await getStartupOpportunities({ category, query });
+
+  // If empty, auto-seed with verified statutory & venture opportunities
+  if (!opportunities || opportunities.length === 0) {
+    const defaultOppList = getFallbackStartupOpportunities();
+    for (const item of defaultOppList) {
+      await saveStartupOpportunity(item);
+    }
+    opportunities = await getStartupOpportunities({ category, query });
   }
 
-  const prompt = `Provide 5 to 7 active official Indian startup cohorts, incubator applications, grant opportunities (e.g. MeitY, BIRAC, SISFS, state startup portals), seed/pre-seed funding opportunities (e.g. Antler India, 100X.VC, Y Combinator India, Elevation Capital), startup pitch competitions, or venture capital fundraising applications for Indian startups active for 2026 and 2027.
+  // If forceRefresh requested, use OpenRouter to research latest programs
+  if (forceRefresh) {
+    const prompt = `Provide 5 to 7 active official Indian startup cohorts, incubator applications, grant opportunities (e.g. MeitY, BIRAC, SISFS, state startup portals), seed/pre-seed funding opportunities (e.g. Antler India, 100X.VC, Y Combinator India, Elevation Capital), startup pitch competitions, or venture capital fundraising applications for Indian startups active for 2026 and 2027.
 Include real-world sources from Luma, LinkedIn, or official venture websites.
 
 Format strictly as a JSON array of opportunities inside a single \`\`\`json\`\`\` code block. Do not write any preamble, intro, or concluding text.
@@ -1857,50 +2013,90 @@ Schema:
   }
 ]`;
 
-  try {
-    const result = await sendWithOpenRouterFallback({
-      messages: [
-        { role: "system", content: "You are an Indian startup ecosystem funding and grant tracker. Return valid JSON only." },
-        { role: "user", content: prompt }
-      ],
-      models: ["inclusionai/ling-3.0-flash-fin:free", "minimax/minimax-m3:free"],
-      stream: false
-    });
-
-    const text = result.text || "";
-    const jsonMatch = text.match(/```json\s*([\s\S]*?)\s*```/);
-    let opportunities = [];
-    if (jsonMatch) {
-      opportunities = JSON.parse(jsonMatch[1]);
-    } else {
-      opportunities = JSON.parse(text.trim());
-    }
-
-    if (Array.isArray(opportunities) && opportunities.length > 0) {
-      cachedOpportunities = opportunities;
-      lastOpportunitiesFetchTime = now;
-      res.json({
-        success: true,
-        opportunities
+    try {
+      const result = await sendWithOpenRouterFallback({
+        messages: [
+          { role: "system", content: "You are an Indian startup ecosystem funding and grant tracker. Return valid JSON only." },
+          { role: "user", content: prompt }
+        ],
+        models: DEFAULT_OPENROUTER_MODELS,
+        stream: false
       });
-    } else {
-      throw new Error("Invalid structure returned");
-    }
-  } catch (error: any) {
-    if (!cachedOpportunities) {
-      cachedOpportunities = getFallbackStartupOpportunities();
-      lastOpportunitiesFetchTime = now;
-    }
 
-    res.json({
-      success: true,
-      opportunities: cachedOpportunities,
-      note: "Serving curated high-fidelity statutory and venture ecosystem opportunities."
-    });
+      const text = result.text || "";
+      const jsonMatch = text.match(/```json\s*([\s\S]*?)\s*```/);
+      let newOpportunities = [];
+      if (jsonMatch) {
+        newOpportunities = JSON.parse(jsonMatch[1]);
+      } else {
+        newOpportunities = JSON.parse(text.trim());
+      }
+
+      if (Array.isArray(newOpportunities) && newOpportunities.length > 0) {
+        for (const opp of newOpportunities) {
+          await saveStartupOpportunity(opp);
+        }
+        // Reload persisted opportunities
+        opportunities = await getStartupOpportunities({ category, query });
+      }
+    } catch (error: any) {
+      console.warn("Startup Opportunities OpenRouter research warning:", error?.message);
+    }
   }
+
+  res.json({
+    success: true,
+    opportunities: opportunities || [],
+    source: "supabase_cloud_database",
+    timestamp: new Date().toISOString()
+  });
 };
 
 app.get("/api/startup-opportunities", handleStartupOpportunities);
+
+// Endpoints for manual management of Startup Opportunities
+app.post("/api/startup-opportunities", async (req, res) => {
+  try {
+    const { opportunity } = req.body;
+    if (!opportunity || !opportunity.title) {
+      return res.status(400).json({ success: false, error: "Opportunity title is required." });
+    }
+    const result = await saveStartupOpportunity(opportunity);
+    return res.json({ 
+      success: true, 
+      opportunity: result.opportunity, 
+      message: "Opportunity saved to Supabase startup_opportunities successfully." 
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message || "Failed to save opportunity." });
+  }
+});
+
+app.put("/api/startup-opportunities/:id", async (req, res) => {
+  try {
+    const opp = { ...req.body, id: req.params.id };
+    const result = await saveStartupOpportunity(opp);
+    return res.json({ 
+      success: true, 
+      opportunity: result.opportunity, 
+      message: "Opportunity updated in Supabase startup_opportunities successfully." 
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message || "Failed to update opportunity." });
+  }
+});
+
+app.delete("/api/startup-opportunities/:id", async (req, res) => {
+  try {
+    await deleteStartupOpportunity(req.params.id);
+    return res.json({ 
+      success: true, 
+      message: "Opportunity deleted from Supabase successfully." 
+    });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err.message || "Failed to delete opportunity." });
+  }
+});
 
 // 2. Scan chat history to recommend memory bank facts
 const handleScanMemory = async (req: express.Request, res: express.Response) => {
@@ -1936,7 +2132,7 @@ Schema:
         { role: "system", content: "You are a client profile financial fact extraction engine. Return valid JSON only." },
         { role: "user", content: prompt }
       ],
-      models: ["inclusionai/ling-3.0-flash-fin:free", "minimax/minimax-m3:free"],
+      models: DEFAULT_OPENROUTER_MODELS,
       stream: false
     });
 

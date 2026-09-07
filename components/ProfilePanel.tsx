@@ -1048,49 +1048,6 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                    {activeTab === 'settings' && (
                       <div className="space-y-12 animate-fade-in">
                          <section className="space-y-4">
-                            <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest px-2">Core Engine</h4>
-                            <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 rounded-2xl">
-                               <div className="flex items-center gap-4">
-                                  <div className="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400 border border-brand-200 dark:border-brand-500/20">
-                                     <Cpu size={18} />
-                                  </div>
-                                  <div>
-                                     <h5 className="font-bold text-slate-900 dark:text-white text-sm">AI Model</h5>
-                                     <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-0.5">Primary Model</p>
-                                  </div>
-                               </div>
-                               <select 
-                                 className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-lg text-xs font-bold text-slate-800 dark:text-slate-200 outline-none focus:ring-1 focus:ring-brand-500 cursor-pointer"
-                                 value={profile.preferredModel || 'inclusionai/ling-3.0-flash-fin:free'}
-                                 onChange={(e) => onUpdate({ ...profile, preferredModel: e.target.value })}
-                               >
-                                 <option value="inclusionai/ling-3.0-flash-fin:free" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Ling 3.0 Flash Fin (Financial Specialist - Free)</option>
-                                 <option value="minimax/minimax-m3:free" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">MiniMax M3 (Free)</option>
-                                 <option value="deepseek/deepseek-r1:free" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">DeepSeek R1 Reasoning (Free)</option>
-                                 <option value="meta-llama/llama-3.3-70b-instruct:free" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Llama 3.3 70B Instruct (Free)</option>
-                                 <option value="qwen/qwen-2.5-72b-instruct:free" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Qwen 2.5 72B Instruct (Free)</option>
-                                </select>
-
-                                <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/5 flex items-center justify-between">
-                                   <div>
-                                      <h5 className="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider">Advisor Tone & Persona</h5>
-                                      <p className="text-[10px] text-slate-500 mt-0.5">Customizes communication and statutory drafting style</p>
-                                   </div>
-                                   <select 
-                                     className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-lg text-xs font-bold text-slate-800 dark:text-slate-200 outline-none focus:ring-1 focus:ring-brand-500 cursor-pointer"
-                                     value={profile.advisorTone || 'Statutory Specialist'}
-                                     onChange={(e) => onUpdate({ ...profile, advisorTone: e.target.value })}
-                                   >
-                                     <option value="Statutory Specialist" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Statutory Specialist Tone</option>
-                                     <option value="Plain English" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Plain English & Friendly</option>
-                                     <option value="Boardroom CFO" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Boardroom CFO Focus</option>
-                                     <option value="Tax Minimizer" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Aggressive Tax Minimizer</option>
-                                   </select>
-                                </div>
-                            </div>
-                         </section>
-
-                         <section className="space-y-4">
                             <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest px-2">Appearance</h4>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 rounded-2xl">

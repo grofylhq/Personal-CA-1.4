@@ -432,7 +432,7 @@ export const userAPI = {
         profile: updatedProfile
       };
 
-      // Sync to Supabase
+      // Sync to Supabase: Dual-channel (Direct Client SDK + Server-side Proxy)
       try {
         await supabase.from('users').upsert({
           id: accountId,
@@ -442,7 +442,22 @@ export const userAPI = {
           updated_at: new Date().toISOString()
         });
       } catch (err) {
-        console.warn('[Supabase] Profile sync warning:', err);
+        console.warn('[Supabase Direct] Profile sync notice:', err);
+      }
+
+      try {
+        fetch('/api/user/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: accountId,
+            email: updatedProfile.email,
+            name: updatedProfile.name,
+            profile: updatedProfile
+          })
+        }).catch(() => {});
+      } catch (err) {
+        console.warn('[Backend Supabase Proxy] Notice:', err);
       }
 
       if (idx !== -1) {
@@ -475,3 +490,61 @@ export const userAPI = {
     });
   }
 };
+
+/**
+ * Checks connectivity and table health with Supabase backend
+ */
+export async function checkSupabaseHealth() {
+  try {
+    const res = await fetch('/api/supabase/status');
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch {}
+  return { isSupabaseActive: false, message: 'Backend unreachable' };
+}
+
+/**
+ * Forces immediate synchronization of active user profile & all local records to Supabase
+ */
+export async function forceSyncAllDataToSupabase(): Promise<{ success: boolean; message: string; data?: any }> {
+  const session = authAPI.getSession();
+  if (!session) {
+    return { success: false, message: 'No active user session to synchronize.' };
+  }
+
+  try {
+    // 1. Client-side direct upsert
+    await supabase.from('users').upsert({
+      id: session.id,
+      email: session.email,
+      name: session.name,
+      profile: session.profile,
+      updated_at: new Date().toISOString()
+    });
+
+    // 2. Server-side backend deep-sync
+    const res = await fetch('/api/user/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: session.id,
+        email: session.email,
+        name: session.name,
+        profile: session.profile
+      })
+    });
+
+    const data = await res.json();
+    return {
+      success: true,
+      message: 'All application data successfully synchronized to Supabase Cloud.',
+      data
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      message: `Sync encountered an issue: ${err?.message || 'Network error'}`
+    };
+  }
+}
