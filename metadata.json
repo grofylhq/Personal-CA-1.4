@@ -1,0 +1,11 @@
+{
+  "name": "Personal CA 1.4",
+  "description": "Personal Financial Assistant and Agentic AI CFO",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

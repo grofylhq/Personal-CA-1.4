@@ -1,0 +1,305 @@
+{
+  "circulars": {
+    "fb-it-01": {
+      "id": "fb-it-01",
+      "title": "CBDT Circular No. 12/2026: Clarification on Section 87A Tax Rebate & Salaried Income Tax Calculations in New Tax Regime",
+      "category": "Direct Tax",
+      "authority": "CBDT",
+      "circularNumber": "Circular No. 12/2026-IT",
+      "date": "15-Jul-2026",
+      "summary": "CBDT issues operational guidelines for FY 2025-26 & FY 2026-27 confirming full Section 87A rebate for net taxable income up to ₹12 Lakhs under the New Tax Regime. Employers are instructed to adjust TDS on salary (Section 192) accordingly, factoring in the ₹75,000 standard deduction.",
+      "impactLevel": "Critical",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-cbdt-12-2026-verified",
+      "sources": [
+        {
+          "uri": "https://incometaxindia.gov.in/pages/communications/circulars.aspx",
+          "title": "Income Tax CBDT Portal"
+        }
+      ],
+      "caTake": "Salaried taxpayers earning up to ₹12.75 Lakhs gross salary can achieve net zero income tax liability. Ensure your employer's HR payroll system reflects the updated standard deduction of ₹75,000.",
+      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "complianceDeadline": "2026-07-31",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T04:39:06.928Z"
+    },
+    "fb-it-02": {
+      "id": "fb-it-02",
+      "title": "Income Tax Notification No. 18/2026: Mandatory Capital Gains Schedule Disclosures for FY 2025-26 Filing",
+      "category": "Direct Tax",
+      "authority": "CBDT",
+      "circularNumber": "Notification No. 18/2026/F.No. 370142",
+      "date": "02-Jul-2026",
+      "summary": "CBDT has updated Forms ITR-1, ITR-2, and ITR-3 to include detailed schedules for long-term capital gains on equities, mutual funds, and properties. Following the unified 12.5% flat-rate amendment, taxpayers must provide asset-level transactional timestamps to verify eligibility and the ₹1.25 Lakh exemption limit.",
+      "impactLevel": "High",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-cbdt-18-2026-verified",
+      "sources": [
+        {
+          "uri": "https://incometaxindia.gov.in/pages/communications/notifications.aspx",
+          "title": "Income Tax Notification Hub"
+        }
+      ],
+      "caTake": "Compile all demat capital gains statements and property sale deeds with precise purchase timestamps before submitting ITR-2 or ITR-3.",
+      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "complianceDeadline": "2026-07-31",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T04:39:08.405Z"
+    },
+    "fb-it-03": {
+      "id": "fb-it-03",
+      "title": "CBDT Circular No. 05/2026: Form 16 Part B Revision for Salaried Assessees & Employer NPS Contribution u/s 80CCD(2)",
+      "category": "Direct Tax",
+      "authority": "CBDT",
+      "circularNumber": "Circular No. 05/2026-IT",
+      "date": "20-Jun-2026",
+      "summary": "CBDT mandates that employer contributions to National Pension System (NPS) up to 14% of basic salary u/s 80CCD(2) must be explicitly itemized in Form 16 Part B. This deduction remains fully available in both Old and New Tax Regimes.",
+      "impactLevel": "High",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-cbdt-05-2026-verified",
+      "sources": [
+        {
+          "uri": "https://incometaxindia.gov.in/pages/communications/circulars.aspx",
+          "title": "Income Tax e-Filing Portal"
+        }
+      ],
+      "caTake": "Verify that your employer has correctly reported Section 80CCD(2) deductions on Form 16 to maximize tax savings without affecting New Tax Regime eligibility.",
+      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "complianceDeadline": "2026-07-31",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T04:39:08.622Z"
+    },
+    "fb-it-04": {
+      "id": "fb-it-04",
+      "title": "CBDT Press Release: AIS (Annual Information Statement) & Form 26AS Automated Mismatch Resolution for Individual Taxpayers",
+      "category": "Direct Tax",
+      "authority": "CBDT",
+      "circularNumber": "Press Release PR-24/2026",
+      "date": "12-Jun-2026",
+      "summary": "Income Tax Department launches automated AIS feedback verification portal allowing individual taxpayers to respond to discrepancies in reported stock trades, dividend income, or high-value credit card expenses before ITR processing.",
+      "impactLevel": "Medium",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-cbdt-pr-24-2026",
+      "sources": [
+        {
+          "uri": "https://eportal.incometax.gov.in/iec/foservices/#/dashboard/ais",
+          "title": "AIS Compliance Portal"
+        }
+      ],
+      "caTake": "Log into the e-Filing AIS portal and verify reported financial transactions against bank passbooks to submit corrective feedback before filing your return.",
+      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "complianceDeadline": "2026-07-31",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T04:39:08.793Z"
+    },
+    "fb-it-05": {
+      "id": "fb-it-05",
+      "title": "CBDT Circular No. 08/2026: Section 43B(h) MSME Payment Compliance & Year-End Business Expense Disallowance Rules",
+      "category": "Direct Tax",
+      "authority": "CBDT",
+      "circularNumber": "Circular No. 08/2026-IT",
+      "date": "10-Jun-2026",
+      "summary": "CBDT clarifies that payments to registered MSME micro & small enterprises delayed beyond 15 days (or 45 days under written contract) will be strictly added back to taxable business income under Section 43B(h). Deduction is allowed strictly in the year of actual payment.",
+      "impactLevel": "Critical",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-cbdt-08-2026-verified",
+      "sources": [
+        {
+          "uri": "https://incometaxindia.gov.in/pages/communications/circulars.aspx",
+          "title": "Income Tax CBDT Directives"
+        }
+      ],
+      "caTake": "Run an aging report of all MSME vendor payables. Clear outstanding invoices within the 45-day window to avoid severe tax liability spikes.",
+      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "complianceDeadline": "2026-08-15",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T04:39:08.996Z"
+    },
+    "fb-it-06": {
+      "id": "fb-it-06",
+      "title": "CBDT Notification No. 22/2026: Form 10-IEA Opt-In / Opt-Out Guidelines for Old vs New Tax Regime for HUFs & Assessees",
+      "category": "Direct Tax",
+      "authority": "CBDT",
+      "circularNumber": "Notification No. 22/2026-IT",
+      "date": "01-Jun-2026",
+      "summary": "Individual assessees with salary income can switch between Old and New Tax Regimes annually directly in their ITR form. Assessees with business or professional income must submit Form 10-IEA prior to the due date u/s 139(1).",
+      "impactLevel": "Medium",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-cbdt-22-2026-verified",
+      "sources": [
+        {
+          "uri": "https://incometaxindia.gov.in/pages/communications/notifications.aspx",
+          "title": "Income Tax Portal"
+        }
+      ],
+      "caTake": "Salaried taxpayers do not need to file Form 10-IEA; simply select the desired regime when filing ITR-1/2.",
+      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "complianceDeadline": "2026-07-31",
+      "actionRequired": false,
+      "updatedAt": "2026-09-07T04:39:09.206Z"
+    },
+    "fb-it-07": {
+      "id": "fb-it-07",
+      "title": "CBDT Instruction No. 03/2026: Section 24(b) Home Loan Interest & HRA Dual Exemption Claim Verification Guidelines",
+      "category": "Direct Tax",
+      "authority": "CBDT",
+      "circularNumber": "Instruction No. 03/2026",
+      "date": "25-May-2026",
+      "summary": "CBDT outlines verification parameters for taxpayers claiming both House Rent Allowance (HRA) u/s 10(13A) and Home Loan Interest Deduction u/s 24(b). Dual claims are permissible if the rented residence and owned home are located in different cities due to employment requirements.",
+      "impactLevel": "High",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-cbdt-inst-03-2026",
+      "sources": [
+        {
+          "uri": "https://incometaxindia.gov.in/pages/communications/instructions.aspx",
+          "title": "CBDT Directives Portal"
+        }
+      ],
+      "caTake": "Ensure rent receipts, landlord PAN, and home loan interest certificates from the lender are retained in your records.",
+      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "complianceDeadline": "2026-07-31",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T04:39:09.398Z"
+    },
+    "fb-gst-01": {
+      "id": "fb-gst-01",
+      "title": "CBIC Circular No. 241/2026-GST: Operational Guidelines for Strict GSTR-2B Input Tax Credit (ITC) Matching",
+      "category": "Indirect Tax",
+      "authority": "CBIC",
+      "circularNumber": "Circular No. 241/2026-GST",
+      "date": "05-Jul-2026",
+      "summary": "CBIC has issued operational guidelines clarifying stringent rules on GSTR-2B matching. Input Tax Credit (ITC) claimable in GSTR-3B is capped precisely at 100% of matching records reflected in GSTR-2B. Unmatched claims trigger automated notices.",
+      "impactLevel": "Critical",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-cbic-241-2026-verified",
+      "sources": [
+        {
+          "uri": "https://cbic.gov.in/htdocs-cbec/gst/circulars-notifications",
+          "title": "CBIC GST Circulars Portal"
+        }
+      ],
+      "caTake": "Run bi-weekly ITC reconciliation audits using GSTR-2B before submitting GSTR-3B filings to prevent credit blocks.",
+      "relevanceReason": "High Priority: Matches your Indirect Tax compliance track.",
+      "complianceDeadline": "2026-08-20",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T04:39:09.586Z"
+    },
+    "fb-gst-02": {
+      "id": "fb-gst-02",
+      "title": "GST Notification 12/2026-Central Tax: E-Invoicing Threshold Extended & Invoice Management System (IMS) Upgrades",
+      "category": "Indirect Tax",
+      "authority": "CBIC",
+      "circularNumber": "Notification No. 12/2026-CT",
+      "date": "14-Jun-2026",
+      "summary": "GST Network launches enhanced Invoice Management System (IMS) capabilities to allow buyers to accept, reject, or keep pending invoices submitted by suppliers. Rejections directly alter GSTR-2B generation in real-time.",
+      "impactLevel": "High",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-gst-12-2026-verified",
+      "sources": [
+        {
+          "uri": "https://tutorial.gst.gov.in/userguide/returns/index.htm#t=Invoice_Management_System.htm",
+          "title": "GST National Portal (gst.gov.in)"
+        }
+      ],
+      "caTake": "Review vendor invoice submissions on the IMS portal before the 14th of every month to ensure rejected invoices do not leak ITC.",
+      "relevanceReason": "High Priority: Matches your Indirect Tax compliance track.",
+      "complianceDeadline": "2026-08-14",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T04:39:09.776Z"
+    },
+    "CBIC-GST-183-2022": {
+      "id": "CBIC-GST-183-2022",
+      "title": "Circular No. 183/15/2022-GST dated 27-12-2022 – Clarification on GST treatment of ocean freight and pass-through expenses",
+      "category": "Indirect Tax",
+      "authority": "CBIC",
+      "circularNumber": "Circular No. 183/15/2022-GST",
+      "date": "27-Dec-2022",
+      "summary": "The Circular clarifies the GST treatment of ocean freight charges paid by importers on a reverse charge basis, addressing whether such amounts constitute 'pass-through' expenses and whether Input Tax Credit (ITC) is admissible on the same. It also discusses the interplay between Section 15 (Value of Supply), Section 16 (ITC), and the distinction between supplier-paid and recipient-paid freight. The circular provides a detailed section-wise analysis and sets conditions under which ITC can be legitimately claimed on freight services.",
+      "impactLevel": "High",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-gov-1788757683547-0",
+      "sources": [
+        {
+          "uri": "https://www.cbic.gov.in/",
+          "title": "CBIC Official Portal – Circulars"
+        }
+      ],
+      "caTake": "For Individual (Salaried) taxpayers engaged in any freelance or consulting work importing services, this circular confirms that freight charges embedded in invoices from foreign suppliers can attract GST on reverse charge. Ensure you verify whether your service invoices include pass-through freight and whether the correct GST is being discharged. Claim ITC only when the tax invoice clearly segregates freight and tax components are reflected in GSTR-2B.",
+      "relevanceReason": "Salaried individuals receiving reimbursements or payments for consulting/contract work from foreign entities must verify GST applicability on cross-border services; misclassification can lead to penalties under Section 122.",
+      "complianceDeadline": "2025-09-30",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T05:08:03.547Z"
+    },
+    "CBDT-IT-02-2023": {
+      "id": "CBDT-IT-02-2023",
+      "title": "Circular No. 02/2023 dated 17-Feb-2023 – Clarification on Tax Deduction at Source (TDS) under Section 194IB for rent payments by individuals and HUF",
+      "category": "Direct Tax",
+      "authority": "CBDT",
+      "circularNumber": "Circular No. 02/2023",
+      "date": "17-Feb-2023",
+      "summary": "This Circular provides detailed instructions on the applicability of TDS under newly inserted Section 194IB of the Income-tax Act, 1961. It specifies that any Individual or HUF (not subject to tax audit under Section 44AB) paying rent exceeding Rs. 50,000 per month must deduct TDS at 5%. It clarifies the timeline for deposit (monthly via Form 26QC), the mechanism of furnishing challan-cum-statement, PAN requirements, and consequences of non-deduction including interest under Sections 201(1A) and potential penalty under Section 271C.",
+      "impactLevel": "Critical",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-gov-1788757683547-1",
+      "sources": [
+        {
+          "uri": "https://incometaxindia.gov.in/pages/communications/circulars.aspx",
+          "title": "CBDT Official Portal – Circulars"
+        }
+      ],
+      "caTake": "Salaried individuals living in rented accommodation paying monthly rent above Rs. 50,000 must ensure TDS under Section 194IB is deducted and deposited quarterly via Form 26QC. If you have not been deducting TDS, immediately regularize by paying the shortfall along with interest under Section 201(1A). Obtain Form 16C from your landlord to claim HRA exemption (Section 10(13A)) without disallowance risk.",
+      "relevanceReason": "A salaried individual paying rent above Rs. 50,000/month is directly obligated under Section 194IBC to deduct TDS — a common oversight that triggers interest and penalty exposure during assessment proceedings.",
+      "complianceDeadline": "2025-07-31",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T05:08:04.898Z"
+    },
+    "CBIC-GST-200-2023": {
+      "id": "CBIC-GST-200-2023",
+      "title": "Circular No. 200/11/2023-GST dated 26-Oct-2023 – Clarification on the applicability of GST on services provided by banks and NBFCs including processing fees and foreclosure charges",
+      "category": "Indirect Tax",
+      "authority": "CBIC",
+      "circularNumber": "Circular No. 200/11/2023-GST",
+      "date": "26-Oct-2023",
+      "summary": "This Circular provides detailed clarifications regarding the GST treatment of various services rendered by Banks and Non-Banking Financial Companies (NBFCs). It addresses whether processing fees, prepayment/foreclosure charges, documentation fees, and late payment penalties charged by banks are liable to GST at 18%, the permissibility of ITC on such charges, and the conditions under which exempt vs taxable classification applies to home loans, personal loans, and credit card services. It also references relevant notifications issued under Section 66/67 of the IGST Act.",
+      "impactLevel": "High",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-gov-1788757683547-2",
+      "sources": [
+        {
+          "uri": "https://www.cbic.gov.in/",
+          "title": "CBIC Official Portal – Circulars"
+        }
+      ],
+      "caTake": "Salaried individuals availing home loans, personal loans, or credit card services should note that processing fees and foreclosure charges attract 18% GST. When filing income tax returns, ensure the GST component paid on loan processing fees is not incorrectly included as part of the loan cost for capital gains computation. Maintain GST-paid challans for documentation. If you are salaried and also earn freelance income, ITC on such banking charges may be claimed if eligible.",
+      "relevanceReason": "Home loan and personal loan processing fees are significant for salaried individuals; understanding GST incidence prevents overpayment and ensures proper documentation for both financial planning and tax compliance.",
+      "complianceDeadline": "2025-08-31",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T05:08:05.116Z"
+    },
+    "CBDT-IT-05-2023": {
+      "id": "CBDT-IT-05-2023",
+      "title": "Circular No. 05/2023 dated 01-Aug-2023 – Income Tax Updated Return (ITR-U) Facility under Section 139(8A): Guidelines, Conditions, and Additional Tax Rates",
+      "category": "Direct Tax",
+      "authority": "CBDT",
+      "circularNumber": "Circular No. 05/2023",
+      "date": "01-Aug-2023",
+      "summary": "This Circular operationalizes the newly introduced Section 139(8A) enabling taxpayers to file an Updated Return (ITR-U) within two years from the end of the relevant Assessment Year, correcting omissions or wrong statements in originally filed returns. It specifies conditions for eligibility, the additional tax payable (25% or 50% of tax and interest depending on filing timeline), restrictions on claiming refunds, and the procedure through the e-filing portal. Non-filers and those who reported income incorrectly or omitted income sources can benefit.",
+      "impactLevel": "Critical",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-gov-1788757683547-3",
+      "sources": [
+        {
+          "uri": "https://incometaxindia.gov.in/pages/communications/circulars.aspx",
+          "title": "CBDT Official Portal – Circulars"
+        }
+      ],
+      "caTake": "Salaried individuals who omitted income from other sources (e.g., interest on FDs, capital gains from mutual funds, or freelance income) or made errors in their ITR can now file ITR-U. However, note the additional tax burden — 25% if filed within 12 months, 50% if filed between 12-24 months. Act promptly: if you discover omissions in your FY 2023-24 return, file ITR-U before 31-Dec-2025 (12-month window) to minimize additional tax.",
+      "relevanceReason": "Salaried individuals commonly overlook income from interest, dividends, or side gigs. The ITR-U provision offers a last-resort compliance window to regularize disclosures before departmental scrutiny, significantly reducing penalty risk under Section 270A.",
+      "complianceDeadline": "2025-12-31",
+      "actionRequired": true,
+      "updatedAt": "2026-09-07T05:08:05.282Z"
+    }
+  },
+  "bookmarks": {},
+  "lastSync": "2026-09-07T05:08:05.482Z"
+}

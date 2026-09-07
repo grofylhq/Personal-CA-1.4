@@ -1,0 +1,2139 @@
+
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+
+import { Message, UserProfile, AppView, ChatSession, UserAccount, SubscriptionTier, DraftDocument, ChatFolder } from './types';
+import { sendMessageToAI, transcribeAudio, resetChatSession, clearChatSession, initializeAI } from './services/aiService';
+import { authAPI, userAPI, ensureUserDefaults, ensureProfileDefaults } from './services/database';
+import { syncService } from './services/syncService';
+import ToolsPanel from './components/ToolsPanel';
+import NewsPanel from './components/NewsPanel';
+import ProfilePanel from './components/ProfilePanel';
+import FinancialDashboard from './components/FinancialDashboard';
+import { KnowledgeBaseHub } from './components/KnowledgeBaseHub';
+import AuthScreen from './components/AuthScreen';
+import { LandingPage } from './components/LandingPage';
+import SubscriptionModal from './components/SubscriptionModal';
+import GuidedLearningOverlay from './components/GuidedLearningOverlay';
+import DocumentCanvas from './components/DocumentCanvas';
+import { TextToSpeechButton } from './components/TextToSpeechButton';
+import { InlineVoiceAssistant } from './components/InlineVoiceAssistant';
+import { Logo } from './components/Logo';
+import { FileThumbnail } from './components/FileThumbnail';
+import { SUGGESTIONS } from './constants';
+import { marked } from 'marked';
+import { 
+  Send, Mic, LayoutGrid, Bell, Bot, User, 
+  FileText, Calculator, TrendingUp, 
+  ChevronRight, MessageSquare, 
+  BarChart3, ShieldCheck, Plus, 
+  X, Clock, ChevronLeft, Moon, Sun,
+  Paperclip, Shield, Square, PlusCircle, Crown, Loader2, HelpCircle, FilePlus, Zap, Wand2, 
+  Library, FolderOpen, ArrowRight, Maximize2, PanelLeftClose, PanelLeft, AlertCircle, Wand,
+  Paperclip as PaperclipIcon,
+  CircleUser,
+  Minimize2,
+  AlertTriangle,
+  File,
+  FileImage,
+  FileArchive,
+  ExternalLink,
+  FileSearch,
+  CheckCircle2,
+  Copy,
+  Check,
+  Share,
+  Pencil,
+  Trash2,
+  Folder,
+  FolderPlus,
+  ChevronDown,
+  Sparkles,
+  Brain,
+  BrainCircuit,
+  ChevronUp,
+  CloudOff,
+  WifiOff
+} from 'lucide-react';
+
+const ThinkingDots: React.FC = () => {
+  const steps = [
+    "Thinking...",
+    "Analyzing Query...",
+    "Evaluating Compliance...",
+    "Verifying Guidelines...",
+    "Formulating response..."
+  ];
+  const [currentStep, setCurrentStep] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentStep((prev) => (prev + 1) % steps.length);
+    }, 2000); // changes every 2 seconds for snappier feedback
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="py-2.5 flex items-center select-none min-h-[28px]">
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={currentStep}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.25, ease: "easeInOut" }}
+          className="text-sm font-serif-thought italic font-medium text-slate-500 dark:text-slate-400 tracking-wide"
+        >
+          {steps[currentStep]}
+        </motion.span>
+      </AnimatePresence>
+    </div>
+  );
+};
+
+const ModelThoughtBlock: React.FC<{ thought: string }> = ({ thought }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  if (!thought) return null;
+
+  return (
+    <div className="mb-4 bg-slate-50/80 dark:bg-slate-900/40 border border-slate-200/50 dark:border-white/5 rounded-2xl overflow-hidden animate-fade-in max-w-2xl no-print shadow-sm">
+      <button
+        onClick={() => setIsExpanded(!isExpanded)}
+        className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-100/50 dark:hover:bg-white/[0.01] transition-colors text-left"
+      >
+        <div className="flex items-center gap-2.5 text-slate-500 dark:text-slate-400">
+          <Brain size={15} className="text-brand-500 shrink-0 animate-pulse" />
+          <span className="text-xs font-display font-semibold tracking-wide uppercase">Thought Process</span>
+        </div>
+        <div className="text-slate-400 dark:text-slate-500">
+          {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        </div>
+      </button>
+      
+      {isExpanded && (
+        <div className="px-5 pb-5 pt-2 text-[13px] text-slate-600 dark:text-slate-300 font-serif-thought italic leading-relaxed border-t border-slate-100 dark:border-white/5 bg-slate-50/30 dark:bg-black/20 whitespace-pre-line max-h-60 overflow-y-auto custom-scrollbar border-l-2 border-l-brand-400 dark:border-l-brand-600">
+          {thought}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const getContextualSources = (content: string, existingSources?: { uri: string; title: string }[]): { uri: string; title: string }[] => {
+  const sources: { uri: string; title: string }[] = [];
+  
+  // Add existing grounding sources first, deduplicating them
+  if (existingSources && existingSources.length > 0) {
+    existingSources.forEach(s => {
+      if (s && s.uri && s.title && !sources.some(existing => existing.uri === s.uri)) {
+        sources.push({ title: s.title, uri: s.uri });
+      }
+    });
+  }
+  
+  const text = (content || "").toLowerCase();
+  
+  const gstKeywords = ["gst", "goods and services tax", "cgst", "igst", "sgst", "cbic", "composition scheme", "gstr", "hsn", "sac", "lut", "eway bill", "e-way bill"];
+  const incomeTaxKeywords = ["income tax", "tds", "tcs", "itr filing", "section 80", "section 115bac", "capital gains", "tax deduction", "provident fund", "gratuity", "advance tax", "tax audit", "pan card"];
+  const mcaKeywords = ["mca filing", "roc compliance", "company registration", "company incorporation", "company director", "din activation", "llp registration", "annual return", "mca 21", "aoa", "moa", "board resolution", "share capital"];
+  const rbiKeywords = ["rbi regulations", "repo rate", "fema compliance", "foreign exchange management act", "rbi guidelines", "monetary policy", "account aggregator", "fema guidelines", "libor", "sofr"];
+  const generalBudgetKeywords = ["union budget", "finance act", "scra", "sebi guidelines", "investment advisory", "nps scheme", "elss tax", "sip investment", "cagr", "break even point"];
+
+  const addSource = (title: string, uri: string) => {
+    if (!sources.some(s => s.uri === uri || s.title.toLowerCase() === title.toLowerCase())) {
+      sources.push({ title, uri });
+    }
+  };
+
+  if (gstKeywords.some(keyword => text.includes(keyword))) {
+    addSource("CBIC GST Portal", "https://www.cbic.gov.in");
+    addSource("GST Common Portal (GSTN)", "https://www.gst.gov.in");
+    addSource("GST Council Secretarial Portal", "https://gstcouncil.gov.in");
+  }
+
+  if (incomeTaxKeywords.some(keyword => text.includes(keyword))) {
+    addSource("Income Tax India Department", "https://www.incometaxindia.gov.in");
+    addSource("Income Tax e-Filing Portal", "https://www.incometax.gov.in");
+    addSource("CBDT Official Portal", "https://www.incometaxindia.gov.in/pages/about-us/central-board-of-direct-taxes.aspx");
+  }
+
+  if (mcaKeywords.some(keyword => text.includes(keyword))) {
+    addSource("Ministry of Corporate Affairs", "https://www.mca.gov.in");
+    addSource("MCA Services Hub", "https://www.mca.gov.in/content/mca/global/en/home.html");
+  }
+
+  if (rbiKeywords.some(keyword => text.includes(keyword))) {
+    addSource("Reserve Bank of India", "https://www.rbi.org.in");
+    addSource("RBI Official Circulars Database", "https://www.rbi.org.in/Scripts/BS_ViewCirculars.aspx");
+  }
+
+  if (generalBudgetKeywords.some(keyword => text.includes(keyword)) && sources.length < 2) {
+    addSource("Union Budget of India Portal", "https://www.indiabudget.gov.in");
+    addSource("SEBI India Regulatory Portal", "https://www.sebi.gov.in");
+  }
+
+  return sources;
+};
+
+/**
+ * SECURITY: Aggressive sanitization logic to prevent XSS and Prototype Pollution.
+ * This is called for every rendered message and profile input.
+ */
+export const secureSanitize = (html: string): string => {
+  if (!html) return '';
+  let sanitized = html;
+  
+  // Strip script tags and their content recursively to prevent nested injection
+  let lastSanitized;
+  do {
+    lastSanitized = sanitized;
+    sanitized = sanitized.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gim, "");
+  } while (sanitized !== lastSanitized);
+  
+  return sanitized
+    // Remove inline event handlers with any quotes (double, single, backticks) or unquoted values
+    .replace(/\s+on\w+\s*=\s*(?:"[^"]*"|'[^']*'|`[^`]*`|[^\s>]+)/gim, "")
+    // Remove standalone event attributes without explicitly defined values
+    .replace(/\s+on\w+\s*=\s*(?:\s*)/gim, "")
+    // Block javascript: and data: URI schemes in href and src attributes
+    .replace(/href\s*=\s*(?:"\s*javascript:[^"]*"|'\s*javascript:[^']*'|`\s*javascript:[^`]*`|javascript:[^\s>]+)/gim, 'href="#"')
+    .replace(/src\s*=\s*(?:"\s*javascript:[^"]*"|'\s*javascript:[^']*'|`\s*javascript:[^`]*`|javascript:[^\s>]+)/gim, 'src=""')
+    .replace(/href\s*=\s*(?:"\s*data:[^"]*"|'\s*data:[^']*'|`\s*data:[^`]*`|data:[^\s>]+)/gim, 'href="#"')
+    .replace(/src\s*=\s*(?:"\s*data:[^"]*"|'\s*data:[^']*'|`\s*data:[^`]*`|data:[^\s>]+)/gim, 'src=""')
+    // Strip dangerous tags completely
+    .replace(/<iframe\b[^>]*>([\s\S]*?)<\/iframe>/gim, "")
+    .replace(/<(object|embed)\b[^>]*>([\s\S]*?)<\/\1>/gim, "")
+    .replace(/<form\b[^>]*>([\s\S]*?)<\/form>/gim, "")
+    .replace(/<base\b[^>]*>/gim, "")
+    .replace(/<(link|meta|style)\b[^>]*>([\s\S]*?)<\/\1>/gim, "")
+    .replace(/<(link|meta|style)\b[^>]*>/gim, "");
+};
+
+const TypingText: React.FC<{ text: string; isStreaming: boolean; isLast: boolean }> = ({ text, isStreaming, isLast }) => {
+  const [displayedText, setDisplayedText] = useState('');
+
+  useEffect(() => {
+    if (!isStreaming) { 
+      setDisplayedText(text); 
+      return; 
+    }
+    
+    // Performance Guard: for extremely long texts
+    if (text.length > 50000) {
+      setDisplayedText(text);
+      return;
+    }
+    
+    let currentIndex = displayedText.length;
+    if (currentIndex > text.length) {
+      setDisplayedText(text);
+      return;
+    }
+
+    const timer = setInterval(() => {
+      if (currentIndex < text.length) {
+        const diff = text.length - currentIndex;
+        // Adaptive chunking for smoother rendering
+        const chunk = diff > 200 ? 50 : diff > 50 ? 10 : 2;
+        currentIndex += chunk;
+        setDisplayedText(text.substring(0, currentIndex));
+      } else {
+        clearInterval(timer);
+      }
+    }, 12);
+    
+    return () => clearInterval(timer);
+  }, [text, isStreaming]);
+
+  const htmlContent = useMemo(() => {
+    const rawHTML = displayedText ? marked.parse(displayedText) as string : '';
+    return secureSanitize(rawHTML);
+  }, [displayedText]);
+
+  return (
+    <div 
+      className={`prose prose-slate dark:prose-invert max-w-none prose-sm md:prose-base ${isLast && isStreaming ? 'typing-cursor' : ''} selection:bg-brand-100 selection:text-brand-900 break-words overflow-x-auto`} 
+      dangerouslySetInnerHTML={{ __html: htmlContent }} 
+    />
+  );
+};
+
+const getRecommendedTool = (content: string, userContent?: string): { id: string; name: string; icon: string } | null => {
+  if (!content) return null;
+  const text = content.toLowerCase();
+  const userText = userContent ? userContent.toLowerCase() : '';
+
+  const recommendations = [
+    {
+      id: 'gst_calculator',
+      name: 'GST Calculator',
+      icon: 'Calculator',
+      keywords: ['gst', 'cgst', 'sgst', 'igst', 'goods and services tax', 'hsn', 'rcm', 'reverse charge']
+    },
+    {
+      id: 'income_tax_estimator',
+      name: 'Tax Estimator',
+      icon: 'Calculator',
+      keywords: ['income tax', 'tax slab', 'tax regime', 'new tax regime', 'old tax regime', '115bac', 'tax liability', 'tax rate', 'slab rate']
+    },
+    {
+      id: 'capital_gains_calculator',
+      name: 'Capital Gains Advisor',
+      icon: 'TrendingUp',
+      keywords: ['capital gain', 'capital gains', 'ltcg', 'stcg', 'short term capital', 'long term capital', 'equity tax', 'indexation', 'section 54']
+    },
+    {
+      id: 'hra_calculator',
+      name: 'HRA Exemption',
+      icon: 'FileText',
+      keywords: ['hra', 'house rent allowance', 'rent paid', 'exempt hra', 'rent deduction']
+    },
+    {
+      id: 'elss_calculator',
+      name: 'ELSS Tax Saver',
+      icon: 'ShieldCheck',
+      keywords: ['elss', 'equity linked', '80c mutual', 'tax saver fund', 'mutual fund saver']
+    },
+    {
+      id: 'tax_minimizer',
+      name: 'Tax Minimizer',
+      icon: 'ShieldCheck',
+      keywords: ['minimizer', 'minimize tax', 'tax saving', 'deductions', 'chapter vi', '80c', '80d', '80g', 'optimize tax', 'investment deduction']
+    },
+    {
+      id: 'goal_wizard',
+      name: 'Goal Architect',
+      icon: 'TrendingUp',
+      keywords: ['goal planning', 'retirement corpus', 'milestone', 'target fund', 'financial goal']
+    },
+    {
+      id: 'sip_planner',
+      name: 'Wealth Architect',
+      icon: 'TrendingUp',
+      keywords: ['sip', 'systematic investment', 'compounding calculator', 'future corpus', 'mutual fund returns', 'wealth planner']
+    },
+    {
+      id: 'nps_calculator',
+      name: 'NPS Planner',
+      icon: 'ShieldCheck',
+      keywords: ['nps', 'national pension system', '80ccd', 'retirement pension', 'nps scheme']
+    },
+    {
+      id: 'fd_calculator',
+      name: 'FD Analytics',
+      icon: 'BarChart3',
+      keywords: ['fixed deposit', 'fd calculation', 'fd interest', 'tds on interest', 'term deposit']
+    },
+    {
+      id: 'loan_emi',
+      name: 'Loan Analytics',
+      icon: 'BarChart3',
+      keywords: ['loan emi', 'home loan', 'car loan', 'interest component', 'amortization', 'repayment schedule']
+    },
+    {
+      id: 'gratuity_calculator',
+      name: 'Gratuity Computation',
+      icon: 'FileText',
+      keywords: ['gratuity', 'statutory 15/26', 'retirement gratuity', 'payment of gratuity']
+    },
+    {
+      id: 'startup_runway',
+      name: 'Burn & Runway',
+      icon: 'BarChart3',
+      keywords: ['startup runway', 'cash runway', 'burn rate', 'operating runway', 'months of runway', 'op-ex burn']
+    },
+    {
+      id: 'margin_calculator',
+      name: 'Margin & Markup',
+      icon: 'BarChart3',
+      keywords: ['gross profit', 'markup', 'margin', 'unit economics', 'profit margin']
+    },
+    {
+      id: 'break_even',
+      name: 'Break-Even Analysis',
+      icon: 'BarChart3',
+      keywords: ['break-even', 'break even', 'fixed cost', 'variable cost', 'contribution margin']
+    },
+    {
+      id: 'compliance_calendar',
+      name: 'Regulatory Grid',
+      icon: 'LayoutGrid',
+      keywords: ['compliance', 'regulatory calendar', 'due date', 'mca filing', 'roc compliance', 'statutory deadline', 'tax calendar']
+    }
+  ];
+
+  // 1. Check if we have matching recommendation keywords in the model response
+  const matchedRec = recommendations.find(rec => rec.keywords.some(keyword => text.includes(keyword)));
+  if (!matchedRec) return null;
+
+  // 2. Determine if there is user or assistant context/intent to use the tool
+  // High-intent keywords in the user's message
+  const highIntentKeywords = [
+    'calc', 'calculate', 'estimate', 'estimator', 'estimation', 'compute', 'computation',
+    'how much', 'how to calculate', 'minimise', 'minimize', 'save', 'saving', 'savings',
+    'optimize', 'optimizer', 'optimization', 'runway', 'burn', 'burn rate', 'markup',
+    'margin', 'break even', 'break-even', 'breakeven', 'emi', 'loan', 'gratuity',
+    'interest', 'returns', 'ppf', 'nps', 'elss', 'fd', 'fixed deposit', 'tax regimes',
+    'which regime', 'regime comparison', 'due date', 'deadline', 'calendar', 'schedule',
+    'tool', 'wizard', 'architect', 'planner', 'analysis', 'rate', 'slab'
+  ];
+
+  const hasUserIntent = highIntentKeywords.some(kw => userText.includes(kw));
+
+  // Explicit tool invocation/direction phrasing in the model's text response
+  const modelExplicitPhrases = [
+    'use the', 'open the', 'launched the', 'initiated the', 'calculator is available',
+    'planner is available', 'try our', 'using the calculator', 'try the calculator',
+    'calculate using', 'estimate using', 'minimizer in the sidebar', 'tool in the sidebar'
+  ];
+
+  const hasModelExplicitPrompt = modelExplicitPhrases.some(phrase => text.includes(phrase));
+
+  // User specifically requested the tool name or ID
+  const userExplicitNameMatch = userText.includes(matchedRec.name.toLowerCase()) || userText.includes(matchedRec.id.replace('_', ' '));
+
+  // We only recommend the tool if there's context-backed user intent, explicit model direction, or direct tool name reference
+  if (hasUserIntent || hasModelExplicitPrompt || userExplicitNameMatch) {
+    return matchedRec;
+  }
+
+  return null;
+};
+
+const getToolIconComponent = (iconName: string) => {
+  switch (iconName) {
+    case 'Calculator': return <Calculator size={14} className="text-slate-900 dark:text-black" />;
+    case 'FileText': return <FileText size={14} className="text-slate-900 dark:text-black" />;
+    case 'TrendingUp': return <TrendingUp size={14} className="text-slate-900 dark:text-black" />;
+    case 'ShieldCheck': return <ShieldCheck size={14} className="text-slate-900 dark:text-black" />;
+    case 'BarChart3': return <BarChart3 size={14} className="text-slate-900 dark:text-black" />;
+    case 'LayoutGrid': return <LayoutGrid size={14} className="text-slate-900 dark:text-black" />;
+    default: return <LayoutGrid size={14} className="text-slate-900 dark:text-black" />;
+  }
+};
+
+const AnimatedPlaceholder: React.FC = () => {
+  const phrases = [
+    "Ask about Budget 2025 & 2026...",
+    "Draft a Partnership Deed...",
+    "Calculate GST for exports...",
+    "NPS vs ELSS comparison..."
+  ];
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex((prev) => (prev + 1) % phrases.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="absolute inset-y-0 left-2 right-14 pointer-events-none overflow-hidden flex items-center">
+      <span key={index} className="text-slate-400 text-[11px] md:text-sm italic animate-placeholder-slide whitespace-nowrap block truncate w-full">
+        {phrases[index]}
+      </span>
+    </div>
+  );
+};
+
+const MAX_FILES = 10;
+const MAX_TOTAL_SIZE_MB = 20;
+
+const App: React.FC = () => {
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(() => ensureUserDefaults(authAPI.getSession()));
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [showAuth, setShowAuth] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [isOptimizing, setIsOptimizing] = useState(false);
+  const [showTools, setShowTools] = useState(false);
+  const [showNews, setShowNews] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+  const [expandedPreviews, setExpandedPreviews] = useState<Record<string, boolean>>({});
+  const [showHistory, setShowHistory] = useState(window.innerWidth > 1024); 
+  const [showSubscription, setShowSubscription] = useState(false);
+  const [showGuidedLearning, setShowGuidedLearning] = useState(false);
+  const [showQuickActions, setShowQuickActions] = useState(false);
+  const [isVoiceAssistantOpen, setIsVoiceAssistantOpen] = useState(false);
+  const [activeDraft, setActiveDraft] = useState<DraftDocument | null>(null);
+  const [isDraftFullscreen, setIsDraftFullscreen] = useState(false);
+  const [activeDraftingSession, setActiveDraftingSession] = useState<{
+    messageId: string;
+    step: 'name' | 'fields';
+    docName: string;
+    fields: {
+      parties: string;
+      purpose: string;
+      keyTerms: string;
+      jurisdiction: string;
+      docType: 'Legal' | 'Tax' | 'Corporate' | 'Audit' | 'Strategic';
+    };
+  } | null>(null);
+  const [currentView, setCurrentView] = useState<AppView>('chat');
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    return (localStorage.getItem('theme') as 'light' | 'dark') || 'dark';
+  });
+  
+  const [activeToolId, setActiveToolId] = useState<string | null>(null);
+  const [toolData, setToolData] = useState<any>({});
+  
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  
+  const [hasStarted, setHasStarted] = useState(false);
+  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
+  const [editingSessionTitle, setEditingSessionTitle] = useState("");
+  const [isCreatingFolder, setIsCreatingFolder] = useState(false);
+  const [newFolderName, setNewFolderName] = useState("");
+  const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
+  const [draggingSessionId, setDraggingSessionId] = useState<string | null>(null);
+  const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
+  const [isLibraryExpanded, setIsLibraryExpanded] = useState(true);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const quickActionsRef = useRef<HTMLDivElement>(null);
+
+  const currentModelMsgIdRef = useRef<string | null>(null);
+  const latestDraftRef = useRef<DraftDocument | null>(null);
+
+  const recommendedSuggestions = useMemo(() => {
+    if (!currentUser?.profile) {
+      return SUGGESTIONS.slice(0, 4);
+    }
+
+    const profile = currentUser.profile;
+    const tracks = profile.complianceTracks || [];
+    const risk = profile.riskAppetite || 'Moderate';
+    const goals = profile.goals || [];
+    const memories = profile.memoryBank || [];
+    const designation = (profile.designation || '').toLowerCase();
+    const industry = (profile.industryType || '').toLowerCase();
+    const company = (profile.companyName || '').toLowerCase();
+
+    return SUGGESTIONS.map((s) => {
+      let score = 0;
+      const title = s.title.toLowerCase();
+
+      // 1. Compliance Tracks matching
+      if (tracks.some(t => t.toLowerCase().includes('income tax') || t.toLowerCase().includes('direct tax'))) {
+        if (title.includes('notice') || title.includes('tax') || title.includes('capital gains')) {
+          score += 3;
+        }
+      }
+      if (tracks.some(t => t.toLowerCase().includes('gst') || t.toLowerCase().includes('indirect tax'))) {
+        if (title.includes('gst') || title.includes('notice')) {
+          score += 2;
+        }
+      }
+      if (tracks.some(t => t.toLowerCase().includes('corporate') || t.toLowerCase().includes('mca') || t.toLowerCase().includes('roc') || t.toLowerCase().includes('companies act'))) {
+        if (title.includes('founders') || title.includes('board') || title.includes('entity') || title.includes('llp')) {
+          score += 3;
+        }
+      }
+
+      // 2. Risk Appetite matching
+      if (risk === 'Aggressive' || risk === 'Moderate') {
+        if (title.includes('capital gains') || title.includes('founders')) {
+          score += 2;
+        }
+      } else if (risk === 'Conservative') {
+        if (title.includes('rent') || title.includes('board')) {
+          score += 1.5;
+        }
+      }
+
+      // 3. Goals context matching
+      if (goals.some(g => g.category === 'House' || g.name.toLowerCase().includes('rent') || g.name.toLowerCase().includes('property'))) {
+        if (title.includes('rent') || title.includes('capital gains')) {
+          score += 4;
+        }
+      }
+      if (goals.some(g => g.category === 'Retirement' || g.name.toLowerCase().includes('tax') || g.name.toLowerCase().includes('save'))) {
+        if (title.includes('tax') || title.includes('notice')) {
+          score += 3;
+        }
+      }
+
+      // 4. Designation & company matching
+      const isBusinessOriented = designation.includes('founder') || designation.includes('ceo') || designation.includes('director') || designation.includes('executive') || designation.includes('investor') || company || industry;
+      if (isBusinessOriented) {
+        if (title.includes('founders') || title.includes('board') || title.includes('entity') || title.includes('llp')) {
+          score += 4;
+        }
+      }
+
+      // 5. Memory Bank matching
+      memories.forEach(m => {
+        const factText = m.fact.toLowerCase();
+        if (factText.includes('llp') || factText.includes('partnership') || factText.includes('firm')) {
+          if (title.includes('entity') || title.includes('founders')) {
+            score += 4;
+          }
+        }
+        if (factText.includes('elss') || factText.includes('80c') || factText.includes('tax')) {
+          if (title.includes('tax') || title.includes('notice')) {
+            score += 3;
+          }
+        }
+        if (factText.includes('home loan') || factText.includes('rent') || factText.includes('interest')) {
+          if (title.includes('rent') || title.includes('capital gains')) {
+            score += 3;
+          }
+        }
+      });
+
+      return { s, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .map(item => item.s)
+    .slice(0, 4);
+  }, [currentUser?.profile]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 1024 && !activeDraft) setShowHistory(true);
+      else if (activeDraft) setShowHistory(false);
+      else setShowHistory(false);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [activeDraft]);
+
+  useEffect(() => {
+    if (currentUser?.profile?.currentSessionId) {
+      const sessions = currentUser.profile.chatSessions || [];
+      const session = sessions.find(s => s.id === currentUser.profile.currentSessionId);
+      if (session) {
+        setMessages(session.messages || []);
+        setHasStarted((session.messages || []).length > 0);
+        const sessionHistory: any[] = [];
+        (session.messages || []).forEach(m => {
+          sessionHistory.push({
+            role: m.role === 'model' ? 'assistant' : m.role === 'system' ? 'system' : 'user',
+            content: m.content
+          });
+        });
+        initializeAI(currentUser.profile, sessionHistory);
+      }
+    }
+  }, [currentUser?.profile?.currentSessionId]);
+
+  useEffect(() => {
+    if (theme === 'dark') document.documentElement.classList.add('dark');
+    else document.documentElement.classList.remove('dark');
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  const scrollToBottom = useCallback(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isLoading, isStreaming, scrollToBottom]);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 150)}px`;
+    }
+  }, [input]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (quickActionsRef.current && !quickActionsRef.current.contains(event.target as Node)) {
+        setShowQuickActions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Real-time synchronization across app modules & tabs
+  useEffect(() => {
+    const unsubscribe = syncService.subscribe('ALL', (payload) => {
+      const session = authAPI.getSession();
+      if (session) {
+        setCurrentUser(ensureUserDefaults(session));
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleLogin = (account: UserAccount) => {
+    const safeAccount = ensureUserDefaults(account);
+    if (!safeAccount) return;
+    setCurrentUser(safeAccount);
+    const sessionId = safeAccount.profile?.currentSessionId;
+    if (sessionId) {
+       const sessions = Array.isArray(safeAccount.profile?.chatSessions) ? safeAccount.profile.chatSessions : [];
+       const session = sessions.find(s => s.id === sessionId);
+       if (session) {
+          setMessages(session.messages || []);
+          setHasStarted((session.messages || []).length > 0);
+          resetChatSession(safeAccount.profile);
+          return;
+       }
+    }
+    setMessages([]);
+    setHasStarted(false);
+  };
+
+  const handleLogout = async () => {
+    await authAPI.logout();
+    clearChatSession();
+    setCurrentUser(null);
+    setMessages([]);
+    setHasStarted(false);
+    setShowProfile(false);
+    setActiveDraft(null);
+  };
+
+  const updateProfile = useCallback(async (newProfile: UserProfile) => {
+    if (!currentUser) return;
+    const safeProfile = ensureProfileDefaults(newProfile);
+    setCurrentUser(prev => prev ? { ...prev, profile: safeProfile } : null);
+    try { 
+      await userAPI.updateProfile(currentUser.id, safeProfile); 
+    } catch (err) {
+      console.error("Profile Sync Error:", err);
+    }
+  }, [currentUser?.id]);
+
+  const toggleTheme = () => setTheme(prev => prev === 'light' ? 'dark' : 'light');
+
+  const handleToolCall = (toolId: string, data: any) => {
+    setActiveToolId(toolId);
+    setToolData(data);
+    setShowTools(true);
+  };
+
+  const handleDraftCall = (title: string, content: string, type: string) => {
+    let finalDraft: DraftDocument;
+    if (activeDraft) {
+      finalDraft = {
+        ...activeDraft,
+        title,
+        content,
+        type,
+        lastUpdated: new Date(),
+        history: [
+          ...(activeDraft.history || []),
+          {
+            title: activeDraft.title,
+            content: activeDraft.content,
+            type: activeDraft.type,
+            lastUpdated: activeDraft.lastUpdated
+          }
+        ]
+      };
+    } else {
+      const draftId = `draft_${Date.now()}`;
+      finalDraft = { id: draftId, title, content, type, lastUpdated: new Date(), history: [] };
+    }
+    
+    setActiveDraft(finalDraft);
+    latestDraftRef.current = finalDraft;
+    if (window.innerWidth < 1280) setShowHistory(false);
+    
+    if (currentModelMsgIdRef.current) {
+      setMessages(prev => prev.map(m => m.id === currentModelMsgIdRef.current ? { ...m, draft: finalDraft } : m));
+    }
+    if (currentUser) {
+      const existingDrafts = currentUser.profile.drafts || [];
+      const updatedDrafts = existingDrafts.filter(d => d.id !== finalDraft.id);
+      updatedDrafts.unshift(finalDraft);
+      updateProfile({ ...currentUser.profile, drafts: updatedDrafts.slice(0, 50) });
+    }
+  };
+
+  const createNewSession = () => {
+    if (!currentUser) return;
+    const newId = `session_${Date.now()}`;
+    const newSession: ChatSession = { id: newId, title: 'New Consultation', messages: [], createdAt: new Date(), lastUpdated: new Date() };
+    const existingSessions = currentUser.profile.chatSessions || [];
+    updateProfile({ ...currentUser.profile, chatSessions: [newSession, ...existingSessions], currentSessionId: newId });
+    setMessages([]); setHasStarted(true); setActiveDraft(null);
+    resetChatSession(currentUser.profile);
+    if (window.innerWidth < 1024) setShowHistory(false);
+  };
+
+  const switchSession = (sessionId: string) => {
+    if (!currentUser) return;
+    const sessions = currentUser.profile.chatSessions || [];
+    const session = sessions.find(s => s.id === sessionId);
+    if (session) {
+      updateProfile({ ...currentUser.profile, currentSessionId: sessionId });
+      setMessages(session.messages || []);
+      setHasStarted((session.messages || []).length > 0);
+      setCurrentView('chat');
+      if (window.innerWidth < 1024) setShowHistory(false);
+      setActiveDraft(null);
+      
+      const sessionHistory: any[] = [];
+      (session.messages || []).forEach(m => {
+        sessionHistory.push({
+          role: m.role === 'model' ? 'assistant' : m.role === 'system' ? 'system' : 'user',
+          content: m.content
+        });
+      });
+      initializeAI(currentUser.profile, sessionHistory); 
+    }
+  };
+
+  const deleteSession = (e: React.MouseEvent, sessionId: string) => {
+    e.stopPropagation();
+    if (!currentUser) return;
+    const sessions = currentUser.profile.chatSessions || [];
+    const newSessions = sessions.filter(s => s.id !== sessionId);
+    const newCurrentSessionId = currentUser.profile.currentSessionId === sessionId 
+      ? (newSessions.length > 0 ? newSessions[0].id : null) 
+      : currentUser.profile.currentSessionId;
+    
+    updateProfile({ ...currentUser.profile, chatSessions: newSessions, currentSessionId: newCurrentSessionId });
+    if (currentUser.profile.currentSessionId === sessionId) {
+      if (newSessions.length > 0) {
+        switchSession(newSessions[0].id);
+      } else {
+        setMessages([]);
+        setHasStarted(false);
+      }
+    }
+  };
+
+  const deleteDraft = (e: React.MouseEvent, draftId: string) => {
+    e.stopPropagation();
+    if (!currentUser) return;
+    const existingDrafts = currentUser.profile.drafts || [];
+    const updatedDrafts = existingDrafts.filter(d => d.id !== draftId);
+    updateProfile({ ...currentUser.profile, drafts: updatedDrafts });
+    if (activeDraft?.id === draftId) {
+      setActiveDraft(null);
+      setIsDraftFullscreen(false);
+    }
+  };
+
+  const startEditingSession = (e: React.MouseEvent, session: ChatSession) => {
+    e.stopPropagation();
+    setEditingSessionId(session.id);
+    setEditingSessionTitle(session.title);
+  };
+
+  const saveSessionTitle = () => {
+    if (!currentUser || !editingSessionId) return;
+    const sessions = currentUser.profile.chatSessions || [];
+    const newSessions = sessions.map(s => 
+      s.id === editingSessionId ? { ...s, title: editingSessionTitle.trim() || 'New Consultation' } : s
+    );
+    updateProfile({ ...currentUser.profile, chatSessions: newSessions });
+    setEditingSessionId(null);
+  };
+
+  const createFolder = () => {
+    if (!currentUser || !newFolderName.trim()) return;
+    const newFolder: ChatFolder = {
+      id: `folder_${Date.now()}`,
+      name: newFolderName.trim(),
+      createdAt: new Date(),
+    };
+    updateProfile({
+      ...currentUser.profile,
+      chatFolders: [newFolder, ...(currentUser.profile.chatFolders || [])],
+    });
+    setNewFolderName("");
+    setIsCreatingFolder(false);
+  };
+
+  const deleteFolder = (e: React.MouseEvent, folderId: string) => {
+    e.stopPropagation();
+    if (!currentUser) return;
+    const newFolders = (currentUser.profile.chatFolders || []).filter(f => f.id !== folderId);
+    const sessions = currentUser.profile.chatSessions || [];
+    const newSessions = sessions.map(s => s.folderId === folderId ? { ...s, folderId: undefined } : s);
+    updateProfile({ ...currentUser.profile, chatFolders: newFolders, chatSessions: newSessions });
+  };
+
+  const toggleFolder = (folderId: string) => {
+    setExpandedFolders(prev => ({ ...prev, [folderId]: !prev[folderId] }));
+  };
+
+  const handleDragStart = (e: React.DragEvent, sessionId: string) => {
+    e.dataTransfer.setData("sessionId", sessionId);
+    setDraggingSessionId(sessionId);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDropToFolder = (e: React.DragEvent, folderId: string | undefined) => {
+    e.preventDefault();
+    const sessionId = e.dataTransfer.getData("sessionId");
+    setDraggingSessionId(null);
+    if (!currentUser || !sessionId) return;
+    
+    const sessions = currentUser.profile.chatSessions || [];
+    const newSessions = sessions.map(s => 
+      s.id === sessionId ? { ...s, folderId: folderId } : s
+    );
+    updateProfile({ ...currentUser.profile, chatSessions: newSessions });
+  };
+
+  const toggleRecording = async () => {
+    if (isRecording) { 
+      mediaRecorderRef.current?.stop(); 
+      setIsRecording(false); 
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        
+        // Find supported MIME type for cross-browser stability (e.g., iOS Safari vs Chrome)
+        let mimeType = 'audio/webm';
+        const candidateTypes = ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/aac'];
+        for (const candidate of candidateTypes) {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(candidate)) {
+            mimeType = candidate;
+            break;
+          }
+        }
+
+        const mediaRecorder = new MediaRecorder(stream, { mimeType });
+        mediaRecorderRef.current = mediaRecorder; 
+        audioChunksRef.current = [];
+        mediaRecorder.ondataavailable = (event) => { if (event.data.size > 0) audioChunksRef.current.push(event.data); };
+        mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
+          const reader = new FileReader(); reader.readAsDataURL(audioBlob);
+          reader.onloadend = async () => {
+            const base64String = (reader.result as string).split(',')[1];
+            setIsTranscribing(true);
+            try {
+               const text = await transcribeAudio(base64String, mimeType, currentUser?.profile || undefined);
+               if (text) setInput(prev => prev ? `${prev} ${text}`.trim() : text);
+            } catch (e) { } finally { setIsTranscribing(false); }
+          };
+          stream.getTracks().forEach(track => track.stop());
+        };
+        mediaRecorder.start(); setIsRecording(true);
+      } catch (err) {
+        console.error("Mic Access Denied:", err);
+      }
+    }
+  };
+
+  const handleCopyMessage = async (msgId: string, content: string) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedMessageId(msgId);
+      setTimeout(() => setCopiedMessageId(null), 2000);
+    } catch (e) {
+      console.error("Failed to copy:", e);
+    }
+  };
+
+  const optimizePrompt = async () => {
+    if (!input.trim() || isOptimizing) return;
+    setIsOptimizing(true);
+    try {
+      const result = await sendMessageToAI(
+        `Convert this into a formal, high-precision financial query for a Senior CA: "${input}". 
+        Be professional, include relevant Indian tax section if applicable. 
+        Only return the refined query text.`,
+        () => {}, () => {}, currentUser?.profile
+      );
+      if (result.text) {
+        const cleaned = result.text.replace(/^["'“”‘«]|["'“”’»]$/g, '').trim();
+        setInput(cleaned);
+      }
+    } catch (e) {} finally { setIsOptimizing(false); }
+  };
+
+  const handleSend = async (textOverride?: string) => {
+    latestDraftRef.current = null;
+    const textToSend = textOverride !== undefined ? textOverride : input;
+    if (textToSend.length > 5000) {
+      setFileError("Message too long. Statutory nodes have a 5k character limit.");
+      setTimeout(() => setFileError(null), 3000);
+      return;
+    }
+
+    if (!textToSend.trim() && selectedFiles.length === 0) return;
+    if (!currentUser) return;
+
+    const sub = currentUser.profile.subscription || { tier: 'free', messageCount: 0 };
+    if (sub.tier === 'free' && sub.messageCount >= 10) { setShowSubscription(true); return; }
+
+    let nextProfile = { ...currentUser.profile };
+    let sessionId = nextProfile.currentSessionId;
+    nextProfile.subscription = { ...nextProfile.subscription, messageCount: nextProfile.subscription.messageCount + 1 };
+
+    if (!sessionId) {
+      sessionId = `session_${Date.now()}`;
+      const newSession: ChatSession = { id: sessionId, title: textToSend.slice(0, 30), messages: [], createdAt: new Date(), lastUpdated: new Date() };
+      nextProfile.chatSessions = [newSession, ...(nextProfile.chatSessions || [])];
+      nextProfile.currentSessionId = sessionId;
+    }
+
+    if (!hasStarted) setHasStarted(true);
+    if (currentView !== 'chat') setCurrentView('chat');
+
+    const attachmentMetadata = selectedFiles.map(f => ({ name: f.name, type: f.type }));
+    const userMsg: Message = { 
+      id: `u_${Date.now()}`, 
+      role: 'user', 
+      content: secureSanitize(textToSend), 
+      timestamp: new Date(),
+      attachments: attachmentMetadata.length > 0 ? attachmentMetadata : undefined
+    };
+    
+    const modelMsgId = `m_${Date.now()}`;
+    currentModelMsgIdRef.current = modelMsgId;
+    const placeholderMsg: Message = { id: modelMsgId, role: 'model', content: '', timestamp: new Date(), groundingSources: [] };
+
+    setMessages(prev => [...prev, userMsg, placeholderMsg]);
+    
+    const attachments: { data: string, mimeType: string, isText?: boolean, name?: string }[] = [];
+    if (selectedFiles.length > 0) {
+      for (const file of selectedFiles) {
+        try {
+          if (file.type.startsWith('image/')) {
+            const base64 = await fileToBase64(file);
+            attachments.push({ data: base64, mimeType: file.type, name: file.name });
+          } else if (file.type === 'application/pdf') {
+            try {
+              const pdfjsLib = await import('pdfjs-dist');
+              pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+              const arrayBuffer = await file.arrayBuffer();
+              const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+              let fullText = '';
+              for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const content = await page.getTextContent();
+                fullText += content.items.map((item: any) => item.str || '').join(' ') + '\n';
+              }
+              attachments.push({ data: fullText, mimeType: file.type, isText: true, name: file.name });
+            } catch (err) {
+              console.error('PDF extraction failed', err);
+              attachments.push({ data: "Error: Could not extract text from PDF.", mimeType: file.type, isText: true, name: file.name });
+            }
+          } else {
+            const text = await file.text();
+            attachments.push({ data: text, mimeType: file.type, isText: true, name: file.name });
+          }
+        } catch (e) {
+          console.error("File processing error", e);
+        }
+      }
+    }
+
+    setInput('');
+    setSelectedFiles([]);
+    setIsLoading(true); setIsStreaming(true);
+
+    try {
+      const finalResponse = await sendMessageToAI(
+        textToSend, 
+        handleToolCall,
+        handleDraftCall,
+        nextProfile,
+        (streamedText, sources) => {
+          setIsLoading(false);
+          setMessages(prev => prev.map(m => m.id === modelMsgId ? { ...m, content: streamedText, groundingSources: sources } : m));
+        },
+        attachments
+      );
+      
+      let memoryFeedback = "";
+      if (finalResponse.functionCalls && finalResponse.functionCalls.length > 0) {
+        let memoryUpdated = false;
+        for (const fc of finalResponse.functionCalls) {
+          if (fc.name === 'add_memory_fact') {
+            const { fact, category } = fc.args || {};
+            if (fact && category) {
+              const newFactItem = {
+                id: `mem-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+                category: category as any,
+                fact: fact,
+                timestamp: new Date()
+              };
+              nextProfile.memoryBank = [newFactItem, ...(nextProfile.memoryBank || [])];
+              memoryUpdated = true;
+              memoryFeedback += `Saved fact to Memory Core: "${fact}" [${category}]`;
+            }
+          } else if (fc.name === 'remove_memory_fact') {
+            const { keyword } = fc.args || {};
+            if (keyword && nextProfile.memoryBank) {
+              const initialCount = nextProfile.memoryBank.length;
+              nextProfile.memoryBank = nextProfile.memoryBank.filter(m => 
+                !m.fact.toLowerCase().includes(keyword.toLowerCase())
+              );
+              if (nextProfile.memoryBank.length < initialCount) {
+                memoryUpdated = true;
+                memoryFeedback += `Removed memory matching "${keyword}" from Memory Core.`;
+              }
+            }
+          }
+        }
+      }
+
+      const finalModelMsg: Message = { 
+        ...placeholderMsg, 
+        content: finalResponse.text, 
+        groundingSources: finalResponse.sources, 
+        thought: finalResponse.thought,
+        timestamp: new Date(),
+        draft: latestDraftRef.current || undefined,
+        memoryActionInfo: memoryFeedback || undefined
+      };
+
+      setMessages(prev => prev.map(m => m.id === modelMsgId ? finalModelMsg : m));
+      
+      const updatedHistorySessions = (nextProfile.chatSessions || []).map(s => {
+        if (s.id === sessionId) {
+          const updatedMessages = [...(s.messages || []), userMsg, finalModelMsg];
+          return { ...s, messages: updatedMessages, title: s.title === 'New Consultation' ? userMsg.content.slice(0, 30) : s.title, lastUpdated: new Date() };
+        }
+        return s;
+      });
+      nextProfile.chatSessions = updatedHistorySessions;
+      await updateProfile(nextProfile); 
+      return finalModelMsg.content;
+    } catch (error: any) {
+      const errStr = String(error?.message || error || "").toLowerCase();
+      let errorMsg = "⚠️ System connection interrupted. The statutory engine is offline. Please check your network and retry.";
+      
+      if (errStr.includes("429") || errStr.includes("quota") || errStr.includes("limit") || errStr.includes("exhausted") || errStr.includes("resource")) {
+        errorMsg = `### ⚠️ Statutory Engine Offline (Public Quota Exceeded)
+
+Our premium shared statutory AI engine is currently experiencing high query volume and has temporarily exceeded its shared public API rate limits.
+
+**How you can continue right now:**
+1. **Try our Offline-First Tools**: Even when the AI engine is busy, our interactive tools run **100% locally** in your browser:
+   * **Tax Minimizer**: Legally optimize your investments and pay the lowest tax u/s 80C, 80D, 80G.
+   * **Income Tax Estimator**: Comparison of Old vs. New tax slabs.
+   * **Capital Gains Advisor**: Precision calculations for equity, real-estate, and gold.
+   * **GST Statutory Slabs**: Instant verification of state and center schedules.
+2. **Setup Your Own Key**: Hook up your private OpenRouter API Key via your workspace settings or environment variables to bypass shared limits.
+3. **Retry Shortly**: Quota allocations typically refresh every few minutes.`;
+      }
+      
+      setMessages(prev => prev.map(m => m.id === modelMsgId ? { ...m, content: errorMsg, isError: true } : m));
+      return errorMsg;
+    } finally { 
+      setIsLoading(false); 
+      setIsStreaming(false); 
+      currentModelMsgIdRef.current = null;
+    }
+  };
+
+  const handleInitiateDraftFlow = () => {
+    setShowQuickActions(false);
+    if (!currentUser) return;
+
+    if (!hasStarted) setHasStarted(true);
+    if (currentView !== 'chat') setCurrentView('chat');
+
+    const msgId = `m_draft_${Date.now()}`;
+    
+    const formMsg: Message = {
+      id: msgId,
+      role: 'model',
+      content: "", // We will display our custom form instead of content
+      timestamp: new Date()
+    };
+
+    setMessages(prev => [...prev, formMsg]);
+
+    setActiveDraftingSession({
+      messageId: msgId,
+      step: 'name',
+      docName: '',
+      fields: {
+        parties: '',
+        purpose: '',
+        keyTerms: '',
+        jurisdiction: 'India',
+        docType: 'Corporate'
+      }
+    });
+
+    setTimeout(() => {
+      chatContainerRef.current?.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: 'smooth'
+      });
+    }, 100);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if ((input.trim() || selectedFiles.length > 0) && !isStreaming && !isTranscribing) { handleSend(); }
+    }
+  };
+
+  const onFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+    const fileList = Array.from(files);
+    const validFiles = fileList; // Allow all files based on user request
+    if (validFiles.length !== fileList.length) {
+      // no-op
+    }
+    const newFiles = [...selectedFiles, ...validFiles].slice(0, MAX_FILES);
+    const totalSizeMB = newFiles.reduce((acc, f) => acc + f.size, 0) / (1024 * 1024);
+    if (totalSizeMB > MAX_TOTAL_SIZE_MB) {
+      setFileError(`Payload exceeds ${MAX_TOTAL_SIZE_MB}MB statutory limit.`);
+      setTimeout(() => setFileError(null), 4000);
+      return;
+    }
+    setSelectedFiles(newFiles);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const removeFile = (index: number) => {
+    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve((reader.result as string).split(',')[1]);
+      reader.onerror = error => reject(error);
+    });
+  };
+
+  const renderSessionItem = (session: ChatSession) => (
+    <div 
+      key={session.id} 
+      draggable 
+      onDragStart={(e) => handleDragStart(e, session.id)}
+      className={`w-full group flex flex-col p-3 rounded-xl text-left transition-all relative ${currentUser?.profile.currentSessionId === session.id ? 'bg-slate-100/80 dark:bg-white/5' : 'hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer'}`}
+    >
+      <div className="flex items-start justify-between w-full">
+        {editingSessionId === session.id ? (
+          <input 
+            type="text" 
+            value={editingSessionTitle} 
+            onChange={(e) => setEditingSessionTitle(e.target.value)} 
+            onBlur={saveSessionTitle}
+            onKeyDown={(e) => { if (e.key === 'Enter') saveSessionTitle(); }}
+            className="text-xs font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-0.5 outline-none w-full mr-2 text-slate-900 dark:text-white"
+            autoFocus
+          />
+        ) : (
+          <button onClick={() => switchSession(session.id)} className={`text-xs font-bold truncate pr-2 text-left flex-1 ${currentUser?.profile.currentSessionId === session.id ? 'text-slate-900 dark:text-white' : 'text-slate-500'}`}> {session.title} </button>
+        )}
+        <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+          <button onClick={(e) => startEditingSession(e, session)} className="p-1 text-slate-400 hover:text-brand-500 transition-colors">
+            <Pencil size={12} />
+          </button>
+          <button onClick={(e) => { e.stopPropagation(); setSessionToDelete(session.id); }} className="p-1 text-slate-400 hover:text-rose-500 transition-colors">
+            <Trash2 size={12} />
+          </button>
+        </div>
+      </div>
+      <div className="flex items-center gap-1.5 mt-1 opacity-50 cursor-pointer w-fit" onClick={() => switchSession(session.id)}>
+        <Clock size={10} />
+        <span className="text-[9px] font-bold"> {new Date(session.lastUpdated).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} </span>
+      </div>
+    </div>
+  );
+
+  if (!currentUser) {
+    if (showAuth) {
+      return <AuthScreen onLogin={handleLogin} />;
+    }
+    return <LandingPage onGetStarted={() => setShowAuth(true)} />;
+  }
+
+  const subTier = currentUser.profile.subscription?.tier || 'free';
+  const getTierGradient = (tier: SubscriptionTier) => {
+    switch(tier) {
+      case 'free': return 'from-slate-800 via-slate-900 to-black';
+      case 'expert': return 'from-indigo-600 via-brand-600 to-brand-700';
+      case 'professional': return 'from-amber-400 via-amber-600 to-black';
+      case 'core': return 'from-slate-600 to-slate-800';
+      default: return 'from-slate-100 to-slate-300';
+    }
+  };
+
+  const isCanvasActive = !!activeDraft;
+
+  return (
+    <div className="flex h-[100dvh] font-sans text-slate-800 dark:text-slate-200 relative bg-slate-50/30 dark:bg-black overflow-hidden transition-colors duration-300">
+      <aside className={`fixed inset-y-0 left-0 z-50 bg-white/95 dark:bg-[#0a0a0a] transform transition-transform duration-500 ease-out border-r border-slate-100 dark:border-white/5 backdrop-blur-xl flex flex-col shadow-2xl lg:shadow-none w-72 ${showHistory ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 pointer-events-none'}`}>
+        <div className="flex-1 flex flex-col w-72 overflow-hidden">
+          <div className="h-[72px] px-6 border-b border-slate-50 dark:border-slate-850 flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2.5" onClick={() => { setMessages([]); setHasStarted(false); setActiveDraft(null); }} style={{cursor: 'pointer'}}>
+              <Logo size={28} />
+              <h2 className="font-display font-bold text-slate-900 dark:text-white uppercase tracking-tight text-sm">Personal CA</h2>
+            </div>
+            <button onClick={() => setShowHistory(false)} className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
+               <PanelLeftClose size={20} />
+            </button>
+          </div>
+          <div className="p-4">
+            <button onClick={createNewSession} className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-800 dark:text-white text-slate-900 py-3 rounded-xl font-display font-bold text-xs uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-slate-750 transition-all shadow-md border border-slate-200 dark:border-slate-700 active:scale-[0.98]">
+              <Plus size={16} /> New Consultation
+            </button>
+          </div>
+          
+          <div className="flex-1 overflow-y-auto px-3 space-y-1 custom-scrollbar pb-10">
+            <div className="mb-6">
+              <div className="flex items-center justify-between px-3 mb-2">
+                <h3 className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em]">Folders</h3>
+                <button onClick={() => setIsCreatingFolder(true)} className="text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
+                  <FolderPlus size={14} />
+                </button>
+              </div>
+              
+              {isCreatingFolder && (
+                <div className="px-3 mb-3">
+                  <input 
+                    type="text" 
+                    value={newFolderName}
+                    onChange={(e) => setNewFolderName(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') createFolder(); if (e.key === 'Escape') setIsCreatingFolder(false); }}
+                    onBlur={() => setIsCreatingFolder(false)}
+                    placeholder="Folder name..."
+                    className="w-full text-xs font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded px-2 py-1 outline-none text-slate-900 dark:text-white"
+                    autoFocus
+                  />
+                </div>
+              )}
+
+              {(currentUser.profile.chatFolders || []).map(folder => (
+                <div 
+                  key={folder.id} 
+                  className="mb-1"
+                  onDragOver={handleDragOver}
+                  onDrop={(e) => handleDropToFolder(e, folder.id)}
+                >
+                  <div className="group flex items-center justify-between px-3 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors" onClick={() => toggleFolder(folder.id)}>
+                    <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                      {expandedFolders[folder.id] ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                      <Folder size={14} className="text-brand-500" />
+                      <span className="text-xs font-bold">{folder.name}</span>
+                    </div>
+                    <button onClick={(e) => deleteFolder(e, folder.id)} className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-500 transition-colors">
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                  
+                  {expandedFolders[folder.id] && (
+                    <div className="pl-6 pr-2 py-1 space-y-1 border-l-2 border-slate-100 dark:border-white/5 ml-4">
+                      {(Array.isArray(currentUser?.profile?.chatSessions) ? currentUser.profile.chatSessions : []).filter(s => s.folderId === folder.id).sort((a,b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime()).map(renderSessionItem)}
+                      {(Array.isArray(currentUser?.profile?.chatSessions) ? currentUser.profile.chatSessions : []).filter(s => s.folderId === folder.id).length === 0 && (
+                        <p className="text-[10px] text-slate-400 italic py-2 pl-2">Empty folder. Drop sessions here.</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Library Tab / Section below Folders to view all drafted documents */}
+            <div className="mb-6">
+              <button 
+                onClick={() => setIsLibraryExpanded(!isLibraryExpanded)}
+                className="w-full flex items-center justify-between px-3 mb-2 group text-left"
+              >
+                <div className="flex items-center gap-1.5">
+                  <Library size={12} className="text-brand-500 shrink-0" />
+                  <h3 className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] group-hover:text-brand-500 transition-colors">Library</h3>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[8px] font-black text-slate-500 bg-slate-100 dark:bg-white/5 px-1.5 py-0.5 rounded-full uppercase">
+                    {(currentUser?.profile?.drafts || []).length} Docs
+                  </span>
+                  <span className="text-slate-400 group-hover:text-brand-500 transition-colors">
+                    {isLibraryExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                  </span>
+                </div>
+              </button>
+              
+              {isLibraryExpanded && (
+                <div className="space-y-1 max-h-56 overflow-y-auto custom-scrollbar pr-1">
+                  {currentUser?.profile?.drafts && currentUser.profile.drafts.length > 0 ? (
+                    currentUser.profile.drafts.map(draft => (
+                      <div
+                        key={draft.id}
+                        onClick={() => {
+                          setActiveDraft(draft);
+                          if (window.innerWidth < 1024) {
+                            setIsDraftFullscreen(true);
+                            setShowHistory(false);
+                          }
+                        }}
+                        className={`w-full group flex items-center justify-between gap-2 p-2 rounded-xl text-left transition-all cursor-pointer ${
+                          activeDraft?.id === draft.id 
+                            ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold' 
+                            : 'hover:bg-slate-50 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-start gap-2 min-w-0 flex-1">
+                          <FileText size={14} className="text-brand-500 shrink-0 mt-0.5" />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs truncate font-medium group-hover:text-brand-500 transition-colors">
+                              {draft.title}
+                            </p>
+                            <p className="text-[8px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest mt-0.5">
+                              {draft.type}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span className="text-[8px] text-slate-400 dark:text-slate-500 font-bold uppercase shrink-0">
+                            {new Date(draft.lastUpdated).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                          </span>
+                          <button 
+                            onClick={(e) => deleteDraft(e, draft.id)} 
+                            className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-500 transition-colors"
+                            title="Delete Draft"
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 italic py-2 px-3">No drafted documents yet.</p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="mb-6" onDragOver={handleDragOver} onDrop={(e) => handleDropToFolder(e, undefined)}>
+              <h3 className="px-3 mb-2 text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em]">Consultations</h3>
+              <div className="min-h-[100px]">
+                {(Array.isArray(currentUser?.profile?.chatSessions) ? currentUser.profile.chatSessions : []).filter(s => !s.folderId).sort((a,b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime()).map(renderSessionItem)}
+                {(Array.isArray(currentUser?.profile?.chatSessions) ? currentUser.profile.chatSessions : []).filter(s => !s.folderId).length === 0 && (
+                  <p className="text-[10px] text-slate-400 italic px-3 py-2">No uncategorized consultations.</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 bg-slate-50/50 dark:bg-black/50 border-t border-slate-100 dark:border-white/5 flex flex-col gap-4">
+               <button 
+                 onClick={() => setShowSubscription(true)}
+                 className={`group relative w-full overflow-hidden rounded-2xl p-4 transition-all text-left shadow-lg active:scale-95 bg-gradient-to-br ${getTierGradient(subTier)} hover:scale-[1.02]`}
+               >
+                 <div className="relative z-10 flex flex-col h-full justify-between">
+                   <div className="flex items-center justify-between mb-1.5">
+                     <span className="px-2 py-0.5 rounded-md bg-white/20 text-[8px] font-black uppercase tracking-widest border border-white/20 text-white">
+                       {subTier.toUpperCase()} NODE
+                     </span>
+                     {subTier === 'free' && (
+                       <span className="text-[9px] font-bold text-brand-300 dark:text-brand-300 flex items-center gap-1 bg-black/40 px-1.5 py-0.5 rounded-full">
+                         <Sparkles size={10} className="text-brand-300 animate-pulse" /> Sandbox
+                       </span>
+                     )}
+                   </div>
+                   <h4 className="text-xs font-black uppercase tracking-tight text-white mb-2">
+                     {subTier === 'free' ? 'Upgrade AI Capacity' : 'Premium CA Services'}
+                   </h4>
+                   
+                   {subTier === 'free' ? (
+                     <div className="mt-2 w-full space-y-1">
+                       <div className="flex justify-between items-center text-[9px] font-bold text-slate-300">
+                         <span>Sandbox Messages</span>
+                         <span>{(currentUser.profile.subscription?.messageCount || 0)} / 10 Free</span>
+                       </div>
+                       <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden p-[1px]">
+                         <div 
+                           className="h-full bg-gradient-to-r from-brand-400 to-indigo-400 rounded-full transition-all duration-500"
+                           style={{ width: `${Math.min(((currentUser.profile.subscription?.messageCount || 0) / 10) * 100, 100)}%` }}
+                         />
+                       </div>
+                       <p className="text-[8px] font-medium text-slate-400 italic pt-1">Click to view plans & unlock unlimited chat</p>
+                     </div>
+                   ) : (
+                     <p className="text-[9px] font-semibold text-emerald-300 mt-1">Unlimited Professional Advisory Active</p>
+                   )}
+                 </div>
+               </button>
+
+             <button onClick={() => setShowProfile(true)} className="w-full group flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-all text-left border border-transparent">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 border border-slate-100 dark:border-white/10 overflow-hidden">
+                     {currentUser.profile.avatarUrl ? (
+                       <img src={currentUser.profile.avatarUrl} className="w-full h-full object-cover" alt="" />
+                     ) : (
+                       <Logo size={20} className="opacity-80" />
+                     )}
+                  </div>
+                  <div className="truncate">
+                    <p className="text-[11px] font-bold text-slate-900 dark:text-white leading-none truncate">{currentUser.name}</p>
+                    <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase mt-0.5">Identity Hub</p>
+                  </div>
+                </div>
+             </button>
+          </div>
+        </div>
+      </aside>
+
+      <main className={`flex flex-col relative min-w-0 transition-all duration-500 h-full ${showHistory ? 'lg:pl-72' : 'lg:pl-0'} ${isCanvasActive ? (isDraftFullscreen ? 'md:w-[320px] lg:w-[380px]' : 'md:w-1/2') : 'flex-1'}`}>
+          <header className={`fixed top-0 left-0 z-30 h-[72px] transition-all duration-500 ${showHistory ? 'lg:left-72' : 'lg:left-0'} ${hasStarted ? 'bg-white/80 dark:bg-[#050505]/80 backdrop-blur-xl border-b border-slate-100 dark:border-white/5 shadow-sm' : ''} ${isCanvasActive ? (isDraftFullscreen ? 'md:right-[calc(100%-320px)] lg:right-[calc(100%-380px)]' : 'md:right-1/2') : 'right-0'}`}>
+            <div className="h-full w-full flex items-center justify-between px-6">
+              <div className="flex items-center gap-3">
+                {!showHistory && (
+                  <button onClick={() => setShowHistory(true)} className="p-2 -ml-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-850 transition-colors"> 
+                    <PanelLeft size={20} />
+                  </button>
+                )}
+                {/* Visual Fix: Only show header logo if sidebar is hidden or on small screens to prevent double logo appearance */}
+                {(!showHistory || window.innerWidth < 1024) && (
+                  <div className="flex items-center gap-2 animate-fade-in">
+                      <Logo size={28} />
+                      <h1 className="text-xs font-display font-bold text-slate-900 dark:text-white uppercase tracking-widest hidden sm:block">Personal CA</h1>
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {hasStarted && (
+                  <div className="flex bg-slate-100 dark:bg-white/5 p-1 rounded-xl mr-2 scale-90 sm:scale-100 border border-slate-200 dark:border-white/5">
+                    <button onClick={() => setCurrentView('chat')} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'chat' ? 'bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>Chat</button>
+                    <button onClick={() => setCurrentView('dashboard')} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'dashboard' ? 'bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>Dash</button>
+                  </div>
+                )}
+                {!isOnline && (
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/20 text-amber-500 text-[9px] font-black uppercase tracking-widest animate-pulse mr-2" title="Offline Mode - accessing cached data">
+                    <CloudOff size={11} className="shrink-0" />
+                    <span>Offline</span>
+                  </div>
+                )}
+                <div className="flex items-center gap-1.5">
+                  <button onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-sm"><LayoutGrid size={16} /></button>
+                  <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-sm"><Bell size={16} /></button>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <div className={`flex-1 w-full ${currentView === 'dashboard' ? 'max-w-6xl' : 'max-w-4xl'} mx-auto relative overflow-hidden flex flex-col pt-[72px] transition-all duration-300`}>
+              {!hasStarted ? (
+                <div className="flex-1 flex flex-col items-center justify-center px-6 md:px-10 animate-fade-in pb-12">
+                   <div className="mb-8 relative">
+                     <div className="absolute inset-0 bg-brand-400/20 dark:bg-brand-400/10 rounded-full blur-3xl scale-150"></div>
+                     <div className="w-24 h-24 relative z-10 animate-float"> <Logo size={96} className="shadow-2xl rounded-3xl" /> </div>
+                   </div>
+                   <h2 className="text-3xl md:text-5xl font-display font-bold text-slate-900 dark:text-white mb-2 text-center tracking-tight">Personal CA</h2>
+                   <p className="text-slate-500 dark:text-slate-400 text-center max-w-md mb-10 text-base font-light">Precision Statutory Financial Engine.</p>
+                   <button onClick={() => setHasStarted(true)} className="flex items-center gap-2 bg-slate-900 dark:bg-slate-100 dark:text-black px-7 py-3 rounded-2xl font-display font-bold hover:bg-slate-800 shadow-lg uppercase tracking-widest text-xs transition-all">Start Consult <ChevronRight size={16} /></button>
+                </div>
+              ) : (
+                <div className="flex-1 flex flex-col overflow-hidden px-4 md:px-10 lg:px-6 relative">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {currentView === 'chat' ? (
+                      <motion.div
+                        key="chat"
+                        initial={{ x: -100, scale: 0.97, opacity: 0 }}
+                        animate={{ x: 0, scale: 1, opacity: 1 }}
+                        exit={{ x: -100, scale: 0.97, opacity: 0 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 38, mass: 0.9 }}
+                        className="flex-1 flex flex-col overflow-hidden w-full h-full"
+                      >
+                        <div ref={chatContainerRef} className="flex-1 overflow-y-auto space-y-10 py-4 pb-48 custom-scrollbar scroll-smooth">
+                        {messages.length === 0 ? (
+                          <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center animate-fade-in space-y-6">
+                            <h2 className="text-xl md:text-3xl font-display font-bold text-slate-900 dark:text-white tracking-tight">How may I advise you?</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full px-4 pt-2">
+                              {recommendedSuggestions.map((s, i) => (
+                                <button key={i} onClick={() => handleSend(s.prompt)} className="p-4 bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/5 rounded-2xl text-left hover:border-brand-300 transition-all duration-300 group">
+                                  <h4 className="font-display font-bold text-slate-800 dark:text-slate-100 text-sm mb-1 group-hover:text-brand-600 transition-colors">{s.title}</h4>
+                                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{s.description}</p>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          messages.map((msg, idx) => (
+                              <div key={msg.id} className={`group flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'} animate-slide-up relative`}>
+                                {msg.role === 'user' ? (
+                                  <div className="flex flex-col items-end gap-2 max-w-[85%]">
+                                    <div className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white px-4 py-3 rounded-2xl rounded-tr-md shadow-sm text-sm break-words border border-slate-200 dark:border-white/5 relative group/userbubble pr-10"> 
+                                      {msg.content}
+                                      <button 
+                                        onClick={() => handleCopyMessage(msg.id, msg.content)}
+                                        className="absolute top-1.5 right-1.5 opacity-0 group-hover/userbubble:opacity-100 transition-opacity p-1.5 bg-white dark:bg-slate-700 rounded-lg shadow-sm border border-slate-200 dark:border-white/10 text-slate-400 hover:text-brand-500 z-20"
+                                        title="Copy to clipboard"
+                                      >
+                                        {copiedMessageId === msg.id ? <Check size={14} className="text-emerald-500" /> : <Share size={14} />}
+                                      </button>
+                                    </div>
+                                    {msg.attachments && (
+                                      <div className="flex flex-wrap justify-end gap-1.5">
+                                        {msg.attachments.map((file, fIdx) => (
+                                          <div key={fIdx} className="flex items-center gap-1.5 px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-full shadow-sm">
+                                            <div className="text-brand-500">
+                                              {file.type.includes('image') ? <FileImage size={10} /> : <FileText size={10} />}
+                                            </div>
+                                            <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400">{file.name}</span>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <div className="w-full flex gap-3">
+                                    <div className="w-8 h-8 flex-shrink-0 flex items-center justify-center mt-1"> 
+                                      <Logo size={22} animate={idx === messages.length - 1 && isLoading && !msg.content} /> 
+                                    </div>
+                                    <div className="flex-1 max-w-[calc(100%-3rem)] sm:max-w-[90%] md:max-w-[85%]">
+                                       <div className={`rounded-2xl rounded-tl-sm p-1 transition-colors relative group/bubble overflow-hidden break-words ${msg.isError ? 'bg-rose-50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-900/20' : ''}`}>
+                                          {/* Action Buttons */}
+                                          <div className="absolute top-2 right-2 opacity-0 group-hover/bubble:opacity-100 transition-opacity flex gap-1 z-20">
+                                            <button 
+                                              onClick={() => handleCopyMessage(msg.id, msg.content)}
+                                              className="p-1.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-white/10 text-slate-400 hover:text-brand-500"
+                                              title="Copy to clipboard"
+                                            >
+                                              {copiedMessageId === msg.id ? <Check size={14} className="text-emerald-500" /> : <Share size={14} />}
+                                            </button>
+                                          </div>
+
+                                          {activeDraftingSession && msg.id === activeDraftingSession.messageId ? (
+                                            <div className="w-full p-4 bg-slate-50 dark:bg-black/30 border border-slate-200/50 dark:border-white/10 rounded-2xl space-y-4 max-w-[550px] animate-fade-in no-print text-slate-800 dark:text-slate-200">
+                                              <div className="flex items-center gap-2 pb-2 border-b border-slate-200/50 dark:border-white/5">
+                                                <FileText size={18} className="text-brand-500 animate-pulse" />
+                                                <span className="text-[11px] font-black uppercase tracking-widest text-slate-900 dark:text-white">Statutory Draft Builder</span>
+                                                <span className="ml-auto text-[10px] font-bold text-slate-400 dark:text-slate-500">Step {activeDraftingSession.step === 'name' ? '1' : '2'} of 2</span>
+                                              </div>
+
+                                              {activeDraftingSession.step === 'name' ? (
+                                                <div className="space-y-4">
+                                                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                                                    What is the formal name of the statutory or strategic document you would like to draft?
+                                                  </p>
+                                                  <div className="space-y-1.5">
+                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Document Name</label>
+                                                    <input
+                                                      type="text"
+                                                      placeholder="e.g., LLP Partnership Deed, NDA, Board Resolution..."
+                                                      value={activeDraftingSession.docName}
+                                                      onChange={(e) => setActiveDraftingSession(prev => prev ? { ...prev, docName: e.target.value } : null)}
+                                                      className="w-full bg-white dark:bg-slate-950 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500 text-slate-900 dark:text-white"
+                                                      onKeyDown={(e) => {
+                                                        if (e.key === 'Enter' && activeDraftingSession.docName.trim()) {
+                                                          setActiveDraftingSession(prev => prev ? { ...prev, step: 'fields' } : null);
+                                                        }
+                                                      }}
+                                                      autoFocus
+                                                    />
+                                                  </div>
+                                                  <div className="flex gap-2 justify-end">
+                                                    <button
+                                                      onClick={() => {
+                                                        setMessages(prev => prev.filter(m => m.id !== activeDraftingSession.messageId));
+                                                        setActiveDraftingSession(null);
+                                                      }}
+                                                      className="px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 transition-all"
+                                                    >
+                                                      Cancel
+                                                    </button>
+                                                    <button
+                                                      disabled={!activeDraftingSession.docName.trim()}
+                                                      onClick={() => setActiveDraftingSession(prev => prev ? { ...prev, step: 'fields' } : null)}
+                                                      className="px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-brand-600 dark:bg-brand-500 text-white dark:text-black hover:opacity-90 disabled:opacity-40 transition-all"
+                                                    >
+                                                      Continue
+                                                    </button>
+                                                  </div>
+                                                </div>
+                                              ) : (
+                                                <div className="space-y-4">
+                                                  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+                                                    Drafting <span className="font-bold text-slate-900 dark:text-white uppercase">{activeDraftingSession.docName}</span>. Please fill in the required details:
+                                                  </p>
+
+                                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <div className="space-y-1">
+                                                      <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Document Type</label>
+                                                      <select
+                                                        value={activeDraftingSession.fields.docType}
+                                                        onChange={(e) => setActiveDraftingSession(prev => prev ? {
+                                                          ...prev,
+                                                          fields: { ...prev.fields, docType: e.target.value as any }
+                                                        } : null)}
+                                                        className="w-full bg-white dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500 text-slate-900 dark:text-white"
+                                                      >
+                                                        <option value="Legal">Legal Draft</option>
+                                                        <option value="Tax">Tax Advisory</option>
+                                                        <option value="Corporate">Corporate Resolution/Agmt</option>
+                                                        <option value="Audit">Audit Memo</option>
+                                                        <option value="Strategic">Strategic Analysis</option>
+                                                      </select>
+                                                    </div>
+
+                                                    <div className="space-y-1">
+                                                      <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Jurisdiction / State</label>
+                                                      <input
+                                                        type="text"
+                                                        placeholder="e.g., India - Delhi"
+                                                        value={activeDraftingSession.fields.jurisdiction}
+                                                        onChange={(e) => setActiveDraftingSession(prev => prev ? {
+                                                          ...prev,
+                                                          fields: { ...prev.fields, jurisdiction: e.target.value }
+                                                        } : null)}
+                                                        className="w-full bg-white dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500 text-slate-900 dark:text-white"
+                                                      />
+                                                    </div>
+                                                  </div>
+
+                                                  <div className="space-y-1">
+                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Parties / Entities Involved</label>
+                                                    <input
+                                                      type="text"
+                                                      placeholder="e.g., Alpha Solutions Pvt Ltd & Jane Doe"
+                                                      value={activeDraftingSession.fields.parties}
+                                                      onChange={(e) => setActiveDraftingSession(prev => prev ? {
+                                                        ...prev,
+                                                        fields: { ...prev.fields, parties: e.target.value }
+                                                      } : null)}
+                                                      className="w-full bg-white dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500 text-slate-900 dark:text-white"
+                                                    />
+                                                  </div>
+
+                                                  <div className="space-y-1">
+                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Core Purpose & Scope</label>
+                                                    <textarea
+                                                      rows={2}
+                                                      placeholder="e.g., Define services, payment schedules, intellectual property ownership..."
+                                                      value={activeDraftingSession.fields.purpose}
+                                                      onChange={(e) => setActiveDraftingSession(prev => prev ? {
+                                                        ...prev,
+                                                        fields: { ...prev.fields, purpose: e.target.value }
+                                                      } : null)}
+                                                      className="w-full bg-white dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500 text-slate-900 dark:text-white resize-none"
+                                                    />
+                                                  </div>
+
+                                                  <div className="space-y-1">
+                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Key Terms & Conditions</label>
+                                                    <textarea
+                                                      rows={2}
+                                                      placeholder="e.g., ₹50,000 monthly retainer, 30 days termination notice, no competitive interest..."
+                                                      value={activeDraftingSession.fields.keyTerms}
+                                                      onChange={(e) => setActiveDraftingSession(prev => prev ? {
+                                                        ...prev,
+                                                        fields: { ...prev.fields, keyTerms: e.target.value }
+                                                      } : null)}
+                                                      className="w-full bg-white dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500 text-slate-900 dark:text-white resize-none"
+                                                    />
+                                                  </div>
+
+                                                  <div className="flex gap-2 justify-end">
+                                                    <button
+                                                      onClick={() => setActiveDraftingSession(prev => prev ? { ...prev, step: 'name' } : null)}
+                                                      className="px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 transition-all"
+                                                    >
+                                                      Back
+                                                    </button>
+                                                    <button
+                                                      onClick={() => {
+                                                        const promptText = `Please draft a highly accurate, professional statutory or corporate document based on the following specific requirements:
+- **Document Title**: ${activeDraftingSession.docName}
+- **Document Type/Category**: ${activeDraftingSession.fields.docType}
+- **Jurisdiction/State/Governing Law**: ${activeDraftingSession.fields.jurisdiction}
+- **Parties/Entities**: ${activeDraftingSession.fields.parties || "Not specified"}
+- **Core Purpose & Scope**: ${activeDraftingSession.fields.purpose || "Not specified"}
+- **Key Terms & Conditions**: ${activeDraftingSession.fields.keyTerms || "Not specified"}
+
+Please format this beautifully, reference appropriate statutory provisions (like Indian Companies Act or Finance Act where relevant), and output it as a drafted document.`;
+
+                                                        setMessages(prev => prev.filter(m => m.id !== activeDraftingSession.messageId));
+                                                        setActiveDraftingSession(null);
+                                                        handleSend(promptText);
+                                                      }}
+                                                      className="px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-brand-600 dark:bg-brand-500 text-white dark:text-black hover:opacity-90 transition-all flex items-center gap-1.5"
+                                                    >
+                                                      <Sparkles size={12} /> Generate Draft
+                                                    </button>
+                                                  </div>
+                                                </div>
+                                              )}
+                                            </div>
+                                          ) : (
+                                            msg.role === 'model' && !msg.content && isLoading && idx === messages.length - 1 ? <ThinkingDots /> : (
+                                              <div className="space-y-4">
+                                                {msg.thought && <ModelThoughtBlock thought={msg.thought} />}
+                                                <div className="flex items-start gap-3">
+                                                  {msg.isError && <AlertTriangle size={20} className="text-rose-500 shrink-0 mt-1" />}
+                                                  <TypingText text={msg.content} isStreaming={isStreaming} isLast={idx === messages.length - 1} />
+                                                </div>
+                                                {msg.role === 'model' && msg.content && (
+                                                  <div className="pt-2 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-white/5 no-print">
+                                                    <TextToSpeechButton text={msg.content} title="Listen to Advisory" />
+                                                  </div>
+                                                )}
+                                                {msg.memoryActionInfo && (
+                                                  <div className="mt-1 flex items-center gap-2 px-3 py-1.5 bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 rounded-xl text-[9px] font-bold uppercase tracking-wider animate-fade-in w-fit">
+                                                    <BrainCircuit size={11} className="text-brand-500 shrink-0" />
+                                                    <span>{msg.memoryActionInfo}</span>
+                                                  </div>
+                                                )}
+                                                {(() => {
+                                                  const recommended = getRecommendedTool(msg.content, idx > 0 ? messages[idx - 1].content : undefined);
+                                                  if (recommended) {
+                                                    return (
+                                                      <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/5 flex flex-col gap-2 max-w-sm animate-fade-in no-print">
+                                                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
+                                                          <Sparkles size={10} className="text-brand-500 animate-pulse" />
+                                                          Suggested Interactive Tool
+                                                        </p>
+                                                        <button
+                                                          onClick={() => handleToolCall(recommended.id, {})}
+                                                          className="w-fit flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-black rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
+                                                        >
+                                                          {getToolIconComponent(recommended.icon)}
+                                                          <span>Open {recommended.name}</span>
+                                                        </button>
+                                                      </div>
+                                                    );
+                                                  }
+                                                  return null;
+                                                })()}
+                                              </div>
+                                            )
+                                          )}
+
+                                           {/* Inline Drafted Document Preview - Beautifully Styled Sheet */}
+                                           {msg.draft && (
+                                             <div className="mt-5 animate-scale-in origin-top space-y-3 no-print max-w-2xl">
+                                               {/* Sleek, Compact Document Card */}
+                                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-white/[0.02] p-4 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm">
+                                                 <div className="flex items-center gap-3 min-w-0">
+                                                   <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center shrink-0">
+                                                     <FileText size={20} />
+                                                   </div>
+                                                   <div className="min-w-0">
+                                                     <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                                                       {msg.draft.title || 'Drafted Document'}
+                                                     </h4>
+                                                     <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium uppercase tracking-wider mt-0.5 flex items-center gap-2">
+                                                       <span>{msg.draft.type}</span>
+                                                       <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                                       <span>
+                                                         {new Date(msg.draft.lastUpdated).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                                                       </span>
+                                                     </p>
+                                                   </div>
+                                                 </div>
+                                                 
+                                                 <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap sm:flex-nowrap sm:shrink-0">
+                                                   <button 
+                                                     onClick={() => {
+                                                       if (msg.draft) {
+                                                         setActiveDraft(msg.draft);
+                                                         if (window.innerWidth < 1024) setIsDraftFullscreen(true);
+                                                       }
+                                                     }}
+                                                     className="flex-1 sm:flex-initial justify-center px-3.5 py-2 bg-brand-600 dark:bg-brand-500 text-white dark:text-black rounded-xl text-[10px] font-black uppercase tracking-widest hover:opacity-90 active:scale-95 transition-all flex items-center gap-1.5 shadow-sm"
+                                                   >
+                                                     <ExternalLink size={12} className="shrink-0" /> Open in Editor
+                                                   </button>
+                                                   <button 
+                                                     onClick={() => {
+                                                       setExpandedPreviews(prev => ({
+                                                         ...prev,
+                                                         [msg.id]: !prev[msg.id]
+                                                       }));
+                                                     }}
+                                                     className="flex-1 sm:flex-initial justify-center px-3.5 py-2 bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-white/10 active:scale-95 transition-all flex items-center gap-1.5"
+                                                   >
+                                                     {expandedPreviews[msg.id] ? (
+                                                       <>Hide Preview</>
+                                                     ) : (
+                                                       <>Preview Inline</>
+                                                     )}
+                                                   </button>
+                                                 </div>
+                                               </div>
+
+                                               {/* Collapsible Full Document Sheet */}
+                                               {expandedPreviews[msg.id] && (
+                                                 <div className="border border-slate-200 dark:border-white/10 rounded-2xl bg-white dark:bg-[#0c0c0c] overflow-hidden shadow-md animate-scale-in origin-top">
+                                                   <div className="h-1.5 bg-gradient-to-r from-brand-600 via-indigo-500 to-brand-600" />
+                                                   <div className="p-5 md:p-8 max-h-[400px] overflow-y-auto custom-scrollbar">
+                                                     <div 
+                                                       className="prose prose-slate dark:prose-invert max-w-none prose-sm font-serif
+                                                         prose-headings:font-display prose-headings:font-black prose-headings:text-slate-950 dark:prose-headings:text-white prose-headings:uppercase prose-headings:tracking-tight
+                                                         prose-p:leading-[1.8] prose-p:text-slate-800 dark:prose-p:text-slate-300 prose-p:mb-6
+                                                         prose-strong:text-slate-950 dark:prose-strong:text-white prose-strong:font-black
+                                                         prose-li:text-slate-800 dark:prose-li:text-slate-300 prose-li:mb-2
+                                                         selection:bg-brand-100 dark:selection:bg-brand-500/30"
+                                                       dangerouslySetInnerHTML={{ 
+                                                         __html: secureSanitize(marked.parse(msg.draft.content) as string) 
+                                                       }} 
+                                                     />
+                                                   </div>
+                                                 </div>
+                                               )}
+                                             </div>
+                                           )}
+
+                                                                                     {(() => {
+                                             const contextualSources = getContextualSources(msg.content, msg.groundingSources);
+                                             if (contextualSources.length === 0) return null;
+                                             return (
+                                               <div className="mt-6 pt-6 border-t border-slate-100 dark:border-white/5">
+                                                 <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest flex items-center gap-1.5 mb-3"> <Shield size={10} className="text-brand-500" /> Statutory Sources </p>
+                                                 <div className="flex flex-wrap gap-2"> {contextualSources.map((source, sIdx) => ( <a key={sIdx} href={source.uri} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 dark:bg-slate-900/40 hover:bg-brand-50 dark:hover:bg-white/5 border border-slate-100 dark:border-white/10 rounded-lg text-[10px] font-bold text-slate-600 dark:text-slate-400 transition-all max-w-full truncate hover:scale-[1.02]"> {source.title} </a> ))} </div>
+                                               </div>
+                                             );
+                                           })()}
+                                       </div>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                          ))
+                        )}
+                        </div>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="dashboard"
+                        initial={{ x: 100, scale: 1.03, opacity: 0 }}
+                        animate={{ x: 0, scale: 1, opacity: 1 }}
+                        exit={{ x: 100, scale: 1.03, opacity: 0 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 38, mass: 0.9 }}
+                        className="flex-1 flex flex-col overflow-hidden w-full h-full"
+                      >
+                        <div className="flex-1 overflow-y-auto custom-scrollbar pb-20">
+                          <FinancialDashboard profile={currentUser.profile} onLaunchTool={handleToolCall} onUpdateProfile={updateProfile} />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
+
+              <AnimatePresence>
+                {hasStarted && currentView === 'chat' && (
+                  <motion.div
+                    initial={{ y: 80, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: 80, opacity: 0 }}
+                    transition={{ type: "spring", stiffness: 320, damping: 35, mass: 0.8 }}
+                    className="absolute bottom-0 left-0 right-0 z-20 px-4 pb-8 pt-2 bg-gradient-to-t from-white via-white to-transparent dark:from-black dark:via-black dark:to-transparent"
+                  >
+                   <div className="w-full max-w-2xl mx-auto space-y-4 relative">
+                      {/* Active File Previews */}
+                      {selectedFiles.length > 0 && (
+                        <div className="flex flex-wrap gap-2 px-2 pb-2 animate-fade-in">
+                          {selectedFiles.map((file, idx) => (
+                            <FileThumbnail key={idx} file={file} onRemove={() => removeFile(idx)} />
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="flex items-center gap-2">
+                        <div ref={quickActionsRef} className="relative shrink-0">
+                          {/* Strategic Options - Refined small size */}
+                          <button onClick={() => setShowQuickActions(!showQuickActions)} className={`flex items-center justify-center px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all border shadow-lg ${showQuickActions ? 'bg-slate-900 text-white dark:bg-white dark:text-black scale-105' : 'bg-white dark:bg-[#1a1a1a] text-slate-900 dark:text-white border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}`}>
+                            <Plus size={12} className={`mr-1.5 transition-transform duration-300 ${showQuickActions ? 'rotate-45' : ''}`} /> 
+                            <span className="whitespace-nowrap">Strategic Options</span>
+                          </button>
+                          {showQuickActions && (
+                            <div className="absolute bottom-full left-0 mb-3 w-64 bg-white dark:bg-[#1a1a1a] border border-slate-100 dark:border-white/10 rounded-[1.75rem] shadow-2xl p-2 z-50 animate-scale-in">
+                              <button onClick={() => { setShowGuidedLearning(true); setShowQuickActions(false); }} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                                <div className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center group-hover:scale-110 transition-transform"><HelpCircle size={16}/></div>
+                                <div><p className="text-xs font-bold text-slate-900 dark:text-white">Pathways</p><p className="text-[9px] text-slate-500">Guided intelligence</p></div>
+                              </button>
+                              <button onClick={handleInitiateDraftFlow} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                                <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform"><FilePlus size={16}/></div>
+                                <div><p className="text-xs font-bold text-slate-900 dark:text-white">Statutory Draft</p><p className="text-[9px] text-slate-500">Legal precision</p></div>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* Prompt Optimizer - Refined small size */}
+                        <button 
+                          onClick={optimizePrompt}
+                          disabled={!input.trim() || isOptimizing}
+                          className={`flex items-center justify-center w-8 h-8 rounded-full transition-all border shrink-0 shadow-sm ${isOptimizing ? 'bg-amber-500 text-white animate-pulse border-transparent' : 'bg-white dark:bg-[#1a1a1a] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:border-amber-400'}`}
+                          title="Optimize Prompt"
+                        >
+                          {isOptimizing ? <Loader2 size={12} className="animate-spin" /> : <Wand2 size={14} />}
+                        </button>
+                      </div>
+
+                      {isVoiceAssistantOpen ? (
+                        <InlineVoiceAssistant 
+                          isActive={isVoiceAssistantOpen} 
+                          onClose={() => setIsVoiceAssistantOpen(false)} 
+                          onSendQuery={handleSend} 
+                          profile={currentUser?.profile} 
+                        />
+                      ) : (
+                        <div className="bg-slate-100 dark:bg-[#121212] rounded-[28px] p-2 flex items-center gap-2 shadow-2xl border border-slate-200 dark:border-white/5 transition-all focus-within:ring-2 focus-within:ring-brand-500/20 group">
+                            <div className="flex items-center shrink-0">
+                              <input type="file" ref={fileInputRef} className="hidden" multiple onChange={onFilesSelected} accept="*/*" />
+                              <button onClick={() => fileInputRef.current?.click()} className="w-11 h-11 flex items-center justify-center rounded-full text-slate-500 hover:text-brand-500 hover:bg-brand-50 dark:hover:bg-white/5 transition-all"> <Plus size={22}/> </button>
+                            </div>
+                            <div className="flex-1 relative min-h-[48px] flex items-center px-2 overflow-hidden">
+                               <textarea 
+                                  ref={textareaRef} 
+                                  rows={1} 
+                                  value={input} 
+                                  onChange={(e) => setInput(e.target.value)} 
+                                  onKeyDown={handleKeyDown} 
+                                  disabled={isStreaming || isTranscribing} 
+                                  placeholder=""
+                                  className="w-full bg-transparent border-none focus:ring-0 resize-none py-3.5 max-h-[150px] text-sm custom-scrollbar text-slate-900 dark:text-slate-100 z-10 font-medium placeholder:text-slate-400 dark:placeholder:text-slate-600" 
+                               />
+                               {!input && <AnimatedPlaceholder />}
+                            </div>
+                            <div className="flex items-center gap-1.5 px-1 shrink-0">
+                              <button 
+                                onClick={() => setIsVoiceAssistantOpen(true)} 
+                                title="Start Voice Mode"
+                                className="w-11 h-11 flex items-center justify-center rounded-full text-slate-500 hover:text-brand-500 hover:bg-brand-50 dark:hover:bg-white/5 active:scale-95 transition-all relative group"
+                              > 
+                                <Mic size={22}/> 
+                                <span className="absolute -top-8 bg-slate-900 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-md">
+                                  Voice Mode
+                                </span>
+                              </button>
+                              <button onClick={() => handleSend()} disabled={(!input.trim() && selectedFiles.length === 0) || isStreaming || isTranscribing} className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${((input.trim() || selectedFiles.length > 0) && !isStreaming && !isTranscribing) ? 'bg-slate-900 dark:bg-white text-white dark:text-black shadow-lg scale-105 active:scale-95' : 'bg-slate-200 dark:bg-white/5 text-slate-300 dark:text-slate-700 cursor-not-allowed'}`}> {isStreaming ? <Square size={14} fill="currentColor" /> : <Send size={20} />} </button>
+                            </div>
+                        </div>
+                      )}
+                   </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+          </div>
+      </main>
+
+      {activeDraft && (
+        <div className={`fixed inset-0 z-50 md:relative md:z-auto animate-slide-up transition-all duration-500 h-full ${isDraftFullscreen ? 'md:w-[calc(100%-320px)] lg:w-[calc(100%-380px)]' : 'md:w-1/2'}`}>
+           <DocumentCanvas 
+              draft={activeDraft} 
+              onClose={() => { setActiveDraft(null); setIsDraftFullscreen(false); }} 
+              isFullscreen={isDraftFullscreen}
+              onToggleFullscreen={() => setIsDraftFullscreen(!isDraftFullscreen)}
+              onSave={(updatedDraft) => {
+                setActiveDraft(updatedDraft);
+                setMessages(prev => prev.map(m => m.draft?.id === updatedDraft.id ? { ...m, draft: updatedDraft } : m));
+                if (currentUser) {
+                  const existingDrafts = currentUser.profile.drafts || [];
+                  const updatedDrafts = existingDrafts.map(d => d.id === updatedDraft.id ? updatedDraft : d);
+                  if (!existingDrafts.some(d => d.id === updatedDraft.id)) {
+                    updatedDrafts.unshift(updatedDraft);
+                  }
+                  updateProfile({ ...currentUser.profile, drafts: updatedDrafts.slice(0, 50) });
+                }
+              }}
+           />
+        </div>
+      )}
+
+      <ToolsPanel 
+        isOpen={showTools} 
+        activeToolId={activeToolId} 
+        onClose={() => setShowTools(false)} 
+        onSelectTool={setActiveToolId} 
+        toolData={toolData} 
+        profile={currentUser.profile} 
+        onUpdateProfile={updateProfile} 
+        onConsultPathway={(prompt) => { handleSend(prompt); setShowTools(false); }}
+        isConsultationSidebarOpen={showHistory}
+      />
+      <NewsPanel 
+        isOpen={showNews} 
+        onClose={() => setShowNews(false)} 
+        profile={currentUser.profile} 
+        onAskAboutNews={(news) => handleSend(`Tell me more about: ${news}`)} 
+        onUpdateProfile={updateProfile}
+        onDraftAdvisory={(title, summary) => {
+          setShowNews(false);
+          handleSend(`Please draft a formal, high-precision CA statutory advisory memorandum regarding the following government release: "${title}". Summary of changes: ${summary}`);
+        }} 
+        onOpenTool={(toolId) => {
+          setShowNews(false);
+          setActiveToolId(toolId);
+          setShowTools(true);
+        }}
+        isConsultationSidebarOpen={showHistory}
+      />
+      <ProfilePanel isOpen={showProfile} onClose={() => setShowProfile(false)} profile={currentUser.profile} onUpdate={updateProfile} theme={theme} onToggleTheme={toggleTheme} onLogout={handleLogout} />
+      <SubscriptionModal isOpen={showSubscription} onClose={() => setShowSubscription(false)} profile={currentUser.profile} onUpgrade={(tier) => {
+        if (currentUser) {
+          const updatedProfile = { ...currentUser.profile, subscription: { ...currentUser.profile.subscription, tier } };
+          setCurrentUser({ ...currentUser, profile: updatedProfile });
+        }
+        setShowSubscription(false);
+      }} />
+      <GuidedLearningOverlay isOpen={showGuidedLearning} onClose={() => setShowGuidedLearning(false)} onSelectPath={(prompt) => handleSend(prompt)} />
+      {showHistory && <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[45] lg:hidden" onClick={() => setShowHistory(false)} />}
+
+      {sessionToDelete && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white dark:bg-[#0c0c0c] border border-slate-200 dark:border-white/10 rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-scale-in">
+            <div className="flex items-center gap-3 text-rose-500 mb-3">
+              <AlertTriangle size={24} />
+              <h3 className="text-sm font-black uppercase tracking-wider text-slate-800 dark:text-white">Delete Consultation</h3>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+              Are you sure you want to permanently delete this consultation history? This action cannot be undone.
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                onClick={() => setSessionToDelete(null)}
+                className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 rounded-xl transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (sessionToDelete) {
+                    const mockEvent = { stopPropagation: () => {} } as React.MouseEvent;
+                    deleteSession(mockEvent, sessionToDelete);
+                    setSessionToDelete(null);
+                  }
+                }}
+                className="px-4 py-2 text-[10px] font-black uppercase tracking-widest bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition-all shadow-sm"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;
+

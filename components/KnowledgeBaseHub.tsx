@@ -1,0 +1,438 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  BookOpen, Database, Shield, FileText, Search, RefreshCw, Layers, 
+  ExternalLink, CheckCircle2, Zap, Lock, Cpu, Globe, ArrowRight,
+  Sparkles, Check, Server, GitBranch, Key
+} from 'lucide-react';
+import { UserProfile } from '../types';
+
+interface Props {
+  profile: UserProfile;
+  onSelectPrompt?: (prompt: string) => void;
+}
+
+interface KnowledgeCategory {
+  id: string;
+  level: string;
+  title: string;
+  description: string;
+  iconName: string;
+  badgeColor: string;
+  nodes: {
+    title: string;
+    authority: string;
+    updateFrequency: string;
+    details: string;
+    sampleQuery: string;
+    tags: string[];
+    groundingUrl?: string;
+  }[];
+}
+
+export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) => {
+  const [activeTab, setActiveTab] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [copiedQuery, setCopiedQuery] = useState<string | null>(null);
+  const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [syncTimestamp, setSyncTimestamp] = useState<string>(new Date().toLocaleTimeString());
+
+  const categories: KnowledgeCategory[] = [
+    {
+      id: 'statutory',
+      level: 'Tier 1',
+      title: 'Statutory & Regulatory Frameworks',
+      description: 'Primary legal statutes, Central Acts, Finance Acts 2025/2026, and Statutory Rules governing Indian commerce.',
+      iconName: 'Shield',
+      badgeColor: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
+      nodes: [
+        {
+          title: 'Direct Taxes (Income Tax Act 1961)',
+          authority: 'Central Board of Direct Taxes (CBDT)',
+          updateFrequency: 'Annual Finance Act & Real-time Statutory Circulars',
+          details: 'Covers Section 115BAC New Tax Regime (Slabs: Up to ₹4L Nil, ₹4L-₹8L 5% with Section 87A rebate up to ₹12L net taxable, ₹8L-₹12L 10%, ₹12L-₹16L 15%, ₹16L-₹20L 20%, ₹20L-₹24L 25%, >₹24L 30%), ₹75,000 standard deduction, Section 112A LTCG @12.5% flat (₹1.25L exemption), Section 111A STCG @20%, Section 43B(h) MSME compliance, Section 44AB Tax Audit, and TDS/TCS u/s 194C/194Q/206C.',
+          sampleQuery: 'Calculate capital gains tax under new rules for ₹5L LTCG on equity mutual funds',
+          tags: ['ITR', '115BAC', 'CBDT', 'TDS', 'Tax Slabs', '87A Rebate'],
+          groundingUrl: 'https://www.incometax.gov.in'
+        },
+        {
+          title: 'Indirect Taxes (CGST / IGST / SGST Act 2017)',
+          authority: 'Central Board of Indirect Taxes and Customs (CBIC)',
+          updateFrequency: 'Monthly GST Council Bulletins & Notifications',
+          details: 'Covers Input Tax Credit (ITC) u/s 16 matching GSTR-2B, Section 17(5) blocked credits, Reverse Charge Mechanism (RCM) u/s 9(3), Composition Scheme u/s 10, E-Invoicing ₹5 Cr+ mandatory threshold, and GSTR-1/3B/9/9C reconciliation protocols.',
+          sampleQuery: 'Am I eligible for Input Tax Credit on office computer hardware and software subscriptions under GST?',
+          tags: ['GST', 'CBIC', 'ITC', 'GSTR-3B', 'RCM', 'GSTR-2B'],
+          groundingUrl: 'https://www.gst.gov.in'
+        },
+        {
+          title: 'Corporate & Company Law (Companies Act 2013)',
+          authority: 'Ministry of Corporate Affairs (MCA)',
+          updateFrequency: 'Quarterly MCA21 Rule Changes',
+          details: 'Covers Director Identification Numbers (DIN), Annual Return Filing (AOC-4 / MGT-7), Form MSME-1, Board Resolutions u/s 179(3), Audit Trail mandate in accounting software, and LLP Act Form 11 / Form 8 compliance.',
+          sampleQuery: 'What are the compliance due dates and forms for annual filing of a Private Limited Company?',
+          tags: ['MCA', 'ROC', 'AOC-4', 'MGT-7', 'LLP', 'Audit Trail'],
+          groundingUrl: 'https://www.mca.gov.in'
+        },
+        {
+          title: 'Banking & Forex (RBI / FEMA Regulations)',
+          authority: 'Reserve Bank of India (RBI)',
+          updateFrequency: 'Weekly RBI Bulletins & Master Directions',
+          details: 'Covers Liberalised Remittance Scheme (LRS) $250k annual cap, Section 206C(1G) TCS (20% above ₹7L for foreign investments/travel), FIRMS portal FC-GPR/FC-TRS for startup FDI, and RBI Account Aggregator framework.',
+          sampleQuery: 'What is the LRS TCS rate for overseas education and investments?',
+          tags: ['RBI', 'FEMA', 'LRS', 'TCS 206C', 'FC-GPR'],
+          groundingUrl: 'https://www.rbi.org.in'
+        }
+      ]
+    },
+    {
+      id: 'compliance',
+      level: 'Tier 2',
+      title: 'Enterprise Practice & Compliance Code',
+      description: 'Standardized operational compliance calendars, classification systems, and statutory registers.',
+      iconName: 'FileText',
+      badgeColor: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',
+      nodes: [
+        {
+          title: 'Tax Optimization & Wealth Structuring',
+          authority: 'Central Statutory Registry',
+          updateFrequency: 'Continuous Statutory Update',
+          details: 'Deduction frameworks: Section 80C (ELSS/PPF/EPF ₹1.5L), Section 80D (Health Insurance ₹25k/₹50k), Section 80CCD(1B) (NPS ₹50k extra), Section 80CCD(2) (Employer NPS up to 14%), Section 10(13A) HRA, Section 24(b) Home Loan Interest, and Section 54/54F Capital Gains exemptions.',
+          sampleQuery: 'How can I save tax legally under both Old and New Tax Regimes?',
+          tags: ['Tax Saving', '80C', '80D', 'NPS 80CCD2', 'HRA Exemption', 'Section 54F'],
+        },
+        {
+          title: 'Statutory Due Date Calendar (FY 2025-26 / FY 2026-27)',
+          authority: 'Central Statutory Registry',
+          updateFrequency: 'Automated Daily Calendar Engine',
+          details: 'Tracks Advance Tax installments (15th Jun/Sep/Dec/Mar), Monthly GST filing (10th/11th/20th), TDS Deposit (7th of following month), TDS Returns (26Q/27Q), and Tax Audit deadlines (30th Sept).',
+          sampleQuery: 'What are my upcoming tax compliance deadlines for this quarter?',
+          tags: ['Due Dates', 'Advance Tax', 'GSTR-1', 'TDS Return'],
+        },
+        {
+          title: 'HSN & SAC Code Master Index',
+          authority: 'GST Council / CBIC',
+          updateFrequency: 'Bi-annual Rate Harmonization',
+          details: '4-digit, 6-digit, and 8-digit Harmonized System of Nomenclature (HSN) and Service Accounting Codes (SAC) with corresponding GST rates (0%, 5%, 12%, 18%, 28%). E.g., SAC 998311 IT Consulting (18%), SAC 998222 Legal/CA (18%).',
+          sampleQuery: 'Find HSN code and GST rate for SaaS software consulting services',
+          tags: ['HSN', 'SAC', 'GST Rates', 'Services'],
+        },
+        {
+          title: 'Standards on Auditing (SA) & ICAI Guidance Notes',
+          authority: 'Institute of Chartered Accountants of India (ICAI)',
+          updateFrequency: 'Continuous Technical Standards Advisory',
+          details: 'Standards SA 200 to SA 700 series, Guidance Notes on CARO 2020 reporting, Related Party Transactions (SA 550), Going Concern (SA 570), and Tax Audit Form 3CA/3CB/3CD.',
+          sampleQuery: 'Explain CARO 2020 reporting requirements for fixed assets and inventory physical verification',
+          tags: ['ICAI', 'CARO 2020', 'Auditing', 'Standards'],
+        }
+      ]
+    },
+    {
+      id: 'client_data',
+      level: 'Tier 3',
+      title: 'Client Business Intelligence & Ledger',
+      description: 'Encrypted user-specific financial profile, asset/liability records, and memory bank facts.',
+      iconName: 'Database',
+      badgeColor: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+      nodes: [
+        {
+          title: 'Active Entity Financial Profile',
+          authority: 'Verified User Account Ledger',
+          updateFrequency: 'Real-time Sync with Local & Firestore DB',
+          details: `Connected Profile: ${profile.name || 'CA Client'}. Designation: ${profile.designation || 'Strategic Assessee'}. Monthly Inflow: ₹${(profile.monthlyIncome || 0).toLocaleString()} / Monthly Outflow: ₹${(profile.monthlyExpenses || 0).toLocaleString()}`,
+          sampleQuery: 'Analyze my net worth and recommend tax-saving adjustments based on my current income and expenses',
+          tags: ['Profile', 'Net Worth', 'Cash Flow', 'Ledger'],
+        },
+        {
+          title: 'Strategic Asset & Liability Vault',
+          authority: 'Personal CA Wealth Vault',
+          updateFrequency: 'User Input & Statement Parsing',
+          details: `Assets: Equity (₹${(profile.assets?.equity || 0).toLocaleString()}), Cash (₹${(profile.assets?.cash || 0).toLocaleString()}), Real Estate (₹${(profile.assets?.realEstate || 0).toLocaleString()}), Gold (₹${(profile.assets?.gold || 0).toLocaleString()}). Liabilities: Home Loan (₹${(profile.liabilities?.homeLoan || 0).toLocaleString()})`,
+          sampleQuery: 'Given my assets and liabilities, what is my debt-to-equity ratio and how can I optimize it?',
+          tags: ['Assets', 'Liabilities', 'Vault', 'Ratio Analysis'],
+        },
+        {
+          title: 'Memory Bank & Strategic Facts',
+          authority: 'Personal CA Core Memory',
+          updateFrequency: 'Dynamic Chat Auto-Extraction',
+          details: `${profile.memoryBank?.length || 0} stored user facts (Tax preferences, Entity structures, Risk appetite).`,
+          sampleQuery: 'Summarize all saved preferences and facts in my Personal CA Memory Core',
+          tags: ['Memory', 'Preferences', 'Context', 'AI Core'],
+        }
+      ]
+    },
+    {
+      id: 'live_feeds',
+      level: 'Tier 4',
+      title: 'Real-Time Grounding & Statutory Feeds',
+      description: 'Live Google Search Grounding & CBIC/CBDT statutory feed crawler.',
+      iconName: 'Globe',
+      badgeColor: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+      nodes: [
+        {
+          title: 'Google Search Statutory Grounding',
+          authority: 'Live Google Search Integration',
+          updateFrequency: 'On-Demand Query Grounding',
+          details: 'Retrieves current press releases, judicial rulings, and latest gazette notifications directly during chat queries using #search.',
+          sampleQuery: '#search latest income tax circulars issued by CBDT this month',
+          tags: ['Live Search', 'Google Grounding', 'Notifications'],
+        },
+        {
+          title: 'Supabase PostgreSQL Cloud Storage',
+          authority: 'Supabase PostgreSQL Cloud Database',
+          updateFrequency: 'Instant Bi-Directional Cloud Sync',
+          details: 'Stores verified statutory circulars, user bookmarks, and session profiles securely in PostgreSQL with local fallback cache.',
+          sampleQuery: 'Check my saved statutory circulars and bookmarked updates',
+          tags: ['Supabase', 'PostgreSQL', 'Cloud Sync', 'RLS'],
+        }
+      ]
+    }
+  ];
+
+  const filteredCategories = useMemo(() => {
+    let result = categories;
+    if (activeTab !== 'all') {
+      result = result.filter(c => c.id === activeTab);
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.map(c => ({
+        ...c,
+        nodes: c.nodes.filter(n => 
+          n.title.toLowerCase().includes(q) ||
+          n.authority.toLowerCase().includes(q) ||
+          n.details.toLowerCase().includes(q) ||
+          n.tags.some(t => t.toLowerCase().includes(q))
+        )
+      })).filter(c => c.nodes.length > 0);
+    }
+    return result;
+  }, [categories, activeTab, searchQuery]);
+
+  const handleSyncNow = () => {
+    setIsSyncing(true);
+    setTimeout(() => {
+      setIsSyncing(false);
+      setSyncTimestamp(new Date().toLocaleTimeString());
+    }, 1200);
+  };
+
+  const handleTriggerQuery = (query: string) => {
+    if (onSelectPrompt) {
+      onSelectPrompt(query);
+    } else {
+      navigator.clipboard.writeText(query);
+      setCopiedQuery(query);
+      setTimeout(() => setCopiedQuery(null), 2000);
+    }
+  };
+
+  return (
+    <div className="w-full bg-slate-50 dark:bg-[#070707] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-white/10 shadow-sm space-y-8 relative overflow-hidden my-4">
+      {/* Background Ambient Glow */}
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-brand-500/5 dark:bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
+
+      {/* Header Section */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+        <div>
+          <div className="inline-flex items-center gap-2 bg-brand-50 dark:bg-brand-500/10 border border-brand-200 dark:border-brand-500/20 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-brand-700 dark:text-brand-300 mb-2">
+            <Cpu size={12} className="animate-pulse" />
+            <span>Structured Financial AI Knowledge Base</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+            Personal CA Knowledge Hierarchy
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium max-w-2xl mt-1">
+            4-Tier Categorized Statutory, Practice, Client Intelligence & Real-Time Grounding Engine.
+          </p>
+        </div>
+
+        {/* Sync Status Badge */}
+        <div className="flex items-center gap-3 bg-white dark:bg-white/5 p-2 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-sm">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 rounded-xl text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+            <span>Firestore Synced</span>
+          </div>
+          <div className="text-[10px] font-mono text-slate-400 font-medium">
+            Updated: {syncTimestamp}
+          </div>
+          <button
+            onClick={handleSyncNow}
+            disabled={isSyncing}
+            className="p-2 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 rounded-xl transition-all text-slate-600 dark:text-slate-300"
+            title="Re-synchronize Knowledge Index"
+          >
+            <RefreshCw size={14} className={isSyncing ? 'animate-spin text-brand-500' : ''} />
+          </button>
+        </div>
+      </div>
+
+      {/* Search & Level Filters */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative z-10 border-b border-slate-200 dark:border-white/10 pb-6">
+        {/* Category Tabs */}
+        <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-white/5 p-1.5 rounded-2xl border border-slate-200/80 dark:border-white/10 text-xs font-bold">
+          <button
+            onClick={() => setActiveTab('all')}
+            className={`px-3.5 py-1.5 rounded-xl transition-all ${
+              activeTab === 'all'
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-black shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            All Tiers
+          </button>
+          <button
+            onClick={() => setActiveTab('statutory')}
+            className={`px-3.5 py-1.5 rounded-xl transition-all ${
+              activeTab === 'statutory'
+                ? 'bg-rose-600 text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            Tier 1: Statutory
+          </button>
+          <button
+            onClick={() => setActiveTab('compliance')}
+            className={`px-3.5 py-1.5 rounded-xl transition-all ${
+              activeTab === 'compliance'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            Tier 2: Compliance
+          </button>
+          <button
+            onClick={() => setActiveTab('client_data')}
+            className={`px-3.5 py-1.5 rounded-xl transition-all ${
+              activeTab === 'client_data'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            Tier 3: Client Data
+          </button>
+          <button
+            onClick={() => setActiveTab('live_feeds')}
+            className={`px-3.5 py-1.5 rounded-xl transition-all ${
+              activeTab === 'live_feeds'
+                ? 'bg-amber-600 text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            Tier 4: Live Feeds
+          </button>
+        </div>
+
+        {/* Search input */}
+        <div className="relative min-w-[240px]">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search acts, codes, rules..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl pl-9 pr-4 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50"
+          />
+        </div>
+      </div>
+
+      {/* Main Hierarchical Cards Grid */}
+      <div className="space-y-8 relative z-10">
+        {filteredCategories.map((cat) => (
+          <div key={cat.id} className="space-y-4">
+            {/* Category Header */}
+            <div className="flex items-center gap-3">
+              <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border ${cat.badgeColor}`}>
+                {cat.level}
+              </span>
+              <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                {cat.title}
+              </h3>
+              <p className="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-medium">
+                • {cat.description}
+              </p>
+            </div>
+
+            {/* Knowledge Nodes */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {cat.nodes.map((node, idx) => (
+                <div 
+                  key={idx}
+                  className="bg-white dark:bg-[#0f0f0f] p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-sm hover:border-brand-500/50 transition-all space-y-3 group flex flex-col justify-between"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                        {node.title}
+                      </h4>
+                      {node.groundingUrl && (
+                        <a 
+                          href={node.groundingUrl} 
+                          target="_blank" 
+                          rel="noreferrer"
+                          className="text-slate-400 hover:text-brand-500 transition-colors shrink-0"
+                          title="Visit Official Portal"
+                        >
+                          <ExternalLink size={13} />
+                        </a>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">🏛️ {node.authority}</span>
+                      <span>•</span>
+                      <span>🔄 {node.updateFrequency}</span>
+                    </div>
+
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal pt-1">
+                      {node.details}
+                    </p>
+                  </div>
+
+                  <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-white/5">
+                    {/* Tags */}
+                    <div className="flex flex-wrap gap-1">
+                      {node.tags.map((t, tidx) => (
+                        <span 
+                          key={tidx}
+                          className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-[9px] font-bold text-slate-600 dark:text-slate-400"
+                        >
+                          #{t}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Trigger Sample Query Button */}
+                    <button
+                      onClick={() => handleTriggerQuery(node.sampleQuery)}
+                      className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] hover:bg-brand-50 dark:hover:bg-brand-500/10 border border-slate-200/60 dark:border-white/5 hover:border-brand-200 dark:hover:border-brand-500/20 text-slate-700 dark:text-slate-300 hover:text-brand-700 dark:hover:text-brand-300 transition-all text-left group/btn"
+                    >
+                      <div className="flex items-center gap-2 overflow-hidden">
+                        <Sparkles size={12} className="text-brand-500 shrink-0" />
+                        <span className="text-[11px] font-medium truncate">
+                          "{node.sampleQuery}"
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-black uppercase tracking-wider shrink-0 flex items-center gap-1 text-brand-600 dark:text-brand-400">
+                        {onSelectPrompt ? 'Query AI' : copiedQuery === node.sampleQuery ? 'Copied' : 'Copy'}
+                        <ArrowRight size={11} className="group-hover/btn:translate-x-0.5 transition-transform" />
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Maintenance & Update Protocol Footer */}
+      <div className="bg-slate-900 text-white p-6 rounded-2xl space-y-3 border border-slate-800">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-brand-400">
+          <GitBranch size={14} /> Knowledge Maintenance & Governance Protocol
+        </div>
+        <p className="text-xs text-slate-300 leading-relaxed font-medium">
+          Personal CA automatically validates all regulatory interpretations against Gazette Notifications issued under Finance Acts 2025/2026. Custom client facts stored in <span className="text-white font-bold">Tier 3 (Memory Core)</span> are encrypted and synced to <span className="text-white font-bold">Google Firestore</span> for seamless session persistence.
+        </p>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,295 @@
+
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { TOOLS } from '../constants';
+import { 
+  Calculator, TrendingUp, FileText, Activity, Calendar, 
+  X, ArrowRight, Home, Percent, Coins, PieChart, BarChart2, TrendingDown, Scale, ChevronLeft, Lock, Landmark, ShieldCheck, Target, Sparkles,
+  Maximize2, Minimize2
+} from 'lucide-react';
+import GSTCalculator from './calculators/GSTCalculator';
+import SIPCalculator from './calculators/SIPCalculator';
+import IncomeTaxEstimator from './calculators/IncomeTaxEstimator';
+import HRACalculator from './calculators/HRACalculator';
+import LoanEMICalculator from './calculators/LoanEMI';
+import StartupRunway from './calculators/StartupRunway';
+import CAGRCalculator from './calculators/CAGRCalculator';
+import MarginCalculator from './calculators/MarginCalculator';
+import BreakEvenCalculator from './calculators/BreakEvenCalculator';
+import InflationCalculator from './calculators/InflationCalculator';
+import ComplianceCalendar from './calculators/ComplianceCalendar';
+import CapitalGainsCalculator from './calculators/CapitalGainsCalculator';
+import NPSCalculator from './calculators/NPSCalculator';
+import GratuityCalculator from './calculators/GratuityCalculator';
+import FDCalculator from './calculators/FDCalculator';
+import ELSSCalculator from './calculators/ELSSCalculator';
+import GoalWizard from './calculators/GoalWizard';
+import TaxMinimizer from './calculators/TaxMinimizer';
+import DepreciationCalculator from './calculators/DepreciationCalculator';
+import LeaseVsBuyCalculator from './calculators/LeaseVsBuyCalculator';
+import StartupOpportunities from './calculators/StartupOpportunities';
+import DocumentAuditor from './calculators/DocumentAuditor';
+import { Logo } from './Logo';
+import { UserProfile } from '../types';
+import { ModulePathway } from './ModulePathway';
+
+interface ToolsPanelProps {
+  isOpen: boolean;
+  activeToolId: string | null;
+  onClose: () => void;
+  onSelectTool: (id: string) => void;
+  toolData: any;
+  profile: UserProfile;
+  onUpdateProfile: (profile: UserProfile) => void;
+  onConsultPathway: (prompt: string) => void;
+  isConsultationSidebarOpen?: boolean;
+}
+
+const ToolsPanel: React.FC<ToolsPanelProps> = ({ 
+  isOpen, activeToolId, onClose, onSelectTool, toolData, profile, onUpdateProfile, onConsultPathway, isConsultationSidebarOpen 
+}) => {
+  const [isExpandedWidth, setIsExpandedWidth] = useState<boolean>(false);
+
+  useEffect(() => {
+    // Reset expand mode when opening tool panel
+    if (!isOpen) {
+      setIsExpandedWidth(false);
+    }
+  }, [isOpen]);
+
+  const getPanelWidthClass = () => {
+    if (isExpandedWidth) {
+      if (isConsultationSidebarOpen) {
+        return 'md:left-0 lg:left-72 md:w-auto right-0';
+      }
+      return 'md:left-0 md:w-full right-0';
+    }
+    return 'md:w-[500px] lg:w-[520px] xl:w-[540px]';
+  };
+
+  const getIcon = (iconName: string, active: boolean) => {
+    const props = { 
+      size: 20, 
+      className: `transition-colors duration-300 ${active ? 'text-brand-600' : 'text-slate-400 dark:text-slate-500 group-hover:text-brand-600 dark:group-hover:text-brand-400'}` 
+    };
+    
+    switch (iconName) {
+      case 'Calculator': return <Calculator {...props} />;
+      case 'TrendingUp': return <TrendingUp {...props} />;
+      case 'FileText': return <FileText {...props} />;
+      case 'Activity': return <Activity {...props} />;
+      case 'Calendar': return <Calendar {...props} />;
+      case 'Home': return <Home {...props} />;
+      case 'Percent': return <Percent {...props} />;
+      case 'Coins': return <Coins {...props} />;
+      case 'PieChart': return <PieChart {...props} />;
+      case 'BarChart2': return <BarChart2 {...props} />;
+      case 'TrendingDown': return <TrendingDown {...props} />;
+      case 'Scale': return <Scale {...props} />;
+      case 'Lock': return <Lock {...props} />;
+      case 'Landmark': return <Landmark {...props} />;
+      case 'ShieldCheck': return <ShieldCheck {...props} />;
+      case 'Target': return <Target {...props} />;
+      default: return <Calculator {...props} />;
+    }
+  };
+
+  const renderActiveTool = () => {
+    switch (activeToolId) {
+      case 'gst_calculator': return <GSTCalculator initialData={toolData} />;
+      case 'sip_planner': return <SIPCalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} onConsultPathway={onConsultPathway} />;
+      case 'income_tax_estimator': return <IncomeTaxEstimator initialData={toolData} profile={profile} />;
+      case 'hra_calculator': return <HRACalculator initialData={toolData} />;
+      case 'loan_emi': return <LoanEMICalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} />;
+      case 'startup_runway': return <StartupRunway initialData={toolData} />;
+      case 'cagr_calculator': return <CAGRCalculator initialData={toolData} />;
+      case 'margin_calculator': return <MarginCalculator initialData={toolData} />;
+      case 'break_even': return <BreakEvenCalculator initialData={toolData} />;
+      case 'inflation_calculator': return <InflationCalculator initialData={toolData} />;
+      case 'compliance_calendar': return <ComplianceCalendar profile={profile} onUpdateProfile={onUpdateProfile} />;
+      case 'capital_gains_calculator': return <CapitalGainsCalculator initialData={toolData} profile={profile} />;
+      case 'nps_calculator': return <NPSCalculator initialData={toolData} />;
+      case 'gratuity_calculator': return <GratuityCalculator initialData={toolData} />;
+      case 'fd_calculator': return <FDCalculator initialData={toolData} />;
+      case 'elss_calculator': return <ELSSCalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} />;
+      case 'tax_minimizer': return <TaxMinimizer initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} />;
+      case 'depreciation_calculator': return <DepreciationCalculator initialData={toolData} />;
+      case 'lease_vs_buy': return <LeaseVsBuyCalculator initialData={toolData} />;
+      case 'goal_wizard': return <GoalWizard profile={profile} onUpdateProfile={onUpdateProfile} />;
+      case 'startup_opportunities': return <StartupOpportunities />;
+      case 'document_auditor': return <DocumentAuditor />;
+      default:
+        return (
+          <div className="flex flex-col items-center justify-center h-96 text-center px-6 animate-fade-in">
+            <div className="w-24 h-24 rounded-3xl bg-slate-50 dark:bg-slate-850 flex items-center justify-center mb-6 shadow-inner text-slate-300 dark:text-slate-600">
+               <Calculator size={40} />
+            </div>
+            <h3 className="text-lg font-display font-bold text-slate-800 dark:text-white mb-2">Interface Pending</h3>
+            <p className="text-slate-500 dark:text-slate-400 text-sm max-w-[250px] leading-relaxed">
+              The {TOOLS.find(t => t.id === activeToolId)?.name} interface is currently under development.
+            </p>
+          </div>
+        );
+    }
+  };
+
+  const categories = Array.from(new Set(TOOLS.map(t => t.category)));
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 bg-slate-900/10 dark:bg-black/60 backdrop-blur-[2px] z-40 cursor-pointer"
+            onClick={onClose}
+          />
+
+          <motion.div 
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 350, damping: 36, mass: 1 }}
+            className={`fixed inset-y-0 right-0 z-50 w-full ${getPanelWidthClass()} bg-white dark:bg-black shadow-2xl transition-all duration-300`}
+          >
+            <div className="h-full flex flex-col bg-white dark:bg-black transition-colors">
+          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-850 flex justify-between items-center bg-white/80 dark:bg-black/80 backdrop-blur-md sticky top-0 z-10">
+            <div className="flex items-center gap-3 min-w-0">
+              {activeToolId ? (
+                <button 
+                  onClick={() => onSelectTool('')} 
+                  className="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-850 text-slate-500 dark:text-slate-400 transition-colors shrink-0"
+                  title="Back to financial tools list"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+              ) : (
+                <Logo size={40} className="shadow-lg rounded-xl shrink-0" />
+              )}
+              
+              <div className="min-w-0">
+                <h2 className="font-display font-bold text-slate-900 dark:text-white text-base md:text-lg leading-tight uppercase tracking-tight truncate">
+                  {activeToolId === 'startup_opportunities' ? 'Ecosystem Opportunities Hub' : (activeToolId ? TOOLS.find(t => t.id === activeToolId)?.name : 'Financial Tools')}
+                </h2>
+                {!activeToolId && <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Select a utility to begin</p>}
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => setIsExpandedWidth(!isExpandedWidth)}
+                className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-850 transition-colors border border-slate-200 dark:border-slate-800"
+                title={isExpandedWidth ? "Compact view" : "Expand to 100% desktop view"}
+              >
+                {isExpandedWidth ? (
+                  <>
+                    <Minimize2 size={14} />
+                    <span>Compact</span>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 size={14} />
+                    <span>Expand</span>
+                  </>
+                )}
+              </button>
+              
+              <button 
+                onClick={onClose} 
+                className="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-850 transition-all"
+                title="Close panel"
+              >
+                <X size={20} />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto custom-scrollbar">
+            {activeToolId ? (
+              <div className="p-4 sm:p-6 md:p-8">
+                {renderActiveTool()}
+              </div>
+            ) : (
+              <div className="p-6 pb-20 space-y-8">
+                {/* UNIQUE STARTUP OPPORTUNITIES PROMO CARD */}
+                <div className="bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 rounded-2xl p-4 text-white shadow-xl relative overflow-hidden group border border-amber-500/30 dark:border-amber-500/20 animate-fade-in shrink-0">
+                  {/* Glowing amber/gold blur effects */}
+                  <div className="absolute -right-8 -bottom-8 w-36 h-36 bg-amber-500/10 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-700" />
+                  <div className="absolute -left-12 -top-12 w-28 h-28 bg-amber-600/5 rounded-full blur-2xl" />
+                  <div className="absolute top-0 right-0 w-full h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
+                  
+                  <div className="relative space-y-3.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5 bg-amber-500/10 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-amber-500/20">
+                        <Sparkles size={10} className="animate-pulse text-amber-400" />
+                        <span className="text-[8px] font-black uppercase tracking-widest text-amber-300">Ecosystem Intelligence</span>
+                      </div>
+                      <span className="text-[8px] bg-gradient-to-r from-amber-500 to-yellow-600 text-neutral-950 font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow-sm animate-pulse">
+                        India Portal
+                      </span>
+                    </div>
+
+                    <div className="space-y-1">
+                      <h3 className="font-display font-black text-base leading-tight uppercase tracking-tight text-white bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
+                        Startup Opportunities Hub
+                      </h3>
+                      <p className="text-[11px] text-neutral-300 leading-normal font-medium">
+                        Real-time DPIIT grants, elite accelerators, and premier VC programs.
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() => onSelectTool('startup_opportunities')}
+                      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-350 hover:to-yellow-450 active:scale-98 text-neutral-950 font-black text-[11px] uppercase tracking-wider rounded-xl transition-all shadow-[0_3px_15px_rgba(245,158,11,0.2)] group/btn border border-amber-300/30"
+                    >
+                      <span className="text-neutral-950 font-black">Explore Opportunities</span>
+                      <ArrowRight size={12} className="text-neutral-950 group-hover/btn:translate-x-1 transition-transform" />
+                    </button>
+                  </div>
+                </div>
+
+                {categories.map((cat, idx) => (
+                  <div key={cat} className="animate-slide-up" style={{ animationDelay: `${idx * 0.1}s` }}>
+                    <h3 className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500 mb-4 px-2">
+                      {cat.replace('_', ' ')}
+                    </h3>
+                    
+                    <div className="space-y-3">
+                      {TOOLS.filter(t => t.category === cat).map((tool) => (
+                        <button
+                          key={tool.id}
+                          onClick={() => onSelectTool(tool.id)}
+                          className="w-full flex items-center p-4 rounded-2xl bg-slate-50/50 dark:bg-slate-900/50 border border-transparent hover:bg-white dark:hover:bg-slate-850 hover:border-slate-100 dark:hover:border-slate-800 hover:shadow-premium dark:hover:shadow-none transition-all duration-300 group text-left relative overflow-hidden"
+                        >
+                          <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-800 flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-300">
+                            {getIcon(tool.icon, false)}
+                          </div>
+                          
+                          <div className="ml-4 flex-1">
+                            <h4 className="font-display font-semibold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{tool.name}</h4>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">{tool.description}</p>
+                          </div>
+                          
+                          <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+                             <ArrowRight size={14} className="text-slate-600 dark:text-slate-300" />
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export default ToolsPanel;
