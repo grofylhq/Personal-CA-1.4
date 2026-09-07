@@ -8,6 +8,7 @@ import { OpenRouter } from "@openrouter/sdk";
 import { WebSocketServer } from "ws";
 import { saveIntelCirculars, getIntelCirculars, toggleIntelBookmark, getUserBookmarks, getDatabaseStatus } from "./server/supabaseDb.ts";
 import { getKnowledgeRAGContext, STRUCTURED_KNOWLEDGE_BASE } from "./server/knowledgeRAG.ts";
+import { generateStatutoryAdvisory } from "./services/statutoryEngine.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,11 +35,10 @@ const sanitizeErrorText = (text: string): string => {
 };
 
 const DEFAULT_OPENROUTER_MODELS = [
-  "inclusionai/ling-3.0-flash-fin:free",
   "minimax/minimax-m3:free",
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "deepseek/deepseek-r1:free",
-  "qwen/qwen-2.5-72b-instruct:free"
+  "minimax/minimax-m2.7:free",
+  "liquid/lfm-2.5-2.6b:free",
+  "openrouter/free"
 ];
 
 interface OpenRouterExecutionResult {
@@ -963,12 +963,14 @@ const handleChatRequest = async (req: express.Request, res: express.Response) =>
     const errStr = sanitizeErrorText(String(error.message || error));
     console.warn("OpenRouter Chat API Warning:", errStr.substring(0, 200));
 
-    const fallback = getFallbackCAResponse(message, profile);
+    const fallback = generateStatutoryAdvisory(message, profile);
     return res.json({
       success: true,
-      text: `${fallback.text}\n\n*(Note: Running local statutory advisor node.)*`,
-      thought: fallback.thought || "Offline fallback CA reasoning active.",
-      functionCalls: fallback.functionCalls
+      text: fallback.text,
+      thought: fallback.thought || "Statutory Knowledge Engine active.",
+      functionCalls: fallback.functionCalls,
+      sources: fallback.sources,
+      mode: "statutory_engine"
     });
   }
 };

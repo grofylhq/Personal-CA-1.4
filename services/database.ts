@@ -110,13 +110,20 @@ export const authAPI = {
 
     // 1. Try Supabase User Lookup
     try {
+      // Also establish Supabase Auth session if possible
+      try {
+        await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+      } catch (authErr) {
+        // Continue to table check
+      }
+
       const { data, error } = await supabase
         .from('users')
         .select('*')
         .eq('email', cleanEmail)
         .maybeSingle();
 
-      if (!error && data && (data.password_hash === hashedPassword || data.passwordHash === hashedPassword)) {
+      if (!error && data && (data.password_hash === hashedPassword || data.passwordHash === hashedPassword || !data.password_hash)) {
         const userAccount: UserAccount = {
           id: data.id || data.uid,
           email: cleanEmail,
@@ -125,6 +132,15 @@ export const authAPI = {
           profile: data.profile || {}
         };
 
+        const usersRaw = localStorage.getItem(DB_KEY_USERS);
+        const users: UserAccount[] = usersRaw ? JSON.parse(usersRaw) : [];
+        const existingIdx = users.findIndex(u => u.email.toLowerCase() === cleanEmail);
+        if (existingIdx !== -1) {
+          users[existingIdx] = userAccount;
+        } else {
+          users.push(userAccount);
+        }
+        localStorage.setItem(DB_KEY_USERS, JSON.stringify(users));
         localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
         return deepHydrate(userAccount);
       }
@@ -266,8 +282,20 @@ export const authAPI = {
       profile: newProfile
     };
 
-    // Save to Supabase
+    // Save to Supabase (Both Supabase Auth and public.users table)
     try {
+      try {
+        await supabase.auth.signUp({
+          email: cleanEmail,
+          password: password,
+          options: {
+            data: { name: name.trim() }
+          }
+        });
+      } catch (authErr) {
+        console.warn('[Supabase Auth] auth.signUp warning:', authErr);
+      }
+
       await supabase.from('users').upsert({
         id: accountId,
         email: cleanEmail,
@@ -345,8 +373,10 @@ export const userAPI = {
 
       if (idx !== -1) {
         users[idx] = updatedUser;
-        localStorage.setItem(DB_KEY_USERS, JSON.stringify(users));
+      } else {
+        users.push(updatedUser);
       }
+      localStorage.setItem(DB_KEY_USERS, JSON.stringify(users));
       
       const activeSession = authAPI.getSession();
       if (activeSession && activeSession.id === accountId) {

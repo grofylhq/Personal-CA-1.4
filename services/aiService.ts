@@ -1,4 +1,5 @@
 import { UserProfile, NewsItem } from '../types';
+import { generateStatutoryAdvisory } from './statutoryEngine';
 
 export const getSystemInstruction = (profile?: UserProfile) => {
   let instruction = `You are a Senior Chartered Accountant (FCA), Statutory Auditor, Corporate Law Counsel, and Tax Advisory AI providing authoritative, precise, and highly structured financial, tax, and regulatory advisory.
@@ -211,17 +212,19 @@ export const sendMessageToAI = async (
   } catch (error: any) {
     console.warn("Chat API offline/busy, falling back gracefully:", error.message || error);
     
-    const fallback = getClientFallbackCAResponse(message, profile);
+    const fallback = generateStatutoryAdvisory(message, profile);
     const fallbackText = fallback.text;
 
     if (onStream) {
-      onStream(fallbackText, []);
+      onStream(fallbackText, fallback.sources?.map(s => ({ uri: '#', title: s })) || []);
     }
 
     if (fallback.functionCalls && fallback.functionCalls.length > 0) {
       for (const fc of fallback.functionCalls) {
         if (fc.name === 'activate_tool') {
           onToolCall(fc.args.toolId, fc.args.initialData);
+        } else if (fc.name === 'draft_document') {
+          onDraftCall(fc.args.title, fc.args.content, fc.args.type);
         }
       }
     }
@@ -231,10 +234,10 @@ export const sendMessageToAI = async (
 
     return { 
       text: fallbackText, 
-      sources: [], 
-      thought: "Offline mode: High-fidelity local statutory advisor active.", 
+      sources: fallback.sources?.map(s => ({ uri: '#', title: s })) || [], 
+      thought: fallback.thought || "Statutory Knowledge Engine active.", 
       functionCalls: fallback.functionCalls,
-      mode: "offline"
+      mode: "statutory_engine"
     };
   }
 };
