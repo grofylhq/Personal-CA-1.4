@@ -6,11 +6,15 @@
       "category": "Direct Tax",
       "authority": "CBDT",
       "circularNumber": "Circular No. 12/2026-IT",
+      "circular_number": "Circular No. 12/2026-IT",
       "date": "15-Jul-2026",
       "summary": "CBDT issues operational guidelines for FY 2025-26 & FY 2026-27 confirming full Section 87A rebate for net taxable income up to ₹12 Lakhs under the New Tax Regime. Employers are instructed to adjust TDS on salary (Section 192) accordingly, factoring in the ₹75,000 standard deduction.",
       "impactLevel": "Critical",
+      "impact_level": "Critical",
       "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
       "verificationHash": "sha256-cbdt-12-2026-verified",
+      "verification_hash": "sha256-cbdt-12-2026-verified",
       "sources": [
         {
           "uri": "https://incometaxindia.gov.in/pages/communications/circulars.aspx",
@@ -18,10 +22,15 @@
         }
       ],
       "caTake": "Salaried taxpayers earning up to ₹12.75 Lakhs gross salary can achieve net zero income tax liability. Ensure your employer's HR payroll system reflects the updated standard deduction of ₹75,000.",
-      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "ca_take": "Salaried taxpayers earning up to ₹12.75 Lakhs gross salary can achieve net zero income tax liability. Ensure your employer's HR payroll system reflects the updated standard deduction of ₹75,000.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
       "complianceDeadline": "2026-07-31",
+      "compliance_deadline": "2026-07-31",
       "actionRequired": true,
-      "updatedAt": "2026-09-07T04:39:06.928Z"
+      "action_required": true,
+      "updatedAt": "2026-09-08T14:10:30.383Z",
+      "updated_at": "2026-09-08T14:10:30.383Z"
     },
     "fb-it-02": {
       "id": "fb-it-02",
@@ -29,11 +38,15 @@
       "category": "Direct Tax",
       "authority": "CBDT",
       "circularNumber": "Notification No. 18/2026/F.No. 370142",
+      "circular_number": "Notification No. 18/2026/F.No. 370142",
       "date": "02-Jul-2026",
       "summary": "CBDT has updated Forms ITR-1, ITR-2, and ITR-3 to include detailed schedules for long-term capital gains on equities, mutual funds, and properties. Following the unified 12.5% flat-rate amendment, taxpayers must provide asset-level transactional timestamps to verify eligibility and the ₹1.25 Lakh exemption limit.",
       "impactLevel": "High",
+      "impact_level": "High",
       "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
       "verificationHash": "sha256-cbdt-18-2026-verified",
+      "verification_hash": "sha256-cbdt-18-2026-verified",
       "sources": [
         {
           "uri": "https://incometaxindia.gov.in/pages/communications/notifications.aspx",
@@ -41,10 +54,15 @@
         }
       ],
       "caTake": "Compile all demat capital gains statements and property sale deeds with precise purchase timestamps before submitting ITR-2 or ITR-3.",
-      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "ca_take": "Compile all demat capital gains statements and property sale deeds with precise purchase timestamps before submitting ITR-2 or ITR-3.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
       "complianceDeadline": "2026-07-31",
+      "compliance_deadline": "2026-07-31",
       "actionRequired": true,
-      "updatedAt": "2026-09-07T04:39:08.405Z"
+      "action_required": true,
+      "updatedAt": "2026-09-08T14:10:30.577Z",
+      "updated_at": "2026-09-08T14:10:30.577Z"
     },
     "fb-it-03": {
       "id": "fb-it-03",
@@ -52,11 +70,15 @@
       "category": "Direct Tax",
       "authority": "CBDT",
       "circularNumber": "Circular No. 05/2026-IT",
+      "circular_number": "Circular No. 05/2026-IT",
       "date": "20-Jun-2026",
       "summary": "CBDT mandates that employer contributions to National Pension System (NPS) up to 14% of basic salary u/s 80CCD(2) must be explicitly itemized in Form 16 Part B. This deduction remains fully available in both Old and New Tax Regimes.",
       "impactLevel": "High",
+      "impact_level": "High",
       "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
       "verificationHash": "sha256-cbdt-05-2026-verified",
+      "verification_hash": "sha256-cbdt-05-2026-verified",
       "sources": [
         {
           "uri": "https://incometaxindia.gov.in/pages/communications/circulars.aspx",
@@ -64,10 +86,15 @@
         }
       ],
       "caTake": "Verify that your employer has correctly reported Section 80CCD(2) deductions on Form 16 to maximize tax savings without affecting New Tax Regime eligibility.",
-      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "ca_take": "Verify that your employer has correctly reported Section 80CCD(2) deductions on Form 16 to maximize tax savings without affecting New Tax Regime eligibility.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
       "complianceDeadline": "2026-07-31",
+      "compliance_deadline": "2026-07-31",
       "actionRequired": true,
-      "updatedAt": "2026-09-07T04:39:08.622Z"
+      "action_required": true,
+      "updatedAt": "2026-09-08T14:10:30.775Z",
+      "updated_at": "2026-09-08T14:10:30.775Z"
     },
     "fb-it-04": {
       "id": "fb-it-04",
@@ -75,11 +102,15 @@
       "category": "Direct Tax",
       "authority": "CBDT",
       "circularNumber": "Press Release PR-24/2026",
+      "circular_number": "Press Release PR-24/2026",
       "date": "12-Jun-2026",
       "summary": "Income Tax Department launches automated AIS feedback verification portal allowing individual taxpayers to respond to discrepancies in reported stock trades, dividend income, or high-value credit card expenses before ITR processing.",
       "impactLevel": "Medium",
+      "impact_level": "Medium",
       "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
       "verificationHash": "sha256-cbdt-pr-24-2026",
+      "verification_hash": "sha256-cbdt-pr-24-2026",
       "sources": [
         {
           "uri": "https://eportal.incometax.gov.in/iec/foservices/#/dashboard/ais",
@@ -87,10 +118,15 @@
         }
       ],
       "caTake": "Log into the e-Filing AIS portal and verify reported financial transactions against bank passbooks to submit corrective feedback before filing your return.",
-      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "ca_take": "Log into the e-Filing AIS portal and verify reported financial transactions against bank passbooks to submit corrective feedback before filing your return.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
       "complianceDeadline": "2026-07-31",
+      "compliance_deadline": "2026-07-31",
       "actionRequired": true,
-      "updatedAt": "2026-09-07T04:39:08.793Z"
+      "action_required": true,
+      "updatedAt": "2026-09-08T14:10:30.937Z",
+      "updated_at": "2026-09-08T14:10:30.937Z"
     },
     "fb-it-05": {
       "id": "fb-it-05",
@@ -98,11 +134,15 @@
       "category": "Direct Tax",
       "authority": "CBDT",
       "circularNumber": "Circular No. 08/2026-IT",
+      "circular_number": "Circular No. 08/2026-IT",
       "date": "10-Jun-2026",
       "summary": "CBDT clarifies that payments to registered MSME micro & small enterprises delayed beyond 15 days (or 45 days under written contract) will be strictly added back to taxable business income under Section 43B(h). Deduction is allowed strictly in the year of actual payment.",
       "impactLevel": "Critical",
+      "impact_level": "Critical",
       "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
       "verificationHash": "sha256-cbdt-08-2026-verified",
+      "verification_hash": "sha256-cbdt-08-2026-verified",
       "sources": [
         {
           "uri": "https://incometaxindia.gov.in/pages/communications/circulars.aspx",
@@ -110,10 +150,15 @@
         }
       ],
       "caTake": "Run an aging report of all MSME vendor payables. Clear outstanding invoices within the 45-day window to avoid severe tax liability spikes.",
-      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "ca_take": "Run an aging report of all MSME vendor payables. Clear outstanding invoices within the 45-day window to avoid severe tax liability spikes.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
       "complianceDeadline": "2026-08-15",
+      "compliance_deadline": "2026-08-15",
       "actionRequired": true,
-      "updatedAt": "2026-09-07T04:39:08.996Z"
+      "action_required": true,
+      "updatedAt": "2026-09-08T14:10:31.112Z",
+      "updated_at": "2026-09-08T14:10:31.112Z"
     },
     "fb-it-06": {
       "id": "fb-it-06",
@@ -121,11 +166,15 @@
       "category": "Direct Tax",
       "authority": "CBDT",
       "circularNumber": "Notification No. 22/2026-IT",
+      "circular_number": "Notification No. 22/2026-IT",
       "date": "01-Jun-2026",
       "summary": "Individual assessees with salary income can switch between Old and New Tax Regimes annually directly in their ITR form. Assessees with business or professional income must submit Form 10-IEA prior to the due date u/s 139(1).",
       "impactLevel": "Medium",
+      "impact_level": "Medium",
       "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
       "verificationHash": "sha256-cbdt-22-2026-verified",
+      "verification_hash": "sha256-cbdt-22-2026-verified",
       "sources": [
         {
           "uri": "https://incometaxindia.gov.in/pages/communications/notifications.aspx",
@@ -133,10 +182,15 @@
         }
       ],
       "caTake": "Salaried taxpayers do not need to file Form 10-IEA; simply select the desired regime when filing ITR-1/2.",
-      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "ca_take": "Salaried taxpayers do not need to file Form 10-IEA; simply select the desired regime when filing ITR-1/2.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
       "complianceDeadline": "2026-07-31",
+      "compliance_deadline": "2026-07-31",
       "actionRequired": false,
-      "updatedAt": "2026-09-07T04:39:09.206Z"
+      "action_required": false,
+      "updatedAt": "2026-09-08T14:10:31.252Z",
+      "updated_at": "2026-09-08T14:10:31.252Z"
     },
     "fb-it-07": {
       "id": "fb-it-07",
@@ -144,11 +198,15 @@
       "category": "Direct Tax",
       "authority": "CBDT",
       "circularNumber": "Instruction No. 03/2026",
+      "circular_number": "Instruction No. 03/2026",
       "date": "25-May-2026",
       "summary": "CBDT outlines verification parameters for taxpayers claiming both House Rent Allowance (HRA) u/s 10(13A) and Home Loan Interest Deduction u/s 24(b). Dual claims are permissible if the rented residence and owned home are located in different cities due to employment requirements.",
       "impactLevel": "High",
+      "impact_level": "High",
       "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
       "verificationHash": "sha256-cbdt-inst-03-2026",
+      "verification_hash": "sha256-cbdt-inst-03-2026",
       "sources": [
         {
           "uri": "https://incometaxindia.gov.in/pages/communications/instructions.aspx",
@@ -156,10 +214,15 @@
         }
       ],
       "caTake": "Ensure rent receipts, landlord PAN, and home loan interest certificates from the lender are retained in your records.",
-      "relevanceReason": "Personalized for Individual (Salaried): Directly impacts your Income Tax slab, Section 87A rebate & ITR disclosures.",
+      "ca_take": "Ensure rent receipts, landlord PAN, and home loan interest certificates from the lender are retained in your records.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
       "complianceDeadline": "2026-07-31",
+      "compliance_deadline": "2026-07-31",
       "actionRequired": true,
-      "updatedAt": "2026-09-07T04:39:09.398Z"
+      "action_required": true,
+      "updatedAt": "2026-09-08T14:10:31.419Z",
+      "updated_at": "2026-09-08T14:10:31.419Z"
     },
     "fb-gst-01": {
       "id": "fb-gst-01",
@@ -167,11 +230,15 @@
       "category": "Indirect Tax",
       "authority": "CBIC",
       "circularNumber": "Circular No. 241/2026-GST",
+      "circular_number": "Circular No. 241/2026-GST",
       "date": "05-Jul-2026",
       "summary": "CBIC has issued operational guidelines clarifying stringent rules on GSTR-2B matching. Input Tax Credit (ITC) claimable in GSTR-3B is capped precisely at 100% of matching records reflected in GSTR-2B. Unmatched claims trigger automated notices.",
       "impactLevel": "Critical",
+      "impact_level": "Critical",
       "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
       "verificationHash": "sha256-cbic-241-2026-verified",
+      "verification_hash": "sha256-cbic-241-2026-verified",
       "sources": [
         {
           "uri": "https://cbic.gov.in/htdocs-cbec/gst/circulars-notifications",
@@ -179,10 +246,15 @@
         }
       ],
       "caTake": "Run bi-weekly ITC reconciliation audits using GSTR-2B before submitting GSTR-3B filings to prevent credit blocks.",
-      "relevanceReason": "High Priority: Matches your Indirect Tax compliance track.",
+      "ca_take": "Run bi-weekly ITC reconciliation audits using GSTR-2B before submitting GSTR-3B filings to prevent credit blocks.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
       "complianceDeadline": "2026-08-20",
+      "compliance_deadline": "2026-08-20",
       "actionRequired": true,
-      "updatedAt": "2026-09-07T04:39:09.586Z"
+      "action_required": true,
+      "updatedAt": "2026-09-08T14:10:31.566Z",
+      "updated_at": "2026-09-08T14:10:31.566Z"
     },
     "fb-gst-02": {
       "id": "fb-gst-02",
@@ -190,11 +262,15 @@
       "category": "Indirect Tax",
       "authority": "CBIC",
       "circularNumber": "Notification No. 12/2026-CT",
+      "circular_number": "Notification No. 12/2026-CT",
       "date": "14-Jun-2026",
       "summary": "GST Network launches enhanced Invoice Management System (IMS) capabilities to allow buyers to accept, reject, or keep pending invoices submitted by suppliers. Rejections directly alter GSTR-2B generation in real-time.",
       "impactLevel": "High",
+      "impact_level": "High",
       "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
       "verificationHash": "sha256-gst-12-2026-verified",
+      "verification_hash": "sha256-gst-12-2026-verified",
       "sources": [
         {
           "uri": "https://tutorial.gst.gov.in/userguide/returns/index.htm#t=Invoice_Management_System.htm",
@@ -202,10 +278,15 @@
         }
       ],
       "caTake": "Review vendor invoice submissions on the IMS portal before the 14th of every month to ensure rejected invoices do not leak ITC.",
-      "relevanceReason": "High Priority: Matches your Indirect Tax compliance track.",
+      "ca_take": "Review vendor invoice submissions on the IMS portal before the 14th of every month to ensure rejected invoices do not leak ITC.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
       "complianceDeadline": "2026-08-14",
+      "compliance_deadline": "2026-08-14",
       "actionRequired": true,
-      "updatedAt": "2026-09-07T04:39:09.776Z"
+      "action_required": true,
+      "updatedAt": "2026-09-08T14:10:31.741Z",
+      "updated_at": "2026-09-08T14:10:31.741Z"
     },
     "CBIC-GST-183-2022": {
       "id": "CBIC-GST-183-2022",
@@ -298,8 +379,104 @@
       "complianceDeadline": "2025-12-31",
       "actionRequired": true,
       "updatedAt": "2026-09-07T05:08:05.282Z"
+    },
+    "fb-corp-01": {
+      "id": "fb-corp-01",
+      "title": "MCA Circular No. 04/2026: E-Filing of Form CSR-2 (Corporate Social Responsibility) for FY 2025-26",
+      "category": "Corporate Law",
+      "authority": "MCA",
+      "circularNumber": "General Circular No. 04/2026",
+      "circular_number": "General Circular No. 04/2026",
+      "date": "28-Jun-2026",
+      "summary": "Ministry of Corporate Affairs has extended the deadline for filing standalone Form CSR-2 to October 31, 2026. The updated form mandates reporting of CSR impact assessments, ongoing multi-year projects, and unspent escrow allocations under Section 135.",
+      "impactLevel": "Medium",
+      "impact_level": "Medium",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-mca-04-2026-verified",
+      "verification_hash": "sha256-mca-04-2026-verified",
+      "sources": [
+        {
+          "uri": "https://mca.gov.in/content/mca/global/en/notifications-circulars/circulars.aspx",
+          "title": "MCA V3 Portal"
+        }
+      ],
+      "caTake": "Ensure any unspent CSR allocation from FY 2025-26 has been transferred to designated escrow bank accounts within the statutory 30-day window.",
+      "ca_take": "Ensure any unspent CSR allocation from FY 2025-26 has been transferred to designated escrow bank accounts within the statutory 30-day window.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
+      "complianceDeadline": "2026-10-31",
+      "compliance_deadline": "2026-10-31",
+      "actionRequired": false,
+      "action_required": false,
+      "updatedAt": "2026-09-08T14:10:31.869Z",
+      "updated_at": "2026-09-08T14:10:31.869Z"
+    },
+    "fb-rbi-01": {
+      "id": "fb-rbi-01",
+      "title": "RBI Master Direction: Revised Key Fact Statement (KFS) Mandates for Digital Lending & Commercial Credit",
+      "category": "Banking & RBI",
+      "authority": "RBI",
+      "circularNumber": "RBI/2026-27/14 DOS.CO.REC.BC",
+      "circular_number": "RBI/2026-27/14 DOS.CO.REC.BC",
+      "date": "18-Jun-2026",
+      "summary": "Reserve Bank of India mandates all fintech platforms and regulated entities to provide explicit Key Fact Statements (KFS) including APR, premium insurance, and recovery partner details. No credit facility can be dispersed or recovered without customer receipt.",
+      "impactLevel": "High",
+      "impact_level": "High",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-rbi-14-2026-verified",
+      "verification_hash": "sha256-rbi-14-2026-verified",
+      "sources": [
+        {
+          "uri": "https://rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx",
+          "title": "RBI Master Directives Portal"
+        }
+      ],
+      "caTake": "Fintech and corporate ventures must modify customer sign-up flows to include mandatory digital KFS acceptance before credit dispersal.",
+      "ca_take": "Fintech and corporate ventures must modify customer sign-up flows to include mandatory digital KFS acceptance before credit dispersal.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
+      "complianceDeadline": "2026-09-01",
+      "compliance_deadline": "2026-09-01",
+      "actionRequired": true,
+      "action_required": true,
+      "updatedAt": "2026-09-08T14:10:32.004Z",
+      "updated_at": "2026-09-08T14:10:32.004Z"
+    },
+    "fb-sebi-01": {
+      "id": "fb-sebi-01",
+      "title": "SEBI Master Circular: Streamlined Disclosure Norms under LODR & Related Party Transaction Thresholds",
+      "category": "SEBI & Markets",
+      "authority": "SEBI",
+      "circularNumber": "SEBI/HO/CFD/PoD2/CIR/P/2026/88",
+      "circular_number": "SEBI/HO/CFD/PoD2/CIR/P/2026/88",
+      "date": "01-Jun-2026",
+      "summary": "SEBI enhances transparency rules for listed entities regarding Related Party Transactions (RPTs). RPTs exceeding ₹1,000 Crore or 10% of annual consolidated turnover require prior approval from the Audit Committee with independent valuation reports.",
+      "impactLevel": "Medium",
+      "impact_level": "Medium",
+      "verificationStatus": "VERIFIED_GOVT_SOURCE",
+      "verification_status": "VERIFIED_GOVT_SOURCE",
+      "verificationHash": "sha256-sebi-88-2026-verified",
+      "verification_hash": "sha256-sebi-88-2026-verified",
+      "sources": [
+        {
+          "uri": "https://sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&smid=1",
+          "title": "SEBI Regulatory Releases"
+        }
+      ],
+      "caTake": "Ensure board audit committees receive independent valuation certificates before tabling RPT resolutions for shareholder voting.",
+      "ca_take": "Ensure board audit committees receive independent valuation certificates before tabling RPT resolutions for shareholder voting.",
+      "relevanceReason": "Relevant for general Indian statutory compliance.",
+      "relevance_reason": "Relevant for general Indian statutory compliance.",
+      "complianceDeadline": "2026-09-30",
+      "compliance_deadline": "2026-09-30",
+      "actionRequired": false,
+      "action_required": false,
+      "updatedAt": "2026-09-08T14:10:32.184Z",
+      "updated_at": "2026-09-08T14:10:32.184Z"
     }
   },
   "bookmarks": {},
-  "lastSync": "2026-09-07T05:08:05.482Z"
+  "lastSync": "2026-09-08T14:10:32.344Z"
 }

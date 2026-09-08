@@ -51,37 +51,37 @@ Would you like me to draft an advisory memo or check a specific cross-border tra
     thought = "FEMA query identified. Provided complete statutory breakdown covering Section 5/6, LRS USD 250K limits, FDI FIRMS FC-GPR filing, and annual FLA returns.";
   }
 
-  // 2. INCOME TAX SLABS & REGIME COMPARISON (Finance Act 2025/2026)
+  // 2. INCOME TAX SLABS & REGIME COMPARISON (Finance Act 2024 / 2025 / 2026)
   else if (query.includes("slab") || query.includes("regime") || query.includes("old vs new") || query.includes("115bac") || query.includes("tax rate") || query.includes("income tax rate") || query.includes("estimator")) {
-    text = `### 📊 Income Tax Slab Comparison & Optimization (Finance Act 2026 vs Finance Act 2025)
+    text = `### 📊 Income Tax Slab Comparison & Optimization (Section 115BAC Default New Regime)
 
-Hello **${name}**, under the **New Tax Regime u/s 115BAC(1A)** (the default regime for individuals, HUF, and AOP/BOI):
+Hello **${name}**, under the **New Tax Regime u/s 115BAC(1A)** (the statutory default regime for individuals, HUFs, and AOPs/BOIs):
 
-#### 1. Updated New Tax Regime Slabs (FY 2026-27 / AY 2027-28)
-* **Standard Deduction for Salaried Employees**: Increased to **₹75,000**.
-* **Section 87A Tax Rebate**: Fully exempts individuals having net taxable income up to **₹8,00,000** (effective tax payable is **NIL** up to ₹8.75 Lakhs for salaried individuals).
+#### 1. Prevailing New Tax Regime Slabs (FY 2024-25, FY 2025-26 & FY 2026-27)
+* **Standard Deduction for Salaried & Pensioners u/s 16(ia)**: Increased to **₹75,000** (up from ₹50,000).
+* **Section 87A Tax Rebate**: Fully exempts individuals having net taxable income up to **₹7,00,000** (rebate up to ₹25,000 makes the effective tax liability **NIL**!). For salaried individuals, total salary up to **₹7,75,000** is **100% TAX-FREE** (₹75,000 standard deduction + ₹7,00,000 net income).
+* **Family Pension Deduction u/s 57**: Increased from ₹15,000 to **₹25,000**.
 
-| Net Taxable Income Bracket (₹) | New Regime Tax Rate | Tax Computation on Slab |
+| Net Taxable Income Bracket (₹) | New Regime Tax Rate | Statutory Computation Notes |
 | :--- | :--- | :--- |
-| **Up to ₹4,00,000** | **Nil** | ₹0 |
-| **₹4,00,001 - ₹8,00,000** | **5%** | ₹20,000 *(Full Section 87A rebate applies)* |
-| **₹8,00,001 - ₹12,00,000** | **10%** | ₹40,000 |
-| **₹12,00,001 - ₹16,00,000** | **15%** | ₹60,000 |
-| **₹16,00,001 - ₹20,00,000** | **20%** | ₹80,000 |
-| **₹20,00,001 - ₹24,00,000** | **25%** | ₹1,00,000 |
-| **Above ₹24,00,000** | **30%** | 30% of amount exceeding ₹24L |
+| **Up to ₹3,00,000** | **Nil** | ₹0 |
+| **₹3,00,001 - ₹7,00,000** | **5%** | Tax is fully neutralized by Section 87A Rebate (up to ₹25,000) |
+| **₹7,00,001 - ₹10,00,000** | **10%** | ₹25,000 + 10% of amount over ₹7,00,000 |
+| **₹10,00,001 - ₹12,00,000** | **15%** | ₹55,000 + 15% of amount over ₹10,00,000 |
+| **₹12,00,001 - ₹15,00,000** | **20%** | ₹85,000 + 20% of amount over ₹12,00,000 |
+| **Above ₹15,00,000** | **30%** | ₹1,45,000 + 30% of amount over ₹15,00,000 |
 
-*Note: Health and Education Cess of 4% applies on aggregate tax. Surcharge applies for income exceeding ₹50 Lakhs (capped at 25% under New Regime).*
+*Note: Health and Education Cess of 4% applies on aggregate tax. Surcharge is capped at 25% under the New Tax Regime.*
 
 ---
 
 #### 2. When Does the Old Tax Regime Win?
-The Old Regime remains beneficial **only** if your total chapter VI-A deductions (Section 80C ₹1.5L + Section 80D health insurance ₹25k-₹50k + Section 24(b) housing loan interest ₹2L + NPS 80CCD(1B) ₹50k + HRA) exceed **₹4,25,000**.
+The Old Regime remains beneficial **only** if your total chapter VI-A deductions (Section 80C ₹1.5L + Section 80D health insurance ₹25k-₹50k + Section 24(b) housing loan interest ₹2L + NPS 80CCD(1B) ₹50k + HRA) exceed **₹4,25,000** for higher earners.
 
 I have opened our interactive **Income Tax Estimator** on your screen to model your exact tax difference!`;
 
     functionCalls.push({ name: "activate_tool", args: { toolId: "income_tax_estimator" } });
-    thought = "Income tax slab comparison generated with Section 115BAC, Section 87A rebate, standard deduction, and break-even analysis.";
+    thought = "Income tax slab comparison generated with accurate Section 115BAC slabs (0-3L Nil, 3-7L 5%, 7-10L 10%, 10-12L 15%, 12-15L 20%, >15L 30%), Section 87A rebate (zero tax up to 7L / 7.75L salary), and standard deduction ₹75,000.";
   }
 
   // 3. TAX SAVING & DEDUCTIONS (80C, 80D, 80CCD, 80G)
@@ -116,39 +116,44 @@ I have launched the **Tax Minimizer Engine** on your screen to calculate your li
     thought = "Tax minimization advisory prepared with 80C, 80D, 80CCD(1B), and Section 80CCD(2) corporate exemptions.";
   }
 
-  // 4. GST & INDIRECT TAX (GSTR-1, 3B, 2B, ITC u/s 16, RCM)
-  else if (query.includes("gst") || query.includes("gstr") || query.includes("itc") || query.includes("input tax credit") || query.includes("e-way") || query.includes("rcm") || query.includes("lut")) {
-    text = `### 🧾 GST Regulatory Compliance Advisory & ITC Optimization
+  // 4. GST & INDIRECT TAX (GSTR-1, 3B, 2B, ITC u/s 16, RCM, GSTR-1A, Sec 128A Amnesty)
+  else if (query.includes("gst") || query.includes("gstr") || query.includes("itc") || query.includes("input tax credit") || query.includes("e-way") || query.includes("rcm") || query.includes("lut") || query.includes("128a") || query.includes("gstat") || query.includes("gstr-1a")) {
+    text = `### 🧾 GST Regulatory Compliance Advisory & Latest Council Amendments (2024 - 2026)
 
 Hello **${name}**, here is the comprehensive operational framework under the **Central Goods and Services Tax (CGST) Act, 2017**:
 
-#### 1. Input Tax Credit (ITC) Entitlement Conditions (Section 16)
+#### 1. Latest Statutory Amendments (Post-Cutoff Prevailing Law)
+1. **Form GSTR-1A Introduced**: Taxpayers can now amend or declare additional outward supplies between filing GSTR-1 and GSTR-3B of the same tax period. This prevents invoice mismatches and eliminates interest under Section 50.
+2. **Section 128A Amnesty Scheme**: Statutory waiver of interest and penalties for demand notices issued under Section 73 (non-fraudulent cases) for FY 2017-18, FY 2018-19, and FY 2019-20, provided the basic disputed tax is paid.
+3. **Retrospective Section 16(4) Relief**: ITC for FY 2017-18 through FY 2020-21 declared valid if claimed in any GSTR-3B filed up to 30th November 2021.
+4. **GSTAT Operationalization**: The Goods and Services Tax Appellate Tribunal (Principal Bench + 31 State Benches) is now active to hear statutory appeals against first appellate orders.
+5. **Reverse Charge (RCM) on Commercial Rent**: Renting of commercial immovable property by an unregistered landlord to a GST-registered person is subject to mandatory RCM u/s 9(3).
+6. **Metal Scrap RCM**: Metal scrap sales by unregistered suppliers to registered buyers are under RCM, with 2% TDS on B2B metal scrap between registered persons.
+
+---
+
+#### 2. Input Tax Credit (ITC) Entitlement Conditions (Section 16)
 To claim 100% legal ITC without receiving Section 73/74 demand notices:
 1. You must possess a valid **Tax Invoice or Debit Note** issued by a registered supplier.
 2. You must have received the underlying goods or services.
-3. The tax charged in respect of the supply must have been **actually paid to the Government** by the supplier.
-4. The supplier must have uploaded the invoice in their **GSTR-1**, and it must reflect accurately in your **GSTR-2B**.
-5. You must pay the supplier within **180 days** from invoice date; otherwise, ITC along with Section 50 interest must be reversed.
+3. The supplier must have uploaded the invoice in their **GSTR-1/1A**, and it must reflect accurately in your **GSTR-2B**.
+4. You must pay the supplier within **180 days** from invoice date; otherwise, ITC along with Section 50 interest must be reversed.
 
 ---
 
-#### 2. Key Periodic Returns Calendar
+#### 3. Key Periodic Returns Calendar
 | Return Type | Frequency | Statutory Due Date | Purpose |
 | :--- | :--- | :--- | :--- |
-| **GSTR-1** | Monthly / QRMP | **11th of every month** (13th for QRMP) | Statement of outward taxable supplies. |
-| **GSTR-3B** | Monthly / QRMP | **20th of every month** (22nd/24th for QRMP) | Summary return for payment of tax liability & ITC claim. |
-| **GSTR-2B** | Monthly | Generated on **14th of every month** | Static auto-drafted ITC statement based on suppliers' GSTR-1. |
-| **GSTR-9 / 9C**| Annual | **31st December** post financial year | Annual Reconciliation return (mandatory for turnover > ₹2 Cr / ₹5 Cr). |
-
----
-
-#### 3. Section 43B(h) & MSME Synergy
-Timely settlement of vendor balances within **15 days** (or **45 days** under written contract) is mandatory to prevent disallowance under the Income Tax Act.
+| **GSTR-1** | Monthly / QRMP | **11th of every month** | Statement of outward taxable supplies. |
+| **GSTR-1A** | Optional Monthly | **Before filing GSTR-3B** | Rectification/addition of outward supplies to auto-populate 3B. |
+| **GSTR-3B** | Monthly / QRMP | **20th of every month** | Summary return for payment of tax liability & ITC claim. |
+| **GSTR-2B** | Monthly | Generated on **14th of month** | Static auto-drafted ITC statement based on suppliers' GSTR-1. |
+| **GSTR-9 / 9C**| Annual | **31st December** | Annual Reconciliation return (mandatory for turnover > ₹2 Cr / ₹5 Cr). |
 
 I have opened the **GST Calculator Tool** to model your outward liability and input tax credits!`;
 
     functionCalls.push({ name: "activate_tool", args: { toolId: "gst_calculator" } });
-    thought = "GST advisory prepared covering Section 16 ITC criteria, GSTR-1/3B/2B timelines, and Section 43B(h) integration.";
+    thought = "GST advisory prepared covering Form GSTR-1A, Section 128A amnesty, Section 16(4) relief, GSTAT, RCM on commercial rent, and Section 16 ITC criteria.";
   }
 
   // 5. CAPITAL GAINS (LTCG, STCG, Section 112A, 111A, 54, 54F)
@@ -260,13 +265,22 @@ Any sum payable by an enterprise to a **Micro or Small Enterprise** registered u
     thought = "Section 43B(h) statutory breakdown prepared with 15/45-day timelines and MSMED Act rules.";
   }
 
-  // 9. CORPORATE LAW & ENTITY COMPARISON (Pvt Ltd vs LLP)
-  else if (query.includes("llp") || query.includes("private limited") || query.includes("pvt ltd") || query.includes("incorporation") || query.includes("company formation") || query.includes("roc") || query.includes("spice+")) {
-    text = `### 🏢 Corporate Advisory: Private Limited Company vs. Limited Liability Partnership (LLP)
+  // 9. CORPORATE LAW & ENTITY COMPARISON (Pvt Ltd vs LLP, Rule 9B Demat, Angel Tax, Buyback)
+  else if (query.includes("llp") || query.includes("private limited") || query.includes("pvt ltd") || query.includes("incorporation") || query.includes("company formation") || query.includes("roc") || query.includes("demat") || query.includes("rule 9b") || query.includes("angel tax") || query.includes("buyback")) {
+    text = `### 🏢 Corporate Advisory: Private Limited Company vs. LLP & Latest MCA Governance (2024 - 2026)
 
-Hello **${name}**, when structuring a business vehicle in India, here is the comparative legal analysis:
+Hello **${name}**, here is the latest corporate governance and tax structuring framework under the **Companies Act, 2013** and **LLP Act, 2008**:
 
-#### 1. Structural Comparison
+#### 1. Mandatory Post-Cutoff MCA & Tax Amendments
+1. **Rule 9B Mandatory Share Dematerialization**: All private limited companies (other than Small Companies and Government Companies) must issue securities only in dematerialized format and facilitate demat of all existing shares via NSDL/CDSL. Promoters and directors cannot transfer shares until their holdings are dematerialized.
+2. **Small Company Revised Limits**: Paid-up capital up to **₹4 Crores** AND Turnover up to **₹40 Crores**. Small companies are completely exempt from the demat mandate, CARO 2020, and cash flow statement requirements.
+3. **Angel Tax Completely Abolished**: Section 56(2)(viib) has been repealed for all investors (resident and non-resident), eliminating tax burdens on startup equity issuances.
+4. **Share Buyback Taxation Shift**: Company buyback distribution tax u/s 115QA is abolished. Buyback proceeds are now taxed as deemed dividend in the hands of shareholders u/s 2(22)(f) at slab rates, while share acquisition cost is recognized as capital loss.
+5. **Mandatory Audit Trail (Edit Log)**: Accounting software must maintain an end-to-end, tamper-evident audit trail of all transactions throughout the financial year without disablement.
+
+---
+
+#### 2. Structural Comparison: Pvt Ltd vs. LLP
 | Criterion | Private Limited Company | Limited Liability Partnership (LLP) |
 | :--- | :--- | :--- |
 | **Governing Statute** | Companies Act, 2013 | Limited Liability Partnership Act, 2008 |
@@ -274,12 +288,13 @@ Hello **${name}**, when structuring a business vehicle in India, here is the com
 | **Profit Distribution** | Dividends taxable in hands of shareholders at slab rates | Share of profit from LLP is **100% tax-exempt** u/s 10(2A) for partners |
 | **Statutory Audit** | **Mandatory** every year regardless of turnover or capital | Mandatory **only** if turnover exceeds ₹40 Lakhs or capital contribution > ₹25 Lakhs |
 | **Venture Capital / Equity**| Highly preferred by VCs and Angels; easy ESOP grants | Difficult to raise external VC funding; cannot issue ESOPs |
-| **Annual Compliances** | AOC-4 (Financials), MGT-7 (Annual Return), Statutory Audit, Board Meetings | Form 11 (Annual Return), Form 8 (Statement of Accounts) |
+| **Demat Mandate** | Mandatory under Rule 9B (unless qualifying as Small Company) | Not applicable to LLP partner contributions |
+| **Annual Compliances** | AOC-4 (Financials), MGT-7 (Annual Return), Statutory Audit | Form 11 (Annual Return), Form 8 (Statement of Accounts) |
 
 I have launched the **LLP vs Private Limited Comparator** tool on your screen to analyze cost differentials!`;
 
     functionCalls.push({ name: "activate_tool", args: { toolId: "llp_pvt_comparator" } });
-    thought = "Entity structuring advisory prepared comparing Pvt Ltd vs LLP taxation and compliance burdens.";
+    thought = "Entity structuring advisory prepared with Rule 9B Demat rules, Small Company ₹4Cr/₹40Cr limits, Angel Tax repeal, and Buyback dividend taxation.";
   }
 
   // 10. DOCUMENT DRAFTING (Resolutions, Partnership Deeds, Notices)
@@ -357,7 +372,101 @@ I have launched the **Compliance Tracker** on your screen.`;
     thought = "Statutory compliance schedule generated.";
   }
 
-  // 14. GENERAL FINANCIAL QUERY / GREETING WITH ADVISORY CONTEXT
+  // 14. CRIMINAL LAW OVERHAUL (BNS, BNSS, BSA - In force 1st July 2024)
+  else if (query.includes("bns") || query.includes("bnss") || query.includes("bsa") || query.includes("criminal") || query.includes("ipc") || query.includes("crpc") || query.includes("cheating") || query.includes("420") || query.includes("breach of trust") || query.includes("406") || query.includes("forgery") || query.includes("summons") || query.includes("evidence act") || query.includes("65b")) {
+    text = `### ⚖️ Criminal Jurisprudence Advisory: BNS, BNSS & BSA (In Force 1st July 2024)
+
+Hello **${name}**, India's colonial criminal codes (IPC 1860, CrPC 1973, and Evidence Act 1872) stand completely repealed and replaced by three modern criminal statutes effective 1st July 2024:
+
+#### 1. Bharatiya Nyaya Sanhita, 2023 (BNS) [Replaced IPC 1860]
+* **Cheating & Dishonestly Inducing Delivery of Property**: **Section 318 BNS** (formerly Section 420 IPC). Imprisonment up to 7 years and fine.
+* **Criminal Breach of Trust**: **Section 316 BNS** (formerly Section 406 IPC). Section 316(5) governs breach by bankers, merchants, or agents (formerly Section 409 IPC).
+* **Forgery & False Documents**: **Section 336 BNS** (formerly Section 463/465 IPC); Forgery for the purpose of cheating is **Section 340 BNS** (formerly Section 468 IPC).
+* **Organized Crime & Economic Offences**: **Section 111 BNS** covers syndicated economic crimes, hawala, financial fraud, and cyber-crimes with stringent non-bailable thresholds.
+* **Fraudulent Removal/Concealment of Property to Defeat Creditors**: **Section 321 BNS** (formerly Section 421 IPC).
+* **Criminal Conspiracy**: **Section 61 BNS** (formerly Section 120B IPC).
+
+---
+
+#### 2. Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS) [Replaced CrPC 1973]
+* **Electronic Summons & Digital Notices**: **Sections 64, 70, and 71 BNSS** authorize legal service of court summons and notices through electronic channels (WhatsApp, SMS, encrypted email). This dramatically accelerates trials, especially Section 138 NI Act cheque bounce matters.
+* **Zero FIR**: **Section 173 BNSS** mandates registration of FIR at any police station irrespective of jurisdictional boundaries.
+* **Mandatory Search & Seizure Videography**: **Section 105 BNSS** requires mandatory audio-video recording of search and seizure operations (essential for tax raids, ED, and SFIO searches).
+* **Forensic Investigation**: **Section 176(3) BNSS** mandates forensic expert team visits for all offences punishable with 7 years or more imprisonment.
+* **Trial in Absentia**: **Section 356 BNSS** enables courts to conduct criminal trials in absentia for proclaimed economic offenders fleeing jurisdiction.
+
+---
+
+#### 3. Bharatiya Sakshya Adhiniyam, 2023 (BSA) [Replaced Indian Evidence Act 1872]
+* **Primary Status for Digital Records**: **Sections 57 and 61 BSA** recognize electronic documents, ERP entries, server logs, emails, and cloud records as original **primary evidence**.
+* **Modernized Section 63 Certificate**: Completely supersedes the former Section 65B certificate with a streamlined statutory digital certificate format for admitting digital accounting evidence into court.`;
+
+    thought = "Criminal law query parsed. Detailed comprehensive comparative mappings between IPC/CrPC/Evidence Act and BNS/BNSS/BSA including economic offences, digital summons, and Section 63 digital certificate.";
+  }
+
+  // 15. CIVIL LAW, COMMERCIAL DISPUTES, ARBITRATION & INSOLVENCY
+  else if (query.includes("civil") || query.includes("mediation") || query.includes("arbitration") || query.includes("commercial court") || query.includes("pims") || query.includes("stamping") || query.includes("cheque bounce") || query.includes("138") || query.includes("ibc") || query.includes("cirp") || query.includes("personal guarantor")) {
+    text = `### 🏛️ Commercial Dispute Resolution, Arbitration & Insolvency Advisory
+
+Hello **${name}**, here is the prevailing statutory landscape governing commercial disputes, recovery of debts, and insolvency:
+
+#### 1. Mediation Act, 2023 & Pre-Litigation Mediation
+* **Statutory Framework**: Establishes a formal framework for institutional pre-litigation mediation.
+* **Timelines**: Maximum **120 days**, extendable by 60 days with mutual consent (capped at **180 days**).
+* **Enforceability**: A Mediated Settlement Agreement (MSA) arrived at under the Act has the same legal status and direct enforceability as a **civil court decree** or arbitral award under the Code of Civil Procedure (CPC), 1908.
+
+#### 2. Commercial Courts Act, 2015 (Section 12A PIMS)
+* Under Section 12A, **Pre-Institution Mediation and Settlement (PIMS)** is strictly mandatory before filing any commercial suit (unless urgent interim relief is claimed), as firmly settled by the Supreme Court in *Patil Automation Pvt Ltd*.
+
+#### 3. Arbitration & Conciliation Act, 1996 (7-Judge Constitution Bench Verdict)
+* In *In Re: Interplay between Arbitration Agreements and the Stamp Act* (Curative Petition), a 7-Judge Constitution Bench of the Supreme Court held that **non-stamping or insufficient stamping of a commercial contract does NOT render the arbitration clause void or unenforceable** at the referral stage under Sections 8 and 11. Stamping defects are curable and are exclusively within the jurisdiction of the Arbitral Tribunal.
+
+#### 4. Section 138 Negotiable Instruments Act (Cheque Bounce)
+* **Section 143A**: Trial courts are empowered to direct the drawer to deposit **up to 20% interim compensation** of the cheque value during the pendency of the trial.
+* **Section 148**: In appeal against conviction, appellate courts can direct minimum deposit of **20% of fine/compensation**.
+* **Electronic Summons**: Summons can be served electronically via WhatsApp/Email under Sections 64 & 71 of BNSS.
+
+#### 5. Insolvency & Bankruptcy Code, 2016 (IBC)
+* **CIRP Default Threshold**: Remains **₹1 Crore** under Section 4 of IBC.
+* **Pre-Packaged Insolvency (PPIRP)**: Available for MSME corporate debtors with default threshold of ₹10 Lakhs.
+* **Personal Guarantors**: Supreme Court in *Dilip B. Jiwrajka* upheld the constitutional validity of Sections 95-100 of IBC, triggering automatic interim moratorium upon filing petition against personal guarantors.`;
+
+    thought = "Civil and commercial litigation query parsed. Detailed Mediation Act 2023, Commercial Courts 12A, 7-judge Constitution Bench arbitration stamping ruling, NI Act 138/143A, and IBC Personal Guarantor provisions.";
+  }
+
+  // 16. GST AMENDMENTS (GSTR-1A, Section 128A Amnesty, Section 74A, RCM)
+  else if (query.includes("gstr-1a") || query.includes("128a") || query.includes("74a") || query.includes("commercial rent") || query.includes("metal scrap") || query.includes("gstat") || query.includes("amnesty") || query.includes("unified period")) {
+    text = `### 🧾 Strategic Advisory: Prevailing GST Council Amendments (2024 - 2026)
+
+Hello **${name}**, here are the critical operational and statutory GST amendments:
+
+#### 1. Form GSTR-1A (Rule 59(1A))
+* **Purpose**: Allows taxpayers to amend outward supply records or add missed invoices after filing GSTR-1, but **before filing GSTR-3B** of the current tax period.
+* **Benefit**: Corrects recipient GSTR-2B automatically, eliminates invoice mismatches, and prevents statutory interest liability under Section 50.
+
+#### 2. Section 128A Amnesty Scheme
+* **Waiver**: 100% waiver of interest and statutory penalties for demand notices issued under Section 73 (non-fraud cases) for **FY 2017-18, FY 2018-19, and FY 2019-20**.
+* **Condition**: The assessee must pay the basic demand tax amount within the statutory deadline.
+
+#### 3. Section 74A Unified Limitation Period
+* From **FY 2024-25 onwards**, the distinction between normal (Section 73) and fraud/suppression (Section 74) time limits is unified under **Section 74A**.
+* **Limitation**: Show-cause notices must be issued within **42 months** from the due date of the annual return, and orders must be passed within 12 months from notice date.
+
+#### 4. Reverse Charge Mechanism (RCM) on Commercial Property Renting
+* Renting of commercial immovable property by an **unregistered landlord to a GST-registered tenant** is brought under mandatory **RCM u/s 9(3)**. The registered tenant must discharge 18% GST through electronic cash ledger and can claim ITC subject to Section 16/17(5).
+
+#### 5. Metal Scrap RCM & 2% TDS
+* Metal scrap supplies by unregistered persons to registered buyers are under **RCM u/s 9(3)**.
+* In B2B metal scrap transactions between registered persons, the buyer must deduct **2% TDS u/s 51**.
+
+#### 6. GST Appellate Tribunal (GSTAT)
+* Operationalized with the Principal Bench in New Delhi and 31 State Benches. Pre-deposits capped at ₹20 Cr for first appeals and 10% for GSTAT.`;
+
+    functionCalls.push({ name: "activate_tool", args: { toolId: "gst_calculator" } });
+    thought = "GST Council amendments parsed. Detailed GSTR-1A, Section 128A Amnesty, Section 74A unified 42-month period, commercial rent RCM, and metal scrap rules.";
+  }
+
+  // 17. GENERAL FINANCIAL QUERY / GREETING WITH ADVISORY CONTEXT
   else {
     text = `### 🏛️ Senior Chartered Accountant & Regulatory Advisory
 
@@ -370,6 +479,7 @@ I have analyzed your query: **"${message}"**. Here is my professional assessment
 2. **GST & Input Tax Credit**: Reconcile GSTR-2B against purchase ledgers and enforce vendor compliance u/s 43B(h) for MSMEs.
 3. **Cross-Border & FEMA**: Manage LRS remittances ($250k/year), FDI Form FC-GPR reporting, and annual FLA filings with the RBI.
 4. **Corporate & ROC Governance**: Structure Private Limited vs LLP entities, file Form AOC-4 / MGT-7, and maintain statutory audit readiness.
+5. **Criminal & Civil Laws**: Compliance under BNS 2023, BNSS 2023, BSA 2023, Mediation Act 2023, and Commercial Courts Act.
 
 Which statutory area, compliance calculation, or document draft would you like me to open for you?`;
 

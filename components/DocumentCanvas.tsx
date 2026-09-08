@@ -5,6 +5,7 @@ import { marked } from 'marked';
 import { DraftDocument } from '../types';
 import { connectGoogleDrive, uploadDraftToDrive } from '../services/googleDriveService';
 import { TextToSpeechButton } from './TextToSpeechButton';
+import { secureSanitize } from '../utils/security';
 
 interface Props {
   draft: DraftDocument;
@@ -189,7 +190,8 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
   const htmlContent = useMemo(() => {
     if (!currentDisplayedDraft?.content) return '';
     marked.setOptions({ gfm: true, breaks: true });
-    return marked.parse(currentDisplayedDraft.content);
+    const raw = marked.parse(currentDisplayedDraft.content) as string;
+    return secureSanitize(raw);
   }, [currentDisplayedDraft?.content]);
 
   const handlePrint = () => {

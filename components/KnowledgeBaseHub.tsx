@@ -46,39 +46,48 @@ export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) =
       badgeColor: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
       nodes: [
         {
-          title: 'Direct Taxes (Income Tax Act 1961)',
+          title: 'Direct Taxes (Income Tax Act 1961 & Finance Acts 2024-2026)',
           authority: 'Central Board of Direct Taxes (CBDT)',
-          updateFrequency: 'Annual Finance Act & Real-time Statutory Circulars',
-          details: 'Covers Section 115BAC New Tax Regime (Slabs: Up to ₹4L Nil, ₹4L-₹8L 5% with Section 87A rebate up to ₹12L net taxable, ₹8L-₹12L 10%, ₹12L-₹16L 15%, ₹16L-₹20L 20%, ₹20L-₹24L 25%, >₹24L 30%), ₹75,000 standard deduction, Section 112A LTCG @12.5% flat (₹1.25L exemption), Section 111A STCG @20%, Section 43B(h) MSME compliance, Section 44AB Tax Audit, and TDS/TCS u/s 194C/194Q/206C.',
-          sampleQuery: 'Calculate capital gains tax under new rules for ₹5L LTCG on equity mutual funds',
-          tags: ['ITR', '115BAC', 'CBDT', 'TDS', 'Tax Slabs', '87A Rebate'],
+          updateFrequency: 'Prevailing Law (Finance Act 2025/2026)',
+          details: 'Covers Section 115BAC New Tax Regime (Slabs: Up to ₹4L Nil, ₹4L-₹8L 5% with Section 87A rebate up to ₹12L net taxable - ZERO tax!, ₹8L-₹12L 10%, ₹12L-₹16L 15%, ₹16L-₹20L 20%, ₹20L-₹24L 25%, >₹24L 30%), ₹75,000 standard deduction u/s 16(ia), Section 112A LTCG @12.5% flat (₹1.25L exemption), Section 111A STCG @20%, Real Estate indexation grandfathering choice for pre-23-Jul-2024 buys, Angel Tax abolished u/s 56(2)(viib), Share Buyback taxed as deemed dividend u/s 2(22)(f), Section 43B(h) MSME compliance, and Reassessment time limits u/s 148 reduced to 5 years.',
+          sampleQuery: 'Calculate capital gains tax under new rules for ₹5L LTCG on equity mutual funds with ₹1.25L exemption',
+          tags: ['ITR', '115BAC', 'CBDT', 'LTCG 12.5%', 'STCG 20%', '87A Rebate', 'MSME 43B(h)', 'Angel Tax Abolished'],
           groundingUrl: 'https://www.incometax.gov.in'
         },
         {
-          title: 'Indirect Taxes (CGST / IGST / SGST Act 2017)',
+          title: 'Indirect Taxes (CGST / IGST / SGST Act 2017 & GST Council)',
           authority: 'Central Board of Indirect Taxes and Customs (CBIC)',
-          updateFrequency: 'Monthly GST Council Bulletins & Notifications',
-          details: 'Covers Input Tax Credit (ITC) u/s 16 matching GSTR-2B, Section 17(5) blocked credits, Reverse Charge Mechanism (RCM) u/s 9(3), Composition Scheme u/s 10, E-Invoicing ₹5 Cr+ mandatory threshold, and GSTR-1/3B/9/9C reconciliation protocols.',
-          sampleQuery: 'Am I eligible for Input Tax Credit on office computer hardware and software subscriptions under GST?',
-          tags: ['GST', 'CBIC', 'ITC', 'GSTR-3B', 'RCM', 'GSTR-2B'],
+          updateFrequency: 'Prevailing Law & GST Council Notifications',
+          details: 'Covers Form GSTR-1A (amend GSTR-1 before filing GSTR-3B), Section 128A Amnesty scheme (waiver of interest/penalties for FY 2017-18 to 2019-20 non-fraud cases), Section 16(4) retrospective ITC relief up to Nov 2021, GSTAT operationalization, mandatory RCM on commercial property rent by unregistered landlord u/s 9(3), metal scrap RCM, mandatory Input Service Distributor (ISD) u/s 20, and E-Invoicing ₹5 Cr+ threshold.',
+          sampleQuery: 'How do I use Form GSTR-1A to correct an invoice error before filing GSTR-3B?',
+          tags: ['GST', 'CBIC', 'GSTR-1A', 'Section 128A Amnesty', 'GSTAT', 'ITC GSTR-2B', 'RCM Commercial Rent'],
           groundingUrl: 'https://www.gst.gov.in'
         },
         {
-          title: 'Corporate & Company Law (Companies Act 2013)',
+          title: 'Corporate & Company Law (Companies Act 2013 & MCA21 V3)',
           authority: 'Ministry of Corporate Affairs (MCA)',
-          updateFrequency: 'Quarterly MCA21 Rule Changes',
-          details: 'Covers Director Identification Numbers (DIN), Annual Return Filing (AOC-4 / MGT-7), Form MSME-1, Board Resolutions u/s 179(3), Audit Trail mandate in accounting software, and LLP Act Form 11 / Form 8 compliance.',
-          sampleQuery: 'What are the compliance due dates and forms for annual filing of a Private Limited Company?',
-          tags: ['MCA', 'ROC', 'AOC-4', 'MGT-7', 'LLP', 'Audit Trail'],
+          updateFrequency: 'Prevailing MCA21 V3 Regulations',
+          details: 'Covers Rule 9B mandatory Dematerialization of shares for non-small Private Limited Companies, Small Company thresholds (Paid-up capital up to ₹4 Cr / Turnover up to ₹40 Cr), mandatory tamper-evident Audit Trail (Edit Log) in accounting software under Rule 3(1), MCA21 V3 web-forms, Fast-Track Mergers u/s 233, and Form MSME-1 biannual filings.',
+          sampleQuery: 'Is dematerialization of shares mandatory for my Private Limited Company under Rule 9B?',
+          tags: ['MCA', 'Rule 9B Demat', 'Small Company', 'Audit Trail', 'AOC-4', 'MGT-7', 'MSME-1'],
           groundingUrl: 'https://www.mca.gov.in'
+        },
+        {
+          title: 'Securities, Markets & Digital Laws (SEBI & DPDP Act 2023)',
+          authority: 'SEBI / Ministry of Electronics & IT',
+          updateFrequency: 'Prevailing Market & Privacy Rules',
+          details: 'Covers SEBI Index Derivative (F&O) framework (weekly contracts limited to 1 index per exchange, contract size ₹15L-₹20L, upfront option premium collection), SEBI T+0 rolling settlement cycle for equity cash markets, and Digital Personal Data Protection (DPDP) Act 2023 compliance architecture for financial data fiduciaries and CAs.',
+          sampleQuery: 'What are the new SEBI rules on weekly index options and contract sizes in F&O trading?',
+          tags: ['SEBI', 'F&O Regulations', 'T+0 Settlement', 'DPDP Act 2023', 'Capital Markets'],
+          groundingUrl: 'https://www.sebi.gov.in'
         },
         {
           title: 'Banking & Forex (RBI / FEMA Regulations)',
           authority: 'Reserve Bank of India (RBI)',
           updateFrequency: 'Weekly RBI Bulletins & Master Directions',
-          details: 'Covers Liberalised Remittance Scheme (LRS) $250k annual cap, Section 206C(1G) TCS (20% above ₹7L for foreign investments/travel), FIRMS portal FC-GPR/FC-TRS for startup FDI, and RBI Account Aggregator framework.',
+          details: 'Covers Liberalised Remittance Scheme (LRS) $250k annual cap, Section 206C(1G) TCS (20% above ₹7L for foreign investments/travel; 0.5% for education loan), FIRMS portal FC-GPR/FC-TRS for startup FDI, annual FLA return by July 15, and mandatory Legal Entity Identifier (LEI) for ₹50 Cr+ transactions.',
           sampleQuery: 'What is the LRS TCS rate for overseas education and investments?',
-          tags: ['RBI', 'FEMA', 'LRS', 'TCS 206C', 'FC-GPR'],
+          tags: ['RBI', 'FEMA', 'LRS $250k', 'TCS 206C', 'FC-GPR', 'FLA Return', 'LEI 50Cr'],
           groundingUrl: 'https://www.rbi.org.in'
         }
       ]

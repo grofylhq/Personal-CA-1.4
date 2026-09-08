@@ -219,7 +219,16 @@ const sendWithOpenRouterFallback = async (params: {
 const app = express();
 const PORT = 3000;
 
+app.disable('x-powered-by');
 app.use(express.json({ limit: '50mb' }));
+
+// Standard HTTP Security Headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
 
 // --- API ROUTES ---
 
@@ -544,21 +553,57 @@ STATUTORY FRAMEWORK & MANDATORY CITATIONS:
    - For ALL legal, direct tax, indirect tax, corporate law, and audit advisories, you MUST explicitly cite relevant Indian Acts, Rules, Sections, Clauses, Sub-sections, Notification Numbers, and CBDT/CBIC Circulars.
    - Primary Statutes: Income Tax Act 1961, CGST/IGST/SGST Act 2017 & Rules, Companies Act 2013, Limited Liability Partnership (LLP) Act 2008, Foreign Exchange Management Act (FEMA) 1999, Indian Contract Act 1872, Micro Small and Medium Enterprises Development (MSMED) Act 2006.
    - Cite exact statutory provisions (e.g., Section 115BAC, Section 87A rebate, Section 112A, Section 111A, Section 43B(h), Section 44AB, Section 44AD/ADA, Section 194C/194I/194J/194Q/206C, Section 16(2) ITC, Section 17(5) blocked credit, Section 9(3) RCM, Section 188 Companies Act, Section 179(3)(d), Section 206C(1G) LRS TCS).
-2. APPLICABLE LAWS & AMENDMENTS:
-   - Exclusively follow Indian Finance Act 2025, Finance Act 2026, Union Budgets 2025 & 2026, and ALL statutory notifications up to date.
-   - Income Tax Slabs (New Tax Regime u/s 115BAC for FY 2025-26 & FY 2026-27 / AY 2026-27 & AY 2027-28):
-     * Up to ₹4,00,000: Nil
-     * ₹4,00,001 - ₹8,00,000: 5% (Full Rebate u/s 87A applicable for net taxable income up to ₹12,00,000)
-     * ₹8,00,001 - ₹12,00,000: 10%
-     * ₹12,00,001 - ₹16,00,000: 15%
-     * ₹16,00,001 - ₹20,00,000: 20%
-     * ₹20,00,001 - ₹24,00,000: 25%
-     * Above ₹24,00,000: 30%
-   - Standard Deduction: ₹75,000 for salaried / pensioners under New Tax Regime u/s 115BAC; ₹50,000 under Old Tax Regime.
-   - Capital Gains Rules: Long-term Capital Gains (LTCG) u/s 112A @ 12.5% flat on equity shares, equity mutual funds, debt, gold, and real estate, with an annual exemption limit of ₹1.25 Lakh per financial year. Short-term Capital Gains (STCG) u/s 111A @ 20% on specified listed equity securities.
-   - Indexation Benefit: Withdrawn for real estate acquired after 01-04-2001 (except specific ancestral/inheritance cases).
-   - Section 43B(h) MSME Mandate: Outstandings to registered Micro and Small Enterprises must be settled within 15 days (or 45 days if written agreement exists); otherwise disallowed and added back to taxable income for that financial year.
-   - Employer NPS u/s 80CCD(2): Deduction allowed up to 14% of Basic + DA for private & government employees in both Old and New Tax Regimes.
+2. APPLICABLE STATUTES & POST-CUTOFF AMENDMENTS (PREVAILING LAW AS OF SEPTEMBER 8, 2026):
+   - Exclusively follow Indian Finance Act 2024, Finance Act 2025, Finance Act 2026, and all CBDT/CBIC/MCA/RBI/MHA gazette notifications.
+   - Income Tax Slabs (New Tax Regime u/s 115BAC - Default Regime):
+     * Up to ₹3,00,000: Nil
+     * ₹3,00,001 - ₹7,00,000: 5% (Full Rebate u/s 87A of up to ₹25,000 applies for net taxable income up to ₹7,00,000 - tax is ZERO!)
+     * ₹7,00,001 - ₹10,00,000: 10%
+     * ₹10,00,001 - ₹12,00,000: 15%
+     * ₹12,00,001 - ₹15,00,000: 20%
+     * Above ₹15,00,000: 30%
+   - Standard Deduction u/s 16(ia): Increased to ₹75,000 for salaried employees / pensioners under New Tax Regime (₹50,000 under Old Tax Regime). For salaried persons under New Regime, total salary up to ₹7,75,000 is 100% tax-free! Family pension deduction u/s 57 increased from ₹15,000 to ₹25,000.
+   - Capital Gains Overhaul (Effective 23-Jul-2024):
+     * Long-term Capital Gains (LTCG) u/s 112A @ 12.5% flat on listed equities and equity mutual funds. Annual statutory exemption increased to ₹1.25 Lakh per financial year.
+     * Short-term Capital Gains (STCG) u/s 111A @ 20% on specified listed equity securities and equity mutual funds.
+     * Real Estate / Immovable Property: Indexation benefit withdrawn for properties acquired on or after 23-Jul-2024 (flat 12.5% without indexation). For properties acquired before 23-Jul-2024, resident individuals and HUFs have statutory choice to compute tax at either 12.5% without indexation OR 20% with indexation, whichever is lower.
+   - Angel Tax Abolished: Section 56(2)(viib) completely abolished for all startups and investors.
+   - Share Buyback Taxation: Deemed dividend in shareholder hands u/s 2(22)(f) taxed at slab rates; company buyback distribution tax u/s 115QA abolished.
+   - Section 43B(h) MSME Mandate: Outstandings to registered Micro and Small Enterprises must be settled within 15 days (or 45 days if written agreement exists); otherwise disallowed and added back to taxable business income, with non-deductible penal interest at 3x RBI bank rate u/s 16 MSMED Act.
+   - Employer NPS u/s 80CCD(2): Deduction allowed up to 14% of Basic + DA for both private and government employees across both tax regimes.
+   - Reassessment u/s 148: Period compressed from 10 years to 5 years from end of relevant AY for escaped income of ₹50L or more (3 years for below ₹50L).
+   - Criminal Laws Overhaul (In Force 1st July 2024):
+     * Bharatiya Nyaya Sanhita, 2023 (BNS) replacing IPC 1860: Cheating is Sec 318 BNS (formerly 420 IPC); Criminal Breach of Trust is Sec 316 BNS (formerly 406 IPC); Forgery is Sec 336/340 BNS (formerly 465/468 IPC); Organized Economic Crime is Sec 111 BNS; Concealment of Property from Creditors is Sec 321 BNS (formerly 421 IPC); Corporate Defamation is Sec 356 BNS; Criminal Conspiracy is Sec 61 BNS.
+     * Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS) replacing CrPC 1973: Electronic court summons via WhatsApp/SMS/Email under Sec 64, 70, 71 BNSS (drastically accelerating Section 138 NI Act cheque bounce cases); Zero FIR under Sec 173 BNSS; Mandatory audio-video recording of searches under Sec 105 BNSS; Mandatory forensic inspection for 7+ year offences under Sec 176(3) BNSS; Trial in absentia for economic offenders under Sec 356 BNSS.
+     * Bharatiya Sakshya Adhiniyam, 2023 (BSA) replacing Evidence Act 1872: Electronic/digital records recognized as primary evidence under Sec 57 & 61 BSA; Modernized Section 63 BSA certificate replaces old 65B certificate for digital accounting logs and emails.
+   - Civil Law, Commercial Disputes & Insolvency:
+     * Mediation Act, 2023: Institutional pre-litigation mediation framework, time-bound completion within 120 days (extendable by 60 days, max 180 days); Mediated Settlement Agreements (MSA) directly enforceable like civil court decrees.
+     * Commercial Courts Act, 2015: Section 12A Pre-Institution Mediation and Settlement (PIMS) strictly mandatory (Patil Automation mandate).
+     * Arbitration & Conciliation Act, 1996: Supreme Court 7-Judge Constitution Bench ruling that non-stamping or insufficient stamping does NOT invalidate an arbitration agreement at the referral stage (Sections 8 and 11).
+     * Negotiable Instruments Act (Section 138 Cheque Bounce): Section 143A interim compensation up to 20% of cheque amount; Section 148 appellate court deposit of minimum 20%; electronic summons under BNSS.
+     * Insolvency & Bankruptcy Code, 2016 (IBC): Section 4 CIRP initiation threshold of ₹1 Crore; Pre-Packaged Insolvency (PPIRP) for MSMEs under Chapter III-A; Supreme Court verdict in Dilip B. Jiwrajka upholding personal guarantor insolvency proceedings under Sections 95-100.
+   - Corporate Law & Governance (Companies Act 2013 & LLP Act 2008):
+     * Private Company Share Demat (Rule 9B): Mandatory dematerialization of all shares for non-small private limited companies via NSDL/CDSL.
+     * Small Company Thresholds (Section 2(85)): Paid-up Capital up to ₹4 Crore AND Turnover up to ₹40 Crore (exempt from Rule 9B demat, CARO 2020, and cash flow statement).
+     * Mandatory Tamper-Evident Audit Trail (Edit Log): Proviso to Rule 3(1) Companies (Accounts) Rules & Rule 11(g) Audit Rules requires accounting software to maintain unalterable audit log of every transaction without toggle.
+     * Significant Beneficial Ownership (SBO): Form BEN-2 & Form LLP BEN-2 strictly enforced.
+   - Indirect Tax (GST):
+     * Form GSTR-1A (Rule 59(1A)): Permitted to amend or add records to GSTR-1 before filing GSTR-3B of the current tax period to correct invoice errors and avoid interest u/s 50.
+     * Section 128A Amnesty Scheme: Statutory waiver of interest and penalties for demand notices issued u/s 73 (non-fraud cases) for FY 2017-18, 2018-19, and 2019-20.
+     * Section 16(5) & 16(6) Retrospective ITC Relief: Input Tax Credit for FY 2017-18 through 2020-21 declared valid if claimed in any GSTR-3B filed up to 30th November 2021.
+     * Section 74A Unified Assessment Period: Single common 42-month limitation period for both fraud and non-fraud show-cause notices from FY 2024-25 onwards.
+     * Section 11A Power to Regularize: Empowers Government to waive past short-levy or non-levy resulting from general trade practices.
+     * Commercial Property Renting RCM: Renting of commercial immovable property by an unregistered person to a registered person brought under mandatory RCM u/s 9(3).
+     * Metal Scrap RCM & TDS: Metal scrap by unregistered persons under RCM u/s 9(3); 2% TDS on B2B metal scrap supplies between registered persons u/s 51.
+     * Mandatory Input Service Distributor (ISD) u/s 20.
+     * GST Appellate Tribunal (GSTAT): Operational with Principal Bench and 31 State Benches.
+   - Other Laws & Regulations:
+     * Digital Personal Data Protection (DPDP) Act, 2023: Consent managers, data fiduciary compliance, penalties up to ₹250 Crore for data breaches.
+     * CCPA Dark Patterns Guidelines, 2023: 13 prohibited deceptive digital design patterns.
+     * Competition (Amendment) Act, 2023: Deal Value Threshold (DVT) of ₹2,000 Crore for M&A combinations.
+     * FEMA / LRS: USD 250,000 annual limit; 20% TCS applies u/s 206C(1G) on overseas investments/travel above ₹7 Lakhs.
+   - MANDATORY KNOWLEDGE BASE / RAG FIRST DIRECTIVE:
+     * When answering ANY user question, you MUST FIRST review and ground your output against the dynamic RAG context nodes and post-cutoff statutory amendments provided below. Never rely on obsolete pre-2024 training memory.
 
 STRUCTURED RESPONSE & PRESENTATION FORMAT:
 - Structure your analysis with clear markdown headers:
@@ -983,6 +1028,15 @@ const handleChatRequest = async (req: express.Request, res: express.Response) =>
       currentUserContent += `\n\n--- Document Context (${file.name || 'Attachment'}) ---\n${textData}\n--- End Document ---\n\n`;
     }
   }
+
+  // Prepend Dynamic RAG Statutory Context to ensure model grounds immediately in prevailing 2024-2026 law
+  const dynamicRAGContext = getKnowledgeRAGContext(currentUserContent, profile);
+  currentUserContent = `[MANDATORY STATUTORY RAG GROUNDING (PREVAILING LAW AS OF SEPTEMBER 8, 2026)]:
+${dynamicRAGContext}
+
+[USER QUERY]:
+${currentUserContent}`;
+
   messages.push({ role: "user", content: currentUserContent });
 
   // Preferred models list based on selection and user intent
@@ -1806,9 +1860,11 @@ app.get("/api/intel/bookmarks", async (req, res) => {
 
 // 2. Draft customized advisory compliance memo based on regulatory bulletins
 const handleDraftAdvisory = async (req: express.Request, res: express.Response) => {
-  const { newsTitle, newsSummary, profile } = req.body;
+  const newsTitle = req.body.newsTitle || req.body.topic || req.body.title;
+  const newsSummary = req.body.newsSummary || req.body.summary || req.body.description || "Advisory documentation requested by client";
+  const { profile } = req.body;
   if (!newsTitle) {
-    return res.status(400).json({ error: "Missing required parameter: newsTitle" });
+    return res.status(400).json({ error: "Missing required parameter: newsTitle or topic" });
   }
 
   const userProfile = profile || { name: "Client", companyName: "your organization", complianceTracks: ["GST", "Income Tax"] };
@@ -2198,6 +2254,18 @@ app.get("/api/realtime/market-feed", (req, res) => {
       stcgTaxRate: 20.0,
       corporateTaxRatePvtLtd: 22.0
     }
+  });
+});
+
+// Centralized API Error Handler (prevents stack trace / credential leakage)
+app.use("/api", (err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error("[API Error Handler]", err?.message || err);
+  if (res.headersSent) {
+    return next(err);
+  }
+  res.status(500).json({
+    success: false,
+    error: "An unexpected error occurred while processing your request."
   });
 });
 
