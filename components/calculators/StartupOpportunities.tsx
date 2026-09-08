@@ -4,6 +4,7 @@ import {
   RefreshCw, Award, Rocket, Compass, TrendingUp, CheckCircle, Info, Landmark, Lightbulb, 
   Globe, Share2, Check, Clock, Calendar, Database, X, Copy
 } from 'lucide-react';
+import { supabase } from '../../utils/supabase';
 
 interface Opportunity {
   id: string;
@@ -18,22 +19,122 @@ interface Opportunity {
   sourceType?: 'luma' | 'linkedin' | 'website' | string;
 }
 
+const FALLBACK_OPPORTUNITIES: Opportunity[] = [
+  {
+    id: "opp-sisfs-2026",
+    title: "Startup India Seed Fund Scheme (SISFS) 2026-27",
+    category: "Grants & Funding",
+    deadline: "Rolling (Direct Incubator Route)",
+    provider: "DPIIT, Ministry of Commerce & Industry",
+    description: "Flagship Central Government grant scheme providing up to ₹20 Lakhs for proof-of-concept/prototype and up to ₹50 Lakhs via convertible debentures or debt-linked instruments for commercialization via accredited incubators.",
+    grantAmount: "Up to ₹50 Lakhs (Grants + Debt)",
+    applyUri: "https://seedfund.startupindia.gov.in",
+    curatorNotes: "Requires DPIIT recognition and active incorporation of less than 2 years. Partner incubators like IITs, IIMs, and T-Hub conduct monthly selection pitches.",
+    sourceType: "website"
+  },
+  {
+    id: "opp-birac-big-29",
+    title: "BIRAC Biotechnology Ignition Grant (BIG) - 29th Call",
+    category: "Grants & Funding",
+    deadline: "Quarterly Evaluation Cycles",
+    provider: "BIRAC, Department of Biotechnology (DBT)",
+    description: "Pure equity-free grant support of up to ₹50 Lakhs for commercialization of novel bio-innovations, med-tech hardware, digital diagnostics, agriculture biotech, and bio-industrial clean tech.",
+    grantAmount: "Up to ₹50 Lakhs (100% Equity-Free)",
+    applyUri: "https://birac.nic.in/big.php",
+    curatorNotes: "Requires proof-of-concept and strong IP patent posture. Unmatched non-dilutive capital for healthcare and life-science founders.",
+    sourceType: "website"
+  },
+  {
+    id: "opp-samridh-2026",
+    title: "MeitY SAMRIDH Scheme - Accelerator Cohort",
+    category: "Cohorts & Funding",
+    deadline: "Cohort Window Open",
+    provider: "Ministry of Electronics and Information Technology (MeitY)",
+    description: "Matches venture capital investment up to ₹40 Lakhs with hands-on acceleration for software, AI/ML, and SaaS startups with working prototypes and early customer revenue.",
+    grantAmount: "Up to ₹40 Lakhs Matching Capital",
+    applyUri: "https://msh.meity.gov.in/schemes/samridh",
+    curatorNotes: "Targeted at tech startups with proven software products looking to scale commercial deployment across India and global markets.",
+    sourceType: "website"
+  },
+  {
+    id: "opp-100x-class-12",
+    title: "100X.VC Class 12 Pitch Applications",
+    category: "Seed Funding",
+    deadline: "Rolling Submissions",
+    provider: "100X.VC",
+    description: "First institutional investor in early-stage Indian startups using India SAFE notes. Offers immediate venture capital, curated mentoring, and a high-profile VC Demo Day.",
+    grantAmount: "₹1.25 Crore via iSAFE Note",
+    applyUri: "https://www.100x.vc/pitch",
+    curatorNotes: "Requires strong founder-market fit, proven early velocity, and scalable digital customer acquisition economics.",
+    sourceType: "website"
+  },
+  {
+    id: "opp-peak-xv-surge-11",
+    title: "Peak XV Surge Cohort 11",
+    category: "Seed Funding",
+    deadline: "Seasonal Applications",
+    provider: "Peak XV Partners (formerly Sequoia India)",
+    description: "Rapid company-building program for early-stage startups in India and Southeast Asia. Combines up to $3 Million in seed funding with deep company-building curriculum.",
+    grantAmount: "Up to $3,000,000 USD",
+    applyUri: "https://www.surgeahead.com/apply/",
+    curatorNotes: "High-conviction founders building across AI, enterprise SaaS, developer tooling, and consumer platforms.",
+    sourceType: "website"
+  },
+  {
+    id: "opp-dst-nidhi-eir",
+    title: "DST NIDHI-EIR (Entrepreneur-in-Residence) Scheme",
+    category: "Grants & Funding",
+    deadline: "Ongoing at Partner TBI Centers",
+    provider: "Department of Science and Technology (DST)",
+    description: "Pre-seed fellowship providing monthly stipend of ₹30,000 for up to 18 months to promising technology entrepreneurs developing innovative physical or digital prototypes.",
+    grantAmount: "₹5.4 Lakhs Fellowship + Incubation",
+    applyUri: "https://www.nidhi-eir.in",
+    curatorNotes: "Ideal for solo technical founders during the initial product incubation and R&D phase.",
+    sourceType: "website"
+  },
+  {
+    id: "opp-antler-residency-2026",
+    title: "Antler India Founder Residency 2026",
+    category: "Seed Funding",
+    deadline: "Rolling Admissions",
+    provider: "Antler Global",
+    description: "Day-zero residency for exceptional individuals and teams to build venture-backable companies, securing pre-seed capital, co-founder matching, and follow-on backing.",
+    grantAmount: "₹2.5 Crore ($250k) Pre-Seed Capital",
+    applyUri: "https://www.antler.co/india",
+    curatorNotes: "Deep hands-on cohort focusing on AI agents, high-velocity software, and global Indian cross-border SaaS.",
+    sourceType: "website"
+  },
+  {
+    id: "opp-karnataka-ssf-2026",
+    title: "Karnataka Startup Seed Fund",
+    category: "Grants & Funding",
+    deadline: "Rolling",
+    provider: "KSUM / Karnataka Govt",
+    description: "Up to ₹50 Lakhs grant + ₹2 Cr subsidy for Karnataka-registered startups in deep-tech, agriculture, defence, health. Requires KSUM recognition.",
+    grantAmount: "Up to ₹50 Lakhs",
+    applyUri: "https://ksum.org/startup-india/",
+    curatorNotes: "Register on KSUM portal first; link your startup to a Karnataka-incorporated entity.",
+    sourceType: "website"
+  }
+];
+
 const StartupOpportunities: React.FC = () => {
   const [opportunities, setOpportunities] = useState<Opportunity[]>(() => {
     try {
       const cached = localStorage.getItem('startup_opportunities_data');
       if (cached) {
-        return JSON.parse(cached);
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
       }
     } catch (e) {
       console.error('Error parsing cached startup opportunities:', e);
     }
-    return [];
+    return FALLBACK_OPPORTUNITIES;
   });
 
-  const [isLoading, setIsLoading] = useState<boolean>(() => {
-    return !localStorage.getItem('startup_opportunities_data');
-  });
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -42,30 +143,69 @@ const StartupOpportunities: React.FC = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const fetchOpportunities = async (isManual: boolean = false) => {
-    if (isManual || opportunities.length === 0) {
+    if (isManual) {
       setIsRefreshing(true);
     }
     setError(null);
 
+    let fetchedOpps: Opportunity[] = [];
+
+    // Tier 1: Try server API endpoint
     try {
       const response = await fetch('/api/startup-opportunities');
-      if (!response.ok) {
-        throw new Error('Failed to retrieve opportunities from the database.');
+      const contentType = response.headers.get('content-type') || '';
+      if (response.ok && contentType.includes('application/json')) {
+        const data = await response.json();
+        if (data && data.success && Array.isArray(data.opportunities) && data.opportunities.length > 0) {
+          fetchedOpps = data.opportunities;
+        }
       }
-      const data = await response.json();
-      if (data.success && Array.isArray(data.opportunities)) {
-        setOpportunities(data.opportunities);
-        localStorage.setItem('startup_opportunities_data', JSON.stringify(data.opportunities));
-      } else {
-        throw new Error('Malformed database response.');
-      }
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'An error occurred while fetching updates.');
-    } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
+    } catch (apiErr) {
+      console.warn('[Startup Opportunities API Notice] Falling back to direct Supabase client:', apiErr);
     }
+
+    // Tier 2: Direct Supabase Cloud client query
+    if (fetchedOpps.length === 0) {
+      try {
+        const { data, error: sbErr } = await supabase
+          .from('startup_opportunities')
+          .select('*')
+          .order('updated_at', { ascending: false });
+
+        if (!sbErr && Array.isArray(data) && data.length > 0) {
+          fetchedOpps = data.map((item: any): Opportunity => ({
+            id: String(item.id || `opp-${Date.now()}`),
+            title: item.title || '',
+            category: item.category || 'Grants & Funding',
+            deadline: item.deadline || 'Rolling Applications',
+            provider: item.provider || 'Startup Ecosystem',
+            description: item.description || '',
+            grantAmount: item.grantAmount || item.grant_amount || '',
+            applyUri: item.applyUri || item.apply_uri || '',
+            curatorNotes: item.curatorNotes || item.curator_notes || '',
+            sourceType: item.sourceType || item.source_type || 'website'
+          }));
+        }
+      } catch (sbException) {
+        console.warn('[Startup Opportunities Supabase Direct Notice]', sbException);
+      }
+    }
+
+    // Tier 3: Use statutory fallback schemes if both returned empty
+    if (fetchedOpps.length === 0 && opportunities.length === 0) {
+      fetchedOpps = FALLBACK_OPPORTUNITIES;
+    }
+
+    if (fetchedOpps.length > 0) {
+      setOpportunities(fetchedOpps);
+      localStorage.setItem('startup_opportunities_data', JSON.stringify(fetchedOpps));
+      setError(null);
+    } else if (opportunities.length === 0) {
+      setError('Unable to reach opportunities database. Please check your connection.');
+    }
+
+    setIsLoading(false);
+    setIsRefreshing(false);
   };
 
   useEffect(() => {

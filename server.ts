@@ -1562,7 +1562,9 @@ const handleIntelRequest = async (req: express.Request, res: express.Response) =
   const category = body.category || (req.query.category as string) || undefined;
   const authority = body.authority || (req.query.authority as string) || undefined;
 
-  // Set security headers for Intel Hub data stream
+  // Set security and response headers for Intel Hub data stream
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
   res.setHeader("X-Intel-Hub-Verified", "true");
   res.setHeader("X-Govt-Source-Hash", "verified-statutory-stream-v2");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -2004,6 +2006,9 @@ const getFallbackStartupOpportunities = () => {
 const handleStartupOpportunities = async (req: express.Request, res: express.Response) => {
   const query = (req.query.q || req.query.query) as string | undefined;
   const category = req.query.category as string | undefined;
+
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
 
   try {
     // 1. Fetch directly from Supabase startup_opportunities table (same data for all users, no internet fetching)

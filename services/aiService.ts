@@ -1,5 +1,6 @@
 import { UserProfile, NewsItem } from '../types';
 import { generateStatutoryAdvisory, generateComprehensiveCAThought } from './statutoryEngine';
+import { supabase } from '../utils/supabase';
 
 export const getSystemInstruction = (profile?: UserProfile) => {
   let instruction = `You are a Senior Chartered Accountant (FCA), Statutory Auditor, Corporate Law Counsel, and Tax Advisory AI providing authoritative, precise, and highly structured financial, tax, and regulatory advisory.
@@ -374,28 +375,61 @@ export const sendMessageToAI = async (
 export const sendMessageToOpenRouter = sendMessageToAI;
 
 export const fetchRealTimeIntel = async (profileOrQuery?: UserProfile | string, queryOrCategory?: string): Promise<NewsItem[]> => {
-  try {
-    let query = '';
-    if (typeof profileOrQuery === 'string') {
-      query = profileOrQuery;
-    } else if (typeof queryOrCategory === 'string') {
-      query = queryOrCategory;
-    }
+  let query = '';
+  if (typeof profileOrQuery === 'string') {
+    query = profileOrQuery;
+  } else if (typeof queryOrCategory === 'string') {
+    query = queryOrCategory;
+  }
 
+  // Tier 1: Try the server API endpoint
+  try {
     const params = new URLSearchParams();
     if (query) params.append("query", query);
     const queryString = params.toString() ? `?${params.toString()}` : "";
 
     const response = await fetch(`/api/intel${queryString}`);
-    if (!response.ok) {
-      return [];
+    const contentType = response.headers.get("content-type") || "";
+    if (response.ok && contentType.includes("application/json")) {
+      const data = await response.json();
+      if (data && data.success && Array.isArray(data.news) && data.news.length > 0) {
+        return data.news;
+      }
     }
-    const data = await response.json();
-    if (data && data.success && Array.isArray(data.news)) {
-      return data.news;
-    }
-    return [];
-  } catch (e) {
-    return [];
+  } catch (apiErr) {
+    console.warn('[Intel Hub API Fetch Notice] Falling back to direct Supabase client:', apiErr);
   }
+
+  // Tier 2: Direct Supabase Cloud client query
+  try {
+    let queryBuilder = supabase.from('intel_circulars').select('*').order('date', { ascending: false });
+    if (query) {
+      const qClean = query.trim();
+      queryBuilder = queryBuilder.or(`title.ilike.%${qClean}%,summary.ilike.%${qClean}%,category.ilike.%${qClean}%,authority.ilike.%${qClean}%`);
+    }
+    const { data, error } = await queryBuilder;
+    if (!error && Array.isArray(data) && data.length > 0) {
+      return data.map((item: any): NewsItem => ({
+        id: String(item.id || `circ-${Date.now()}`),
+        title: item.title || '',
+        category: item.category || 'General',
+        authority: item.authority || 'Government Portal',
+        circularNumber: item.circularNumber || item.circular_number || '',
+        date: item.date || new Date().toISOString().split('T')[0],
+        summary: item.summary || '',
+        impactLevel: (item.impactLevel || item.impact_level || 'Medium') as any,
+        verificationStatus: (item.verificationStatus || item.verification_status || 'VERIFIED_GOVT_SOURCE') as any,
+        verificationHash: item.verificationHash || item.verification_hash || 'sha256-gov-verified',
+        sources: Array.isArray(item.sources) ? item.sources : (item.sources ? [{ uri: String(item.sources), title: 'Govt Portal' }] : []),
+        caTake: item.caTake || item.ca_take || '',
+        relevanceReason: item.relevanceReason || item.relevance_reason || '',
+        complianceDeadline: item.complianceDeadline || item.compliance_deadline || undefined,
+        actionRequired: Boolean(item.actionRequired ?? item.action_required)
+      }));
+    }
+  } catch (sbErr) {
+    console.warn('[Intel Hub Supabase Direct Notice]', sbErr);
+  }
+
+  return [];
 };

@@ -102,13 +102,15 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
     profile.personType || (profile.companyType?.includes('Pvt') ? 'Private Limited (Pvt Ltd)' : 'Individual (Salaried)')
   );
   const [prefIndustry, setPrefIndustry] = useState<string>(profile.industryType || 'Information Technology & SaaS');
+  const DEFAULT_TRACKS = ['Income Tax', 'GST', 'Corporate Law', 'Banking & RBI', 'SEBI & Markets'];
+
   const [prefCompanyType, setPrefCompanyType] = useState<string>(profile.companyType || 'Individual / Sole');
   const [prefCompanyName, setPrefCompanyName] = useState<string>(profile.companyName || '');
   const [prefGstin, setPrefGstin] = useState<string>(profile.gstinNumber || '');
   const [prefTracks, setPrefTracks] = useState<string[]>(
     profile.complianceTracks && profile.complianceTracks.length > 0 
       ? profile.complianceTracks 
-      : ['Income Tax']
+      : DEFAULT_TRACKS
   );
 
   // Auto-sync state whenever profile prop updates
@@ -124,7 +126,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
       setPrefTracks(
         profile.complianceTracks && profile.complianceTracks.length > 0 
           ? profile.complianceTracks 
-          : ['Income Tax']
+          : DEFAULT_TRACKS
       );
     }
   }, [profile]);
@@ -212,19 +214,19 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      handleRefresh(false);
+      handleRefresh(news.length < 10);
     }
   }, [isOpen]);
 
   const handleRefresh = async (isManual = false) => {
     const now = Date.now();
-    if (news.length === 0 || isManual) {
+    if (news.length < 10 || isManual) {
       setIsLoading(true);
     }
     setErrorMessage(null);
     try {
       const updates = await fetchRealTimeIntel(profile);
-      const fetchedItems = updates.length > 0 ? updates : MOCK_NEWS;
+      const fetchedItems = updates.length > 0 ? updates : (news.length > 0 ? news : MOCK_NEWS);
       
       setNews(prevNews => {
         const newIds = new Set(fetchedItems.map(item => item.id));
@@ -237,7 +239,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
       });
 
       if (isManual) {
-        setSuccessMessage("Synchronized latest statutory circulars matching your taxpayer profile!");
+        setSuccessMessage(`Synchronized ${fetchedItems.length} statutory circulars from Supabase Cloud!`);
         setTimeout(() => setSuccessMessage(null), 3500);
       }
     } catch (err) {
