@@ -115,9 +115,11 @@ const callOpenRouterDirectly = async (
   onDraftCall?: (title: string, content: string, type: string) => void
 ): Promise<{ text: string; sources: { uri: string; title: string }[]; thought?: string; functionCalls?: any[]; mode?: string } | null> => {
   const customKey = (typeof window !== 'undefined' && localStorage.getItem('openrouter_key')) || '';
-  const apiKey = customKey.trim() || 
-                 (import.meta as any).env?.VITE_OPENROUTER_API_KEY || 
-                 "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";
+  const apiKey = customKey.trim() || ((import.meta as any).env?.VITE_OPENROUTER_API_KEY || '').trim();
+
+  if (!apiKey) {
+    return null;
+  }
 
   const models = [
     "inclusionai/ling-3.0-flash-fin:free",
@@ -371,27 +373,20 @@ export const sendMessageToAI = async (
 
 export const sendMessageToOpenRouter = sendMessageToAI;
 
-export const fetchRealTimeIntel = async (profile?: UserProfile, query?: string): Promise<NewsItem[]> => {
-  const tracks = profile && profile.complianceTracks && profile.complianceTracks.length > 0 
-    ? profile.complianceTracks 
-    : ['GST', 'Income Tax', 'Corporate Law'];
+export const fetchRealTimeIntel = async (profileOrQuery?: UserProfile | string, queryOrCategory?: string): Promise<NewsItem[]> => {
   try {
-    const response = await fetch("/api/intel", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ 
-        tracks, 
-        query, 
-        profile,
-        personType: profile?.personType,
-        industryType: profile?.industryType,
-        companyType: profile?.companyType,
-        companyName: profile?.companyName,
-        gstinNumber: profile?.gstinNumber
-      })
-    });
+    let query = '';
+    if (typeof profileOrQuery === 'string') {
+      query = profileOrQuery;
+    } else if (typeof queryOrCategory === 'string') {
+      query = queryOrCategory;
+    }
+
+    const params = new URLSearchParams();
+    if (query) params.append("query", query);
+    const queryString = params.toString() ? `?${params.toString()}` : "";
+
+    const response = await fetch(`/api/intel${queryString}`);
     if (!response.ok) {
       return [];
     }

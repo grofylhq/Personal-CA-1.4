@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Sparkles, Search, Filter, ArrowUpRight, HelpCircle, AlertCircle, 
-  RefreshCw, Award, Rocket, Compass, TrendingUp, CheckCircle, Info, Landmark, Lightbulb, ShieldCheck,
-  Globe, Share2
+  Sparkles, Search, Filter, ArrowUpRight, AlertCircle, 
+  RefreshCw, Award, Rocket, Compass, TrendingUp, CheckCircle, Info, Landmark, Lightbulb, 
+  Globe, Share2, Check, Clock, Calendar, Database, X, Copy
 } from 'lucide-react';
 
 interface Opportunity {
@@ -30,73 +30,46 @@ const StartupOpportunities: React.FC = () => {
     }
     return [];
   });
+
   const [isLoading, setIsLoading] = useState<boolean>(() => {
     return !localStorage.getItem('startup_opportunities_data');
   });
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [isBackgroundSyncing, setIsBackgroundSyncing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeDetailsId, setActiveDetailsId] = useState<string | null>(null);
-  const [isLiveSource, setIsLiveSource] = useState<boolean>(true);
-  const [showComplianceTips, setShowComplianceTips] = useState<boolean>(true);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const fetchOpportunities = async (forceRefresh: boolean = false, isSilent: boolean = false) => {
-    const now = Date.now();
-
-    if (isSilent) {
-      setIsBackgroundSyncing(true);
-    } else if (forceRefresh) {
+  const fetchOpportunities = async (isManual: boolean = false) => {
+    if (isManual || opportunities.length === 0) {
       setIsRefreshing(true);
-    } else if (opportunities.length === 0) {
-      setIsLoading(true);
     }
     setError(null);
 
     try {
-      const url = forceRefresh ? '/api/startup-opportunities?forceRefresh=true' : '/api/startup-opportunities';
-      const response = await fetch(url);
+      const response = await fetch('/api/startup-opportunities');
       if (!response.ok) {
-        throw new Error('Failed to retrieve opportunities database.');
+        throw new Error('Failed to retrieve opportunities from the database.');
       }
       const data = await response.json();
       if (data.success && Array.isArray(data.opportunities)) {
-        const fetchedList = data.opportunities;
-        setOpportunities(prevOpps => {
-          const newIds = new Set(fetchedList.map((item: any) => item.id));
-          const oldUnique = prevOpps.filter(item => !newIds.has(item.id));
-          const combined = [...fetchedList, ...oldUnique].slice(0, 50);
-          
-          localStorage.setItem('startup_opportunities_data', JSON.stringify(combined));
-          localStorage.setItem('startup_opportunities_last_fetch', String(now));
-          return combined;
-        });
-        setIsLiveSource(!data.note?.includes('cached'));
+        setOpportunities(data.opportunities);
+        localStorage.setItem('startup_opportunities_data', JSON.stringify(data.opportunities));
       } else {
-        throw new Error('Malformed server response.');
+        throw new Error('Malformed database response.');
       }
     } catch (err: any) {
       console.error(err);
-      if (!isSilent) {
-        setError(err.message || 'An error occurred while fetching updates.');
-      }
+      setError(err.message || 'An error occurred while fetching updates.');
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
-      setIsBackgroundSyncing(false);
     }
   };
 
   useEffect(() => {
     fetchOpportunities();
-
-    // Auto-refresh the list in background silently every 5 minutes
-    const interval = setInterval(() => {
-      fetchOpportunities(false, true);
-    }, 300000);
-
-    return () => clearInterval(interval);
   }, []);
 
   const categories = ['All', 'Grants & Funding', 'Cohorts & Funding', 'Seed Funding', 'Competitions'];
@@ -106,6 +79,7 @@ const StartupOpportunities: React.FC = () => {
       opp.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       opp.provider.toLowerCase().includes(searchQuery.toLowerCase()) ||
       opp.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (opp.grantAmount && opp.grantAmount.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (opp.sourceType && opp.sourceType.toLowerCase().includes(searchQuery.toLowerCase()));
     
     const matchesCategory = selectedCategory === 'All' || opp.category === selectedCategory;
@@ -113,33 +87,33 @@ const StartupOpportunities: React.FC = () => {
     return matchesSearch && matchesCategory;
   });
 
-  const getCategoryBadgeColor = (cat: string) => {
+  const getCategoryBadge = (cat: string) => {
     switch (cat) {
       case 'Grants & Funding':
-        return 'bg-amber-500/10 text-amber-500 border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900/40';
+        return {
+          color: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+          icon: <Landmark size={12} className="text-amber-500" />
+        };
       case 'Cohorts & Funding':
-        return 'bg-yellow-500/10 text-yellow-500 border-yellow-500/30 dark:bg-yellow-950/40 dark:text-yellow-400 dark:border-yellow-900/40';
+        return {
+          color: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
+          icon: <Rocket size={12} className="text-sky-500" />
+        };
       case 'Seed Funding':
-        return 'bg-orange-500/10 text-orange-400 border-orange-500/30 dark:bg-orange-950/40 dark:text-orange-400 dark:border-orange-900/40';
+        return {
+          color: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+          icon: <TrendingUp size={12} className="text-emerald-500" />
+        };
       case 'Competitions':
-        return 'bg-yellow-400/10 text-yellow-300 border-yellow-400/35 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/40';
+        return {
+          color: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
+          icon: <Award size={12} className="text-purple-500" />
+        };
       default:
-        return 'bg-neutral-800 text-neutral-300 border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:border-neutral-800';
-    }
-  };
-
-  const getCategoryIcon = (cat: string) => {
-    switch (cat) {
-      case 'Grants & Funding':
-        return <Landmark size={14} className="text-amber-500 dark:text-amber-400" />;
-      case 'Cohorts & Funding':
-        return <Compass size={14} className="text-yellow-500 dark:text-yellow-400" />;
-      case 'Seed Funding':
-        return <Rocket size={14} className="text-orange-500 dark:text-orange-400" />;
-      case 'Competitions':
-        return <Award size={14} className="text-yellow-400 dark:text-yellow-300" />;
-      default:
-        return <Sparkles size={14} className="text-neutral-400" />;
+        return {
+          color: 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20',
+          icon: <Sparkles size={12} className="text-slate-500" />
+        };
     }
   };
 
@@ -147,89 +121,74 @@ const StartupOpportunities: React.FC = () => {
     switch (sourceType) {
       case 'luma':
         return {
-          label: 'Luma Event',
-          className: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20 dark:border-purple-500/30',
-          icon: <Sparkles size={10} className="text-purple-500" />,
-          buttonText: 'Register on Luma'
+          label: 'Luma Event Registry',
+          icon: <Globe size={11} className="text-purple-500" />,
+          buttonText: 'Register on Luma',
+          badgeClass: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
         };
       case 'linkedin':
         return {
-          label: 'LinkedIn Post',
-          className: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20 dark:border-blue-500/30',
-          icon: <Share2 size={10} className="text-blue-500" />,
-          buttonText: 'View LinkedIn Post'
+          label: 'Official Founder Post',
+          icon: <Share2 size={11} className="text-blue-500" />,
+          buttonText: 'View LinkedIn Post',
+          badgeClass: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
         };
       case 'website':
       default:
         return {
-          label: 'Official Website',
-          className: 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400 border-slate-200 dark:border-neutral-800',
-          icon: <Globe size={10} className="text-slate-500 dark:text-neutral-400" />,
-          buttonText: 'Apply on Official Site'
+          label: 'Official Government/VC Portal',
+          icon: <Globe size={11} className="text-amber-500" />,
+          buttonText: 'Apply on Official Portal',
+          badgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
         };
     }
   };
 
-  const handleResetInputs = () => {
-    setOpportunities(() => {
-      try {
-        const cached = localStorage.getItem('startup_opportunities_data');
-        if (cached) return JSON.parse(cached);
-      } catch (e) {}
-      return [];
-    });
-    setIsLoading(() => !localStorage.getItem('startup_opportunities_data'));
-    setIsRefreshing(false);
-    setIsBackgroundSyncing(false);
-    setError(null);
-    setSearchQuery('');
-    setSelectedCategory('All');
-    setActiveDetailsId(null);
-    setIsLiveSource(true);
-    setShowComplianceTips(true);
+  const handleCopyLink = (opp: Opportunity, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (opp.applyUri) {
+      navigator.clipboard.writeText(opp.applyUri);
+      setCopiedId(opp.id);
+      setTimeout(() => setCopiedId(null), 2500);
+    }
   };
+
+  const isDeadlineRolling = (deadline: string) => {
+    return deadline.toLowerCase().includes('rolling') || deadline.toLowerCase().includes('ongoing');
+  };
+
   return (
-    <div id="startup-opportunities-panel" className="space-y-4">
-      {/* SUBTLE ECOSYSTEM REAL-TIME STATUS HEADER */}
-      <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500 px-1 select-none animate-fade-in">
-        <div className="flex items-center gap-1.5">
-          <span className="flex h-1.5 w-1.5 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span>
+    <div id="startup-opportunities-panel" className="space-y-4 max-w-5xl mx-auto">
+      {/* ECOSYSTEM STATUS HEADER */}
+      <div className="flex items-center justify-between text-xs px-1 select-none flex-wrap gap-2 pt-1">
+        <div className="flex items-center gap-2">
+          <span className="flex h-2 w-2 relative">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
-          <span className="text-neutral-400 dark:text-neutral-500 uppercase tracking-widest text-[9px] font-black">
-            {isLiveSource ? 'Live Venture Engine • Connected' : 'Premium Curated Repository'}
+          <span className="text-emerald-700 dark:text-emerald-400 uppercase tracking-wider text-[10px] font-bold flex items-center gap-1.5">
+            <Database size={12} /> Supabase Central Repository • Shared Live for All Users
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={handleResetInputs}
-            className="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-all border border-slate-200 dark:border-white/10 shadow-sm shrink-0"
-          >
-            Reset Inputs
-          </button>
+
+        <div className="flex items-center gap-2">
           <button
             onClick={() => fetchOpportunities(true)}
-            disabled={isRefreshing || isBackgroundSyncing}
-            className="p-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-400 hover:text-amber-500 transition-colors disabled:opacity-50"
-            title="Force-Refresh Startup Opportunities"
+            disabled={isRefreshing}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-200 text-[11px] font-semibold transition-all border border-slate-200/80 dark:border-neutral-700 disabled:opacity-50 cursor-pointer"
+            title="Refresh database records"
           >
-            <RefreshCw size={11} className={isRefreshing || isBackgroundSyncing ? 'animate-spin text-amber-500' : ''} />
+            <RefreshCw size={12} className={isRefreshing ? 'animate-spin text-amber-500' : ''} />
+            <span>{isRefreshing ? 'Syncing...' : 'Refresh'}</span>
           </button>
-          {isRefreshing || isBackgroundSyncing ? (
-            <span className="flex items-center gap-1 text-amber-500 dark:text-amber-400 uppercase tracking-widest text-[9px] font-black">
-              Syncing...
-            </span>
-          ) : (
-            <span className="text-neutral-400 dark:text-neutral-500 uppercase tracking-widest text-[9px] font-black">
-              {filteredOpportunities.length} Active Listings
-            </span>
-          )}
+          <span className="text-slate-500 dark:text-neutral-400 font-semibold text-[11px] px-2 py-1 bg-slate-100 dark:bg-neutral-850 rounded-lg border border-slate-200 dark:border-neutral-800">
+            {filteredOpportunities.length} Available
+          </span>
         </div>
       </div>
 
-      {/* FILTER & SEARCH BAR WITH ACCENT COLORS */}
-      <div className="space-y-3">
+      {/* FILTER & SEARCH CONTROLS */}
+      <div className="space-y-2.5">
         <div className="relative">
           <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-neutral-500">
             <Search size={16} />
@@ -238,26 +197,43 @@ const StartupOpportunities: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by opportunity title, incubator, VC fund, or keyword..."
-            className="w-full pl-11 pr-4 py-3 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-2xl text-sm placeholder-slate-400 dark:placeholder-neutral-500 text-slate-800 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all shadow-sm"
+            placeholder="Search opportunities by title, incubator, grant value, or scope..."
+            className="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl text-sm placeholder-slate-400 dark:placeholder-neutral-500 text-slate-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all shadow-xs"
           />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+            >
+              <X size={15} />
+            </button>
+          )}
         </div>
 
-        {/* HORIZONTAL CATEGORY PILLS */}
-        <div className="flex flex-wrap gap-2 pb-1">
+        {/* CATEGORY PILLS */}
+        <div className="flex flex-wrap gap-1.5 items-center">
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat;
+            const count = cat === 'All' 
+              ? opportunities.length 
+              : opportunities.filter(o => o.category === cat).length;
+            
             return (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all border ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border flex items-center gap-1.5 cursor-pointer ${
                   isSelected
-                    ? 'bg-gradient-to-r from-amber-400 to-yellow-500 border-amber-400 text-neutral-950 shadow-md font-black scale-[1.02]'
-                    : 'bg-white dark:bg-neutral-900 border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:bg-slate-50 dark:hover:bg-neutral-850 hover:border-slate-300 dark:hover:border-neutral-700'
+                    ? 'bg-amber-500 text-neutral-950 border-amber-500 shadow-xs font-bold'
+                    : 'bg-white dark:bg-neutral-900 border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-neutral-850'
                 }`}
               >
-                {cat}
+                <span>{cat}</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                  isSelected ? 'bg-black/15 text-neutral-950 font-bold' : 'bg-slate-100 dark:bg-neutral-800 text-slate-500 dark:text-neutral-400'
+                }`}>
+                  {count}
+                </span>
               </button>
             );
           })}
@@ -266,175 +242,205 @@ const StartupOpportunities: React.FC = () => {
 
       {/* ERROR PANEL */}
       {error && (
-        <div className="p-4 bg-rose-50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 rounded-2xl flex items-start gap-3 text-rose-800 dark:text-rose-300 shadow-sm animate-fade-in">
-          <AlertCircle size={18} className="shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <p className="text-xs font-bold uppercase tracking-wider">Retrieval Advisory</p>
-            <p className="text-xs leading-relaxed">{error}</p>
-          </div>
+        <div className="p-3.5 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30 rounded-2xl flex items-start gap-3 text-rose-800 dark:text-rose-300 text-xs">
+          <AlertCircle size={16} className="shrink-0 mt-0.5" />
+          <p className="leading-relaxed">{error}</p>
         </div>
       )}
 
       {/* LOADING STATE */}
       {isLoading ? (
-        <div className="space-y-4 py-16">
-          <div className="flex flex-col items-center justify-center text-center">
-            <div className="w-12 h-12 rounded-full border-2 border-amber-500/20 border-t-amber-500 animate-spin mb-4" />
-            <p className="text-xs font-black uppercase tracking-wider text-neutral-700 dark:text-neutral-300">Scanning Statutory Ecosystem Databases...</p>
-            <p className="text-[10px] text-slate-400 dark:text-neutral-500 mt-1.5 max-w-xs leading-relaxed">
-              Fetching active live opportunities using Google Search Grounding & real-time APIs
-            </p>
-          </div>
+        <div className="py-20 flex flex-col items-center justify-center text-center">
+          <div className="w-10 h-10 rounded-full border-2 border-amber-500/20 border-t-amber-500 animate-spin mb-3" />
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-neutral-200">
+            Connecting to Supabase Database...
+          </p>
+          <p className="text-[11px] text-slate-500 dark:text-neutral-400 mt-1 max-w-xs leading-relaxed">
+            Retrieving synchronized opportunities repository
+          </p>
         </div>
       ) : filteredOpportunities.length === 0 ? (
-        <div className="text-center py-16 bg-slate-50/50 dark:bg-neutral-950/10 rounded-3xl border border-dashed border-slate-200 dark:border-neutral-800">
-          <Compass size={36} className="mx-auto text-amber-500/40 mb-3 animate-pulse" />
-          <p className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-neutral-300">No active opportunities found</p>
-          <p className="text-xs text-slate-400 dark:text-neutral-500 mt-1">Try modifying your search criteria or category filter.</p>
+        <div className="text-center py-16 bg-slate-50/50 dark:bg-neutral-900/40 rounded-2xl border border-dashed border-slate-200 dark:border-neutral-800">
+          <Compass size={32} className="mx-auto text-amber-500/40 mb-2.5" />
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300">
+            No matching opportunities found
+          </p>
+          <p className="text-xs text-slate-500 dark:text-neutral-400 mt-1">
+            Try adjusting your search terms or selecting 'All' categories.
+          </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        /* OPPORTUNITY CARDS LIST */
+        <div className="space-y-3.5">
           {filteredOpportunities.map((opp) => {
             const isExpanded = activeDetailsId === opp.id;
+            const catBadge = getCategoryBadge(opp.category);
+            const src = getSourceDetails(opp.sourceType);
+            const isRolling = opp.deadline ? isDeadlineRolling(opp.deadline) : false;
+
             return (
               <div
                 key={opp.id}
-                className={`bg-white dark:bg-neutral-900 border rounded-2xl transition-all duration-300 overflow-hidden ${
+                className={`group bg-white dark:bg-[#121212] border rounded-2xl transition-all duration-200 overflow-hidden ${
                   isExpanded
-                    ? 'border-amber-500/40 ring-1 ring-amber-500/15 shadow-[0_10px_25px_rgba(245,158,11,0.05)]'
-                    : 'border-slate-100 dark:border-neutral-850 hover:border-amber-500/20 hover:shadow-sm'
+                    ? 'border-amber-500/50 shadow-md ring-1 ring-amber-500/20'
+                    : 'border-slate-200/90 dark:border-neutral-800/90 hover:border-amber-500/30 hover:shadow-xs'
                 }`}
               >
-                {/* CARD SUMMARY HEADER */}
-                <div
-                  onClick={() => setActiveDetailsId(isExpanded ? null : opp.id)}
-                  className="p-4 flex flex-col sm:flex-row items-start justify-between gap-4 cursor-pointer select-none"
-                >
-                  <div className="space-y-2 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[9px] font-black uppercase tracking-wider ${getCategoryBadgeColor(opp.category)}`}>
-                        {getCategoryIcon(opp.category)}
+                {/* PRIMARY CARD CONTAINER */}
+                <div className="p-4 sm:p-5 space-y-3.5">
+                  {/* METADATA BAR */}
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {/* Category Badge */}
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[10px] font-bold uppercase tracking-wider ${catBadge.color}`}>
+                        {catBadge.icon}
                         <span>{opp.category}</span>
-                      </div>
-                      {(() => {
-                        const src = getSourceDetails(opp.sourceType);
-                      
-                          return (
-                          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[9px] font-black uppercase tracking-wider ${src.className}`}>
-                            {src.icon}
-                            <span>{src.label}</span>
-                          </div>
-                        );
-                      })()}
+                      </span>
+
+                      {/* Source Badge */}
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[10px] font-bold ${src.badgeClass}`}>
+                        {src.icon}
+                        <span>{src.label}</span>
+                      </span>
+
+                      {/* Deadline Status Badge */}
                       {opp.deadline && (
-                        <div className="bg-neutral-100 dark:bg-neutral-850 text-neutral-600 dark:text-neutral-400 text-[9px] px-2.5 py-1 rounded-lg font-bold border border-slate-200 dark:border-neutral-800">
-                          Due: {opp.deadline}
-                        </div>
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[10px] font-bold ${
+                          isRolling
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                            : 'bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-neutral-400 border-slate-200 dark:border-neutral-700'
+                        }`}>
+                          <Clock size={11} className={isRolling ? 'text-emerald-500' : 'text-slate-400'} />
+                          <span>Deadline: {opp.deadline}</span>
+                        </span>
                       )}
                     </div>
 
-                    <div className="space-y-0.5">
-                      <h4 className="font-display font-black text-slate-900 dark:text-white text-sm leading-snug">
-                        {opp.title}
-                      </h4>
-                      <p className="text-xs text-amber-600 dark:text-amber-400 font-bold tracking-wide uppercase">
-                        Organized by {opp.provider}
-                      </p>
+                    {/* Quick Share / Copy Action */}
+                    <div className="flex items-center gap-1">
+                      {opp.applyUri && (
+                        <button
+                          onClick={(e) => handleCopyLink(opp, e)}
+                          className="px-2 py-1 rounded-lg text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer"
+                          title="Copy official link"
+                        >
+                          {copiedId === opp.id ? (
+                            <>
+                              <Check size={12} className="text-emerald-500" />
+                              <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">Copied!</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={12} />
+                              <span className="text-[10px] hidden sm:inline">Share</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                     </div>
-
-                    <p className="text-xs text-slate-500 dark:text-neutral-400 line-clamp-2 leading-relaxed font-medium">
-                      {opp.description}
-                    </p>
                   </div>
 
-                  {/* CAPITAL VALUE INDICATOR IN GORGEOUS GOLD */}
-                  <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 w-full sm:w-auto border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-150 dark:border-neutral-800">
-                    {opp.grantAmount && (
-                      <div className="text-left sm:text-right">
-                        <p className="text-[9px] uppercase font-black text-slate-400 dark:text-neutral-500 tracking-widest">Investment / Grant Value</p>
-                        <p className="text-sm font-black text-emerald-600 dark:text-amber-400">{opp.grantAmount}</p>
-                      </div>
-                    )}
-                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 shrink-0 bg-amber-500/10 dark:bg-amber-500/5 px-3 py-1.5 rounded-xl border border-amber-500/20 sm:border-0 sm:bg-transparent sm:p-0">
-                      {isExpanded ? 'Less info' : 'View Strategy Guide'}
-                    </span>
+                  {/* TITLE & PROVIDER */}
+                  <div className="space-y-1">
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                      {opp.title}
+                    </h3>
+                    <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-semibold tracking-wide uppercase">
+                      <span>Organized by {opp.provider}</span>
+                    </div>
                   </div>
-                </div>
 
-                {/* CARD DETAIL BODY */}
-                {isExpanded && (
-                  <div className="px-4 pb-4 border-t border-slate-100 dark:border-neutral-850 pt-4 bg-slate-50/50 dark:bg-neutral-950/20 space-y-4 animate-slide-down">
-                    
-                    {/* EXPANDED DESCRIPTION */}
-                    <div className="space-y-1.5">
-                      <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-neutral-500">Program Scope & Eligibility</h5>
-                      <p className="text-xs text-slate-600 dark:text-neutral-300 leading-relaxed font-medium">
-                        {opp.description}
-                      </p>
+                  {/* CAPITAL / GRANT VALUE HIGHLIGHT CALLOUT */}
+                  {opp.grantAmount && (
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
+                        Grant / Investment Value:
+                      </span>
+                      <span className="text-xs font-black text-amber-700 dark:text-amber-300">
+                        {opp.grantAmount}
+                      </span>
                     </div>
+                  )}
 
-                    {/* CA CURATOR STRATEGY CALLOUT (PREMIUM ADVISORY CARD) */}
-                    {opp.curatorNotes && (
-                      <div className="bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 border border-amber-500/20 p-4 rounded-2xl space-y-2 shadow-inner">
-                        <div className="flex items-center gap-2 text-amber-400">
-                          <Lightbulb size={15} className="shrink-0 text-amber-400" />
-                          <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">Senior CA & VC Strategy Advisory Board</span>
-                        </div>
-                        <p className="text-xs text-neutral-300 leading-relaxed font-medium">
-                          {opp.curatorNotes}
-                        </p>
-                      </div>
-                    )}
+                  {/* SUMMARY PARAGRAPH */}
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-300 leading-relaxed font-normal">
+                    {opp.description}
+                  </p>
 
-                    {/* STRUCTURED MILESTONE CHECKLIST */}
-                    <div className="border border-slate-200/60 dark:border-neutral-800 rounded-2xl p-4 bg-white dark:bg-neutral-900/60 space-y-3">
-                      <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-neutral-400">Statutory Preparation Progress</h5>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div className="flex items-center gap-2.5">
-                          <span className="p-0.5 rounded-full bg-emerald-500/10 text-emerald-500">
-                            <CheckCircle size={14} />
-                          </span>
-                          <span className="text-xs text-slate-600 dark:text-neutral-300 font-medium">Private Ltd Incorporation</span>
+                  {/* EXPANDABLE SECTION */}
+                  {isExpanded && (
+                    <div className="pt-3 border-t border-slate-100 dark:border-neutral-850 space-y-3.5 animate-fade-in">
+                      {/* CA CURATOR STRATEGY ADVISORY */}
+                      {opp.curatorNotes && (
+                        <div className="bg-slate-900 dark:bg-black border border-amber-500/30 rounded-xl p-3.5 space-y-1.5 shadow-xs">
+                          <div className="flex items-center gap-2 text-amber-400">
+                            <Lightbulb size={14} className="shrink-0 text-amber-400" />
+                            <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">
+                              Senior CA & VC Strategy Advisory Board
+                            </span>
+                          </div>
+                          <p className="text-xs text-neutral-300 leading-relaxed font-medium">
+                            {opp.curatorNotes}
+                          </p>
                         </div>
-                        <div className="flex items-center gap-2.5">
-                          <span className="p-0.5 rounded-full bg-amber-500/10 text-amber-500">
-                            <CheckCircle size={14} />
-                          </span>
-                          <span className="text-xs text-slate-600 dark:text-neutral-300 font-medium">DPIIT Govt Recognition Cert</span>
-                        </div>
-                        <div className="flex items-center gap-2.5">
-                          <span className="p-0.5 rounded-full bg-amber-500/10 text-amber-500">
-                            <CheckCircle size={14} />
-                          </span>
-                          <span className="text-xs text-slate-600 dark:text-neutral-300 font-medium">Compliance Audit Ready</span>
-                        </div>
-                        <div className="flex items-center gap-2.5">
-                          <span className="p-0.5 rounded-full bg-amber-500/10 text-amber-500">
-                            <CheckCircle size={14} />
-                          </span>
-                          <span className="text-xs text-slate-600 dark:text-neutral-300 font-medium">Seed Pitch Deck & Financial Model</span>
+                      )}
+
+                      {/* STATUTORY PREPARATION CHECKLIST */}
+                      <div className="bg-slate-50 dark:bg-neutral-900/80 border border-slate-200/80 dark:border-neutral-800 rounded-xl p-3.5 space-y-2.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400 block">
+                          Statutory Prerequisites & Readiness
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                          <div className="flex items-center gap-2 text-slate-700 dark:text-neutral-300">
+                            <CheckCircle size={14} className="text-emerald-500 shrink-0" />
+                            <span>Private Limited Incorporation</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-slate-700 dark:text-neutral-300">
+                            <CheckCircle size={14} className="text-amber-500 shrink-0" />
+                            <span>DPIIT Recognition Certificate</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-slate-700 dark:text-neutral-300">
+                            <CheckCircle size={14} className="text-amber-500 shrink-0" />
+                            <span>Statutory Compliance & Audit Ready</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-slate-700 dark:text-neutral-300">
+                            <CheckCircle size={14} className="text-amber-500 shrink-0" />
+                            <span>Financial Pitch Model & Deck</span>
+                          </div>
                         </div>
                       </div>
                     </div>
+                  )}
 
-                    {/* OUTBOUND ACTION BUTTON */}
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100 dark:border-neutral-850">
-                      <div className="flex items-center gap-2 text-slate-400 dark:text-neutral-500">
-                        <Info size={14} className="text-amber-500/75" />
-                        <span className="text-[10px] font-semibold">Requires verified statutory company records upon redirection</span>
-                      </div>
+                  {/* BOTTOM ACTION BAR */}
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-neutral-850 gap-2 flex-wrap">
+                    {/* Expand / Collapse Toggle */}
+                    <button
+                      type="button"
+                      onClick={() => setActiveDetailsId(isExpanded ? null : opp.id)}
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-neutral-800 hover:bg-slate-200 dark:hover:bg-neutral-750 text-slate-700 dark:text-neutral-200 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <span>{isExpanded ? 'Hide Strategy Guide' : 'View Strategy Guide'}</span>
+                      <span className="text-[10px] text-slate-400">
+                        {isExpanded ? '▲' : '▼'}
+                      </span>
+                    </button>
+
+                    {/* Outbound Official Link */}
+                    {opp.applyUri && (
                       <a
                         href={opp.applyUri}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full sm:w-auto text-center px-5 py-2.5 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-350 hover:to-yellow-450 text-neutral-950 font-black text-xs uppercase tracking-widest rounded-2xl transition-all shadow-md flex items-center justify-center gap-1.5 hover:-translate-y-0.5 active:translate-y-0"
+                        className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold tracking-wide transition-all shadow-xs flex items-center gap-1.5 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer ml-auto"
                       >
-                        {getSourceDetails(opp.sourceType).buttonText} <ArrowUpRight size={14} className="text-neutral-950" />
+                        <span>{src.buttonText}</span>
+                        <ArrowUpRight size={14} />
                       </a>
-                    </div>
-
+                    )}
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

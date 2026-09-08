@@ -1,9 +1,6 @@
 import type { Request, Response } from "express";
 import { generateStatutoryAdvisory } from "../services/statutoryEngine.ts";
 
-const DEFAULT_OPENROUTER_KEY = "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";
-const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || DEFAULT_OPENROUTER_KEY;
-
 const OPENROUTER_MODELS = [
   "openrouter/free",
   "inclusionai/ling-3.0-flash-fin:free",
@@ -13,11 +10,11 @@ const OPENROUTER_MODELS = [
 ];
 
 export default async function handler(req: any, res: any) {
-  // CORS Handling
-  res.setHeader("Access-Control-Allow-Credentials", "true");
+  // CORS & Security Headers
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS,PATCH,DELETE,POST,PUT");
-  res.setHeader("Access-Control-Allow-Headers", "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization");
+  res.setHeader("Access-Control-Allow-Methods", "POST,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("X-Content-Type-Options", "nosniff");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -29,7 +26,16 @@ export default async function handler(req: any, res: any) {
 
   const { message, history, profile, mode } = req.body || {};
 
-  // Try OpenRouter models first with timeout
+  // Input validation
+  if (!message || typeof message !== "string" || message.trim().length === 0) {
+    return res.status(400).json({ success: false, error: "A valid non-empty message string is required." });
+  }
+
+  // Length limits to prevent payload exhaustion
+  const cleanMessage = message.trim().slice(0, 30000);
+  const OPENROUTER_API_KEY = (process.env.OPENROUTER_API_KEY || "").trim();
+
+  // Try OpenRouter models first with timeout if key is configured
   if (OPENROUTER_API_KEY) {
     for (const model of OPENROUTER_MODELS) {
       try {
@@ -44,15 +50,17 @@ export default async function handler(req: any, res: any) {
         ];
 
         if (Array.isArray(history)) {
-          for (const h of history) {
-            messages.push({
-              role: h.role === "assistant" || h.role === "model" ? "assistant" : "user",
-              content: typeof h.content === "string" ? h.content : JSON.stringify(h.content)
-            });
+          for (const h of history.slice(-8)) {
+            if (h && typeof h === "object" && h.content) {
+              messages.push({
+                role: h.role === "assistant" || h.role === "model" ? "assistant" : "user",
+                content: typeof h.content === "string" ? h.content.slice(0, 10000) : JSON.stringify(h.content).slice(0, 10000)
+              });
+            }
           }
         }
 
-        messages.push({ role: "user", content: message || "" });
+        messages.push({ role: "user", content: cleanMessage });
 
         const openRouterRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
@@ -94,7 +102,7 @@ export default async function handler(req: any, res: any) {
   }
 
   // Authoritative statutory engine fallback
-  const fallback = generateStatutoryAdvisory(message, profile);
+  const fallback = generateStatutoryAdvisory(cleanMessage, profile);
   return res.status(200).json({
     success: true,
     text: fallback.text,

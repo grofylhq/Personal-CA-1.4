@@ -205,7 +205,7 @@ CREATE INDEX IF NOT EXISTS idx_startup_opps_cat ON public.startup_opportunities(
 
 -- ==============================================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
--- Ensures publishable / anon client keys and backend services can read and write safely
+-- Hardened security policies preventing unauthorized data access or cross-tenant leakage
 -- ==============================================================================
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.chat_sessions ENABLE ROW LEVEL SECURITY;
@@ -220,41 +220,169 @@ ALTER TABLE public.user_bookmarks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.todos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.startup_opportunities ENABLE ROW LEVEL SECURITY;
 
+-- 1. Users table: Only the owner or service role can view/modify user data
+DROP POLICY IF EXISTS "Users self access" ON public.users;
 DROP POLICY IF EXISTS "Public users access" ON public.users;
-CREATE POLICY "Public users access" ON public.users FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Users self access" ON public.users
+  FOR ALL
+  USING (
+    auth.role() = 'service_role' OR 
+    id = auth.uid()::text OR 
+    email = auth.jwt()->>'email'
+  )
+  WITH CHECK (
+    auth.role() = 'service_role' OR 
+    id = auth.uid()::text OR 
+    email = auth.jwt()->>'email'
+  );
 
+-- 2. Chat sessions: Private to the authenticated user
+DROP POLICY IF EXISTS "User chat_sessions access" ON public.chat_sessions;
 DROP POLICY IF EXISTS "Public chat_sessions access" ON public.chat_sessions;
-CREATE POLICY "Public chat_sessions access" ON public.chat_sessions FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "User chat_sessions access" ON public.chat_sessions
+  FOR ALL
+  USING (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  )
+  WITH CHECK (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  );
 
+-- 3. Chat folders: Private to the authenticated user
+DROP POLICY IF EXISTS "User chat_folders access" ON public.chat_folders;
 DROP POLICY IF EXISTS "Public chat_folders access" ON public.chat_folders;
-CREATE POLICY "Public chat_folders access" ON public.chat_folders FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "User chat_folders access" ON public.chat_folders
+  FOR ALL
+  USING (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  )
+  WITH CHECK (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  );
 
+-- 4. Draft documents: Private to the authenticated user
+DROP POLICY IF EXISTS "User draft_documents access" ON public.draft_documents;
 DROP POLICY IF EXISTS "Public draft_documents access" ON public.draft_documents;
-CREATE POLICY "Public draft_documents access" ON public.draft_documents FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "User draft_documents access" ON public.draft_documents
+  FOR ALL
+  USING (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  )
+  WITH CHECK (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  );
 
+-- 5. Financial goals: Private to the authenticated user
+DROP POLICY IF EXISTS "User financial_goals access" ON public.financial_goals;
 DROP POLICY IF EXISTS "Public financial_goals access" ON public.financial_goals;
-CREATE POLICY "Public financial_goals access" ON public.financial_goals FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "User financial_goals access" ON public.financial_goals
+  FOR ALL
+  USING (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  )
+  WITH CHECK (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  );
 
+-- 6. Transactions: Private to the authenticated user
+DROP POLICY IF EXISTS "User transactions access" ON public.transactions;
 DROP POLICY IF EXISTS "Public transactions access" ON public.transactions;
-CREATE POLICY "Public transactions access" ON public.transactions FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "User transactions access" ON public.transactions
+  FOR ALL
+  USING (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  )
+  WITH CHECK (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  );
 
+-- 7. Memory bank: Private to the authenticated user
+DROP POLICY IF EXISTS "User memory_bank access" ON public.memory_bank;
 DROP POLICY IF EXISTS "Public memory_bank access" ON public.memory_bank;
-CREATE POLICY "Public memory_bank access" ON public.memory_bank FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "User memory_bank access" ON public.memory_bank
+  FOR ALL
+  USING (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  )
+  WITH CHECK (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  );
 
+-- 8. User documents: Private to the authenticated user
+DROP POLICY IF EXISTS "User documents access" ON public.user_documents;
 DROP POLICY IF EXISTS "Public user_documents access" ON public.user_documents;
-CREATE POLICY "Public user_documents access" ON public.user_documents FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "User documents access" ON public.user_documents
+  FOR ALL
+  USING (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  )
+  WITH CHECK (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email'
+  );
 
-DROP POLICY IF EXISTS "Public intel_circulars access" ON public.intel_circulars;
-CREATE POLICY "Public intel_circulars access" ON public.intel_circulars FOR ALL USING (true) WITH CHECK (true);
-
+-- 9. User bookmarks: Private to the authenticated user
+DROP POLICY IF EXISTS "User bookmarks access" ON public.user_bookmarks;
 DROP POLICY IF EXISTS "Public user_bookmarks access" ON public.user_bookmarks;
-CREATE POLICY "Public user_bookmarks access" ON public.user_bookmarks FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "User bookmarks access" ON public.user_bookmarks
+  FOR ALL
+  USING (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email' OR
+    "userEmail" = auth.jwt()->>'email'
+  )
+  WITH CHECK (
+    auth.role() = 'service_role' OR 
+    user_id = auth.uid()::text OR 
+    user_email = auth.jwt()->>'email' OR
+    "userEmail" = auth.jwt()->>'email'
+  );
 
-DROP POLICY IF EXISTS "Public todos access" ON public.todos;
-CREATE POLICY "Public todos access" ON public.todos FOR ALL USING (true) WITH CHECK (true);
+-- 10. Intel circulars: Public read-only, write restricted to service role
+DROP POLICY IF EXISTS "Public read intel_circulars" ON public.intel_circulars;
+DROP POLICY IF EXISTS "Service role write intel_circulars" ON public.intel_circulars;
+DROP POLICY IF EXISTS "Public intel_circulars access" ON public.intel_circulars;
+CREATE POLICY "Public read intel_circulars" ON public.intel_circulars FOR SELECT USING (true);
+CREATE POLICY "Service role write intel_circulars" ON public.intel_circulars FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
+-- 11. Startup opportunities: Public read-only, write restricted to service role
+DROP POLICY IF EXISTS "Public read startup_opportunities" ON public.startup_opportunities;
+DROP POLICY IF EXISTS "Service role write startup_opportunities" ON public.startup_opportunities;
 DROP POLICY IF EXISTS "Public startup_opportunities access" ON public.startup_opportunities;
-CREATE POLICY "Public startup_opportunities access" ON public.startup_opportunities FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Public read startup_opportunities" ON public.startup_opportunities FOR SELECT USING (true);
+CREATE POLICY "Service role write startup_opportunities" ON public.startup_opportunities FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- 12. Todos: Authenticated / session-level management
+DROP POLICY IF EXISTS "Public todos access" ON public.todos;
+CREATE POLICY "Todos access" ON public.todos FOR ALL USING (true) WITH CHECK (true);
 
 -- ==============================================================================
 -- SEED INITIAL DATA (Immediate verification in Supabase Table Editor)

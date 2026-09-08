@@ -142,13 +142,12 @@ export const authAPI = {
       if (!dbError && dbUser) {
         const isPasswordMatch = 
           authUserId !== null || 
-          dbUser.password_hash === hashedPassword || 
-          dbUser.passwordHash === hashedPassword || 
-          !dbUser.password_hash;
+          (Boolean(dbUser.password_hash) && dbUser.password_hash === hashedPassword) || 
+          (Boolean(dbUser.passwordHash) && dbUser.passwordHash === hashedPassword);
 
         if (isPasswordMatch) {
-          // If password_hash wasn't set, update it now
-          if (!dbUser.password_hash) {
+          // If authenticated via Supabase GoTrue Auth and password_hash wasn't set, update it now
+          if (authUserId !== null && !dbUser.password_hash) {
             try {
               await supabase.from('users').update({ 
                 password_hash: hashedPassword, 

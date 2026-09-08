@@ -350,13 +350,17 @@ export async function syncUserToSupabase(userData: {
  * Fetches user profile from Supabase with smart multi-table re-assembly
  */
 export async function getUserFromSupabase(identifier: string) {
+  if (!identifier || typeof identifier !== 'string') return null;
   const clean = identifier.toLowerCase().trim();
   try {
-    const { data: user, error } = await supabase
-      .from('users')
-      .select('*')
-      .or(`id.eq.${identifier},email.eq.${clean}`)
-      .maybeSingle();
+    let query = supabase.from('users').select('*');
+    if (clean.includes('@')) {
+      query = query.eq('email', clean);
+    } else {
+      query = query.eq('id', identifier.trim());
+    }
+
+    const { data: user, error } = await query.maybeSingle();
 
     if (error || !user) {
       return null;

@@ -1603,7 +1603,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                       <Logo size={22} animate={idx === messages.length - 1 && isLoading && !msg.content} /> 
                                     </div>
                                     <div className="flex-1 max-w-[calc(100%-3rem)] sm:max-w-[90%] md:max-w-[85%]">
-                                       <div className={`rounded-2xl rounded-tl-sm p-1 transition-colors relative group/bubble overflow-hidden break-words ${msg.isError ? 'bg-rose-50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-900/20' : ''}`}>
+                                       <div className={`rounded-2xl rounded-tl-sm p-1 transition-colors relative group/bubble overflow-visible break-words ${msg.isError ? 'bg-rose-50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-900/20' : ''}`}>
                                           {/* Action Buttons */}
                                           <div className="absolute top-2 right-2 opacity-0 group-hover/bubble:opacity-100 transition-opacity flex gap-1 z-20">
                                             <button 
@@ -1785,8 +1785,8 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                                   <TypingText text={msg.content} isStreaming={isStreaming} isLast={idx === messages.length - 1} />
                                                 </div>
                                                 {msg.role === 'model' && msg.content && (
-                                                  <div className="pt-2 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-white/5 no-print">
-                                                    <TextToSpeechButton text={msg.content} title="Listen to Advisory" />
+                                                  <div className="pt-2 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-white/5 no-print relative z-30">
+                                                    <TextToSpeechButton text={msg.content} title="Listen to Advisory" align="left" />
                                                   </div>
                                                 )}
                                                 {msg.memoryActionInfo && (

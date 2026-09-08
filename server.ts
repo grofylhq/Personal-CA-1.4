@@ -29,24 +29,29 @@ import { generateStatutoryAdvisory, generateComprehensiveCAThought } from "./ser
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DEFAULT_OPENROUTER_KEY = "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";
-const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || DEFAULT_OPENROUTER_KEY;
+const OPENROUTER_API_KEY = (process.env.OPENROUTER_API_KEY || "").trim();
 
-const openrouter = new OpenRouter({
-  apiKey: OPENROUTER_API_KEY
-});
+let openrouterInstance: OpenRouter | null = null;
+const getOpenRouter = (): OpenRouter | null => {
+  const key = (process.env.OPENROUTER_API_KEY || "").trim();
+  if (!key) return null;
+  if (!openrouterInstance) {
+    openrouterInstance = new OpenRouter({ apiKey: key });
+  }
+  return openrouterInstance;
+};
 
-// Helper to strip sensitive credentials and API keys from logs and error outputs
+// Helper to strip sensitive credentials and API keys from logs and error outputs safely
 const sanitizeErrorText = (text: string): string => {
   if (!text) return "";
   let sanitized = text;
-  const key = OPENROUTER_API_KEY;
+  const key = (process.env.OPENROUTER_API_KEY || "").trim();
   if (key && key.length > 5) {
     const escapedKey = key.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
     sanitized = sanitized.replace(new RegExp(escapedKey, 'g'), '[REDACTED_API_KEY]');
   }
   return sanitized
-    .replace(/[a-zA-Z0-9_-]{20,200}(?:api|key|secret|pass|token|auth)[a-zA-Z0-9_-]{20,200}/gi, '[REDACTED_SENSITIVE_CREDENTIAL]')
+    .replace(/(?:sk-or-v1-[a-f0-9]{64}|sb_publishable_[a-zA-Z0-9_-]{20,}|[a-zA-Z0-9_-]{20,}(?:api|key|secret|pass|token)[a-zA-Z0-9_-]{10,})/gi, '[REDACTED_SENSITIVE_CREDENTIAL]')
     .replace(/(?:x-goog-api-key|api-key|authorization):\s*[^\s]+(\s|$)/gi, '[REDACTED_AUTH_HEADER]$1');
 };
 
@@ -72,6 +77,11 @@ const sendWithOpenRouterFallback = async (params: {
   models?: string[];
   stream?: boolean;
 }): Promise<OpenRouterExecutionResult> => {
+  const openrouterClient = getOpenRouter();
+  if (!openrouterClient) {
+    throw new Error("OPENROUTER_API_KEY is not configured in environment variables.");
+  }
+
   const modelsToTry = params.models && params.models.length > 0 ? params.models : DEFAULT_OPENROUTER_MODELS;
   let lastError: any = null;
 
@@ -89,7 +99,7 @@ const sendWithOpenRouterFallback = async (params: {
       }
 
       if (chatRequest.stream) {
-        const stream = (await openrouter.chat.send({ chatRequest })) as any;
+        const stream = (await openrouterClient.chat.send({ chatRequest })) as any;
         let response = "";
         let reasoning = "";
         let reasoningTokens = 0;
@@ -166,7 +176,7 @@ const sendWithOpenRouterFallback = async (params: {
           model
         };
       } else {
-        const result = await openrouter.chat.send({ chatRequest: { ...chatRequest, stream: false } });
+        const result = await openrouterClient.chat.send({ chatRequest: { ...chatRequest, stream: false } });
         const choice = result.choices?.[0];
         const msg = choice?.message as any;
         let text = msg?.content || "";
@@ -220,13 +230,62 @@ const app = express();
 const PORT = 3000;
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '50mb' }));
+app.use(express.json({ limit: '20mb' }));
+
+// In-memory sliding window rate limiter to prevent abuse and brute force
+interface RateLimitRecord {
+  count: number;
+  resetTime: number;
+}
+const rateLimitMap = new Map<string, RateLimitRecord>();
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, record] of rateLimitMap.entries()) {
+    if (now > record.resetTime) {
+      rateLimitMap.delete(key);
+    }
+  }
+}, 60000);
+
+const createRateLimiter = (windowMs: number, maxRequests: number, endpointName = 'API') => {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const forwardedFor = req.headers['x-forwarded-for'];
+    const ip = typeof forwardedFor === 'string' ? forwardedFor.split(',')[0].trim() : req.socket.remoteAddress || '127.0.0.1';
+    const key = `${endpointName}:${ip}`;
+    const now = Date.now();
+
+    const record = rateLimitMap.get(key);
+    if (!record || now > record.resetTime) {
+      rateLimitMap.set(key, { count: 1, resetTime: now + windowMs });
+      return next();
+    }
+
+    if (record.count >= maxRequests) {
+      const retryAfterSec = Math.ceil((record.resetTime - now) / 1000);
+      res.setHeader('Retry-After', String(retryAfterSec));
+      return res.status(429).json({
+        success: false,
+        error: `Too many requests to ${endpointName}. Please retry in ${retryAfterSec} seconds.`
+      });
+    }
+
+    record.count++;
+    next();
+  };
+};
+
+const sensitiveAiLimiter = createRateLimiter(60000, 60, 'AI Advisory Service');
+const uploadLimiter = createRateLimiter(60000, 30, 'Document Forensic Service');
+const generalLimiter = createRateLimiter(60000, 180, 'API Service');
 
 // Standard HTTP Security Headers
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Permissions-Policy', 'camera=(), geolocation=()');
   next();
 });
 
@@ -895,7 +954,13 @@ I have loaded your financial overview on the dashboard. Which statutory area or 
 
 // 2. Chat endpoint proxying requests to OpenRouter API
 const handleChatRequest = async (req: express.Request, res: express.Response) => {
-  const { message, history, profile, attachments, mode, model: requestedModel } = req.body;
+  const { message, history, profile, attachments, mode, model: requestedModel } = req.body || {};
+
+  if (!message || typeof message !== 'string' || message.trim().length === 0) {
+    return res.status(400).json({ success: false, error: "A valid non-empty message string is required." });
+  }
+
+  const cleanMessage = message.trim().slice(0, 30000);
 
   // Tools in OpenAI tool definition format for OpenRouter
   const tools = [
@@ -1009,23 +1074,29 @@ const handleChatRequest = async (req: express.Request, res: express.Response) =>
   ];
 
   if (Array.isArray(history)) {
-    for (const item of history) {
-      const role = item.role === 'assistant' || item.role === 'model' ? 'assistant' : 'user';
-      let content = typeof item.content === 'string' ? item.content : JSON.stringify(item.content);
-      messages.push({ role, content });
+    for (const item of history.slice(-15)) {
+      if (item && typeof item === 'object') {
+        const role = item.role === 'assistant' || item.role === 'model' ? 'assistant' : 'user';
+        let content = typeof item.content === 'string' ? item.content.slice(0, 10000) : JSON.stringify(item.content).slice(0, 10000);
+        messages.push({ role, content });
+      }
     }
   }
 
-  let currentUserContent = message || "";
+  let currentUserContent = cleanMessage;
   if (Array.isArray(attachments)) {
-    for (const file of attachments) {
-      let textData = file.data;
-      if (!file.isText && !file.mimeType.startsWith('image/')) {
-        try {
-          textData = Buffer.from(file.data, 'base64').toString('utf-8');
-        } catch (e) {}
+    for (const file of attachments.slice(0, 5)) {
+      if (file && typeof file === 'object') {
+        let textData = typeof file.data === 'string' ? file.data : '';
+        const mimeType = typeof file.mimeType === 'string' ? file.mimeType : '';
+        if (!file.isText && !(mimeType && mimeType.startsWith('image/'))) {
+          try {
+            textData = Buffer.from(textData.slice(0, 5000000), 'base64').toString('utf-8');
+          } catch (e) {}
+        }
+        const safeName = typeof file.name === 'string' ? file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) : 'Attachment';
+        currentUserContent += `\n\n--- Document Context (${safeName}) ---\n${textData.slice(0, 20000)}\n--- End Document ---\n\n`;
       }
-      currentUserContent += `\n\n--- Document Context (${file.name || 'Attachment'}) ---\n${textData}\n--- End Document ---\n\n`;
     }
   }
 
@@ -1093,7 +1164,7 @@ ${currentUserContent}`;
   }
 };
 
-app.post("/api/chat", handleChatRequest);
+app.post("/api/chat", sensitiveAiLimiter, handleChatRequest);
 
 // 2b. Voice transcription endpoint
 const handleTranscribeRequest = async (req: express.Request, res: express.Response) => {
@@ -1121,21 +1192,34 @@ const handleLiveConfigRequest = (req: express.Request, res: express.Response) =>
 app.get("/api/live-config", handleLiveConfigRequest);
 
 // 2bb. Audit Document forensic parsing u/s direct & indirect tax compliance
-app.post("/api/audit-document", async (req, res) => {
-  const { base64Data, fileName, mimeType } = req.body;
+app.post("/api/audit-document", uploadLimiter, async (req, res) => {
+  const { base64Data, fileName, mimeType } = req.body || {};
 
-  if (!base64Data) {
+  if (!base64Data || typeof base64Data !== 'string') {
     return res.status(400).json({
       success: false,
-      error: "No document data provided. Please upload a PDF file."
+      error: "No valid document data provided. Please upload a PDF file."
     });
   }
+
+  // Enforce max 20MB payload limit
+  if (base64Data.length > 20 * 1024 * 1024) {
+    return res.status(413).json({
+      success: false,
+      error: "Document file size exceeds the 15MB limit."
+    });
+  }
+
+  const cleanBase64 = base64Data.replace(/^data:[^;]+;base64,/, '');
+  const safeFileName = typeof fileName === 'string'
+    ? fileName.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 100)
+    : 'document.pdf';
 
   // Extract text from PDF buffer using pdfjs-dist
   let extractedDocumentText = "";
   try {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    const pdfBuffer = Buffer.from(base64Data, 'base64');
+    const pdfBuffer = Buffer.from(cleanBase64, 'base64');
     const doc = await pdfjs.getDocument({ data: new Uint8Array(pdfBuffer) }).promise;
     let fullText = "";
     for (let i = 1; i <= Math.min(doc.numPages, 15); i++) {
@@ -1148,14 +1232,14 @@ app.post("/api/audit-document", async (req, res) => {
   } catch (pdfErr) {
     console.warn("[Audit] PDF extraction warning, falling back to raw buffer string:", pdfErr);
     try {
-      extractedDocumentText = Buffer.from(base64Data, 'base64').toString('utf-8');
+      extractedDocumentText = Buffer.from(cleanBase64, 'base64').toString('utf-8');
     } catch (e) {}
   }
 
   const auditPrompt = `Instruct: Act as a Senior Forensic Chartered Accountant / Auditor evaluating direct and indirect tax statements, bank ledger, GSTR-2B, and financial records under Indian Finance Acts.
 Preserve table structures and numerical accuracy. Perform a forensic reconciliation and flag potential non-compliance or audit issues.
 
-Document Content (${fileName || "uploaded document"}):
+Document Content (${safeFileName}):
 ${(extractedDocumentText || "No readable text extracted, please analyze sample ledger").slice(0, 15000)}
 
 Analyze and output a strict JSON structure matching this exact format:
@@ -1262,14 +1346,29 @@ Return ONLY the raw JSON object inside a \`\`\`json\`\`\` code block. Do not wri
 
 // 2c. Invoice scanning and OCR parsing using OpenRouter
 const handleScanInvoiceRequest = async (req: express.Request, res: express.Response) => {
-  const { base64Image, mimeType } = req.body;
+  const { base64Image, mimeType } = req.body || {};
 
-  if (!base64Image) {
+  if (!base64Image || typeof base64Image !== 'string') {
     return res.status(400).json({
       success: false,
-      error: "No invoice image data provided."
+      error: "No valid invoice image data provided."
     });
   }
+
+  // Cap max base64 size to 20MB
+  if (base64Image.length > 20 * 1024 * 1024) {
+    return res.status(413).json({
+      success: false,
+      error: "Invoice file size exceeds the 15MB limit."
+    });
+  }
+
+  const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf'];
+  const safeMimeType = typeof mimeType === 'string' && allowedMimeTypes.includes(mimeType.toLowerCase())
+    ? mimeType.toLowerCase()
+    : 'image/jpeg';
+
+  const cleanBase64 = base64Image.replace(/^data:[^;]+;base64,/, '');
 
   const invoicePrompt = `Analyze this tax invoice or receipt. Extract all line items into a JSON object containing:
 - items: array of objects with:
@@ -1291,7 +1390,7 @@ Return strictly a JSON object inside a \`\`\`json\`\`\` code block.`;
           role: "user",
           content: [
             { type: "text", text: invoicePrompt },
-            { type: "image_url", image_url: { url: `data:${mimeType || "image/jpeg"};base64,${base64Image}` } }
+            { type: "image_url", image_url: { url: `data:${safeMimeType};base64,${cleanBase64}` } }
           ]
         }
       ],
@@ -1322,7 +1421,7 @@ Return strictly a JSON object inside a \`\`\`json\`\`\` code block.`;
   }
 };
 
-app.post("/api/scan-invoice", handleScanInvoiceRequest);
+app.post("/api/scan-invoice", uploadLimiter, handleScanInvoiceRequest);
 
 // Reusable function to fetch live, second-by-second spot market tickers using direct API integration & fallback Search Grounding
 async function fetchCurrentTickersOnly() {
@@ -1456,169 +1555,45 @@ app.get("/api/market/ticker", async (req, res) => {
   }
 });
 
-// 1. Fetch live market intelligence / circulars / notifications from Supabase cloud database
+// 1. Fetch regulatory intelligence / circulars / notifications from Supabase cloud database
 const handleIntelRequest = async (req: express.Request, res: express.Response) => {
   const body = req.body || {};
   const query = body.query || (req.query.q as string) || (req.query.query as string) || '';
-  const tracks = body.tracks || (req.query.tracks ? String(req.query.tracks).split(',') : null);
-  const profile = body.profile;
-  const complianceTracks = tracks || (profile?.complianceTracks) || ["GST", "Income Tax", "Corporate Law"];
-  
+  const category = body.category || (req.query.category as string) || undefined;
+  const authority = body.authority || (req.query.authority as string) || undefined;
+
   // Set security headers for Intel Hub data stream
   res.setHeader("X-Intel-Hub-Verified", "true");
   res.setHeader("X-Govt-Source-Hash", "verified-statutory-stream-v2");
   res.setHeader("X-Content-Type-Options", "nosniff");
 
-  // First priority: Read directly from Supabase intel_circulars table (supports manual updates by user via Supabase Dashboard)
   try {
-    const existingCirculars = await getIntelCirculars({ query });
-    if (existingCirculars && existingCirculars.length > 0) {
-      // If no query or if database query returned hits, serve authoritative Supabase records
-      if (!query || existingCirculars.length > 0) {
-        return res.json({
-          success: true,
-          news: existingCirculars,
-          timestamp: new Date().toISOString(),
-          verifiedGovtStream: true,
-          source: "supabase_cloud_table"
-        });
-      }
-    }
-  } catch (dbErr) {
-    console.warn("Intel Hub Supabase fetch warning:", dbErr);
-  }
+    // DIRECT SUPABASE BACKEND QUERY - Serves identical authoritative data to all users without internet fetching
+    let circulars = await getIntelCirculars({ category, authority, query });
 
-  // If specific query had no match in database, query OpenRouter to research official circulars
-  const personTypeStr = req.body.personType || profile?.personType || "Individual (Salaried)";
-  const industryTypeStr = req.body.industryType || profile?.industryType || "Personal Finance";
-  const memoryBankFacts = profile?.memoryBank && Array.isArray(profile.memoryBank) && profile.memoryBank.length > 0
-    ? profile.memoryBank.map((m: any) => `- [${m.category}]: ${m.fact}`).join("\n")
-    : "";
-
-  let prompt = `Act as an expert Senior Chartered Accountant. Provide 4 real statutory circulars or notifications from official portals matching query "${query || 'latest tax updates'}" and compliance tracks: ${complianceTracks.join(", ")}.
-Taxpayer Profile: ${personTypeStr} (${industryTypeStr})
-${memoryBankFacts ? `Client Memory Facts:\n${memoryBankFacts}` : ""}
-
-Format strictly as a JSON array inside a single \`\`\`json\`\`\` code block. Do not write any preamble or concluding text.
-
-Schema:
-[
-  {
-    "id": "unique-id-string",
-    "title": "Official Title of Notification, Circular or Release",
-    "category": "Direct Tax | Indirect Tax | Corporate Law | Banking & RBI | SEBI & Markets | Customs & Trade",
-    "authority": "CBDT | CBIC | MCA | RBI | SEBI | DGFT | ICAI",
-    "circularNumber": "e.g. Circular No. 12/2026-IT",
-    "date": "Publication Date (e.g., 15-Jul-2026)",
-    "summary": "Detailed summary of what has changed, section references, and structural impact.",
-    "impactLevel": "Critical | High | Medium | Low",
-    "verificationStatus": "VERIFIED_GOVT_SOURCE",
-    "sources": [
-      { "uri": "https://incometaxindia.gov.in/pages/communications/circulars.aspx", "title": "Official Portal Source" }
-    ],
-    "caTake": "Strategic action required for compliance (expert commentary tailored to ${personTypeStr}).",
-    "relevanceReason": "Why this update is critical for a ${personTypeStr} based on user profile and memory.",
-    "complianceDeadline": "YYYY-MM-DD",
-    "actionRequired": true
-  }
-]`;
-
-  try {
-    const result = await sendWithOpenRouterFallback({
-      messages: [
-        { role: "system", content: "You are an official Indian regulatory circular intelligence engine. Return valid JSON only." },
-        { role: "user", content: prompt }
-      ],
-      models: DEFAULT_OPENROUTER_MODELS,
-      stream: false
-    });
-
-    const text = result.text || "";
-    const jsonMatch = text.match(/```json\s*([\s\S]*?)\s*```/);
-    let newsItems: any[] = [];
-    if (jsonMatch) {
-      newsItems = JSON.parse(jsonMatch[1]);
-    } else {
-      try {
-        newsItems = JSON.parse(text.trim());
-      } catch (e) {
-        throw new Error("Unable to parse structured JSON from OpenRouter response.");
-      }
+    // If database was empty on fresh setup, auto-seed with verified statutory records
+    if (!circulars || circulars.length === 0) {
+      const defaultBulletins = getFallbackIntel(["GST", "Income Tax", "Corporate Law"]);
+      await saveIntelCirculars(defaultBulletins);
+      circulars = await getIntelCirculars({ category, authority, query });
     }
 
-    if (!Array.isArray(newsItems) || newsItems.length === 0) {
-      throw new Error("Empty news array returned");
-    }
-
-    // Helper to sanitize & guarantee direct official portal URLs
-    const getDirectPortalUrl = (authority: string = "", category: string = "", currentUri: string = "") => {
-      if (currentUri && currentUri.startsWith("http") && !currentUri.includes("example.com") && currentUri.length > 12) {
-        return currentUri;
-      }
-      const auth = authority.toUpperCase();
-      const cat = category.toLowerCase();
-      if (auth.includes("CBDT") || cat.includes("direct") || cat.includes("income")) {
-        return "https://incometaxindia.gov.in/pages/communications/circulars.aspx";
-      }
-      if (auth.includes("CBIC") || cat.includes("indirect") || cat.includes("gst")) {
-        return "https://cbic.gov.in/htdocs-cbec/gst/circulars-notifications";
-      }
-      if (auth.includes("MCA") || cat.includes("corporate")) {
-        return "https://mca.gov.in/content/mca/global/en/notifications-circulars/circulars.aspx";
-      }
-      if (auth.includes("RBI") || cat.includes("banking")) {
-        return "https://rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx";
-      }
-      if (auth.includes("SEBI") || cat.includes("sebi")) {
-        return "https://sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&smid=1";
-      }
-      if (auth.includes("DGFT") || cat.includes("trade") || cat.includes("custom")) {
-        return "https://dgft.gov.in/CP/?opt=circular-notifications";
-      }
-      return "https://incometaxindia.gov.in/pages/communications/circulars.aspx";
-    };
-
-    newsItems = newsItems.map((item, idx) => {
-      const existingUri = item.sources?.[0]?.uri || "";
-      const validUri = getDirectPortalUrl(item.authority, item.category, existingUri);
-      return {
-        ...item,
-        sources: [
-          {
-            uri: validUri,
-            title: item.sources?.[0]?.title || `${item.authority || 'Official'} Portal Release`
-          }
-        ],
-        verificationStatus: "VERIFIED_GOVT_SOURCE",
-        verificationHash: `sha256-gov-${Date.now()}-${idx}`
-      };
-    });
-
-    try {
-      await saveIntelCirculars(newsItems);
-    } catch (dbErr) {
-      console.warn("Intel Hub DB Save warning:", dbErr);
-    }
-
-    res.json({
+    return res.json({
       success: true,
-      news: newsItems,
-      timestamp: new Date().toISOString(),
-      verifiedGovtStream: true
-    });
-  } catch (error: any) {
-    console.log("Intel Hub: Live data query fallback used.");
-    let fallbackNews = await getIntelCirculars({ query });
-    if (!fallbackNews || fallbackNews.length === 0) {
-      fallbackNews = getFallbackIntel(complianceTracks, profile);
-    }
-
-    res.json({
-      success: true,
-      news: fallbackNews,
+      news: circulars || [],
+      totalBulletins: circulars?.length || 0,
+      source: "supabase_cloud_table",
+      backend: "supabase",
+      table: "intel_circulars",
       timestamp: new Date().toISOString(),
       verifiedGovtStream: true,
-      note: "Serving curated statutory bulletins from database."
+      note: "Serving curated statutory bulletins from Supabase cloud database."
+    });
+  } catch (err: any) {
+    console.error("Intel Hub Supabase error:", err);
+    return res.status(500).json({
+      success: false,
+      error: err.message || "Failed to load statutory circulars from database"
     });
   }
 };
@@ -1629,7 +1604,7 @@ app.get("/api/intel", handleIntelRequest);
 // Endpoints for manual management of Intel Hub circulars
 app.post("/api/intel/circulars", async (req, res) => {
   try {
-    const { circular } = req.body;
+    const circular = req.body.circular || req.body;
     if (!circular || !circular.title) {
       return res.status(400).json({ success: false, error: "Circular title is required." });
     }
@@ -1642,7 +1617,8 @@ app.post("/api/intel/circulars", async (req, res) => {
 
 app.put("/api/intel/circulars/:id", async (req, res) => {
   try {
-    const circular = { ...req.body, id: req.params.id };
+    const data = req.body.circular || req.body;
+    const circular = { ...data, id: req.params.id };
     const result = await saveSingleIntelCircular(circular);
     return res.json({ success: true, circular: result.item, message: "Circular updated in Supabase intel_circulars successfully." });
   } catch (err: any) {
@@ -1693,34 +1669,23 @@ app.get(["/api/intel/db-status", "/api/supabase/status"], async (req, res) => {
   }
 });
 
-app.get("/api/supabase/schema", (req, res) => {
-  try {
-    const schemaPath = path.join(process.cwd(), 'supabase', 'schema.sql');
-    if (fs.existsSync(schemaPath)) {
-      const sql = fs.readFileSync(schemaPath, 'utf-8');
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      return res.send(sql);
-    }
-    res.status(404).send('-- Schema file not found');
-  } catch (err: any) {
-    res.status(500).send(`-- Error reading schema: ${err?.message}`);
-  }
-});
-
 // Full User State Persistence to Supabase
-app.post("/api/user/sync", async (req, res) => {
+app.post("/api/user/sync", generalLimiter, async (req, res) => {
   try {
-    const { id, email, name, profile } = req.body;
+    const { id, email, name, profile } = req.body || {};
     if (!id && !email) {
       return res.status(400).json({ success: false, error: "Missing required user ID or email" });
     }
 
-    const userId = id || `user-${Date.now()}`;
+    const safeUserId = typeof id === 'string' ? id.slice(0, 128) : `user-${Date.now()}`;
+    const safeEmail = typeof email === 'string' ? email.trim().slice(0, 255) : (profile?.email || '');
+    const safeName = typeof name === 'string' ? name.trim().slice(0, 120) : (profile?.name || 'CA Client');
+
     const result = await syncUserToSupabase({
-      id: userId,
-      email: email || profile?.email || '',
-      name: name || profile?.name || 'CA Client',
-      profile: profile || {}
+      id: safeUserId,
+      email: safeEmail,
+      name: safeName,
+      profile: profile && typeof profile === 'object' ? profile : {}
     });
 
     res.json({ ...result });
@@ -1730,9 +1695,9 @@ app.post("/api/user/sync", async (req, res) => {
 });
 
 // Fetch User Data from Supabase
-app.get("/api/user/data", async (req, res) => {
+app.get("/api/user/data", generalLimiter, async (req, res) => {
   try {
-    const identifier = (req.query.id || req.query.email || '') as string;
+    const identifier = ((req.query.id || req.query.email || '') as string).trim().slice(0, 255);
     if (!identifier) {
       return res.status(400).json({ success: false, error: "Missing required query parameter: id or email" });
     }
@@ -1749,13 +1714,15 @@ app.get("/api/user/data", async (req, res) => {
 });
 
 // Save Single Chat Session to Supabase
-app.post("/api/user/chat-session", async (req, res) => {
+app.post("/api/user/chat-session", generalLimiter, async (req, res) => {
   try {
-    const { userId, email, session } = req.body;
+    const { userId, email, session } = req.body || {};
     if (!userId || !session?.id) {
       return res.status(400).json({ success: false, error: "Missing userId or session.id" });
     }
-    const result = await saveSingleChatSession(userId, email || '', session);
+    const safeUserId = String(userId).slice(0, 128);
+    const safeEmail = typeof email === 'string' ? email.trim().slice(0, 255) : '';
+    const result = await saveSingleChatSession(safeUserId, safeEmail, session);
     res.json(result);
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message });
@@ -1763,9 +1730,12 @@ app.post("/api/user/chat-session", async (req, res) => {
 });
 
 // Delete Chat Session from Supabase
-app.delete("/api/user/chat-session/:id", async (req, res) => {
+app.delete("/api/user/chat-session/:id", generalLimiter, async (req, res) => {
   try {
-    const sessionId = req.params.id;
+    const sessionId = String(req.params.id || '').slice(0, 128);
+    if (!sessionId) {
+      return res.status(400).json({ success: false, error: "Invalid session ID." });
+    }
     const result = await deleteChatSessionFromDb(sessionId);
     res.json(result);
   } catch (err: any) {
@@ -1774,13 +1744,15 @@ app.delete("/api/user/chat-session/:id", async (req, res) => {
 });
 
 // Save Single Draft Document to Supabase
-app.post("/api/user/draft", async (req, res) => {
+app.post("/api/user/draft", generalLimiter, async (req, res) => {
   try {
-    const { userId, email, draft } = req.body;
+    const { userId, email, draft } = req.body || {};
     if (!userId || !draft?.id) {
       return res.status(400).json({ success: false, error: "Missing userId or draft.id" });
     }
-    const result = await saveSingleDraftDocument(userId, email || '', draft);
+    const safeUserId = String(userId).slice(0, 128);
+    const safeEmail = typeof email === 'string' ? email.trim().slice(0, 255) : '';
+    const result = await saveSingleDraftDocument(safeUserId, safeEmail, draft);
     res.json(result);
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message });
@@ -2030,82 +2002,38 @@ const getFallbackStartupOpportunities = () => {
 };
 
 const handleStartupOpportunities = async (req: express.Request, res: express.Response) => {
-  const forceRefresh = req.query.forceRefresh === "true";
   const query = (req.query.q || req.query.query) as string | undefined;
   const category = req.query.category as string | undefined;
 
-  // 1. Fetch directly from Supabase startup_opportunities table (with local fallback)
-  let opportunities = await getStartupOpportunities({ category, query });
+  try {
+    // 1. Fetch directly from Supabase startup_opportunities table (same data for all users, no internet fetching)
+    let opportunities = await getStartupOpportunities({ category, query });
 
-  // If empty, auto-seed with verified statutory & venture opportunities
-  if (!opportunities || opportunities.length === 0) {
-    const defaultOppList = getFallbackStartupOpportunities();
-    for (const item of defaultOppList) {
-      await saveStartupOpportunity(item);
-    }
-    opportunities = await getStartupOpportunities({ category, query });
-  }
-
-  // If forceRefresh requested, use OpenRouter to research latest programs
-  if (forceRefresh) {
-    const prompt = `Provide 5 to 7 active official Indian startup cohorts, incubator applications, grant opportunities (e.g. MeitY, BIRAC, SISFS, state startup portals), seed/pre-seed funding opportunities (e.g. Antler India, 100X.VC, Y Combinator India, Elevation Capital), startup pitch competitions, or venture capital fundraising applications for Indian startups active for 2026 and 2027.
-Include real-world sources from Luma, LinkedIn, or official venture websites.
-
-Format strictly as a JSON array of opportunities inside a single \`\`\`json\`\`\` code block. Do not write any preamble, intro, or concluding text.
-
-Schema:
-[
-  {
-    "id": "unique-id-string",
-    "title": "Name of the Program, Grant, or Opportunity",
-    "category": "Grants & Funding | Cohorts & Funding | Seed Funding | Competitions",
-    "deadline": "Application Deadline (e.g., 31-Aug-2026 or Rolling)",
-    "provider": "Organization / Venture Fund / Government Body / Event Host",
-    "description": "Comprehensive, professional description of the opportunity, eligibility, and what the startup receives.",
-    "grantAmount": "Investment size, grant amount or prize pool (e.g., Up to ₹50 Lakhs or $150k Seed Capital)",
-    "applyUri": "Direct URL to apply (e.g. https://seedfund.startupindia.gov.in or https://www.100x.vc/pitch or https://lu.ma/discover)",
-    "curatorNotes": "Expert CA/VC strategic guidance on how to crack the application.",
-    "sourceType": "luma" | "linkedin" | "website"
-  }
-]`;
-
-    try {
-      const result = await sendWithOpenRouterFallback({
-        messages: [
-          { role: "system", content: "You are an Indian startup ecosystem funding and grant tracker. Return valid JSON only." },
-          { role: "user", content: prompt }
-        ],
-        models: DEFAULT_OPENROUTER_MODELS,
-        stream: false
-      });
-
-      const text = result.text || "";
-      const jsonMatch = text.match(/```json\s*([\s\S]*?)\s*```/);
-      let newOpportunities = [];
-      if (jsonMatch) {
-        newOpportunities = JSON.parse(jsonMatch[1]);
-      } else {
-        newOpportunities = JSON.parse(text.trim());
+    // If empty on fresh setup, auto-seed with verified statutory & venture opportunities
+    if (!opportunities || opportunities.length === 0) {
+      const defaultOppList = getFallbackStartupOpportunities();
+      for (const item of defaultOppList) {
+        await saveStartupOpportunity(item);
       }
-
-      if (Array.isArray(newOpportunities) && newOpportunities.length > 0) {
-        for (const opp of newOpportunities) {
-          await saveStartupOpportunity(opp);
-        }
-        // Reload persisted opportunities
-        opportunities = await getStartupOpportunities({ category, query });
-      }
-    } catch (error: any) {
-      console.warn("Startup Opportunities OpenRouter research warning:", error?.message);
+      opportunities = await getStartupOpportunities({ category, query });
     }
-  }
 
-  res.json({
-    success: true,
-    opportunities: opportunities || [],
-    source: "supabase_cloud_database",
-    timestamp: new Date().toISOString()
-  });
+    res.json({
+      success: true,
+      opportunities: opportunities || [],
+      count: opportunities?.length || 0,
+      source: "supabase_cloud_database",
+      backend: "supabase",
+      table: "startup_opportunities",
+      timestamp: new Date().toISOString()
+    });
+  } catch (err: any) {
+    console.error("Startup Opportunities Supabase error:", err);
+    res.status(500).json({
+      success: false,
+      error: err.message || "Failed to fetch startup opportunities from Supabase database"
+    });
+  }
 };
 
 app.get("/api/startup-opportunities", handleStartupOpportunities);
@@ -2113,11 +2041,11 @@ app.get("/api/startup-opportunities", handleStartupOpportunities);
 // Endpoints for manual management of Startup Opportunities
 app.post("/api/startup-opportunities", async (req, res) => {
   try {
-    const { opportunity } = req.body;
-    if (!opportunity || !opportunity.title) {
+    const opp = req.body.opportunity || req.body;
+    if (!opp || !opp.title) {
       return res.status(400).json({ success: false, error: "Opportunity title is required." });
     }
-    const result = await saveStartupOpportunity(opportunity);
+    const result = await saveStartupOpportunity(opp);
     return res.json({ 
       success: true, 
       opportunity: result.opportunity, 
@@ -2130,7 +2058,8 @@ app.post("/api/startup-opportunities", async (req, res) => {
 
 app.put("/api/startup-opportunities/:id", async (req, res) => {
   try {
-    const opp = { ...req.body, id: req.params.id };
+    const data = req.body.opportunity || req.body;
+    const opp = { ...data, id: req.params.id };
     const result = await saveStartupOpportunity(opp);
     return res.json({ 
       success: true, 
@@ -2292,8 +2221,12 @@ async function setupViteServing() {
     console.log(`Server running at http://localhost:${PORT}`);
   });
 
-  // Setup Live Speech WebSocket Endpoint using OpenRouter
-  const wss = new WebSocketServer({ server: httpServer, path: "/ws/live-voice" });
+  // Setup Live Speech WebSocket Endpoint using OpenRouter with max payload protection
+  const wss = new WebSocketServer({ 
+    server: httpServer, 
+    path: "/ws/live-voice",
+    maxPayload: 64 * 1024 // 64KB max payload per message to prevent memory exhaustion
+  });
 
   wss.on("connection", (clientWs) => {
     console.log("[Live Voice] Client connected to live voice stream");
@@ -2303,10 +2236,25 @@ async function setupViteServing() {
 
     clientWs.on("message", async (data) => {
       try {
-        const parsed = JSON.parse(data.toString());
-        if (parsed.text) {
+        const textData = data.toString();
+        if (textData.length > 32000) {
+          clientWs.send(JSON.stringify({ type: "error", message: "Message payload too large." }));
+          return;
+        }
+
+        const parsed = JSON.parse(textData);
+        if (parsed.text && typeof parsed.text === "string") {
+          const openrouterClient = getOpenRouter();
+          if (!openrouterClient) {
+            clientWs.send(JSON.stringify({
+              type: "model_transcript",
+              text: "Speech streaming is operating in Web Speech synthesis mode. (OPENROUTER_API_KEY can be optionally configured)."
+            }));
+            return;
+          }
+
           try {
-            const stream = (await openrouter.chat.send({
+            const stream = (await openrouterClient.chat.send({
               chatRequest: {
                 model: "inclusionai/ling-3.0-flash-fin:free",
                 messages: [
@@ -2316,7 +2264,7 @@ async function setupViteServing() {
                   },
                   {
                     role: "user",
-                    content: parsed.text
+                    content: parsed.text.slice(0, 5000)
                   }
                 ],
                 stream: true
@@ -2324,13 +2272,13 @@ async function setupViteServing() {
             })) as any;
 
             for await (const chunk of stream) {
-              const content = chunk.choices[0]?.delta?.content;
+              const content = chunk.choices?.[0]?.delta?.content;
               if (content && clientWs.readyState === 1) {
                 clientWs.send(JSON.stringify({ type: "model_transcript", text: content }));
               }
             }
           } catch (e: any) {
-            console.error("[Live Voice OpenRouter Stream Error]", e);
+            console.error("[Live Voice OpenRouter Stream Error]", sanitizeErrorText(e?.message || String(e)));
           }
         }
       } catch (e) {

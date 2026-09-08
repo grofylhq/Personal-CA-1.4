@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX, Play, Pause, Square, Settings2, Sparkles, Check, ChevronDown } from 'lucide-react';
+import { Volume2, VolumeX, Play, Pause, Square, Settings2, Sparkles, Check, ChevronDown, X } from 'lucide-react';
 
 interface Props {
   text: string;
   title?: string;
   className?: string;
+  align?: 'left' | 'right' | 'auto';
 }
 
 /**
@@ -56,7 +57,12 @@ export function sanitizeTextForSpeech(rawText: string): string {
   return text;
 }
 
-export const TextToSpeechButton: React.FC<Props> = ({ text, title = "Listen to Financial Advisory", className = "" }) => {
+export const TextToSpeechButton: React.FC<Props> = ({ 
+  text, 
+  title = "Listen to Financial Advisory", 
+  className = "",
+  align = 'auto'
+}) => {
   const [isSupported, setIsSupported] = useState<boolean>(false);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
@@ -66,6 +72,32 @@ export const TextToSpeechButton: React.FC<Props> = ({ text, title = "Listen to F
   const [selectedVoiceURI, setSelectedVoiceURI] = useState<string>('');
 
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+
+  // Close popover on click outside or Escape
+  useEffect(() => {
+    if (!showSettings) return;
+
+    const handlePointerDown = (e: MouseEvent) => {
+      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
+        setShowSettings(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowSettings(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showSettings]);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -234,33 +266,45 @@ export const TextToSpeechButton: React.FC<Props> = ({ text, title = "Listen to F
 
       {/* Voice & Speed Dropdown Popover */}
       {showSettings && (
-        <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-white/10 rounded-2xl shadow-xl p-3 z-50 space-y-3 text-xs animate-scale-in origin-top-right">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-1">
-              <Volume2 size={11} className="text-brand-500" /> Speech Settings
+        <div 
+          ref={popoverRef}
+          className={`absolute ${
+            align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
+          } top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-2.5rem)] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-black/15 dark:shadow-black/70 rounded-2xl p-3.5 sm:p-4 z-50 space-y-3 text-xs animate-scale-in ring-1 ring-black/5 dark:ring-white/10`}
+        >
+          {/* Popover Header */}
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/10">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <Volume2 size={13} className="text-brand-500" /> Read Aloud Settings
             </span>
             <button
+              type="button"
               onClick={() => setShowSettings(false)}
-              className="text-[10px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-white"
+              className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              title="Close Settings"
             >
-              Close
+              <X size={13} />
             </button>
           </div>
 
           {/* Speed Selector */}
           <div className="space-y-1.5">
-            <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              Reading Speed ({rate}x)
-            </label>
-            <div className="grid grid-cols-4 gap-1">
+            <div className="flex items-center justify-between">
+              <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Pacing & Speed
+              </label>
+              <span className="text-[10px] font-bold text-brand-600 dark:text-brand-400">{rate}x</span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
               {[0.8, 1.0, 1.25, 1.5].map((speed) => (
                 <button
                   key={speed}
+                  type="button"
                   onClick={() => handleRateChange(speed)}
-                  className={`py-1 rounded-lg text-[10px] font-bold transition-all ${
+                  className={`py-1.5 rounded-xl text-[11px] font-bold transition-all border cursor-pointer ${
                     rate === speed
-                      ? 'bg-brand-500 text-white shadow-sm'
-                      : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10'
+                      ? 'bg-brand-500 text-white border-brand-500 shadow-xs'
+                      : 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-750 hover:bg-slate-200 dark:hover:bg-slate-750'
                   }`}
                 >
                   {speed}x
@@ -272,24 +316,35 @@ export const TextToSpeechButton: React.FC<Props> = ({ text, title = "Listen to F
           {/* Voice Selector */}
           {voices.length > 0 && (
             <div className="space-y-1.5">
-              <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Voice Accent
+              <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                Voice Accent & Persona
               </label>
-              <select
-                value={selectedVoiceURI}
-                onChange={(e) => setSelectedVoiceURI(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
-              >
-                {voices
-                  .filter(v => v.lang.startsWith('en'))
-                  .map((v) => (
-                    <option key={v.voiceURI} value={v.voiceURI}>
-                      {v.name} ({v.lang})
-                    </option>
-                  ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={selectedVoiceURI}
+                  onChange={(e) => setSelectedVoiceURI(e.target.value)}
+                  className="w-full bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-750 rounded-xl pl-3 pr-8 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 shadow-xs cursor-pointer appearance-none truncate"
+                >
+                  {voices
+                    .filter(v => v.lang.startsWith('en'))
+                    .map((v) => (
+                      <option key={v.voiceURI} value={v.voiceURI} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 py-1">
+                        {v.name} ({v.lang})
+                      </option>
+                    ))}
+                </select>
+                <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              </div>
             </div>
           )}
+
+          {/* Engine Status Subtitle */}
+          <div className="pt-2 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-[9px] text-slate-400 dark:text-slate-500 font-medium">
+            <span>Browser Speech Synthesis</span>
+            <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Audio Ready
+            </span>
+          </div>
         </div>
       )}
     </div>

@@ -280,7 +280,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
             </>
           ) : (
             <>
-              <TextToSpeechButton text={currentDisplayedDraft.content} title="Listen to Document" />
+              <TextToSpeechButton text={currentDisplayedDraft.content} title="Listen to Document" align="right" />
               {selectedVersionIndex === -1 && (
                 <button
                   onClick={() => setIsEditing(true)}
