@@ -239,10 +239,12 @@ export const sendMessageToAI = async (
   profile?: UserProfile,
   onStream?: (text: string, sources?: {uri: string, title: string}[]) => void,
   attachments?: { data: string, mimeType: string, isText?: boolean, name?: string }[],
-  mode?: 'lite' | 'thinking' | 'search' | 'standard'
+  mode?: 'lite' | 'thinking' | 'search' | 'standard',
+  signal?: AbortSignal
 ): Promise<{text: string, sources: {uri: string, title: string}[], thought?: string, functionCalls?: any[], mode?: string}> => {
   
-  let currentContent: any[] = [{ type: "text", text: message }];
+  const promptText = message || (attachments && attachments.length > 0 ? "Please analyze the attached document(s)." : "");
+  let currentContent: any[] = [{ type: "text", text: promptText }];
 
   if (attachments && attachments.length > 0) {
     attachments.forEach(file => {
@@ -275,12 +277,13 @@ export const sendMessageToAI = async (
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        message,
+        message: promptText,
         history: chatHistory,
         profile,
         attachments,
         mode
-      })
+      }),
+      signal
     });
 
     if (!response.ok) {
@@ -318,6 +321,9 @@ export const sendMessageToAI = async (
 
     return { text: finalResultText, sources, thought, functionCalls: data.functionCalls, mode: data.mode };
   } catch (error: any) {
+    if (error?.name === 'AbortError' || signal?.aborted) {
+      throw error;
+    }
     console.warn("Server /api/chat unreachable, attempting direct OpenRouter connection:", error.message || error);
     
     // Priority 2: Direct browser client call to OpenRouter

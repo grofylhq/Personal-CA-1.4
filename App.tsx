@@ -54,7 +54,10 @@ import {
   BrainCircuit,
   ChevronUp,
   CloudOff,
-  WifiOff
+  WifiOff,
+  RotateCcw,
+  Download,
+  Printer
 } from 'lucide-react';
 
 const ThinkingDots: React.FC = () => {
@@ -447,6 +450,7 @@ const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<AppView>('chat');
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     return (localStorage.getItem('theme') as 'light' | 'dark') || 'dark';
   });
@@ -457,6 +461,7 @@ const App: React.FC = () => {
   const [isRecording, setIsRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const abortControllerRef = useRef<AbortController | null>(null);
   
   const [hasStarted, setHasStarted] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
@@ -963,9 +968,87 @@ const App: React.FC = () => {
     } catch (e) {} finally { setIsOptimizing(false); }
   };
 
+  const handleStopGeneration = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setIsLoading(false);
+    setIsStreaming(false);
+    currentModelMsgIdRef.current = null;
+  };
+
+  const handleRegenerateLast = async () => {
+    if (isLoading || isStreaming) return;
+    const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
+    if (!lastUserMsg) return;
+
+    let lastUserIdx = -1;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].id === lastUserMsg.id) {
+        lastUserIdx = i;
+        break;
+      }
+    }
+    if (lastUserIdx >= 0) {
+      const trimmed = messages.slice(0, lastUserIdx);
+      setMessages(trimmed);
+      await handleSend(lastUserMsg.content);
+    }
+  };
+
+  const handleExportChat = () => {
+    if (messages.length === 0) return;
+    const sessionTitle = currentUser?.profile.chatSessions?.find(s => s.id === currentUser?.profile.currentSessionId)?.title || "Statutory Consultation";
+    const dateStr = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
+    
+    let doc = `# Personal CA - Statutory Consultation Advisory Record\n\n`;
+    doc += `**Session:** ${sessionTitle}\n`;
+    doc += `**Date:** ${dateStr}\n`;
+    doc += `**Client:** ${currentUser?.name || 'Authorized User'}\n\n`;
+    doc += `---\n\n`;
+
+    messages.forEach((m) => {
+      if (!m.content) return;
+      const speaker = m.role === 'user' ? 'Client' : 'Senior Chartered Accountant (AI)';
+      const time = new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      doc += `### [${time}] ${speaker}\n\n${m.content}\n\n`;
+      if (m.draft) {
+        doc += `> **Attached Statutory Draft:** ${m.draft.title} (${m.draft.type})\n\n`;
+      }
+    });
+
+    const blob = new Blob([doc], { type: 'text/markdown;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Consultation-${Date.now()}.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleFileDrop = (files: FileList | File[]) => {
+    if (!files || files.length === 0) return;
+    const fileList = Array.from(files);
+    const newFiles = [...selectedFiles, ...fileList].slice(0, MAX_FILES);
+    const totalSizeMB = newFiles.reduce((acc, f) => acc + f.size, 0) / (1024 * 1024);
+    if (totalSizeMB > MAX_TOTAL_SIZE_MB) {
+      setFileError(`Payload exceeds ${MAX_TOTAL_SIZE_MB}MB statutory limit.`);
+      setTimeout(() => setFileError(null), 4000);
+      return;
+    }
+    setSelectedFiles(newFiles);
+  };
+
   const handleSend = async (textOverride?: string) => {
     latestDraftRef.current = null;
-    const textToSend = textOverride !== undefined ? textOverride : input;
+    let textToSend = textOverride !== undefined ? textOverride : input;
+    if (!textToSend.trim() && selectedFiles.length > 0) {
+      textToSend = `Please analyze and review the attached document(s): ${selectedFiles.map(f => f.name).join(', ')}`;
+    }
+
     if (textToSend.length > 5000) {
       setFileError("Message too long. Statutory nodes have a 5k character limit.");
       setTimeout(() => setFileError(null), 3000);
@@ -976,7 +1059,7 @@ const App: React.FC = () => {
     if (!currentUser) return;
 
     const sub = currentUser.profile.subscription || { tier: 'free', messageCount: 0 };
-    if (sub.tier === 'free' && sub.messageCount >= 10) { setShowSubscription(true); return; }
+    if (sub.tier === 'free' && sub.messageCount >= 25) { setShowSubscription(true); return; }
 
     let nextProfile = { ...currentUser.profile };
     let sessionId = nextProfile.currentSessionId;
@@ -1045,6 +1128,9 @@ const App: React.FC = () => {
     setSelectedFiles([]);
     setIsLoading(true); setIsStreaming(true);
 
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     try {
       const finalResponse = await sendMessageToAI(
         textToSend, 
@@ -1055,7 +1141,9 @@ const App: React.FC = () => {
           setIsLoading(false);
           setMessages(prev => prev.map(m => m.id === modelMsgId ? { ...m, content: streamedText, groundingSources: sources } : m));
         },
-        attachments
+        attachments,
+        undefined,
+        controller.signal
       );
       
       let memoryFeedback = "";
@@ -1114,6 +1202,9 @@ const App: React.FC = () => {
       await updateProfile(nextProfile); 
       return finalModelMsg.content;
     } catch (error: any) {
+      if (error?.name === 'AbortError' || error?.message?.includes('aborted')) {
+        return;
+      }
       const errStr = String(error?.message || error || "").toLowerCase();
       let errorMsg = "⚠️ System connection interrupted. The statutory engine is offline. Please check your network and retry.";
       
@@ -1138,6 +1229,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
       setIsLoading(false); 
       setIsStreaming(false); 
       currentModelMsgIdRef.current = null;
+      abortControllerRef.current = null;
     }
   };
 
@@ -1526,6 +1618,16 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                   </div>
                 )}
                 <div className="flex items-center gap-1.5">
+                  {currentView === 'chat' && messages.length > 0 && (
+                    <button 
+                      onClick={handleExportChat} 
+                      title="Export Consultation Record (Markdown)"
+                      className="h-9 px-2.5 flex items-center gap-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/10 text-[10px] font-black uppercase tracking-wider transition-all shadow-sm active:scale-95"
+                    >
+                      <Download size={14} />
+                      <span className="hidden md:inline">Export</span>
+                    </button>
+                  )}
                   <button onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-sm"><LayoutGrid size={16} /></button>
                   <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-sm"><Bell size={16} /></button>
                 </div>
@@ -1556,7 +1658,37 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                         transition={{ type: "spring", stiffness: 420, damping: 38, mass: 0.9 }}
                         className="flex-1 flex flex-col overflow-hidden w-full h-full"
                       >
-                        <div ref={chatContainerRef} className="flex-1 overflow-y-auto space-y-10 py-4 pb-48 custom-scrollbar scroll-smooth">
+                        <div 
+                          ref={chatContainerRef} 
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setIsDraggingFile(true);
+                          }}
+                          onDragLeave={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                              setIsDraggingFile(false);
+                            }
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setIsDraggingFile(false);
+                            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                              handleFileDrop(e.dataTransfer.files);
+                            }
+                          }}
+                          className="flex-1 overflow-y-auto space-y-10 py-4 pb-48 custom-scrollbar scroll-smooth relative"
+                        >
+                        {isDraggingFile && (
+                          <div className="sticky top-4 z-40 bg-brand-500/10 dark:bg-brand-500/15 backdrop-blur-md border-2 border-dashed border-brand-500 rounded-2xl p-6 flex flex-col items-center justify-center text-center animate-scale-in">
+                            <FileText size={32} className="text-brand-500 animate-bounce mb-2" />
+                            <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Drop files to attach to statutory advisory</p>
+                            <p className="text-[10px] text-slate-500">PDF, images, text, financial sheets (Max {MAX_TOTAL_SIZE_MB}MB)</p>
+                          </div>
+                        )}
                         {messages.length === 0 ? (
                           <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center animate-fade-in space-y-6">
                             <h2 className="text-xl md:text-3xl font-display font-bold text-slate-900 dark:text-white tracking-tight">How may I advise you?</h2>
@@ -1581,7 +1713,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                         className="absolute top-1.5 right-1.5 opacity-0 group-hover/userbubble:opacity-100 transition-opacity p-1.5 bg-white dark:bg-slate-700 rounded-lg shadow-sm border border-slate-200 dark:border-white/10 text-slate-400 hover:text-brand-500 z-20"
                                         title="Copy to clipboard"
                                       >
-                                        {copiedMessageId === msg.id ? <Check size={14} className="text-emerald-500" /> : <Share size={14} />}
+                                        {copiedMessageId === msg.id ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
                                       </button>
                                     </div>
                                     {msg.attachments && (
@@ -1605,14 +1737,23 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                     <div className="flex-1 max-w-[calc(100%-3rem)] sm:max-w-[90%] md:max-w-[85%]">
                                        <div className={`rounded-2xl rounded-tl-sm p-1 transition-colors relative group/bubble overflow-visible break-words ${msg.isError ? 'bg-rose-50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-900/20' : ''}`}>
                                           {/* Action Buttons */}
-                                          <div className="absolute top-2 right-2 opacity-0 group-hover/bubble:opacity-100 transition-opacity flex gap-1 z-20">
+                                          <div className="absolute top-2 right-2 opacity-0 group-hover/bubble:opacity-100 transition-opacity flex items-center gap-1 z-20">
                                             <button 
                                               onClick={() => handleCopyMessage(msg.id, msg.content)}
-                                              className="p-1.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-white/10 text-slate-400 hover:text-brand-500"
+                                              className="p-1.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-white/10 text-slate-400 hover:text-brand-500 transition-colors"
                                               title="Copy to clipboard"
                                             >
-                                              {copiedMessageId === msg.id ? <Check size={14} className="text-emerald-500" /> : <Share size={14} />}
+                                              {copiedMessageId === msg.id ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
                                             </button>
+                                            {(idx === messages.length - 1 || msg.isError) && !isLoading && !isStreaming && (
+                                              <button
+                                                onClick={handleRegenerateLast}
+                                                className="p-1.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-white/10 text-slate-400 hover:text-brand-500 transition-colors"
+                                                title="Regenerate / Retry Advisory"
+                                              >
+                                                <RotateCcw size={14} />
+                                              </button>
+                                            )}
                                           </div>
 
                                           {activeDraftingSession && msg.id === activeDraftingSession.messageId ? (
@@ -2020,7 +2161,23 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                   Voice Mode
                                 </span>
                               </button>
-                              <button onClick={() => handleSend()} disabled={(!input.trim() && selectedFiles.length === 0) || isStreaming || isTranscribing} className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${((input.trim() || selectedFiles.length > 0) && !isStreaming && !isTranscribing) ? 'bg-slate-900 dark:bg-white text-white dark:text-black shadow-lg scale-105 active:scale-95' : 'bg-slate-200 dark:bg-white/5 text-slate-300 dark:text-slate-700 cursor-not-allowed'}`}> {isStreaming ? <Square size={14} fill="currentColor" /> : <Send size={20} />} </button>
+                              {isStreaming || isLoading ? (
+                                <button 
+                                  onClick={handleStopGeneration} 
+                                  title="Stop response generation"
+                                  className="w-11 h-11 rounded-full flex items-center justify-center bg-rose-500 hover:bg-rose-600 text-white shadow-lg active:scale-95 transition-all animate-pulse shrink-0"
+                                >
+                                  <Square size={14} fill="currentColor" />
+                                </button>
+                              ) : (
+                                <button 
+                                  onClick={() => handleSend()} 
+                                  disabled={(!input.trim() && selectedFiles.length === 0) || isTranscribing} 
+                                  className={`w-11 h-11 rounded-full flex items-center justify-center transition-all shrink-0 ${((input.trim() || selectedFiles.length > 0) && !isTranscribing) ? 'bg-slate-900 dark:bg-white text-white dark:text-black shadow-lg scale-105 active:scale-95' : 'bg-slate-200 dark:bg-white/5 text-slate-300 dark:text-slate-700 cursor-not-allowed'}`}
+                                >
+                                  <Send size={20} />
+                                </button>
+                              )}
                             </div>
                         </div>
                       )}

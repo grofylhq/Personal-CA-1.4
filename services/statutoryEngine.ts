@@ -297,13 +297,33 @@ I have launched the **LLP vs Private Limited Comparator** tool on your screen to
     thought = "Entity structuring advisory prepared with Rule 9B Demat rules, Small Company ₹4Cr/₹40Cr limits, Angel Tax repeal, and Buyback dividend taxation.";
   }
 
-  // 10. DOCUMENT DRAFTING (Resolutions, Partnership Deeds, Notices)
-  else if (query.includes("draft") || query.includes("resolution") || query.includes("deed") || query.includes("agreement") || query.includes("contract")) {
-    const isDeed = query.includes("deed") || query.includes("partnership");
-    const draftTitle = isDeed ? "Standard Statutory Partnership Deed" : "Board Resolution for Bank Account Opening & Banking Operations";
-    const draftContent = isDeed
-      ? `# STATUTORY PARTNERSHIP DEED\n\nThis DEED OF PARTNERSHIP is made at New Delhi on this day by and between the Partners.\n\n### 1. FIRM NAME & PRINCIPAL PLACE\nThe partnership business shall be conducted under the name **M/S VENTURE ASSOCIATES**.\n\n### 2. DURATION\nThe partnership shall commence immediately and shall be a partnership **AT WILL**.\n\n### 3. CAPITAL CONTRIBUTION & PROFIT RATIO\nThe partners shall contribute capital as mutually agreed. Profits and losses shall be shared equally (50:50).\n\n### 4. BANKING ACCOUNTS\nBanking accounts of the Firm shall be operated jointly by the partners.\n\n### 5. ARBITRATION\nDisputes shall be resolved under the Indian Arbitration and Conciliation Act, 1996.`
-      : `# BOARD RESOLUTION FOR OPENING A CURRENT BANK ACCOUNT\n\n**CERTIFIED TRUE COPY OF THE RESOLUTION PASSED IN THE MEETING OF THE BOARD OF DIRECTORS HELD AT THE REGISTERED OFFICE**\n\n---\n\n**RESOLVED THAT** a Current Account in the name of the Company be opened with the Bank, and the Company is authorized to operate the same.\n\n**RESOLVED FURTHER THAT** the Directors are hereby authorized jointly/severally to sign all application forms, specimen signature cards, and digital banking access forms.\n\n**For THE COMPANY**\n\n______________________\n**Director**`;
+  // 10. DOCUMENT DRAFTING (Resolutions, Partnership Deeds, Notices, Agreements, NDAs)
+  else if (query.includes("draft") || query.includes("resolution") || query.includes("deed") || query.includes("agreement") || query.includes("contract") || query.includes("nda") || query.includes("notice") || query.includes("founders")) {
+    let draftTitle = "Board Resolution for Bank Account Opening & Banking Operations";
+    let draftType = "Corporate";
+    let draftContent = "";
+
+    if (query.includes("founder") || query.includes("co-founder") || query.includes("equity split")) {
+      draftTitle = "Founders & Co-Founders Agreement";
+      draftType = "Corporate";
+      draftContent = `# FOUNDERS' AGREEMENT\n\n**THIS FOUNDERS' AGREEMENT** is entered into at New Delhi, India, between the undersigned Co-Founders of **${profile?.companyName || 'Venture Technologies Private Limited'}**.\n\n---\n\n### 1. ROLES AND RESPONSIBILITIES\n- **Founder 1**: Responsible for Technology Architecture, Product Strategy, and R&D.\n- **Founder 2**: Responsible for Operations, Legal Compliance, Tax Filing, and Finance.\n\n### 2. EQUITY ALLOCATION & VESTING\n- Initial Equity Ownership: Split 50% - 50% between Co-Founders upon incorporation.\n- **Statutory Reverse Vesting**: Subject to a 4-year vesting schedule with a 1-year cliff. If a Founder departs prior to the 1-year anniversary, all unvested shares shall be repurchased at nominal par value.\n\n### 3. INTELLECTUAL PROPERTY ASSIGNMENT\nEach Founder assigns irrevocably and perpetually to the Company all rights, title, and interest in and to any intellectual property, patents, source code, and statutory assets developed for the venture.\n\n### 4. NON-COMPETE & CONFIDENTIALITY\nFounders agree not to engage in competing financial or technical ventures during the tenure of this agreement and for a period of 24 months post-termination.\n\n### 5. DISPUTE RESOLUTION\nGoverned under the Indian Arbitration and Conciliation Act, 1996, with seat of arbitration in New Delhi, India.\n\n---\n\n**SIGNATURES:**\n\n________________________\t\t________________________\n**Founder 1**\t\t\t\t**Founder 2**`;
+    } else if (query.includes("notice") || query.includes("reply") || query.includes("response") || query.includes("148") || query.includes("139(9)") || query.includes("scrutiny")) {
+      draftTitle = "Statutory Reply to Income Tax Notice u/s 142(1) / 148";
+      draftType = "Tax";
+      draftContent = `# FORMAL STATUTORY WRITTEN SUBMISSION IN RESPONSE TO NOTICE\n\n**To,**\nThe Assessing Officer / National Faceless Assessment Centre (NFAC),\nIncome Tax Department, New Delhi.\n\n**PAN**: ${profile?.panNumber || 'ABCDE1234F'}\n**Assessment Year**: 2026-27 (FY 2025-26)\n**Subject**: Formal compliance submission in response to notice dated [Insert Date] issued under Section 142(1) of the Income Tax Act, 1961.\n\n---\n\n**Respected Sir / Madam,**\n\nWith reference to the captioned notice, the Assessee respectfully submits this para-wise response accompanied by statutory documentary evidence:\n\n### 1. JURISDICTION & FILING COMPLIANCE\nThe Assessee has filed the regular return of income u/s 139(1) within the statutory due date, declaring total taxable income as per Section 115BAC.\n\n### 2. CLARIFICATION ON TRANSACTIONS FLAGGED IN AIS/TIS\nAll high-value credit transactions and capital gains transactions reflected in the Annual Information Statement (AIS) and Form 26AS have been completely reconciled with the audited books of accounts.\n\n### 3. PRAYER & SUBMISSION\nIn view of the documented facts and legal compliance, it is respectfully requested that the proposed adjustments be dropped and the assessment completed favorably.\n\n**Yours faithfully,**\n\n________________________\n**${name}**\n*(Authorized Signatory / Assessee)*`;
+    } else if (query.includes("nda") || query.includes("confidential") || query.includes("non-disclosure")) {
+      draftTitle = "Mutual Non-Disclosure Agreement (NDA)";
+      draftType = "Legal";
+      draftContent = `# MUTUAL NON-DISCLOSURE AGREEMENT\n\n**THIS NON-DISCLOSURE AGREEMENT** is entered into on this day between the Disclosing Party and the Receiving Party.\n\n---\n\n### 1. CONFIDENTIAL INFORMATION\n"Confidential Information" refers to any technical, operational, customer, financial, source code, tax, or business data disclosed by one party to the other.\n\n### 2. OBLIGATIONS OF RECEIVING PARTY\nThe Receiving Party shall hold all Confidential Information in strict confidence and shall not disclose it to any third party without prior written consent.\n\n### 3. TERM & SURVIVAL\nThis Agreement and the confidentiality obligations herein shall remain binding for a period of **3 years** from the date of disclosure.\n\n### 4. GOVERNING LAW\nThis Agreement shall be construed and enforced under the laws of the Republic of India.\n\n---\n\n________________________\t\t________________________\n**Disclosing Party**\t\t\t**Receiving Party**`;
+    } else if (query.includes("deed") || query.includes("partnership")) {
+      draftTitle = "Standard Statutory Partnership Deed";
+      draftType = "Legal";
+      draftContent = `# STATUTORY PARTNERSHIP DEED\n\nThis DEED OF PARTNERSHIP is made at New Delhi on this day by and between the Partners.\n\n### 1. FIRM NAME & PRINCIPAL PLACE\nThe partnership business shall be conducted under the name **M/S VENTURE ASSOCIATES**.\n\n### 2. DURATION\nThe partnership shall commence immediately and shall be a partnership **AT WILL**.\n\n### 3. CAPITAL CONTRIBUTION & PROFIT RATIO\nThe partners shall contribute capital as mutually agreed. Profits and losses shall be shared equally (50:50).\n\n### 4. BANKING ACCOUNTS\nBanking accounts of the Firm shall be operated jointly by the partners.\n\n### 5. ARBITRATION\nDisputes shall be resolved under the Indian Arbitration and Conciliation Act, 1996.`;
+    } else {
+      draftTitle = "Board Resolution for Bank Account Opening & Banking Operations";
+      draftType = "Corporate";
+      draftContent = `# BOARD RESOLUTION FOR OPENING A CURRENT BANK ACCOUNT\n\n**CERTIFIED TRUE COPY OF THE RESOLUTION PASSED IN THE MEETING OF THE BOARD OF DIRECTORS HELD AT THE REGISTERED OFFICE**\n\n---\n\n**RESOLVED THAT** a Current Account in the name of the Company be opened with the Bank, and the Company is authorized to operate the same.\n\n**RESOLVED FURTHER THAT** the Directors are hereby authorized jointly/severally to sign all application forms, specimen signature cards, and digital banking access forms.\n\n**For THE COMPANY**\n\n______________________\n**Director**`;
+    }
 
     text = `### 📜 Professional Statutory Draft Generated
 
@@ -316,10 +336,10 @@ I have rendered this document on the **Statutory Canvas** on your screen. You ca
       args: {
         title: draftTitle,
         content: draftContent,
-        type: isDeed ? "Legal" : "Corporate"
+        type: draftType
       }
     });
-    thought = "Draft document generated and mounted to the canvas.";
+    thought = `Draft document generated: ${draftTitle} and mounted to the canvas.`;
   }
 
   // 11. HRA EXEMPTION

@@ -99,7 +99,18 @@ const sendWithOpenRouterFallback = async (params: {
       }
 
       if (chatRequest.stream) {
-        const stream = (await openrouterClient.chat.send({ chatRequest })) as any;
+        let stream: any;
+        try {
+          stream = (await openrouterClient.chat.send({ chatRequest })) as any;
+        } catch (callErr: any) {
+          if (chatRequest.tools) {
+            console.warn(`[OpenRouter SDK] Model ${model} failed with tools (${String(callErr?.message || callErr).slice(0, 80)}). Retrying without tools...`);
+            delete chatRequest.tools;
+            stream = (await openrouterClient.chat.send({ chatRequest })) as any;
+          } else {
+            throw callErr;
+          }
+        }
         let response = "";
         let reasoning = "";
         let reasoningTokens = 0;
@@ -168,6 +179,23 @@ const sendWithOpenRouterFallback = async (params: {
           toolCallsList.push({ name: item.name, args: parsedArgs });
         }
 
+        // Extract embedded tool activation from text if not provided natively
+        if (toolCallsList.length === 0 && response) {
+          const toolMatch = response.match(/```(?:tool_call|json)?\s*(\{\s*"(?:toolId|name|title)"[\s\S]*?\})\s*```/i);
+          if (toolMatch) {
+            try {
+              const parsed = JSON.parse(toolMatch[1]);
+              if (parsed.name && parsed.args) {
+                toolCallsList.push(parsed);
+              } else if (parsed.toolId) {
+                toolCallsList.push({ name: 'activate_tool', args: parsed });
+              } else if (parsed.title && parsed.content) {
+                toolCallsList.push({ name: 'draft_document', args: parsed });
+              }
+            } catch (e) {}
+          }
+        }
+
         return {
           text: response,
           reasoning,
@@ -176,7 +204,18 @@ const sendWithOpenRouterFallback = async (params: {
           model
         };
       } else {
-        const result = await openrouterClient.chat.send({ chatRequest: { ...chatRequest, stream: false } });
+        let result: any;
+        try {
+          result = await openrouterClient.chat.send({ chatRequest: { ...chatRequest, stream: false } });
+        } catch (callErr: any) {
+          if (chatRequest.tools) {
+            console.warn(`[OpenRouter SDK non-stream] Model ${model} failed with tools. Retrying without tools...`);
+            delete chatRequest.tools;
+            result = await openrouterClient.chat.send({ chatRequest: { ...chatRequest, stream: false } });
+          } else {
+            throw callErr;
+          }
+        }
         const choice = result.choices?.[0];
         const msg = choice?.message as any;
         let text = msg?.content || "";
@@ -284,7 +323,6 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Permissions-Policy', 'camera=(), geolocation=()');
   next();
 });
@@ -956,11 +994,14 @@ I have loaded your financial overview on the dashboard. Which statutory area or 
 const handleChatRequest = async (req: express.Request, res: express.Response) => {
   const { message, history, profile, attachments, mode, model: requestedModel } = req.body || {};
 
-  if (!message || typeof message !== 'string' || message.trim().length === 0) {
-    return res.status(400).json({ success: false, error: "A valid non-empty message string is required." });
+  let cleanMessage = typeof message === 'string' ? message.trim().slice(0, 30000) : '';
+  if (!cleanMessage && Array.isArray(attachments) && attachments.length > 0) {
+    cleanMessage = "Please review and analyze the attached document(s) for statutory compliance, tax implications, key figures, and financial insights.";
   }
 
-  const cleanMessage = message.trim().slice(0, 30000);
+  if (!cleanMessage) {
+    return res.status(400).json({ success: false, error: "A valid non-empty message string or document attachment is required." });
+  }
 
   // Tools in OpenAI tool definition format for OpenRouter
   const tools = [
@@ -1132,7 +1173,7 @@ ${currentUserContent}`;
 
     let finalThought = result.reasoning;
     if (!finalThought || finalThought.trim().length === 0) {
-      finalThought = generateComprehensiveCAThought(message, profile, result.text);
+      finalThought = generateComprehensiveCAThought(cleanMessage, profile, result.text);
     }
 
     return res.json({
@@ -1148,10 +1189,10 @@ ${currentUserContent}`;
     const errStr = sanitizeErrorText(String(error.message || error));
     console.warn("OpenRouter Chat API Warning:", errStr.substring(0, 200));
 
-    const fallback = generateStatutoryAdvisory(message, profile);
+    const fallback = generateStatutoryAdvisory(cleanMessage, profile);
     const fallbackThought = fallback.thought && fallback.thought.length > 50
       ? fallback.thought
-      : generateComprehensiveCAThought(message, profile, fallback.text);
+      : generateComprehensiveCAThought(cleanMessage, profile, fallback.text);
 
     return res.json({
       success: true,
@@ -1163,6 +1204,10 @@ ${currentUserContent}`;
     });
   }
 };
+
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" });
+});
 
 app.post("/api/chat", sensitiveAiLimiter, handleChatRequest);
 
@@ -1869,7 +1914,7 @@ Be extremely specific, professional, and detailed. Do not use generic placeholde
         { role: "system", content: "You are a senior Chartered Accountant tax advisory drafting engine. Respond with valid JSON only." },
         { role: "user", content: prompt }
       ],
-      models: ["inclusionai/ling-3.0-flash-fin:free", "minimax/minimax-m3:free"],
+      models: DEFAULT_OPENROUTER_MODELS,
       stream: false
     });
 

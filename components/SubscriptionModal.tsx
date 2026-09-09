@@ -63,10 +63,18 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ isOpen, onClose, 
   if (!isOpen) return null;
 
   const handleSubscribe = async (tier: SubscriptionTier) => {
-    if (tier === 'free') return; // Cannot explicitly subscribe to free
     setLoadingTier(tier);
     try {
-      await userAPI.upgradeSubscription(profile.id, tier);
+      if (tier === 'free') {
+        await userAPI.updateProfile(profile.id, {
+          subscription: {
+            tier: 'free',
+            messageCount: 0
+          }
+        });
+      } else {
+        await userAPI.upgradeSubscription(profile.id, tier);
+      }
       onUpgrade(tier);
     } catch (error) {
       console.error("Subscription upgrade failed", error);
@@ -252,6 +260,15 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ isOpen, onClose, 
                       transition={{ duration: 1, ease: "easeOut" }}
                     />
                   </div>
+                  {currentMessages >= 10 && (
+                    <button
+                      type="button"
+                      onClick={() => handleSubscribe('free')}
+                      className="text-[10px] text-brand-600 dark:text-brand-400 font-bold hover:underline self-end pt-1"
+                    >
+                      Reset Sandbox Limit (Demo)
+                    </button>
+                  )}
                 </div>
               </div>
             ) : (

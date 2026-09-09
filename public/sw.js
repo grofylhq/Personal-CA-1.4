@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pca-offline-cache-v1';
+const CACHE_NAME = 'pca-cache-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -40,68 +40,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // 1. Intercept API Calls when offline
+  // 1. Never intercept API calls in Service Worker - let all /api/* requests reach the backend directly
   if (url.pathname.startsWith('/api/')) {
-    event.respondWith(
-      fetch(event.request).catch(async (error) => {
-        console.warn('[Service Worker] Network request failed for API. Serving mock/offline response:', url.pathname);
-
-        // API Endpoint: chat
-        if (url.pathname === '/api/chat') {
-          return new Response(
-            JSON.stringify({
-              success: true,
-              role: 'model',
-              text: `⚠️ **Offline Mode Active**\n\nYou are currently offline or have an unstable connection. Your local chat sessions and drafted documents are fully readable from local storage, and new messages will persist on your device.\n\nOnce a stable connection is restored, full AI consultation capabilities will automatically resume!`,
-              content: `⚠️ **Offline Mode Active**\n\nYou are currently offline or have an unstable connection. Your local chat sessions and drafted documents are fully readable from local storage, and new messages will persist on your device.\n\nOnce a stable connection is restored, full AI consultation capabilities will automatically resume!`,
-              isOfflineMessage: true
-            }),
-            { headers: { 'Content-Type': 'application/json' } }
-          );
-        }
-
-        // API Endpoint: intel (News panel)
-        if (url.pathname === '/api/intel') {
-          return new Response(
-            JSON.stringify({
-              success: true,
-              news: [
-                {
-                  id: 'offline-notice-1',
-                  title: 'Offline Mode: Static Statutory Advisory Feed',
-                  summary: 'Your connection is currently offline. Viewing cached legislative circulars. Please reconnect to scan active regulatory streams.',
-                  category: 'System Notice',
-                  date: 'Today',
-                  impactLevel: 'High',
-                  caTake: 'Ensure your network is restored to trigger AI portal scans of official Ministry bulletins.'
-                }
-              ]
-            }),
-            { headers: { 'Content-Type': 'application/json' } }
-          );
-        }
-
-        // API Endpoint: draft-advisory
-        if (url.pathname === '/api/draft-advisory') {
-          return new Response(
-            JSON.stringify({
-              success: false,
-              error: 'Offline Mode Active. Strategic compliance memo drafting requires an active AI connection. Please reconnect and try again.'
-            }),
-            { headers: { 'Content-Type': 'application/json' } }
-          );
-        }
-
-        // Fallback for any other API calls
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: 'You are currently offline. Please check your internet connection.'
-          }),
-          { headers: { 'Content-Type': 'application/json' } }
-        );
-      })
-    );
     return;
   }
 
