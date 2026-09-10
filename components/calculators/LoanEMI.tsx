@@ -241,7 +241,7 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
               onClick={handleAutofillFromProfile}
               className="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-[10px] uppercase tracking-wider rounded-xl transition-all shadow-sm shrink-0"
             >
-              Sync Personal CA Data
+              Sync Personal CFO Data
             </button>
           </div>
           {autofillSuccessMsg && (

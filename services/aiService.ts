@@ -1,9 +1,15 @@
 import { UserProfile, NewsItem } from '../types';
-import { generateStatutoryAdvisory, generateComprehensiveCAThought } from './statutoryEngine';
+import { generateStatutoryAdvisory, generateComprehensiveCFOThought, generateComprehensiveCAThought } from './statutoryEngine';
 import { supabase } from '../utils/supabase';
 
 export const getSystemInstruction = (profile?: UserProfile) => {
-  let instruction = `You are a Senior Chartered Accountant (FCA), Statutory Auditor, Corporate Law Counsel, and Tax Advisory AI providing authoritative, precise, and highly structured financial, tax, and regulatory advisory.
+  let instruction = `You are a Chief Financial Officer (CFO) & Senior Finance Advisor (FCA), Corporate Finance Counsel, and Strategic Tax Advisory AI providing executive-level, authoritative, precise, and highly structured financial, regulatory, and treasury advisory.
+
+CORE CFO CAPABILITIES & ADVISORY FOCUS:
+- Executive Financial Strategy: Capital allocation, working capital cycles (DSO, DIO, DPO), liquidity management, cash runway, and burn rate optimization.
+- Corporate Governance & Board Advisory: Companies Act 2013 compliance, board resolutions u/s 179(3), Related Party Transactions u/s 188, share dematerialization under Rule 9B, and audit trail enforcement under Rule 3(1).
+- Tax Strategy & Structuring: Direct tax planning under Section 115BAC / Old Regime, Section 43B(h) MSME compliance, capital gains (12.5% LTCG, 20% STCG), GST ITC optimization, and corporate tax structuring (22% u/s 115BAA).
+- Risk Management & Statutory Compliance: FEMA/LRS cross-border compliance, TDS/TCS governance, Form 3CD tax audit disclosures, and statutory notices defense.
 
 STATUTORY FRAMEWORK & MANDATORY CITATIONS:
 - Strictly cite relevant Indian Acts, Rules, Sections, Clauses, and CBDT/CBIC/MCA/MHA Circulars.
@@ -107,6 +113,8 @@ export const fetchLiveVoiceConfig = async () => {
   }
 };
 
+export const DEFAULT_MODEL = "inclusionai/ling-3.0-flash-fin:free";
+
 const callOpenRouterDirectly = async (
   message: string,
   history: any[],
@@ -124,10 +132,16 @@ const callOpenRouterDirectly = async (
 
   const models = [
     "inclusionai/ling-3.0-flash-fin:free",
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free",
     "openrouter/free",
     "nvidia/nemotron-3-super-120b-a12b:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
     "nvidia/nemotron-3.5-lightning:free",
-    "liquid/lfm-2.5-2.6b:free"
+    "liquid/lfm-2.5-2.6b:free",
+    "nex-agi/nex-n2.5-pro:free",
+    "nex-agi/nex-n2.5-mini:free",
+    "thinkingmachines/inkling-small:free"
   ];
 
   const systemInstruction = getSystemInstruction(profile);
@@ -190,9 +204,9 @@ const callOpenRouterDirectly = async (
         }
       }
 
-      // If no native reasoning, synthesize authoritative CA thought process
+      // If no native reasoning, synthesize authoritative CFO thought process
       if (!thought || thought.trim().length === 0) {
-        thought = generateComprehensiveCAThought(message, profile, answer);
+        thought = generateComprehensiveCFOThought(message, profile, answer);
       }
 
       if (answer && answer.trim().length > 0) {
@@ -237,7 +251,7 @@ export const sendMessageToAI = async (
   onToolCall: (toolId: string, data: any) => void,
   onDraftCall: (title: string, content: string, type: string) => void,
   profile?: UserProfile,
-  onStream?: (text: string, sources?: {uri: string, title: string}[]) => void,
+  onStream?: (text: string, sources?: {uri: string, title: string}[], thought?: string) => void,
   attachments?: { data: string, mimeType: string, isText?: boolean, name?: string }[],
   mode?: 'lite' | 'thinking' | 'search' | 'standard',
   signal?: AbortSignal
@@ -271,17 +285,24 @@ export const sendMessageToAI = async (
   const userMessage = { role: "user", content: currentContent };
 
   try {
+    const customKey = (typeof window !== 'undefined' && localStorage.getItem('openrouter_key')) || '';
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json"
+    };
+    if (customKey.trim()) {
+      headers["Authorization"] = `Bearer ${customKey.trim()}`;
+    }
+
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers,
       body: JSON.stringify({
         message: promptText,
         history: chatHistory,
         profile,
         attachments,
-        mode
+        mode,
+        model: DEFAULT_MODEL
       }),
       signal
     });
@@ -301,7 +322,7 @@ export const sendMessageToAI = async (
     const thought = data.thought || "";
 
     if (onStream) {
-      onStream(finalResultText, sources);
+      onStream(finalResultText, sources, thought);
     }
 
     if (data.functionCalls && data.functionCalls.length > 0) {
@@ -366,7 +387,7 @@ export const sendMessageToAI = async (
 
     const fallbackThought = fallback.thought && fallback.thought.length > 50 
       ? fallback.thought 
-      : generateComprehensiveCAThought(message, profile, fallbackText);
+      : generateComprehensiveCFOThought(message, profile, fallbackText);
 
     return { 
       text: fallbackText, 
@@ -376,6 +397,54 @@ export const sendMessageToAI = async (
       mode: "statutory_engine"
     };
   }
+};
+
+/**
+ * Optimizes an informal/rough user prompt into an executive CFO & Senior Finance Advisor prompt.
+ */
+export const optimizeFinancialPrompt = async (promptText: string, profile?: UserProfile): Promise<string> => {
+  const trimmed = (promptText || "").trim();
+  if (!trimmed) return "";
+
+  // 1. Try backend optimizer endpoint
+  try {
+    const res = await fetch("/api/optimize-prompt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: trimmed, profile })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.optimizedPrompt && typeof data.optimizedPrompt === "string") {
+        return data.optimizedPrompt;
+      }
+    }
+  } catch (err) {
+    console.warn("Server prompt optimizer failed, using domain-grounded CFO enhancer:", err);
+  }
+
+  // 2. High-precision CFO fallback optimizer
+  const lower = trimmed.toLowerCase();
+  if (lower.includes("269ss") || lower.includes("269t") || lower.includes("cash loan") || lower.includes("cash deposit")) {
+    return `As my Chief Financial Officer and Senior Finance Advisor, provide a comprehensive analysis of the statutory restrictions under Section 269SS and Section 269T of the Income Tax Act, 1961 regarding cash loans, deposits, and specified advances exceeding ₹20,000. Detail the 100% penalty implications under Section 271D and Section 271E, adjudicating authority jurisdiction under Sec 271D(2), judicially recognized 'reasonable cause' grounds under Section 273B, and Clause 31(a) Tax Audit (Form 3CD) reporting disclosures.`;
+  }
+  if (lower.includes("43b") || lower.includes("msme") || lower.includes("vendor") || lower.includes("15 days") || lower.includes("45 days")) {
+    return `From an executive CFO perspective, evaluate the operational and balance sheet impact of Section 43B(h) of the Income Tax Act, 1961 in conjunction with Sections 15 and 16 of the MSMED Act, 2006. Detail the mandatory 15-day and 45-day payment timelines for micro and small enterprises, tax add-back mechanics on delayed settlements, compound penal interest liability at 3x RBI bank rate, and accounting disclosure requirements in Form 3CD Clause 22.`;
+  }
+  if (lower.includes("gst") || lower.includes("itc") || lower.includes("gstr") || lower.includes("rcm")) {
+    return `As my Chief Financial Officer and Senior Finance Advisor, provide an executive advisory on our GST compliance: audit Input Tax Credit (ITC) eligibility under Section 16, verify non-eligibility under Section 17(5) blocked credits, evaluate Form GSTR-1A vs GSTR-3B reconciliation procedures, and outline Reverse Charge Mechanism (RCM) liabilities u/s 9(3) alongside Section 128A statutory amnesty relief.`;
+  }
+  if (lower.includes("tax") || lower.includes("salary") || lower.includes("115bac") || lower.includes("slab") || lower.includes("regime")) {
+    return `Acting as my CFO and Senior Finance Advisor, model a comparative executive tax breakdown between the Default New Tax Regime (Section 115BAC) and Old Tax Regime for AY 2026-27 (FY 2025-26). Include the ₹75,000 standard deduction u/s 16(ia), Section 87A rebate mechanics up to ₹7 Lakhs net taxable income, employer NPS deductions u/s 80CCD(2), and recommend salary restructuring strategies to maximize net take-home liquidity.`;
+  }
+  if (lower.includes("runway") || lower.includes("burn") || lower.includes("startup") || lower.includes("fundrais") || lower.includes("valuation")) {
+    return `As Chief Financial Officer, evaluate our financial health, cash runway, and capital structure: model monthly net burn rate, identify working capital optimization levers across the Cash Conversion Cycle (DSO/DIO/DPO), assess equity dilution vs venture debt financing options, and verify tax holiday compliance under Section 80-IAC (DPIIT startup exemption).`;
+  }
+  if (lower.includes("capital gain") || lower.includes("shares") || lower.includes("equity") || lower.includes("property") || lower.includes("mutual fund")) {
+    return `As my CFO and Senior Finance Advisor, analyze the capital gains tax implications under the prevailing Finance Act provisions: contrast 12.5% Long-Term Capital Gains (LTCG u/s 112A with ₹1.25L statutory exemption) against 20% Short-Term Capital Gains (STCG u/s 111A), explain the withdrawal of indexation on post-2024 real estate acquisitions, and structure tax-sheltering strategies under Sections 54, 54EC, and 54F.`;
+  }
+
+  return `Acting as our Chief Financial Officer (CFO) and Senior Finance Advisor, provide an authoritative, highly structured strategic analysis and compliance roadmap for: "${trimmed}". Please cite prevailing Indian statutes (Income Tax Act 1961, Companies Act 2013, GST Acts, Finance Acts), calculate quantified financial impacts, outline potential balance sheet risks, and deliver concrete CFO action items.`;
 };
 
 export const sendMessageToOpenRouter = sendMessageToAI;

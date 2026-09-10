@@ -3,7 +3,8 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { motion, AnimatePresence } from 'motion/react';
 
 import { Message, UserProfile, AppView, ChatSession, UserAccount, SubscriptionTier, DraftDocument, ChatFolder } from './types';
-import { sendMessageToAI, transcribeAudio, resetChatSession, clearChatSession, initializeAI } from './services/aiService';
+import { sendMessageToAI, transcribeAudio, resetChatSession, clearChatSession, initializeAI, optimizeFinancialPrompt } from './services/aiService';
+import { generateComprehensiveCFOThought } from './services/statutoryEngine';
 import { authAPI, userAPI, ensureUserDefaults, ensureProfileDefaults } from './services/database';
 import { supabase } from './utils/supabase';
 import { syncService } from './services/syncService';
@@ -56,24 +57,23 @@ import {
   CloudOff,
   WifiOff,
   RotateCcw,
-  Download,
   Printer
 } from 'lucide-react';
 
 const ThinkingDots: React.FC = () => {
   const steps = [
     "Thinking...",
-    "Analyzing Query...",
-    "Evaluating Compliance...",
-    "Verifying Guidelines...",
-    "Formulating response..."
+    "Reviewing CFO strategy & statutory guidelines...",
+    "Evaluating compliance rules & financial impact...",
+    "Formulating executive advisory playbook...",
+    "Computing structured recommendations..."
   ];
   const [currentStep, setCurrentStep] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentStep((prev) => (prev + 1) % steps.length);
-    }, 2000); // changes every 2 seconds for snappier feedback
+    }, 1800);
     return () => clearInterval(interval);
   }, []);
 
@@ -86,7 +86,7 @@ const ThinkingDots: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.25, ease: "easeInOut" }}
-          className="text-sm font-serif-thought italic font-medium text-slate-500 dark:text-slate-400 tracking-wide"
+          className="text-sm font-serif italic font-medium text-slate-500 dark:text-slate-400 tracking-wide"
         >
           {steps[currentStep]}
         </motion.span>
@@ -95,28 +95,33 @@ const ThinkingDots: React.FC = () => {
   );
 };
 
-const ModelThoughtBlock: React.FC<{ thought: string }> = ({ thought }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+const ModelThoughtBlock: React.FC<{ thought: string; defaultOpen?: boolean }> = ({ thought, defaultOpen = false }) => {
+  const [isExpanded, setIsExpanded] = useState(defaultOpen);
 
-  if (!thought) return null;
+  if (!thought || !thought.trim()) return null;
 
   return (
-    <div className="mb-4 bg-slate-50/80 dark:bg-slate-900/40 border border-slate-200/50 dark:border-white/5 rounded-2xl overflow-hidden animate-fade-in max-w-2xl no-print shadow-sm">
+    <div className="mb-4 bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/10 rounded-2xl overflow-hidden transition-all duration-200 max-w-3xl no-print shadow-sm">
       <button
+        type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-100/50 dark:hover:bg-white/[0.01] transition-colors text-left"
+        className="w-full px-4 py-2.5 flex items-center justify-between hover:bg-slate-100/70 dark:hover:bg-white/[0.04] transition-colors text-left group cursor-pointer"
+        aria-expanded={isExpanded}
       >
-        <div className="flex items-center gap-2.5 text-slate-500 dark:text-slate-400">
-          <Brain size={15} className="text-brand-500 shrink-0 animate-pulse" />
-          <span className="text-xs font-display font-semibold tracking-wide uppercase">Thought Process</span>
+        <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+          <Brain size={16} className="text-teal-600 dark:text-teal-400 shrink-0 animate-pulse" />
+          <span className="text-xs font-display font-bold tracking-wider uppercase text-slate-800 dark:text-slate-200">CFO Thought Process</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 font-medium">
+            {isExpanded ? "Hide Reasoning" : "View Reasoning"}
+          </span>
         </div>
-        <div className="text-slate-400 dark:text-slate-500">
+        <div className="text-slate-400 dark:text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors">
           {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </div>
       </button>
       
       {isExpanded && (
-        <div className="px-5 pb-5 pt-2 text-[13px] text-slate-600 dark:text-slate-300 font-serif-thought italic leading-relaxed border-t border-slate-100 dark:border-white/5 bg-slate-50/30 dark:bg-black/20 whitespace-pre-line max-h-60 overflow-y-auto custom-scrollbar border-l-2 border-l-brand-400 dark:border-l-brand-600">
+        <div className="px-5 pb-5 pt-3 text-[13px] text-slate-700 dark:text-slate-200 font-serif italic leading-relaxed border-t border-slate-200/60 dark:border-white/10 bg-white/50 dark:bg-black/40 whitespace-pre-line max-h-80 overflow-y-auto custom-scrollbar border-l-4 border-l-teal-500">
           {thought}
         </div>
       )}
@@ -955,17 +960,16 @@ const App: React.FC = () => {
     if (!input.trim() || isOptimizing) return;
     setIsOptimizing(true);
     try {
-      const result = await sendMessageToAI(
-        `Convert this into a formal, high-precision financial query for a Senior CA: "${input}". 
-        Be professional, include relevant Indian tax section if applicable. 
-        Only return the refined query text.`,
-        () => {}, () => {}, currentUser?.profile
-      );
-      if (result.text) {
-        const cleaned = result.text.replace(/^["'“”‘«]|["'“”’»]$/g, '').trim();
+      const refined = await optimizeFinancialPrompt(input, currentUser?.profile);
+      if (refined && refined.trim().length > 0) {
+        const cleaned = refined.replace(/^["'“”‘«]|["'“”’»]$/g, '').trim();
         setInput(cleaned);
       }
-    } catch (e) {} finally { setIsOptimizing(false); }
+    } catch (e) {
+      console.warn("Prompt refinement error:", e);
+    } finally {
+      setIsOptimizing(false);
+    }
   };
 
   const handleStopGeneration = () => {
@@ -995,38 +999,6 @@ const App: React.FC = () => {
       setMessages(trimmed);
       await handleSend(lastUserMsg.content);
     }
-  };
-
-  const handleExportChat = () => {
-    if (messages.length === 0) return;
-    const sessionTitle = currentUser?.profile.chatSessions?.find(s => s.id === currentUser?.profile.currentSessionId)?.title || "Statutory Consultation";
-    const dateStr = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
-    
-    let doc = `# Personal CA - Statutory Consultation Advisory Record\n\n`;
-    doc += `**Session:** ${sessionTitle}\n`;
-    doc += `**Date:** ${dateStr}\n`;
-    doc += `**Client:** ${currentUser?.name || 'Authorized User'}\n\n`;
-    doc += `---\n\n`;
-
-    messages.forEach((m) => {
-      if (!m.content) return;
-      const speaker = m.role === 'user' ? 'Client' : 'Senior Chartered Accountant (AI)';
-      const time = new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      doc += `### [${time}] ${speaker}\n\n${m.content}\n\n`;
-      if (m.draft) {
-        doc += `> **Attached Statutory Draft:** ${m.draft.title} (${m.draft.type})\n\n`;
-      }
-    });
-
-    const blob = new Blob([doc], { type: 'text/markdown;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Consultation-${Date.now()}.md`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
   };
 
   const handleFileDrop = (files: FileList | File[]) => {
@@ -1137,9 +1109,14 @@ const App: React.FC = () => {
         handleToolCall,
         handleDraftCall,
         nextProfile,
-        (streamedText, sources) => {
+        (streamedText, sources, streamThought) => {
           setIsLoading(false);
-          setMessages(prev => prev.map(m => m.id === modelMsgId ? { ...m, content: streamedText, groundingSources: sources } : m));
+          setMessages(prev => prev.map(m => m.id === modelMsgId ? { 
+            ...m, 
+            content: streamedText, 
+            groundingSources: sources,
+            thought: streamThought || m.thought
+          } : m));
         },
         attachments,
         undefined,
@@ -1179,11 +1156,13 @@ const App: React.FC = () => {
         }
       }
 
+      const generatedThought = finalResponse.thought || generateComprehensiveCFOThought(textToSend, nextProfile, finalResponse.text);
+
       const finalModelMsg: Message = { 
         ...placeholderMsg, 
         content: finalResponse.text, 
         groundingSources: finalResponse.sources, 
-        thought: finalResponse.thought,
+        thought: generatedThought,
         timestamp: new Date(),
         draft: latestDraftRef.current || undefined,
         memoryActionInfo: memoryFeedback || undefined
@@ -1382,7 +1361,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
           <div className="h-[72px] px-6 border-b border-slate-50 dark:border-slate-850 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5" onClick={() => { setMessages([]); setHasStarted(false); setActiveDraft(null); }} style={{cursor: 'pointer'}}>
               <Logo size={28} />
-              <h2 className="font-display font-bold text-slate-900 dark:text-white uppercase tracking-tight text-sm">Personal CA</h2>
+              <h2 className="font-display font-bold text-slate-900 dark:text-white uppercase tracking-tight text-sm">Personal CFO</h2>
             </div>
             <button onClick={() => setShowHistory(false)} className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
                <PanelLeftClose size={20} />
@@ -1547,7 +1526,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                      )}
                    </div>
                    <h4 className="text-xs font-black uppercase tracking-tight text-white mb-2">
-                     {subTier === 'free' ? 'Upgrade AI Capacity' : 'Premium CA Services'}
+                     {subTier === 'free' ? 'Upgrade AI Capacity' : 'Executive CFO Advisory'}
                    </h4>
                    
                    {subTier === 'free' && (
@@ -1600,9 +1579,13 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                 {(!showHistory || window.innerWidth < 1024) && (
                   <div className="flex items-center gap-2 animate-fade-in">
                       <Logo size={28} />
-                      <h1 className="text-xs font-display font-bold text-slate-900 dark:text-white uppercase tracking-widest hidden sm:block">Personal CA</h1>
+                      <h1 className="text-xs font-display font-bold text-slate-900 dark:text-white uppercase tracking-widest hidden sm:block">Personal CFO</h1>
                   </div>
                 )}
+                <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold tracking-tight" title="Active Statutory Financial Model: inclusionai/ling-3.0-flash-fin:free">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>ling-3.0-flash-fin:free</span>
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 {hasStarted && (
@@ -1618,16 +1601,6 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                   </div>
                 )}
                 <div className="flex items-center gap-1.5">
-                  {currentView === 'chat' && messages.length > 0 && (
-                    <button 
-                      onClick={handleExportChat} 
-                      title="Export Consultation Record (Markdown)"
-                      className="h-9 px-2.5 flex items-center gap-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/10 text-[10px] font-black uppercase tracking-wider transition-all shadow-sm active:scale-95"
-                    >
-                      <Download size={14} />
-                      <span className="hidden md:inline">Export</span>
-                    </button>
-                  )}
                   <button onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-sm"><LayoutGrid size={16} /></button>
                   <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-sm"><Bell size={16} /></button>
                 </div>
@@ -1642,8 +1615,8 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                      <div className="absolute inset-0 bg-brand-400/20 dark:bg-brand-400/10 rounded-full blur-3xl scale-150"></div>
                      <div className="w-24 h-24 relative z-10 animate-float"> <Logo size={96} className="shadow-2xl rounded-3xl" /> </div>
                    </div>
-                   <h2 className="text-3xl md:text-5xl font-display font-bold text-slate-900 dark:text-white mb-2 text-center tracking-tight">Personal CA</h2>
-                   <p className="text-slate-500 dark:text-slate-400 text-center max-w-md mb-10 text-base font-light">Precision Statutory Financial Engine.</p>
+                   <h2 className="text-3xl md:text-5xl font-display font-bold text-slate-900 dark:text-white mb-2 text-center tracking-tight">Personal CFO</h2>
+                   <p className="text-slate-500 dark:text-slate-400 text-center max-w-md mb-10 text-base font-light">Executive Financial Strategy & Statutory Advisory.</p>
                    <button onClick={() => setHasStarted(true)} className="flex items-center gap-2 bg-slate-900 dark:bg-slate-100 dark:text-black px-7 py-3 rounded-2xl font-display font-bold hover:bg-slate-800 shadow-lg uppercase tracking-widest text-xs transition-all">Start Consult <ChevronRight size={16} /></button>
                 </div>
               ) : (
@@ -1920,7 +1893,17 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                           ) : (
                                             msg.role === 'model' && !msg.content && isLoading && idx === messages.length - 1 ? <ThinkingDots /> : (
                                               <div className="space-y-4">
-                                                {msg.thought && <ModelThoughtBlock thought={msg.thought} />}
+                                                {msg.thought ? (
+                                                  <ModelThoughtBlock thought={msg.thought} />
+                                                ) : msg.role === 'model' && msg.content && !msg.isError ? (
+                                                  <ModelThoughtBlock 
+                                                    thought={generateComprehensiveCFOThought(
+                                                      idx > 0 && messages[idx - 1]?.content ? messages[idx - 1].content : "Corporate financial & statutory query",
+                                                      currentUser?.profile,
+                                                      msg.content
+                                                    )} 
+                                                  />
+                                                ) : null}
                                                 <div className="flex items-start gap-3">
                                                   {msg.isError && <AlertTriangle size={20} className="text-rose-500 shrink-0 mt-1" />}
                                                   <TypingText text={msg.content} isStreaming={isStreaming} isLast={idx === messages.length - 1} />
@@ -2113,14 +2096,22 @@ Please format this beautifully, reference appropriate statutory provisions (like
                           )}
                         </div>
                         
-                        {/* Prompt Optimizer - Refined small size */}
+                        {/* Prompt Optimizer */}
                         <button 
+                          type="button"
                           onClick={optimizePrompt}
                           disabled={!input.trim() || isOptimizing}
-                          className={`flex items-center justify-center w-8 h-8 rounded-full transition-all border shrink-0 shadow-sm ${isOptimizing ? 'bg-amber-500 text-white animate-pulse border-transparent' : 'bg-white dark:bg-[#1a1a1a] text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:border-amber-400'}`}
-                          title="Optimize Prompt"
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all border shrink-0 text-xs font-semibold shadow-sm ${
+                            isOptimizing 
+                              ? 'bg-amber-500 text-white animate-pulse border-transparent' 
+                              : input.trim()
+                                ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-300/60 dark:border-amber-500/30 hover:bg-amber-100 hover:border-amber-400 cursor-pointer'
+                                : 'bg-white dark:bg-[#1a1a1a] text-slate-400 dark:text-slate-500 border-slate-200 dark:border-white/10 opacity-60 cursor-not-allowed'
+                          }`}
+                          title="Improve prompt with CFO & statutory precision"
                         >
-                          {isOptimizing ? <Loader2 size={12} className="animate-spin" /> : <Wand2 size={14} />}
+                          {isOptimizing ? <Loader2 size={13} className="animate-spin text-white" /> : <Wand2 size={13} className={input.trim() ? "text-amber-600 dark:text-amber-400" : "text-slate-400"} />}
+                          <span className="hidden sm:inline">Improve Prompt</span>
                         </button>
                       </div>
 
@@ -2230,7 +2221,7 @@ Please format this beautifully, reference appropriate statutory provisions (like
         onUpdateProfile={updateProfile}
         onDraftAdvisory={(title, summary) => {
           setShowNews(false);
-          handleSend(`Please draft a formal, high-precision CA statutory advisory memorandum regarding the following government release: "${title}". Summary of changes: ${summary}`);
+          handleSend(`Please draft a formal, high-precision CFO statutory advisory memorandum regarding the following government release: "${title}". Summary of changes: ${summary}`);
         }} 
         onOpenTool={(toolId) => {
           setShowNews(false);

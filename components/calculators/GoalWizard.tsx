@@ -81,7 +81,7 @@ const GoalWizard: React.FC<Props> = ({ profile, onUpdateProfile }) => {
          </div>
          <h3 className="text-2xl font-display font-bold text-slate-900 dark:text-white mb-2 tracking-tight">Strategy Anchored</h3>
          <p className="text-slate-500 dark:text-slate-400 text-sm max-w-[280px] leading-relaxed mb-8 font-medium">
-            Your {goal.category.toLowerCase()} target is now locked in. Personal CA will integrate this into your dashboard projections.
+            Your {goal.category.toLowerCase()} target is now locked in. Personal CFO will integrate this into your dashboard projections.
          </p>
          <button 
            onClick={() => { setStep(1); setIsSaved(false); setGoal({...goal, name: ''}); }}

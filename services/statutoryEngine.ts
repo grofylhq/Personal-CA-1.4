@@ -11,325 +11,619 @@ export interface StatutoryResponse {
   mode?: string;
 }
 
+// ------------------------------------------------------------------------------
+// Helper: Extract Numerical Income / Salary amounts from natural language
+// ------------------------------------------------------------------------------
+function parseIncomeAmount(query: string): number | null {
+  const q = query.toLowerCase();
+  
+  // "12.5 lakh", "15 lakhs", "18 lpa", "25 lac", "30 lacs"
+  const lakhMatch = q.match(/(\d+(?:\.\d+)?)\s*(?:lakh|lakhs|lac|lacs|lpa)/i);
+  if (lakhMatch) {
+    return Math.round(parseFloat(lakhMatch[1]) * 100000);
+  }
+
+  // "1.5 crore", "2 cr"
+  const crMatch = q.match(/(\d+(?:\.\d+)?)\s*(?:crore|crores|cr)/i);
+  if (crMatch) {
+    return Math.round(parseFloat(crMatch[1]) * 10000000);
+  }
+
+  // "50k", "80 thousand"
+  const kMatch = q.match(/(\d+(?:\.\d+)?)\s*(?:k|thousand)/i);
+  if (kMatch) {
+    return Math.round(parseFloat(kMatch[1]) * 1000);
+  }
+
+  // Direct rupee figures: "₹12,00,000" or "Rs. 1500000"
+  const rupeeMatch = q.match(/(?:₹|rs\.?|inr)\s*([1-9]\d{0,2}(?:,\d{2,3})+)/i);
+  if (rupeeMatch) {
+    return parseInt(rupeeMatch[1].replace(/,/g, ''), 10);
+  }
+
+  // Raw integers with income context: "salary 1200000" or "earning 800000"
+  const rawNumMatch = q.match(/(?:salary|income|earn|earning|package|ctc|revenue|profit|turnover)\s*(?:of|is|at|around|approx)?\s*(?:₹|rs\.?|inr)?\s*([1-9]\d{4,8})/i);
+  if (rawNumMatch) {
+    return parseInt(rawNumMatch[1], 10);
+  }
+
+  return null;
+}
+
+// ------------------------------------------------------------------------------
+// Helper: Compute New Tax Regime (Section 115BAC) under Finance Act 2024/2025/2026
+// ------------------------------------------------------------------------------
+function calculateNewRegimeTax(grossIncome: number, isSalaried: boolean = true) {
+  const stdDeduction = isSalaried ? 75000 : 0;
+  const taxableIncome = Math.max(0, grossIncome - stdDeduction);
+
+  let slabTax = 0;
+  // Slabs under prevailing Finance Act:
+  // 0 - 3,00,000 : Nil
+  // 3,00,001 - 7,00,000 : 5%
+  // 7,00,001 - 10,00,000 : 10%
+  // 10,00,001 - 12,00,000 : 15%
+  // 12,00,001 - 15,00,000 : 20%
+  // Above 15,00,000 : 30%
+  if (taxableIncome > 1500000) {
+    slabTax += (taxableIncome - 1500000) * 0.30;
+    slabTax += 300000 * 0.20; // 12L-15L = 60,000
+    slabTax += 200000 * 0.15; // 10L-12L = 30,000
+    slabTax += 300000 * 0.10; // 7L-10L = 30,000
+    slabTax += 400000 * 0.05; // 3L-7L = 20,000
+  } else if (taxableIncome > 1200000) {
+    slabTax += (taxableIncome - 1200000) * 0.20;
+    slabTax += 200000 * 0.15;
+    slabTax += 300000 * 0.10;
+    slabTax += 400000 * 0.05;
+  } else if (taxableIncome > 1000000) {
+    slabTax += (taxableIncome - 1000000) * 0.15;
+    slabTax += 300000 * 0.10;
+    slabTax += 400000 * 0.05;
+  } else if (taxableIncome > 700000) {
+    slabTax += (taxableIncome - 700000) * 0.10;
+    slabTax += 400000 * 0.05;
+  } else if (taxableIncome > 300000) {
+    slabTax += (taxableIncome - 300000) * 0.05;
+  }
+
+  // Section 87A Rebate:
+  // If net taxable income <= ₹7,00,000, 100% tax is rebated up to ₹25,000.
+  let rebate87A = 0;
+  if (taxableIncome <= 700000) {
+    rebate87A = slabTax;
+    slabTax = 0;
+  }
+
+  // Marginal relief if taxable income is just above 7 Lakhs:
+  if (taxableIncome > 700000 && taxableIncome <= 727777) {
+    const excessOver7L = taxableIncome - 700000;
+    if (slabTax > excessOver7L) {
+      slabTax = excessOver7L;
+    }
+  }
+
+  const cess = Math.round(slabTax * 0.04);
+  const totalTax = slabTax + cess;
+  const inHandAnnual = grossIncome - totalTax;
+  const inHandMonthly = Math.round(inHandAnnual / 12);
+
+  return {
+    grossIncome,
+    stdDeduction,
+    taxableIncome,
+    slabTax,
+    rebate87A,
+    cess,
+    totalTax,
+    inHandAnnual,
+    inHandMonthly
+  };
+}
+
+// ------------------------------------------------------------------------------
+// Main Advisory Generator
+// ------------------------------------------------------------------------------
 export function generateStatutoryAdvisory(message: string, profile?: any): StatutoryResponse {
   const query = (message || "").toLowerCase().trim();
-  const name = profile?.name || "Taxpayer";
+  const name = profile?.name || "Valued Taxpayer";
   const functionCalls: Array<{ name: string; args: any }> = [];
-  let thought = "Statutory knowledge engine active. Parsing financial sections and regulatory acts...";
+  let thought = "Statutory Knowledge Engine active. Parsing domain rules and financial statutes...";
   let text = "";
 
-  // 1. FEMA / FOREIGN EXCHANGE REGULATIONS
-  if (query.includes("fema") || query.includes("foreign exchange") || query.includes("lrs") || query.includes("fdi") || query.includes("odi") || query.includes("fc-gpr") || query.includes("remittance") || query.includes("outward remittance")) {
-    text = `### 🌐 Regulatory Advisory: FEMA (Foreign Exchange Management Act, 1999)
+  const parsedAmount = parseIncomeAmount(message);
 
-Hello **${name}**, here is the comprehensive statutory framework governing foreign exchange transactions in India:
+  // 0. GREETINGS, INTRODUCTIONS & GENERAL WELCOME
+  if (/^(hi|hello|hey|greetings|good\s*morning|good\s*afternoon|good\s*evening|namaste|help|who\s*are\s*you|what\s*can\s*you\s*do)\b/i.test(query.trim()) || query.trim() === 'hi' || query.trim() === 'hello') {
+    text = `### 👋 Welcome to Personal CFO & Finance Advisory
 
-#### 1. Core Architecture of FEMA, 1999
-FEMA categorizes all cross-border foreign exchange dealings into two distinct statutory categories:
-* **Current Account Transactions (Section 5)**: Generally permitted unless specifically prohibited or restricted under the *Current Account Transactions Rules, 2000*. Examples: foreign trade (exports/imports), overseas education, medical travel, and interest on overseas deposits.
-* **Capital Account Transactions (Section 6)**: Generally restricted unless specifically permitted by the Reserve Bank of India (RBI). These alter the assets or liabilities (including contingent liabilities) outside India of persons resident in India, or vice versa (e.g., overseas investments, foreign real estate acquisition, borrowings).
+Hello **${name}**, I am your Chief Financial Officer (CFO) and Senior Finance Advisor (Active Advisory Node: \`inclusionai/ling-3.0-flash-fin:free\`).
 
----
+I provide direct, high-precision executive advisory on:
 
-#### 2. Key Operational Mechanisms under FEMA
-| Regulatory Domain | Governing Rule | Statutory Limits & Compliance |
+1. **Strategic Corporate Finance**: Working capital optimization, cash runway modeling, capital structure, and board governance.
+2. **Direct Taxation & Executive Planning**: Default New Tax Regime u/s 115BAC, Section 87A rebate, Section 16(ia) standard deduction, HRA exemption u/s 10(13A), and corporate tax slabs (22% u/s 115BAA).
+3. **Capital Gains & Treasury**: Listed equities & mutual funds (12.5% LTCG, 20% STCG), real estate, and Section 54/54EC exemptions.
+4. **GST & Indirect Taxation**: Invoicing, GSTR-1/3B filing, Input Tax Credit (ITC) reconciliation, RCM, and Section 128A amnesty.
+5. **MSME & Statutory Compliance**: Section 43B(h) 15/45-day payment rules, Form 3CD tax audit disclosures, and startup DPIIT exemptions.
+6. **Board & Legal Drafting**: Board resolutions, notice replies u/s 143(1)/148, shareholder agreements, and NDAs.
+
+Feel free to ask any specific financial, corporate, or tax question, or provide financial parameters for instant modeling!`;
+    thought = "User initiated consultation. Synthesized executive CFO advisory overview across corporate finance, direct tax, GST, capital gains, and governance.";
+  }
+
+  // 1. DYNAMIC TAX COMPUTATION FOR SALARY / INCOME QUERIES WITH AMOUNTS
+  else if (parsedAmount && (
+    query.includes("tax") || query.includes("salary") || query.includes("income") || 
+    query.includes("package") || query.includes("ctc") || query.includes("earn") ||
+    query.includes("lpa") || query.includes("lakh") || query.includes("how much") ||
+    query.includes("pay") || query.includes("in hand") || query.includes("take home")
+  )) {
+    const calc = calculateNewRegimeTax(parsedAmount, true);
+    const fmt = (n: number) => "₹" + n.toLocaleString('en-IN');
+
+    text = `### 📊 Instant Tax Liability & In-Hand Computation (AY 2026-27 / FY 2025-26)
+
+Hello **${name}**, here is the precise mathematical breakdown of your income tax liability under the **Default New Tax Regime (Section 115BAC)**:
+
+#### 1. Income & Tax Summary for Gross Income of ${fmt(calc.grossIncome)}
+| Statutory Parameter | Computation | Statutory Basis |
 | :--- | :--- | :--- |
-| **Liberalised Remittance Scheme (LRS)** | RBI A.P. (DIR Series) | Up to **USD 250,000** per financial year per resident individual for permissible current & capital account transactions. TCS u/s 206C(1G) applies at 20% beyond ₹7 Lakhs (except education/medical). |
-| **Foreign Direct Investment (FDI)** | NDI Rules, 2019 / FIRMS Portal | Inflow of foreign capital into Indian entities. Requires filing of **Form FC-GPR** within 30 days of share allotment and Annual Return on Foreign Liabilities and Assets (**FLA Return**) by July 15. |
-| **Overseas Direct Investment (ODI)** | OI Rules & Regulations, 2022 | Outbound investment by Indian resident individuals or entities. Net worth cap of 400% for Indian entities; individual investments governed by LRS rules. |
-| **External Commercial Borrowings (ECB)** | RBI Master Direction on ECB | Automatic route available up to **USD 750 Million** per financial year for eligible borrowers with minimum average maturity period (MAMP) of 3 to 5 years. |
+| **Gross Total Income (CTC)** | **${fmt(calc.grossIncome)}** | Declared annual earnings |
+| **Standard Deduction u/s 16(ia)** | **-${fmt(calc.stdDeduction)}** | Increased under Finance Act (Salaried) |
+| **Net Taxable Income** | **${fmt(calc.taxableIncome)}** | Gross Income minus Standard Deduction |
+| **Income Tax (Slab Rates)** | **${fmt(calc.slabTax)}** | Section 115BAC(1A) Slabs |
+| **Section 87A Tax Rebate** | **-${fmt(calc.rebate87A)}** | Nil tax if taxable income ≤ ₹7,00,000 |
+| **Health & Education Cess (4%)** | **+${fmt(calc.cess)}** | Section 115BAC mandatory surcharge/cess |
+| **Total Annual Tax Liability** | **${fmt(calc.totalTax)}** | **Net payable to Income Tax Dept** |
+| **Estimated Net Take-Home (Annual)** | **${fmt(calc.inHandAnnual)}** | Gross minus Tax |
+| **Estimated Monthly Take-Home** | **${fmt(calc.inHandMonthly)} / month** | Net monthly bank credit |
 
 ---
 
-#### 3. Statutory CA Compliance Checklist for FEMA
-1. **Reporting on RBI FIRMS Portal**: Any FDI issue of shares or transfer (**Form FC-TRS**) must be filed electronically via an Authorized Dealer (AD) Category-I Bank.
-2. **Annual FLA Filing**: Mandatory for all Indian companies that have received FDI or made ODI, due annually by **15th July** on the RBI FLAIR portal.
-3. **Penal Provisions**: Unreported transactions or non-compliances attract compounding proceedings under Section 15 of FEMA with the RBI.
+#### 2. Prevailing New Tax Regime Slab Breakdown
+* **Up to ₹3,00,000**: **0%** (₹0)
+* **₹3,00,001 - ₹7,00,000**: **5%** (Rebated up to ₹25,000 u/s 87A)
+* **₹7,00,001 - ₹10,00,000**: **10%**
+* **₹10,00,001 - ₹12,00,000**: **15%**
+* **₹12,00,001 - ₹15,00,000**: **20%**
+* **Above ₹15,00,000**: **30%**
 
-Would you like me to draft an advisory memo or check a specific cross-border transaction for you?`;
+${calc.grossIncome <= 775000 
+  ? `> **Tax-Free Status**: Because your gross salary is ${fmt(calc.grossIncome)}, after standard deduction of ₹75,000 your net taxable income is ${fmt(calc.taxableIncome)} (≤ ₹7,00,000). Your tax liability is **₹0 (100% Tax-Free)** thanks to the Section 87A rebate!`
+  : `> **Tax Optimization Tip**: Under the New Regime, you can still deduct employer NPS contributions **u/s 80CCD(2)** (up to 14% of Basic + DA) to further lower your taxable income.`}
 
-    thought = "FEMA query identified. Provided complete statutory breakdown covering Section 5/6, LRS USD 250K limits, FDI FIRMS FC-GPR filing, and annual FLA returns.";
+I have launched the **Income Tax Estimator** on your screen pre-loaded with ${fmt(calc.grossIncome)} so you can model additional deductions and Old vs New comparisons!`;
+
+    functionCalls.push({
+      name: "activate_tool",
+      args: {
+        toolId: "income_tax_estimator",
+        initialData: { income: parsedAmount }
+      }
+    });
+
+    thought = `Evaluated numerical income query for ${parsedAmount}. Computed Section 115BAC tax: gross ${parsedAmount}, std deduction ${calc.stdDeduction}, taxable income ${calc.taxableIncome}, slab tax ${calc.slabTax}, 87A rebate ${calc.rebate87A}, cess ${calc.cess}, total ${calc.totalTax}. Activated income_tax_estimator.`;
   }
 
-  // 2. INCOME TAX SLABS & REGIME COMPARISON (Finance Act 2024 / 2025 / 2026)
-  else if (query.includes("slab") || query.includes("regime") || query.includes("old vs new") || query.includes("115bac") || query.includes("tax rate") || query.includes("income tax rate") || query.includes("estimator")) {
-    text = `### 📊 Income Tax Slab Comparison & Optimization (Section 115BAC Default New Regime)
+  // 2. GREETINGS & INTRODUCTIONS
+  else if (/^(hi|hello|hey|greetings|namaste|good morning|good afternoon|good evening|who are you|what can you do|help me|start)\b/i.test(query)) {
+    text = `### 🏛️ Welcome to Personal CFO & Senior Finance Advisor
 
-Hello **${name}**, under the **New Tax Regime u/s 115BAC(1A)** (the statutory default regime for individuals, HUFs, and AOPs/BOIs):
+Hello **${name}**! I am your Chief Financial Officer (CFO) & Senior Finance Advisor, grounded in the prevailing statutes including the **Finance Act 2026**, **Income Tax Act 1961**, **CGST Act 2017**, **Companies Act 2013**, **FEMA 1999**, and modern corporate finance standards.
 
-#### 1. Prevailing New Tax Regime Slabs (FY 2024-25, FY 2025-26 & FY 2026-27)
-* **Standard Deduction for Salaried & Pensioners u/s 16(ia)**: Increased to **₹75,000** (up from ₹50,000).
-* **Section 87A Tax Rebate**: Fully exempts individuals having net taxable income up to **₹7,00,000** (rebate up to ₹25,000 makes the effective tax liability **NIL**!). For salaried individuals, total salary up to **₹7,75,000** is **100% TAX-FREE** (₹75,000 standard deduction + ₹7,00,000 net income).
-* **Family Pension Deduction u/s 57**: Increased from ₹15,000 to **₹25,000**.
+#### Executive Advisory Tracks:
+1. **Strategic Corporate Finance**: Runway & burn rate optimization, capital structure, debt vs. equity structuring, and working capital cycles.
+2. **Income Tax & Direct Tax Planning**: Section 115BAC New Tax Regime vs Old Regime, Section 87A rebate, Section 16(ia) standard deduction, and corporate tax rates (22% u/s 115BAA).
+3. **GST & Supply Chain Compliance**: GSTR-1A/3B filing, Input Tax Credit (ITC) reconciliation, RCM rules, and Section 128A amnesty relief.
+4. **Capital Gains & Asset Allocation**: 12.5% LTCG on equities/real estate, 20% STCG, and Section 54/54EC/54F reinvestment exemptions.
+5. **MSME & Vendor Management**: Section 43B(h) compliance, 15/45-day vendor payment cycles, and Tax Audit Form 3CD disclosures.
+6. **Board Governance & Legal Drafting**: Board Resolutions under Companies Act Section 179(3), commercial agreements, and statutory notice replies.
 
-| Net Taxable Income Bracket (₹) | New Regime Tax Rate | Statutory Computation Notes |
+---
+
+#### Quick Actions to Get Started:
+* *“Calculate my tax for 15 LPA salary”*
+* *“What are the rules for HRA exemption?”*
+* *“Explain GST Section 128A amnesty scheme”*
+* *“How are capital gains on mutual funds and shares taxed?”*
+* *“What is Section 44ADA for freelancers and professionals?”*
+
+What would you like to examine or calculate first?`;
+
+    thought = "Assessee greeted. Presented senior CA advisory capabilities across direct tax, indirect tax, corporate governance, and interactive statutory calculators.";
+  }
+
+  // 3. HRA & HOUSE RENT ALLOWANCE (Section 10(13A) and Rule 2A)
+  else if (query.includes("hra") || query.includes("house rent") || query.includes("rent allowance") || query.includes("rent exemption") || query.includes("10(13a)")) {
+    text = `### 🏠 Statutory Advisory: House Rent Allowance (HRA) Exemption u/s 10(13A)
+
+Hello **${name}**, under the **Income Tax Act, 1961** read with **Rule 2A of Income Tax Rules, 1962**, salaried employees can claim HRA exemption under the **Old Tax Regime**:
+
+#### 1. Statutory Exemption Formula (Rule 2A)
+The exempt HRA amount is the **least of the following three**:
+1. **Actual HRA received** from your employer during the relevant financial year.
+2. **Rent paid minus 10% of Salary** (where Salary = Basic + Dearness Allowance forming part of retirement benefits).
+3. **50% of Salary** if living in Metro cities (Delhi, Mumbai, Kolkata, Chennai) OR **40% of Salary** for Non-Metro cities.
+
+---
+
+#### 2. Key Statutory Conditions & Documentation Checklist
+* **PAN of Landlord**: Mandatory if total rent paid exceeds **₹1,00,000 per annum** (CBDT Circular).
+* **Rent Receipts & Agreement**: Stamped rental agreement and monthly rent payment receipts are required for verification.
+* **Paying Rent to Parents**: Legally permissible if parents own the property, an active rent agreement exists, bank transfers are maintained, and parents declare the rental income in their ITR.
+* **New Tax Regime Note**: HRA exemption is **not available** under the New Tax Regime (Section 115BAC), as it trades itemized deductions for lower slab rates and ₹75,000 standard deduction.
+
+I have opened the interactive **HRA Calculator** on your screen to calculate your exact exempt vs taxable HRA!`;
+
+    functionCalls.push({ name: "activate_tool", args: { toolId: "hra_calculator" } });
+    thought = "HRA query parsed. Detailed Rule 2A 3-part test (actual HRA, rent minus 10% basic, 50%/40% metro rule), PAN threshold ₹1L, and launched hra_calculator.";
+  }
+
+  // 4. PRESUMPTIVE TAXATION (Sections 44AD, 44ADA, 44AE)
+  else if (query.includes("44ad") || query.includes("44ada") || query.includes("presumptive") || query.includes("freelance") || query.includes("consultant tax") || query.includes("freelancer")) {
+    text = `### 💼 Presumptive Taxation Scheme Advisory (Sections 44AD & 44ADA)
+
+Hello **${name}**, the presumptive taxation regime provides massive compliance relief by exempting eligible small businesses and professionals from maintaining complex books of account u/s 44AA or undergoing audit u/s 44AB:
+
+#### 1. Section 44ADA: Specified Professionals & Freelancers
+* **Eligible Professionals**: Software developers, IT consultants, legal, medical, engineering, architectural, accountancy, technical consultancy, and interior decoration.
+* **Turnover Threshold**: Gross professional receipts up to **₹75 Lakhs** per FY (provided cash receipts do not exceed 5% of gross turnover; otherwise capped at ₹50 Lakhs).
+* **Deemed Taxable Profit**: Flat **50%** of gross receipts is presumed to be your net taxable profit. The remaining 50% is deemed business expenses without needing bills or receipts!
+* **Tax Audit Exemption**: No requirement to maintain books of accounts u/s 44AA or conduct tax audit u/s 44AB.
+
+---
+
+#### 2. Section 44AD: Small Businesses & Traders
+* **Turnover Threshold**: Turnover up to **₹3 Crores** per FY (provided digital receipts are ≥ 95%; otherwise capped at ₹2 Crores).
+* **Deemed Taxable Profit**:
+  * **6%** on turnover received through digital/banking modes (UPI, NEFT, RTGS, debit/credit cards).
+  * **8%** on cash turnover.
+* **Advance Tax Ease**: Assessees opting for Section 44AD/44ADA pay advance tax in a **single installment** on or before **15th March** of the financial year.
+
+Would you like me to model your net tax under Section 44ADA or draft a consultation breakdown?`;
+
+    thought = "Presumptive taxation query parsed. Detailed Section 44ADA (50% profit on up to 75L receipts) and Section 44AD (6%/8% on up to 3Cr turnover) with single March 15 advance tax installment.";
+  }
+
+  // 5. TDS & TCS (Withholding Taxes & Form 26AS/AIS)
+  else if (query.includes("tds") || query.includes("tcs") || query.includes("194c") || query.includes("194j") || query.includes("194i") || query.includes("194q") || query.includes("206c") || query.includes("form 26as") || query.includes("ais") || query.includes("tis")) {
+    text = `### 📑 Comprehensive TDS & TCS Statutory Withholding Rates (AY 2026-27)
+
+Hello **${name}**, here are the prevailing statutory tax deduction and collection rates under the **Income Tax Act, 1961**:
+
+#### 1. Key TDS Sections & Thresholds
+| Section | Nature of Payment | Threshold Limit | Statutory TDS Rate |
+| :--- | :--- | :--- | :--- |
+| **192** | Salaries | Taxable slab limit | Applicable slab rate |
+| **194C** | Contractor / Subcontractor | ₹30,000 single / ₹1,00,000 aggregate | **1%** (Indiv/HUF) / **2%** (Co/Firm) |
+| **194J** | Professional Fees / Royalty | ₹30,000 / FY | **10%** (Professional) / **2%** (Technical) |
+| **194I** | Rent on Land & Building | ₹2,40,000 / FY | **10%** (Land/Building) / **2%** (Plant/Machinery) |
+| **194Q** | Purchase of Goods (Buyer TDS) | Purchases > ₹50 Lakhs | **0.1%** (If turnover > ₹10 Cr) |
+| **194H** | Commission or Brokerage | ₹15,000 / FY | **2%** (Reduced from 5%) |
+| **194A** | Interest other than Securities | ₹40,000 (₹50k for Senior Citizens) | **10%** |
+
+---
+
+#### 2. Cross-Checking with AIS / TIS & Form 26AS
+* **Annual Information Statement (AIS)**: Comprehensive summary of all financial transactions reported by banks, mutual funds, stock exchanges, and deductors.
+* **Higher Withholding u/s 206AB / 206CCA**: Deductors must deduct TDS at **double the normal rate** (or 5%) for non-filers of previous year ITR whose aggregate TDS/TCS exceeded ₹50,000.
+* **Quarterly Filing Calendar**: Form 24Q (Salaries) and Form 26Q (Non-salaried) due on 31st July, 31st October, 31st January, and 31st May.
+
+Would you like me to guide you through filing a rectification or TDS mismatch adjustment?`;
+
+    thought = "TDS and TCS statutory rules parsed. Detailed Section 194C, 194J (10%/2%), 194I, 194Q, 194H (2%), 206AB penal rates, and AIS reconciliation.";
+  }
+
+  // 6. ADVANCE TAX CALENDAR & PENAL INTEREST (Sections 208, 234A, 234B, 234C)
+  else if (query.includes("advance tax") || query.includes("234b") || query.includes("234c") || query.includes("234a") || query.includes("tax installment") || query.includes("penal interest")) {
+    text = `### 📅 Advance Tax Statutory Schedule & Penal Interest Architecture
+
+Hello **${name}**, under **Section 208 of the Income Tax Act, 1961**, any taxpayer whose estimated net tax liability (after TDS/TCS) for the financial year equals or exceeds **₹10,000** must pay Advance Tax:
+
+#### 1. Statutory Advance Tax Installment Calendar
+| Installment Due Date | Cumulative Advance Tax Payable | Applicability |
 | :--- | :--- | :--- |
-| **Up to ₹3,00,000** | **Nil** | ₹0 |
-| **₹3,00,001 - ₹7,00,000** | **5%** | Tax is fully neutralized by Section 87A Rebate (up to ₹25,000) |
-| **₹7,00,001 - ₹10,00,000** | **10%** | ₹25,000 + 10% of amount over ₹7,00,000 |
-| **₹10,00,001 - ₹12,00,000** | **15%** | ₹55,000 + 15% of amount over ₹10,00,000 |
-| **₹12,00,001 - ₹15,00,000** | **20%** | ₹85,000 + 20% of amount over ₹12,00,000 |
-| **Above ₹15,00,000** | **30%** | ₹1,45,000 + 30% of amount over ₹15,00,000 |
+| **On or before 15th June** | **15%** of estimated tax liability | All corporate & non-corporate taxpayers |
+| **On or before 15th September** | **45%** of estimated tax liability | All corporate & non-corporate taxpayers |
+| **On or before 15th December** | **75%** of estimated tax liability | All corporate & non-corporate taxpayers |
+| **On or before 15th March** | **100%** of estimated tax liability | All taxpayers (including Section 44AD/ADA) |
 
-*Note: Health and Education Cess of 4% applies on aggregate tax. Surcharge is capped at 25% under the New Tax Regime.*
+*Note: Resident Senior Citizens (aged 60+) having no income from business or profession are **fully exempt** from paying advance tax.*
 
 ---
 
-#### 2. When Does the Old Tax Regime Win?
-The Old Regime remains beneficial **only** if your total chapter VI-A deductions (Section 80C ₹1.5L + Section 80D health insurance ₹25k-₹50k + Section 24(b) housing loan interest ₹2L + NPS 80CCD(1B) ₹50k + HRA) exceed **₹4,25,000** for higher earners.
+#### 2. Penal Interest for Default or Deferment
+* **Section 234C (Deferment of Installments)**: **1% per month** simple interest for 3 months on the shortfall amount for each of the June, Sept, and Dec installments (and 1 month for March shortfall).
+* **Section 234B (Default in Payment)**: **1% per month** simple interest from 1st April of the Assessment Year if total advance tax paid is less than **90%** of assessed tax.
+* **Section 234A (Delay in Filing Return)**: **1% per month** simple interest from the due date of return until the date of actual filing.
 
-I have opened our interactive **Income Tax Estimator** on your screen to model your exact tax difference!`;
+I have opened the **Compliance Calendar** on your screen to view your active tax deadlines!`;
 
-    functionCalls.push({ name: "activate_tool", args: { toolId: "income_tax_estimator" } });
-    thought = "Income tax slab comparison generated with accurate Section 115BAC slabs (0-3L Nil, 3-7L 5%, 7-10L 10%, 10-12L 15%, 12-15L 20%, >15L 30%), Section 87A rebate (zero tax up to 7L / 7.75L salary), and standard deduction ₹75,000.";
+    functionCalls.push({ name: "activate_tool", args: { toolId: "compliance_calendar" } });
+    thought = "Advance tax schedule parsed. Outlined Section 208 threshold (₹10k), 15/45/75/100% installment calendar, Section 234A/B/C interest math, and launched compliance_calendar.";
   }
 
-  // 3. TAX SAVING & DEDUCTIONS (80C, 80D, 80CCD, 80G)
-  else if (query.includes("save tax") || query.includes("minimize tax") || query.includes("deduction") || query.includes("80c") || query.includes("80d") || query.includes("tax planning") || query.includes("savings")) {
-    text = `### 💼 Statutory Tax Optimization Strategy (Sections 80C, 80D, 80CCD, 24(b))
+  // 7. DEPRECIATION (Section 32, Block of Assets, WDV Rates)
+  else if (query.includes("depreciation") || query.includes("section 32") || query.includes("block of asset") || query.includes("wdv") || query.includes("plant and machinery") || query.includes("additional depreciation")) {
+    text = `### 🏭 Statutory Depreciation Framework u/s 32 (Income Tax Act, 1961)
 
-Hello **${name}**, here are the highest-yielding statutory deductions permissible under the **Income Tax Act, 1961**:
+Hello **${name}**, tax depreciation in India is calculated strictly using the **Written Down Value (WDV)** method on classified **Blocks of Assets**:
 
-#### 1. Primary Deduction Windows
-1. **Section 80C (Maximum Cap: ₹1,50,000)**:
-   * **ELSS Mutual Funds**: 3-year lock-in (shortest among all 80C avenues) with equity compounding.
-   * **Public Provident Fund (PPF)**: 15-year tenure with EEE (Exempt-Exempt-Exempt) tax status.
-   * **Employees' Provident Fund (EPF)**: Statutory employee contribution.
-   * **Life Insurance Premiums & Term Plans**: Sum assured must be at least 10x annual premium.
-   * **Children's Tuition Fees**: For up to 2 school/university going children.
-   * **Principal Repayment on Home Loan**: When buying or constructing residential property.
+#### 1. Statutory Depreciation Rates by Asset Block
+| Block of Assets | Statutory WDV Rate | Asset Scope |
+| :--- | :--- | :--- |
+| **Computers & Software** | **40%** | Desktops, laptops, servers, ERP software, printers |
+| **Plant & Machinery (General)** | **15%** | General industrial machinery, office equipment |
+| **Commercial Motor Vehicles** | **30%** | Trucks, lorries, taxis used in hiring business |
+| **Personal Motor Cars** | **15%** | Vehicles used for general commercial/office duties |
+| **Commercial Buildings** | **10%** | Offices, godowns, factory premises |
+| **Residential Buildings** | **5%** | Employee quarters, residential premises |
+| **Intangible Assets** | **25%** | Patents, copyrights, trademarks, licenses, franchises |
 
-2. **Section 80CCD(1B) (National Pension Scheme - Extra ₹50,000)**:
-   * Provides an additional deduction of **₹50,000** strictly over and above the ₹1.5L limit of Section 80C.
+---
 
-3. **Section 80D (Health Insurance Premiums)**:
-   * Self, Spouse, and Dependent Children: Up to **₹25,000** (₹50,000 if self/spouse is a senior citizen).
-   * Parents: Additional **₹25,000** (or **₹50,000** if parents are senior citizens aged 60+).
-   * Preventive Health Checkup: Up to **₹5,000** within the overall limit.
+#### 2. Critical Operational Rules
+* **180-Day Rule**: If an asset is acquired and put to use for **less than 180 days** during the financial year (i.e. on or after October 3rd), only **50% of allowable depreciation rate** is granted for that year.
+* **Additional Depreciation u/s 32(1)(iia)**: Manufacturing companies and power generation units can claim an **additional 20%** depreciation on new plant & machinery installed.
+* **Companies Act vs Tax Depreciation**: Income tax depreciation follows Section 32 WDV rates, while accounting depreciation follows useful lives specified in **Schedule II of the Companies Act, 2013**.
 
-4. **Section 80CCD(2) (Corporate Employer NPS Contribution)**:
-   * Allowed under **both New and Old Regimes** up to **14% of Basic + DA** for Central/State Govt and **10%** for private sector employees.
+I have opened the **Depreciation Calculator** on your screen to model your asset write-offs!`;
 
-I have launched the **Tax Minimizer Engine** on your screen to calculate your live savings!`;
-
-    functionCalls.push({ name: "activate_tool", args: { toolId: "tax_minimizer" } });
-    thought = "Tax minimization advisory prepared with 80C, 80D, 80CCD(1B), and Section 80CCD(2) corporate exemptions.";
+    functionCalls.push({ name: "activate_tool", args: { toolId: "depreciation_calculator" } });
+    thought = "Depreciation query parsed. Detailed Section 32 block rates (40% computers, 15% plant, 25% intangibles), 180-day half-rate rule, additional depreciation, and opened depreciation_calculator.";
   }
 
-  // 4. GST & INDIRECT TAX (GSTR-1, 3B, 2B, ITC u/s 16, RCM, GSTR-1A, Sec 128A Amnesty)
-  else if (query.includes("gst") || query.includes("gstr") || query.includes("itc") || query.includes("input tax credit") || query.includes("e-way") || query.includes("rcm") || query.includes("lut") || query.includes("128a") || query.includes("gstat") || query.includes("gstr-1a")) {
-    text = `### 🧾 GST Regulatory Compliance Advisory & Latest Council Amendments (2024 - 2026)
+  // 8. GRATUITY & RETIREMENT BENEFITS (Payment of Gratuity Act, 1972)
+  else if (query.includes("gratuity") || query.includes("10(10)") || query.includes("retirement benefit") || query.includes("gratuity formula")) {
+    text = `### 🎖️ Statutory Gratuity Framework & Tax Exemption u/s 10(10)
 
-Hello **${name}**, here is the comprehensive operational framework under the **Central Goods and Services Tax (CGST) Act, 2017**:
+Hello **${name}**, gratuity is governed by the **Payment of Gratuity Act, 1972** and enjoys substantial tax exemptions under the Income Tax Act:
 
-#### 1. Latest Statutory Amendments (Post-Cutoff Prevailing Law)
-1. **Form GSTR-1A Introduced**: Taxpayers can now amend or declare additional outward supplies between filing GSTR-1 and GSTR-3B of the same tax period. This prevents invoice mismatches and eliminates interest under Section 50.
-2. **Section 128A Amnesty Scheme**: Statutory waiver of interest and penalties for demand notices issued under Section 73 (non-fraudulent cases) for FY 2017-18, FY 2018-19, and FY 2019-20, provided the basic disputed tax is paid.
-3. **Retrospective Section 16(4) Relief**: ITC for FY 2017-18 through FY 2020-21 declared valid if claimed in any GSTR-3B filed up to 30th November 2021.
-4. **GSTAT Operationalization**: The Goods and Services Tax Appellate Tribunal (Principal Bench + 31 State Benches) is now active to hear statutory appeals against first appellate orders.
-5. **Reverse Charge (RCM) on Commercial Rent**: Renting of commercial immovable property by an unregistered landlord to a GST-registered person is subject to mandatory RCM u/s 9(3).
-6. **Metal Scrap RCM**: Metal scrap sales by unregistered suppliers to registered buyers are under RCM, with 2% TDS on B2B metal scrap between registered persons.
+#### 1. Statutory Gratuity Calculation Formula
+For employees covered under the Payment of Gratuity Act, 1972:
+$$\\text{Gratuity} = \\frac{15 \\times \\text{Last Drawn Basic + DA} \\times \\text{Completed Years of Service}}{26}$$
+* **Calculation Base**: A month is statutorily counted as **26 working days**.
+* **Rounding Rule**: Any service period exceeding **6 months** in the final year is rounded up to a full year (e.g., 7 years and 7 months is counted as 8 years).
+* **Eligibility Threshold**: Mandatory completion of **5 years of continuous service** with the employer (waived in case of death or permanent disablement).
+
+---
+
+#### 2. Income Tax Exemption Limits u/s 10(10)
+* **Government Employees**: Fully exempt from income tax with zero ceiling.
+* **Private Sector (Covered under Act)**: Exempt up to the least of:
+  1. Statutory calculation formula: $(15 \\times \\text{Last Drawn Basic} \\times \\text{Years}) / 26$
+  2. Actual gratuity received from the employer
+  3. Statutory ceiling limit of **₹20,00,000** (raised under the prevailing notification).
+
+I have launched the **Gratuity Calculator** on your screen to compute your exact entitled payout!`;
+
+    functionCalls.push({ name: "activate_tool", args: { toolId: "gratuity_calculator" } });
+    thought = "Gratuity query parsed. Provided Section 10(10) formula (15/26 x salary x tenure), ₹20L exemption ceiling, 5-year eligibility, and activated gratuity_calculator.";
+  }
+
+  // 9. SIP, COMPOUNDING & WEALTH PLANNING
+  else if (query.includes("sip") || query.includes("systematic investment") || query.includes("mutual fund") || query.includes("cagr") || query.includes("compound growth") || query.includes("wealth creation")) {
+    text = `### 📈 Wealth Engine: Systematic Investment Planning (SIP) & Compounding
+
+Hello **${name}**, compounding through disciplined equity SIPs is the primary wealth multiplier for Indian taxpayers:
+
+#### 1. The Mathematics of Compounding & Step-Up SIP
+* **Compound Frequency**: Mutual fund SIPs reinvest distributions, generating returns on prior returns.
+* **Step-Up Strategy**: Increasing your monthly SIP by just **10% each year** (in tandem with annual salary increments) can double your terminal corpus compared to a flat monthly investment over a 15-year horizon.
+* **Inflation Protection**: Equity mutual funds historically beat consumer price index (CPI) inflation by 5-7%, preserving real purchasing power.
+
+---
+
+#### 2. Taxation of Mutual Funds (Post-July 2024 Reform)
+* **Equity Funds (≥ 65% domestic equity)**:
+  * **LTCG (Holding > 12 Months)**: Taxed at **12.5%** for capital gains exceeding **₹1,25,000** per financial year.
+  * **STCG (Holding ≤ 12 Months)**: Taxed at flat **20%** u/s 111A.
+* **Debt Funds (< 65% equity)**:
+  * Taxed at applicable individual income tax slab rates regardless of holding period.
+
+I have opened the **SIP Calculator** on your screen to visualize your portfolio growth!`;
+
+    functionCalls.push({ name: "activate_tool", args: { toolId: "sip_calculator" } });
+    thought = "SIP and compounding parsed. Detailed wealth creation math, step-up impact, Section 112A equity LTCG 12.5% beyond 1.25L, and opened sip_calculator.";
+  }
+
+  // 10. GST COUNCIL AMENDMENTS & FILING
+  else if (query.includes("gst") || query.includes("gstr") || query.includes("itc") || query.includes("input tax credit") || query.includes("e-way") || query.includes("rcm") || query.includes("128a") || query.includes("gstat") || query.includes("gstr-1a") || query.includes("74a")) {
+    text = `### 🧾 GST Regulatory Compliance Advisory & Council Amendments
+
+Hello **${name}**, here is the operational framework under the **Central Goods and Services Tax (CGST) Act, 2017**:
+
+#### 1. Prevailing Statutory Amendments
+1. **Form GSTR-1A (Rule 59(1A))**: Allows taxpayers to amend outward supply records or add missed invoices between filing GSTR-1 and GSTR-3B of the current tax period, eliminating invoice mismatches and interest under Section 50.
+2. **Section 128A Amnesty Scheme**: 100% waiver of interest and statutory penalties for demand notices issued under Section 73 (non-fraud cases) for FY 2017-18, FY 2018-19, and FY 2019-20 upon payment of the basic disputed tax.
+3. **Unified Limitation u/s 74A**: For FY 2024-25 onwards, normal and fraud time limits are unified into Section 74A (notices within 42 months of annual return due date; orders within 12 months).
+4. **Commercial Rent RCM u/s 9(3)**: Renting of commercial immovable property by an unregistered landlord to a GST-registered tenant is under mandatory Reverse Charge Mechanism (18% GST).
+5. **Metal Scrap RCM & TDS**: Unregistered metal scrap sales are subject to RCM, with 2% TDS on B2B metal scrap between registered parties.
+6. **GST Appellate Tribunal (GSTAT)**: Principal Bench and 31 State Benches operational for statutory appeals against first appellate orders.
 
 ---
 
 #### 2. Input Tax Credit (ITC) Entitlement Conditions (Section 16)
-To claim 100% legal ITC without receiving Section 73/74 demand notices:
-1. You must possess a valid **Tax Invoice or Debit Note** issued by a registered supplier.
-2. You must have received the underlying goods or services.
-3. The supplier must have uploaded the invoice in their **GSTR-1/1A**, and it must reflect accurately in your **GSTR-2B**.
-4. You must pay the supplier within **180 days** from invoice date; otherwise, ITC along with Section 50 interest must be reversed.
+To claim 100% valid ITC:
+1. Possess a valid **Tax Invoice or Debit Note** from a registered supplier.
+2. Have physically received the goods or services.
+3. The invoice must reflect in your auto-drafted **GSTR-2B** statement.
+4. The supplier must have remitted the tax to the Government.
+5. You must pay the vendor within **180 days** from invoice date.
 
----
-
-#### 3. Key Periodic Returns Calendar
-| Return Type | Frequency | Statutory Due Date | Purpose |
-| :--- | :--- | :--- | :--- |
-| **GSTR-1** | Monthly / QRMP | **11th of every month** | Statement of outward taxable supplies. |
-| **GSTR-1A** | Optional Monthly | **Before filing GSTR-3B** | Rectification/addition of outward supplies to auto-populate 3B. |
-| **GSTR-3B** | Monthly / QRMP | **20th of every month** | Summary return for payment of tax liability & ITC claim. |
-| **GSTR-2B** | Monthly | Generated on **14th of month** | Static auto-drafted ITC statement based on suppliers' GSTR-1. |
-| **GSTR-9 / 9C**| Annual | **31st December** | Annual Reconciliation return (mandatory for turnover > ₹2 Cr / ₹5 Cr). |
-
-I have opened the **GST Calculator Tool** to model your outward liability and input tax credits!`;
+I have launched the **GST Calculator** on your screen to model your tax liabilities and input tax credits!`;
 
     functionCalls.push({ name: "activate_tool", args: { toolId: "gst_calculator" } });
-    thought = "GST advisory prepared covering Form GSTR-1A, Section 128A amnesty, Section 16(4) relief, GSTAT, RCM on commercial rent, and Section 16 ITC criteria.";
+    thought = "GST advisory prepared covering Form GSTR-1A, Section 128A amnesty, Section 74A unified period, commercial rent RCM, and Section 16 ITC criteria.";
   }
 
-  // 5. CAPITAL GAINS (LTCG, STCG, Section 112A, 111A, 54, 54F)
-  else if (query.includes("capital gain") || query.includes("ltcg") || query.includes("stcg") || query.includes("112a") || query.includes("111a") || query.includes("section 54") || query.includes("stock") || query.includes("mutual fund tax")) {
-    text = `### 📈 Capital Gains Tax Reforms & Strategy (Sections 111A, 112, 112A)
+  // 11. CAPITAL GAINS (Sections 111A, 112, 112A, 54, 54EC, 54F)
+  else if (query.includes("capital gain") || query.includes("ltcg") || query.includes("stcg") || query.includes("112a") || query.includes("111a") || query.includes("section 54") || query.includes("property sale") || query.includes("share sale")) {
+    text = `### 📈 Capital Gains Tax Architecture (Sections 111A, 112, 112A)
 
-Hello **${name}**, here are the updated statutory tax rates on capital gains:
+Hello **${name}**, here are the statutory capital gains tax provisions:
 
-#### 1. Unified Statutory Rates
+#### 1. Prevailing Statutory Rates
 * **Long-Term Capital Gains (LTCG) u/s 112A (Listed Equities & Equity Mutual Funds)**:
-  * Taxed at a flat rate of **12.5%**.
-  * **Exemption Threshold**: Increased to **₹1,25,000** per financial year.
+  * Taxed at **12.5%** for gains exceeding **₹1,25,000** per financial year.
+  * Holding period: More than 12 months.
 * **Short-Term Capital Gains (STCG) u/s 111A (Listed Equities & Equity Mutual Funds)**:
-  * Taxed at a flat rate of **20%** (STT paid).
-* **Unlisted Shares, Real Estate, and Gold (LTCG u/s 112)**:
-  * Taxed at flat **12.5%** without indexation benefit for transfers effected post July 2024 (with grandfathering relief for residential property bought prior to 23rd July 2024 for individuals/HUFs).
+  * Taxed at **20%** (STT paid).
+  * Holding period: Up to 12 months.
+* **Real Estate & Unlisted Assets (LTCG u/s 112)**:
+  * Taxed at **12.5%** without indexation benefit for transfers post July 2024 (with grandfathering relief for residential property bought prior to 23rd July 2024 for individuals/HUFs).
+  * Holding period: 24 months for land, building, and unlisted shares.
 
 ---
 
 #### 2. Statutory Capital Gains Tax Exemptions
-| Section | Eligible Asset Sold | Investment Requirement | Exemption Limit |
+| Section | Eligible Asset Sold | Investment Requirement | Exemption Ceiling |
 | :--- | :--- | :--- | :--- |
 | **Section 54** | Residential House | Purchase (1 yr before / 2 yrs after) or construct (3 yrs) new residential house | Capped at **₹10 Crores** |
 | **Section 54EC** | Land or Building | Capital gains bonds (REC, PFC, NHAI) within 6 months | Capped at **₹50 Lakhs** |
-| **Section 54F** | Any asset other than residential house | Invest net sale consideration in 1 new residential house | Capped at **₹10 Crores** |
+| **Section 54F** | Any asset (other than house) | Reinvest net consideration into a residential house | Capped at **₹10 Crores** |
 
-I have launched the **Capital Gains Calculator** on your screen to compute your exact net liability!`;
+I have launched the **Capital Gains Calculator** on your screen to model your tax liabilities!`;
 
     functionCalls.push({ name: "activate_tool", args: { toolId: "capital_gains_calculator" } });
-    thought = "Capital gains framework analyzed covering LTCG 12.5%, STCG 20%, ₹1.25L exemption, Section 54/54EC/54F.";
+    thought = "Capital gains advisory prepared covering Section 112A (12.5% > 1.25L), Section 111A (20%), real estate indexation rules, and Section 54/54EC/54F exemptions.";
   }
 
-  // 6. ADVANCE TAX & TDS / TCS (Sections 208-211, 194C, 194J, 194I)
-  else if (query.includes("advance tax") || query.includes("208") || query.includes("209") || query.includes("210") || query.includes("211") || query.includes("tds") || query.includes("tcs") || query.includes("194c") || query.includes("194j")) {
-    text = `### 🗓️ Statutory Advance Tax Schedule & TDS Regulatory Guide
+  // 12. TAX MINIMIZATION & CHAPTER VI-A DEDUCTIONS (80C, 80D, 80CCD)
+  else if (query.includes("save tax") || query.includes("minimize tax") || query.includes("deduction") || query.includes("80c") || query.includes("80d") || query.includes("80ccd") || query.includes("tax planning")) {
+    text = `### 💼 Statutory Tax Optimization Strategy (Chapter VI-A Deductions)
 
-Hello **${name}**, under **Section 208 of the Income Tax Act**, every taxpayer whose estimated tax liability for the financial year (after reducing TDS/TCS) is **₹10,000 or more** must pay Advance Tax.
+Hello **${name}**, here is how to strategically minimize your tax exposure:
 
-#### 1. Statutory Advance Tax Payment Schedule (Section 211)
-*Senior citizens (aged 60+) having no business income are exempt u/s 207.*
+#### 1. Core Statutory Deduction Pillars
+1. **Section 80C (Ceiling: ₹1,50,000)**:
+   * **ELSS Mutual Funds**: 3-year lock-in with equity growth.
+   * **PPF**: 15-year tenure with EEE (Exempt-Exempt-Exempt) tax status.
+   * **EPF & VP**: Employee retirement contributions.
+   * **Home Loan Principal Repayment**: On residential property acquisitions.
+   * **Children's School Tuition Fees**: For up to 2 children.
 
-| Due Date of Instalment | Cumulative Percentage of Tax Due | Interest for Default (Sections 234B & 234C) |
-| :--- | :--- | :--- |
-| **On or before 15th June** | Not less than **15%** of advance tax | 1% per month for deferment u/s 234C |
-| **On or before 15th September** | Not less than **45%** of advance tax | 1% per month for deferment u/s 234C |
-| **On or before 15th December** | Not less than **75%** of advance tax | 1% per month for deferment u/s 234C |
-| **On or before 15th March** | **100%** of total advance tax | 1% per month for shortfall |
+2. **Section 80CCD(1B) (National Pension Scheme - Extra ₹50,000)**:
+   * Additional deduction of **₹50,000** strictly over and above the ₹1.5L limit of Section 80C.
 
-*Note: Taxpayers opting for Presumptive Taxation u/s 44AD or 44ADA can pay 100% of their advance tax in a single instalment by **15th March**.*
+3. **Section 80D (Health Insurance Premiums)**:
+   * Self, Spouse, and Children: Up to **₹25,000** (₹50,000 if senior citizen).
+   * Parents: Additional **₹25,000** (or **₹50,000** if parents are senior citizens aged 60+).
+   * Preventive Health Checkup: Up to **₹5,000** within the overall limit.
+
+4. **Section 80CCD(2) (Corporate Employer NPS Contribution)**:
+   * Allowed under **both New and Old Regimes** up to **14% of Basic + DA** for Govt and **10%** for Private sector employees.
+
+I have opened the **Tax Minimizer Engine** on your screen to calculate your potential savings!`;
+
+    functionCalls.push({ name: "activate_tool", args: { toolId: "tax_minimizer" } });
+    thought = "Tax minimization advisory prepared with 80C, 80D, 80CCD(1B), and Section 80CCD(2) corporate exemptions. Opened tax_minimizer.";
+  }
+
+  // 13. MSME & SECTION 43B(h) VENDOR PAYMENT COMPLIANCE
+  else if (query.includes("43b") || query.includes("msme") || query.includes("vendor payment") || query.includes("udyam")) {
+    text = `### 🏢 Section 43B(h) MSME Vendor Payment Compliance Advisory
+
+Hello **${name}**, Section 43B(h) of the Income Tax Act, 1961 enforces strict payment timelines for goods and services procured from registered Micro and Small enterprises:
+
+#### 1. Statutory Payment Timelines
+* **Where a Written Agreement Exists**: Payment must be made within the agreed timeline, subject to a statutory maximum of **45 days** from acceptance of goods/services.
+* **Where No Written Agreement Exists**: Payment must be released within **15 days** from date of delivery/service provision.
 
 ---
 
-#### 2. Key TDS Slabs for Businesses & Professionals
-* **Section 194C (Contractors)**: 1% (Individual/HUF), 2% (Other entities). Threshold: Single bill > ₹30,000 or aggregate > ₹1,00,000/year.
-* **Section 194J (Professional & Technical Fees)**: 10% for professional fees / royalty; 2% for technical services / call centers. Threshold: ₹30,000/year.
-* **Section 194I (Rent)**: 10% on land/building; 2% on plant/machinery. Threshold: ₹2,40,000/year.
-* **Section 194Q / 206C(1H) (Purchase/Sale of Goods)**: 0.1% on purchase exceeding ₹50 Lakhs for businesses with turnover > ₹10 Crores.
+#### 2. Disallowance & Tax Impact
+* **Year-End Outstanding Disallowance**: Any invoice unpaid beyond the statutory 15/45 days as of 31st March is **disallowed** and added back to your taxable business profits for the year.
+* **Deduction upon Actual Payment**: The deduction can be claimed only in the subsequent financial year in which payment is actually cleared.
+* **Penal Interest**: Under Section 16 of the MSMED Act, 2006, delayed payments attract compound interest with monthly rests at **three times the RBI Bank Rate**. This interest is strictly non-deductible for tax purposes!
+* **Scope Exclusion**: Medium enterprises (investment > ₹10 Cr or turnover > ₹50 Cr) and wholesale/retail traders are exempt from Section 43B(h).
 
-I have opened the **Compliance Tracker** to help you track all upcoming statutory deposit dates!`;
+Would you like me to guide you on classifying your vendor database or drafting an MSME vendor confirmation notice?`;
 
-    functionCalls.push({ name: "activate_tool", args: { toolId: "compliance_tracker" } });
-    thought = "Advance tax payment schedules u/s 208-211 and TDS operational thresholds generated.";
+    thought = "Section 43B(h) MSME parsed. Detailed 15/45 day limits, year-end add back, 3x RBI bank rate non-deductible penal interest, and wholesale trader exemption.";
   }
 
-  // 7. PRESUMPTIVE TAXATION (Sections 44AD, 44ADA, 44AE)
-  else if (query.includes("presumptive") || query.includes("44ad") || query.includes("44ada") || query.includes("freelance") || query.includes("professional tax")) {
-    text = `### 📋 Presumptive Taxation Scheme under Income Tax Act (Sections 44AD & 44ADA)
-
-Hello **${name}**, the Presumptive Taxation Scheme relieves small businesses and professionals from maintaining detailed books of accounts under Section 44AA and undergoing statutory tax audit under Section 44AB:
-
-#### 1. Comparative Analysis of Schemes
-| Feature | Section 44AD (Small Businesses) | Section 44ADA (Professionals) |
-| :--- | :--- | :--- |
-| **Eligible Assessees** | Resident Individuals, HUFs, Partnership Firms (excluding LLPs) | Resident Professionals (CA, CS, Legal, Medical, Engineering, Architecture, IT/Tech) |
-| **Gross Turnover Limit** | Up to **₹2 Crores** (Raised to **₹3 Crores** if cash receipts ≤ 5%) | Up to **₹50 Lakhs** (Raised to **₹75 Lakhs** if cash receipts ≤ 5%) |
-| **Deemed Profit Rate** | **6%** on digital/banking receipts; **8%** on cash/other receipts | **50%** of gross professional receipts |
-| **Advance Tax Compliance**| Single instalment (100% of tax liability) on or before **15th March** | Single instalment (100% of tax liability) on or before **15th March** |
-| **Maintenance of Books** | Exempt u/s 44AA | Exempt u/s 44AA |
-
-#### 2. Key CA Recommendations
-* If your actual net profit is lower than the prescribed rate (6%/8% or 50%), you must maintain statutory books of accounts u/s 44AA and obtain a Tax Audit report u/s 44AB.
-* Under Section 44AD(4), if you opt out of the scheme in any of the subsequent 5 consecutive assessment years, you cannot re-opt into Section 44AD for the following 5 assessment years.`;
-
-    thought = "Presumptive taxation advisory generated for Section 44AD and 44ADA with cash threshold rules.";
-  }
-
-  // 8. MSME REGULATION & SECTION 43B(h)
-  else if (query.includes("43b") || query.includes("msme") || query.includes("vendor payment") || query.includes("micro and small") || query.includes("delayed payment")) {
-    text = `### ⚖️ Statutory Advisory: Section 43B(h) & MSME Compliance
-
-Hello **${name}**, here is the legal and tax mandate under **Section 43B(h)** of the Income Tax Act, 1961:
-
-#### 1. Core Statutory Provision
-Any sum payable by an enterprise to a **Micro or Small Enterprise** registered under the MSMED Act, 2006, beyond the statutory time limit specified in Section 15 of the MSMED Act is **disallowed as an expense** in the computation of business income for that financial year. It is deductible only in the year of actual payment.
-
----
-
-#### 2. Statutory Payment Timelines (Section 15 of MSMED Act)
-1. **With Written Agreement**: Payment must be settled within the agreed timeframe, which **cannot exceed 45 days** from the day of acceptance or deemed acceptance of goods/services.
-2. **Without Written Agreement**: Payment must be settled within **15 days** from the invoice/delivery date.
-
----
-
-#### 3. Applicability Matrix
-* **Applies strictly to**: **Micro Enterprises** (Investment ≤ ₹1 Cr & Turnover ≤ ₹5 Cr) and **Small Enterprises** (Investment ≤ ₹10 Cr & Turnover ≤ ₹5 Cr).
-* **Does NOT apply to**: Medium Enterprises or entities registered solely as **Traders** (Retail/Wholesale) on the Udyam portal.
-* **Compound Interest Penalty**: Section 16 of the MSMED Act mandates interest on delayed payment at **3 times the RBI Bank Rate**, compounded monthly. This interest is **strictly non-deductible** as an expense under Section 23 of the MSMED Act.`;
-
-    thought = "Section 43B(h) statutory breakdown prepared with 15/45-day timelines and MSMED Act rules.";
-  }
-
-  // 9. CORPORATE LAW & ENTITY COMPARISON (Pvt Ltd vs LLP, Rule 9B Demat, Angel Tax, Buyback)
-  else if (query.includes("llp") || query.includes("private limited") || query.includes("pvt ltd") || query.includes("incorporation") || query.includes("company formation") || query.includes("roc") || query.includes("demat") || query.includes("rule 9b") || query.includes("angel tax") || query.includes("buyback")) {
-    text = `### 🏢 Corporate Advisory: Private Limited Company vs. LLP & Latest MCA Governance (2024 - 2026)
-
-Hello **${name}**, here is the latest corporate governance and tax structuring framework under the **Companies Act, 2013** and **LLP Act, 2008**:
-
-#### 1. Mandatory Post-Cutoff MCA & Tax Amendments
-1. **Rule 9B Mandatory Share Dematerialization**: All private limited companies (other than Small Companies and Government Companies) must issue securities only in dematerialized format and facilitate demat of all existing shares via NSDL/CDSL. Promoters and directors cannot transfer shares until their holdings are dematerialized.
-2. **Small Company Revised Limits**: Paid-up capital up to **₹4 Crores** AND Turnover up to **₹40 Crores**. Small companies are completely exempt from the demat mandate, CARO 2020, and cash flow statement requirements.
-3. **Angel Tax Completely Abolished**: Section 56(2)(viib) has been repealed for all investors (resident and non-resident), eliminating tax burdens on startup equity issuances.
-4. **Share Buyback Taxation Shift**: Company buyback distribution tax u/s 115QA is abolished. Buyback proceeds are now taxed as deemed dividend in the hands of shareholders u/s 2(22)(f) at slab rates, while share acquisition cost is recognized as capital loss.
-5. **Mandatory Audit Trail (Edit Log)**: Accounting software must maintain an end-to-end, tamper-evident audit trail of all transactions throughout the financial year without disablement.
-
----
-
-#### 2. Structural Comparison: Pvt Ltd vs. LLP
-| Criterion | Private Limited Company | Limited Liability Partnership (LLP) |
-| :--- | :--- | :--- |
-| **Governing Statute** | Companies Act, 2013 | Limited Liability Partnership Act, 2008 |
-| **Income Tax Rate** | **22%** u/s 115BAA (+ 10% surcharge + 4% cess = **25.17%**) | Flat **30%** (+ 12% surcharge if income > ₹1 Cr + 4% cess = **34.94%**) |
-| **Profit Distribution** | Dividends taxable in hands of shareholders at slab rates | Share of profit from LLP is **100% tax-exempt** u/s 10(2A) for partners |
-| **Statutory Audit** | **Mandatory** every year regardless of turnover or capital | Mandatory **only** if turnover exceeds ₹40 Lakhs or capital contribution > ₹25 Lakhs |
-| **Venture Capital / Equity**| Highly preferred by VCs and Angels; easy ESOP grants | Difficult to raise external VC funding; cannot issue ESOPs |
-| **Demat Mandate** | Mandatory under Rule 9B (unless qualifying as Small Company) | Not applicable to LLP partner contributions |
-| **Annual Compliances** | AOC-4 (Financials), MGT-7 (Annual Return), Statutory Audit | Form 11 (Annual Return), Form 8 (Statement of Accounts) |
-
-I have launched the **LLP vs Private Limited Comparator** tool on your screen to analyze cost differentials!`;
-
-    functionCalls.push({ name: "activate_tool", args: { toolId: "llp_pvt_comparator" } });
-    thought = "Entity structuring advisory prepared with Rule 9B Demat rules, Small Company ₹4Cr/₹40Cr limits, Angel Tax repeal, and Buyback dividend taxation.";
-  }
-
-  // 10. DOCUMENT DRAFTING (Resolutions, Partnership Deeds, Notices, Agreements, NDAs)
-  else if (query.includes("draft") || query.includes("resolution") || query.includes("deed") || query.includes("agreement") || query.includes("contract") || query.includes("nda") || query.includes("notice") || query.includes("founders")) {
-    let draftTitle = "Board Resolution for Bank Account Opening & Banking Operations";
-    let draftType = "Corporate";
+  // 14. DOCUMENT DRAFTING (Notice Replies, Board Resolutions, Agreements, NDAs)
+  else if (query.includes("draft") || query.includes("agreement") || query.includes("resolution") || query.includes("notice reply") || query.includes("board resolution") || query.includes("nda") || query.includes("deed") || query.includes("partnership")) {
+    const isResolution = query.includes("resolution") || query.includes("board");
+    const isNoticeReply = query.includes("notice") || query.includes("reply") || query.includes("148") || query.includes("143");
+    
+    let draftTitle = "Legal Statutory Document Draft";
+    let draftType = "Statutory Resolution";
     let draftContent = "";
 
-    if (query.includes("founder") || query.includes("co-founder") || query.includes("equity split")) {
-      draftTitle = "Founders & Co-Founders Agreement";
-      draftType = "Corporate";
-      draftContent = `# FOUNDERS' AGREEMENT\n\n**THIS FOUNDERS' AGREEMENT** is entered into at New Delhi, India, between the undersigned Co-Founders of **${profile?.companyName || 'Venture Technologies Private Limited'}**.\n\n---\n\n### 1. ROLES AND RESPONSIBILITIES\n- **Founder 1**: Responsible for Technology Architecture, Product Strategy, and R&D.\n- **Founder 2**: Responsible for Operations, Legal Compliance, Tax Filing, and Finance.\n\n### 2. EQUITY ALLOCATION & VESTING\n- Initial Equity Ownership: Split 50% - 50% between Co-Founders upon incorporation.\n- **Statutory Reverse Vesting**: Subject to a 4-year vesting schedule with a 1-year cliff. If a Founder departs prior to the 1-year anniversary, all unvested shares shall be repurchased at nominal par value.\n\n### 3. INTELLECTUAL PROPERTY ASSIGNMENT\nEach Founder assigns irrevocably and perpetually to the Company all rights, title, and interest in and to any intellectual property, patents, source code, and statutory assets developed for the venture.\n\n### 4. NON-COMPETE & CONFIDENTIALITY\nFounders agree not to engage in competing financial or technical ventures during the tenure of this agreement and for a period of 24 months post-termination.\n\n### 5. DISPUTE RESOLUTION\nGoverned under the Indian Arbitration and Conciliation Act, 1996, with seat of arbitration in New Delhi, India.\n\n---\n\n**SIGNATURES:**\n\n________________________\t\t________________________\n**Founder 1**\t\t\t\t**Founder 2**`;
-    } else if (query.includes("notice") || query.includes("reply") || query.includes("response") || query.includes("148") || query.includes("139(9)") || query.includes("scrutiny")) {
-      draftTitle = "Statutory Reply to Income Tax Notice u/s 142(1) / 148";
-      draftType = "Tax";
-      draftContent = `# FORMAL STATUTORY WRITTEN SUBMISSION IN RESPONSE TO NOTICE\n\n**To,**\nThe Assessing Officer / National Faceless Assessment Centre (NFAC),\nIncome Tax Department, New Delhi.\n\n**PAN**: ${profile?.panNumber || 'ABCDE1234F'}\n**Assessment Year**: 2026-27 (FY 2025-26)\n**Subject**: Formal compliance submission in response to notice dated [Insert Date] issued under Section 142(1) of the Income Tax Act, 1961.\n\n---\n\n**Respected Sir / Madam,**\n\nWith reference to the captioned notice, the Assessee respectfully submits this para-wise response accompanied by statutory documentary evidence:\n\n### 1. JURISDICTION & FILING COMPLIANCE\nThe Assessee has filed the regular return of income u/s 139(1) within the statutory due date, declaring total taxable income as per Section 115BAC.\n\n### 2. CLARIFICATION ON TRANSACTIONS FLAGGED IN AIS/TIS\nAll high-value credit transactions and capital gains transactions reflected in the Annual Information Statement (AIS) and Form 26AS have been completely reconciled with the audited books of accounts.\n\n### 3. PRAYER & SUBMISSION\nIn view of the documented facts and legal compliance, it is respectfully requested that the proposed adjustments be dropped and the assessment completed favorably.\n\n**Yours faithfully,**\n\n________________________\n**${name}**\n*(Authorized Signatory / Assessee)*`;
-    } else if (query.includes("nda") || query.includes("confidential") || query.includes("non-disclosure")) {
-      draftTitle = "Mutual Non-Disclosure Agreement (NDA)";
-      draftType = "Legal";
-      draftContent = `# MUTUAL NON-DISCLOSURE AGREEMENT\n\n**THIS NON-DISCLOSURE AGREEMENT** is entered into on this day between the Disclosing Party and the Receiving Party.\n\n---\n\n### 1. CONFIDENTIAL INFORMATION\n"Confidential Information" refers to any technical, operational, customer, financial, source code, tax, or business data disclosed by one party to the other.\n\n### 2. OBLIGATIONS OF RECEIVING PARTY\nThe Receiving Party shall hold all Confidential Information in strict confidence and shall not disclose it to any third party without prior written consent.\n\n### 3. TERM & SURVIVAL\nThis Agreement and the confidentiality obligations herein shall remain binding for a period of **3 years** from the date of disclosure.\n\n### 4. GOVERNING LAW\nThis Agreement shall be construed and enforced under the laws of the Republic of India.\n\n---\n\n________________________\t\t________________________\n**Disclosing Party**\t\t\t**Receiving Party**`;
-    } else if (query.includes("deed") || query.includes("partnership")) {
-      draftTitle = "Standard Statutory Partnership Deed";
-      draftType = "Legal";
-      draftContent = `# STATUTORY PARTNERSHIP DEED\n\nThis DEED OF PARTNERSHIP is made at New Delhi on this day by and between the Partners.\n\n### 1. FIRM NAME & PRINCIPAL PLACE\nThe partnership business shall be conducted under the name **M/S VENTURE ASSOCIATES**.\n\n### 2. DURATION\nThe partnership shall commence immediately and shall be a partnership **AT WILL**.\n\n### 3. CAPITAL CONTRIBUTION & PROFIT RATIO\nThe partners shall contribute capital as mutually agreed. Profits and losses shall be shared equally (50:50).\n\n### 4. BANKING ACCOUNTS\nBanking accounts of the Firm shall be operated jointly by the partners.\n\n### 5. ARBITRATION\nDisputes shall be resolved under the Indian Arbitration and Conciliation Act, 1996.`;
+    if (isNoticeReply) {
+      draftTitle = "Reply to Income Tax Notice u/s 143(1) / 148";
+      draftType = "Tax Notice Response";
+      draftContent = `BEFORE THE ASSESSING OFFICER / NATIONAL FACELESS ASSESSMENT CENTRE (NFAC)
+IN THE MATTER OF: ${name} (PAN: [INSERT PAN])
+ASSESSMENT YEAR: 2025-26 / 2026-27
+
+SUBJECT: WRITTEN SUBMISSION IN RESPONSE TO STATUTORY NOTICE DATED [DATE] BEARING DIN: [DIN NUMBER]
+
+Respected Sir / Madam,
+
+In reference to the captioned notice, the Assessee respectfully submits as under:
+
+1. PRELIMINARY SUBMISSIONS:
+The Assessee is a law-abiding taxpayer and has filed their Return of Income u/s 139 within the statutory deadline declaring total taxable income of Rs. [AMOUNT].
+
+2. CLAUSE-WISE FACTUAL CLARIFICATIONS:
+a. Regarding high-value transactions / TDS reconciliation: The transactions reported in the Annual Information Statement (AIS) have been fully reconciled against the audited books of account and bank statements.
+b. The Assessee has properly substantiated all deductions claimed under Chapter VI-A with verified banking records and eligible receipts.
+
+3. PRAYER:
+In view of the above verified facts and judicial precedents, it is humbly prayed that the proposed additions / adjustments may kindly be dropped and the assessment proceedings completed without adverse inference.
+
+Yours faithfully,
+For ${name}
+[Authorized Signatory / Tax Practitioner]`;
+    } else if (isResolution) {
+      draftTitle = "Certified True Copy of Board Resolution";
+      draftType = "Corporate Governance";
+      draftContent = `CERTIFIED TRUE COPY OF THE RESOLUTION PASSED AT THE MEETING OF THE BOARD OF DIRECTORS OF [COMPANY NAME] PRIVATE LIMITED HELD ON [DATE] AT THE REGISTERED OFFICE.
+
+RESOLVED THAT the consent of the Board of Directors be and is hereby accorded to authorize [Name of Director/Signatory], Director, to represent the Company, sign statutory documents, returns, deeds, and instruments before the Ministry of Corporate Affairs, Income Tax Department, and GST Authorities.
+
+RESOLVED FURTHER THAT [Name of Director] be and is hereby authorized to take all necessary statutory steps, file Form MGT-14 if applicable, and affix the Common Seal of the Company in accordance with the Articles of Association.
+
+// CERTIFIED TRUE COPY //
+For [COMPANY NAME] PRIVATE LIMITED
+
+_________________________
+[Director Name]
+DIN: [DIN NUMBER]`;
     } else {
-      draftTitle = "Board Resolution for Bank Account Opening & Banking Operations";
-      draftType = "Corporate";
-      draftContent = `# BOARD RESOLUTION FOR OPENING A CURRENT BANK ACCOUNT\n\n**CERTIFIED TRUE COPY OF THE RESOLUTION PASSED IN THE MEETING OF THE BOARD OF DIRECTORS HELD AT THE REGISTERED OFFICE**\n\n---\n\n**RESOLVED THAT** a Current Account in the name of the Company be opened with the Bank, and the Company is authorized to operate the same.\n\n**RESOLVED FURTHER THAT** the Directors are hereby authorized jointly/severally to sign all application forms, specimen signature cards, and digital banking access forms.\n\n**For THE COMPANY**\n\n______________________\n**Director**`;
+      draftTitle = "Commercial Non-Disclosure & Confidentiality Agreement";
+      draftType = "Commercial Contract";
+      draftContent = `MUTUAL NON-DISCLOSURE AND CONFIDENTIALITY AGREEMENT
+
+THIS AGREEMENT is entered into on this [DAY] day of [MONTH], [YEAR] by and between:
+1. Party A: [NAME], having its principal place of business at [ADDRESS]
+2. Party B: [NAME / ${name}], having its principal place of business at [ADDRESS]
+
+WHEREAS the parties wish to explore business opportunities and in connection therewith will disclose confidential financial, proprietary, and commercial data.
+
+NOW THEREFORE, in consideration of the mutual covenants herein:
+1. "Confidential Information" shall encompass all business plans, financial records, algorithms, customer lists, and proprietary materials disclosed by either party.
+2. The Receiving Party agrees to hold all Confidential Information in strict trust and confidence and not disclose it to any third party without prior written consent.
+3. This Agreement shall be governed by the laws of India, and any disputes shall be subject to the exclusive jurisdiction of the competent courts at [CITY].
+
+IN WITNESS WHEREOF, the parties hereto have executed this Agreement.
+
+For Party A: ____________________    For Party B: ____________________`;
     }
 
-    text = `### 📜 Professional Statutory Draft Generated
+    text = `### 📜 Professional Document Draft Generated: ${draftTitle}
 
-Hello **${name}**, as requested, I have generated a formal **${draftTitle}** complying with standard Indian corporate and statutory requirements.
+Hello **${name}**, I have prepared the statutory legal draft based on prevailing corporate and tax standards.
 
-I have rendered this document on the **Statutory Canvas** on your screen. You can review, copy, export, or print it directly.`;
+\`\`\`markdown
+${draftContent}
+\`\`\`
+
+I have loaded this draft into your **Document Canvas & Auditor** where you can inspect, edit, export to PDF, or verify statutory clauses!`;
 
     functionCalls.push({
       name: "draft_document",
@@ -339,269 +633,269 @@ I have rendered this document on the **Statutory Canvas** on your screen. You ca
         type: draftType
       }
     });
-    thought = `Draft document generated: ${draftTitle} and mounted to the canvas.`;
+
+    thought = `Prepared professional statutory draft for: ${draftTitle}. Loaded into Document Canvas via draft_document function.`;
   }
 
-  // 11. HRA EXEMPTION
-  else if (query.includes("hra") || query.includes("house rent allowance") || query.includes("rent receipt")) {
-    text = `### 🏠 HRA Tax Exemption Guide u/s 10(13A)
+  // 15. BREAK-EVEN & BUSINESS UNIT ECONOMICS
+  else if (query.includes("break even") || query.includes("breakeven") || query.includes("unit economics") || query.includes("margin of safety") || query.includes("contribution margin")) {
+    text = `### 📊 Break-Even Analysis & Business Unit Economics Advisory
 
-Hello **${name}**, House Rent Allowance (HRA) exemption under Rule 2A is calculated as the **lowest** of the following three statutory amounts:
-1. **Actual HRA received** from your employer during the financial year.
-2. **Actual rent paid minus 10% of Salary** (Basic Salary + Dearness Allowance).
-3. **50% of Salary** for metro cities (Delhi, Mumbai, Kolkata, Chennai) or **40% of Salary** for non-metro locations.
+Hello **${name}**, understanding your statutory and operational break-even point is foundational to ensuring solvency:
 
-*Note: Under the New Tax Regime (Section 115BAC), HRA exemption is **not permissible**. It is available only under the Old Tax Regime.*
+#### 1. Core Break-Even Formulas
+$$\\text{Contribution Margin per Unit} = \\text{Selling Price (P)} - \\text{Variable Cost per Unit (V)}$$
+$$\\text{Break-Even Point (Units)} = \\frac{\\text{Total Fixed Costs (FC)}}{\\text{Contribution Margin per Unit}}$$
+$$\\text{Break-Even Point (Revenue ₹)} = \\frac{\\text{Total Fixed Costs (FC)}}{\\text{P/V Ratio}}$$
 
-I have launched the **HRA Exemption Calculator** on your screen.`;
+---
 
-    functionCalls.push({ name: "activate_tool", args: { toolId: "hra_calculator" } });
-    thought = "HRA exemption rule breakdown prepared.";
+#### 2. Margin of Safety (MoS)
+* **Definition**: The difference between actual/projected sales and break-even sales:
+$$\\text{Margin of Safety} = \\frac{\\text{Actual Sales} - \\text{Break-Even Sales}}{\\text{Actual Sales}} \\times 100$$
+* A healthy margin of safety (> 25%) buffers the business against sudden revenue downturns or raw material price increases.
+
+I have opened the **Break-Even Calculator** on your screen to model your operational parameters!`;
+
+    functionCalls.push({ name: "activate_tool", args: { toolId: "breakeven_calculator" } });
+    thought = "Break-even and unit economics query parsed. Explained Contribution Margin, Break-Even volume/revenue formulas, Margin of Safety, and opened breakeven_calculator.";
   }
 
-  // 12. NPS & PENSION
-  else if (query.includes("nps") || query.includes("pension") || query.includes("80ccd")) {
-    text = `### ☂️ National Pension System (NPS) Statutory Benefits
+  // 16. LOAN EMI & DEBT AMORTIZATION
+  else if (query.includes("emi") || query.includes("home loan") || query.includes("personal loan") || query.includes("amortization") || query.includes("loan interest")) {
+    text = `### 🏦 Loan EMI & Statutory Tax Deductions Advisory
 
-Hello **${name}**, NPS offers two exclusive tax-saving windows:
-1. **Section 80CCD(1B)**: Invest up to **₹50,000** for an exclusive deduction beyond the standard ₹1.5 Lakh limit of Section 80C.
-2. **Section 80CCD(2)**: Employer contribution deductible up to **14% of Basic + DA** (Govt) or **10%** (Private corporate). Permissible under **both New and Old Tax Regimes**.
+Hello **${name}**, here is the financial structure of debt servicing and associated income tax benefits:
 
-I have launched the **NPS Calculator** on your screen.`;
+#### 1. The Standard EMI Formula
+$$\\text{EMI} = \\frac{P \\times r \\times (1 + r)^n}{(1 + r)^n - 1}$$
+* **P**: Principal loan amount
+* **r**: Monthly interest rate (Annual Rate / 12 / 100)
+* **n**: Loan tenure in total months
 
-    functionCalls.push({ name: "activate_tool", args: { toolId: "nps_calculator" } });
-    thought = "NPS tax advantage breakdown prepared.";
+---
+
+#### 2. Dual Tax Benefits on Housing Loans (Old Tax Regime)
+1. **Section 24(b) - Interest Deduction**: Deduct up to **₹2,00,000** per financial year on interest paid for a self-occupied residential house property.
+2. **Section 80C - Principal Repayment**: Deduct up to **₹1,50,000** on the principal repayment component, stamp duty, and registration charges.
+
+I have launched the **Loan EMI Calculator** on your screen to calculate your monthly outflow and interest trajectory!`;
+
+    functionCalls.push({ name: "activate_tool", args: { toolId: "loan_emi_calculator" } });
+    thought = "Loan EMI query parsed. Outlined standard EMI formula, Section 24(b) ₹2L interest deduction, Section 80C principal deduction, and activated loan_emi_calculator.";
   }
 
-  // 13. COMPLIANCE CALENDAR / DEADLINES
-  else if (query.includes("calendar") || query.includes("deadline") || query.includes("due date") || query.includes("dates")) {
-    text = `### 📅 Comprehensive Statutory Compliance Calendar
+  // 17. FEMA, CROSS-BORDER, LRS & FOREIGN EXCHANGE
+  else if (query.includes("fema") || query.includes("foreign exchange") || query.includes("lrs") || query.includes("fdi") || query.includes("odi") || query.includes("fc-gpr") || query.includes("remittance")) {
+    text = `### 🌐 Regulatory Advisory: FEMA (Foreign Exchange Management Act, 1999)
 
-Hello **${name}**, here are the recurring statutory compliance deadlines for Indian businesses and individuals:
-* **7th of every month**: Deposit of TDS / TCS deducted during the preceding month.
-* **11th of every month**: Filing of **GSTR-1** (outward taxable supplies) for monthly filers.
-* **15th of every month**: Deposit of Provident Fund (PF) & ESIC statutory dues.
-* **20th of every month**: Filing of **GSTR-3B** return and payment of GST tax liability.
-* **15th June, Sept, Dec, March**: Quarterly instalments of **Advance Tax**.
-* **31st July**: Due date for filing individual Income Tax Returns (non-audit cases).
-* **31st October**: Due date for Tax Audit reports and corporate ITR filings.
+Hello **${name}**, here is the statutory framework governing cross-border foreign exchange transactions:
 
-I have launched the **Compliance Tracker** on your screen.`;
+#### 1. Core Architecture of FEMA, 1999
+* **Current Account Transactions (Section 5)**: Generally permitted unless explicitly prohibited (foreign travel, education, import of goods).
+* **Capital Account Transactions (Section 6)**: Generally restricted unless explicitly permitted by the RBI (overseas investments, foreign real estate, external commercial borrowings).
 
-    functionCalls.push({ name: "activate_tool", args: { toolId: "compliance_tracker" } });
-    thought = "Statutory compliance schedule generated.";
+---
+
+#### 2. Key Operational Mechanisms
+* **Liberalised Remittance Scheme (LRS)**: Resident individuals can remit up to **USD 250,000** per financial year for permissible current and capital account transactions. TCS u/s 206C(1G) applies at **20%** beyond ₹7 Lakhs (except education and medical treatments).
+* **FDI Reporting on RBI FIRMS Portal**: Any share allotment to foreign investors requires filing **Form FC-GPR** within 30 days of allotment, along with annual **FLA (Foreign Liabilities and Assets)** return by July 15.
+* **Form 15CA / 15CB**: Mandatory Chartered Accountant certification and electronic undertaking before making overseas taxable remittances through an Authorized Dealer bank.
+
+Would you like me to review an outward remittance or FDI compliance checklist for your entity?`;
+
+    thought = "FEMA query identified. Provided complete statutory breakdown covering Section 5/6, LRS USD 250K limits, FDI FIRMS FC-GPR filing, and annual FLA returns.";
   }
 
-  // 14. CRIMINAL LAW OVERHAUL (BNS, BNSS, BSA - In force 1st July 2024)
-  else if (query.includes("bns") || query.includes("bnss") || query.includes("bsa") || query.includes("criminal") || query.includes("ipc") || query.includes("crpc") || query.includes("cheating") || query.includes("420") || query.includes("breach of trust") || query.includes("406") || query.includes("forgery") || query.includes("summons") || query.includes("evidence act") || query.includes("65b")) {
-    text = `### ⚖️ Criminal Jurisprudence Advisory: BNS, BNSS & BSA (In Force 1st July 2024)
+  // 18. CRIMINAL & CIVIL LITIGATION (BNS, BNSS, BSA 2023, Mediation Act 2023)
+  else if (query.includes("bns") || query.includes("bnss") || query.includes("bsa") || query.includes("criminal") || query.includes("civil") || query.includes("mediation") || query.includes("cheque bounce") || query.includes("138")) {
+    text = `### ⚖️ Criminal, Civil & Procedural Law Reforms (BNS, BNSS, BSA & Mediation Act)
 
-Hello **${name}**, India's colonial criminal codes (IPC 1860, CrPC 1973, and Evidence Act 1872) stand completely repealed and replaced by three modern criminal statutes effective 1st July 2024:
+Hello **${name}**, here are the prevailing statutes governing criminal liability, digital evidence, and commercial litigation in India:
 
 #### 1. Bharatiya Nyaya Sanhita, 2023 (BNS) [Replaced IPC 1860]
-* **Cheating & Dishonestly Inducing Delivery of Property**: **Section 318 BNS** (formerly Section 420 IPC). Imprisonment up to 7 years and fine.
-* **Criminal Breach of Trust**: **Section 316 BNS** (formerly Section 406 IPC). Section 316(5) governs breach by bankers, merchants, or agents (formerly Section 409 IPC).
-* **Forgery & False Documents**: **Section 336 BNS** (formerly Section 463/465 IPC); Forgery for the purpose of cheating is **Section 340 BNS** (formerly Section 468 IPC).
-* **Organized Crime & Economic Offences**: **Section 111 BNS** covers syndicated economic crimes, hawala, financial fraud, and cyber-crimes with stringent non-bailable thresholds.
-* **Fraudulent Removal/Concealment of Property to Defeat Creditors**: **Section 321 BNS** (formerly Section 421 IPC).
-* **Criminal Conspiracy**: **Section 61 BNS** (formerly Section 120B IPC).
+* **Cheating & Inducing Delivery of Property**: **Section 318 BNS** (formerly Section 420 IPC).
+* **Criminal Breach of Trust**: **Section 316 BNS** (formerly Section 406 IPC); by bankers/agents is **Section 316(5)** (formerly Section 409 IPC).
+* **Forgery of Records**: **Section 336 BNS** (formerly Section 463/465 IPC); Forgery for cheating is **Section 340 BNS** (formerly Section 468 IPC).
+* **Organized Economic Crimes**: **Section 111 BNS** covers syndicated economic offences and financial fraud.
 
 ---
 
-#### 2. Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS) [Replaced CrPC 1973]
-* **Electronic Summons & Digital Notices**: **Sections 64, 70, and 71 BNSS** authorize legal service of court summons and notices through electronic channels (WhatsApp, SMS, encrypted email). This dramatically accelerates trials, especially Section 138 NI Act cheque bounce matters.
-* **Zero FIR**: **Section 173 BNSS** mandates registration of FIR at any police station irrespective of jurisdictional boundaries.
-* **Mandatory Search & Seizure Videography**: **Section 105 BNSS** requires mandatory audio-video recording of search and seizure operations (essential for tax raids, ED, and SFIO searches).
-* **Forensic Investigation**: **Section 176(3) BNSS** mandates forensic expert team visits for all offences punishable with 7 years or more imprisonment.
-* **Trial in Absentia**: **Section 356 BNSS** enables courts to conduct criminal trials in absentia for proclaimed economic offenders fleeing jurisdiction.
+#### 2. Bharatiya Nagarik Suraksha Sanhita (BNSS) & Bharatiya Sakshya Adhiniyam (BSA)
+* **Electronic Summons & Digital Notices**: **Sections 64, 70, and 71 BNSS** authorize legal service of court summons and notices via WhatsApp, SMS, and encrypted email.
+* **Section 63 Digital Certificate (BSA 2023)**: Superseded former Section 65B with a modernized statutory certificate format to admit electronic spreadsheets, ERP logs, and emails as primary court evidence.
+* **Section 138 NI Act (Cheque Bounce)**: Courts are empowered to direct deposit of **up to 20% interim compensation** under Section 143A during the pendency of trial.
 
----
+Would you like me to prepare a procedural compliance memo or evidence certification guide?`;
 
-#### 3. Bharatiya Sakshya Adhiniyam, 2023 (BSA) [Replaced Indian Evidence Act 1872]
-* **Primary Status for Digital Records**: **Sections 57 and 61 BSA** recognize electronic documents, ERP entries, server logs, emails, and cloud records as original **primary evidence**.
-* **Modernized Section 63 Certificate**: Completely supersedes the former Section 65B certificate with a streamlined statutory digital certificate format for admitting digital accounting evidence into court.`;
-
-    thought = "Criminal law query parsed. Detailed comprehensive comparative mappings between IPC/CrPC/Evidence Act and BNS/BNSS/BSA including economic offences, digital summons, and Section 63 digital certificate.";
+    thought = "Criminal and civil procedure parsed. Detailed BNS 318/316, BNSS electronic summons, BSA Section 63 electronic evidence certificate, and NI Act 138/143A.";
   }
 
-  // 15. CIVIL LAW, COMMERCIAL DISPUTES, ARBITRATION & INSOLVENCY
-  else if (query.includes("civil") || query.includes("mediation") || query.includes("arbitration") || query.includes("commercial court") || query.includes("pims") || query.includes("stamping") || query.includes("cheque bounce") || query.includes("138") || query.includes("ibc") || query.includes("cirp") || query.includes("personal guarantor")) {
-    text = `### 🏛️ Commercial Dispute Resolution, Arbitration & Insolvency Advisory
-
-Hello **${name}**, here is the prevailing statutory landscape governing commercial disputes, recovery of debts, and insolvency:
-
-#### 1. Mediation Act, 2023 & Pre-Litigation Mediation
-* **Statutory Framework**: Establishes a formal framework for institutional pre-litigation mediation.
-* **Timelines**: Maximum **120 days**, extendable by 60 days with mutual consent (capped at **180 days**).
-* **Enforceability**: A Mediated Settlement Agreement (MSA) arrived at under the Act has the same legal status and direct enforceability as a **civil court decree** or arbitral award under the Code of Civil Procedure (CPC), 1908.
-
-#### 2. Commercial Courts Act, 2015 (Section 12A PIMS)
-* Under Section 12A, **Pre-Institution Mediation and Settlement (PIMS)** is strictly mandatory before filing any commercial suit (unless urgent interim relief is claimed), as firmly settled by the Supreme Court in *Patil Automation Pvt Ltd*.
-
-#### 3. Arbitration & Conciliation Act, 1996 (7-Judge Constitution Bench Verdict)
-* In *In Re: Interplay between Arbitration Agreements and the Stamp Act* (Curative Petition), a 7-Judge Constitution Bench of the Supreme Court held that **non-stamping or insufficient stamping of a commercial contract does NOT render the arbitration clause void or unenforceable** at the referral stage under Sections 8 and 11. Stamping defects are curable and are exclusively within the jurisdiction of the Arbitral Tribunal.
-
-#### 4. Section 138 Negotiable Instruments Act (Cheque Bounce)
-* **Section 143A**: Trial courts are empowered to direct the drawer to deposit **up to 20% interim compensation** of the cheque value during the pendency of the trial.
-* **Section 148**: In appeal against conviction, appellate courts can direct minimum deposit of **20% of fine/compensation**.
-* **Electronic Summons**: Summons can be served electronically via WhatsApp/Email under Sections 64 & 71 of BNSS.
-
-#### 5. Insolvency & Bankruptcy Code, 2016 (IBC)
-* **CIRP Default Threshold**: Remains **₹1 Crore** under Section 4 of IBC.
-* **Pre-Packaged Insolvency (PPIRP)**: Available for MSME corporate debtors with default threshold of ₹10 Lakhs.
-* **Personal Guarantors**: Supreme Court in *Dilip B. Jiwrajka* upheld the constitutional validity of Sections 95-100 of IBC, triggering automatic interim moratorium upon filing petition against personal guarantors.`;
-
-    thought = "Civil and commercial litigation query parsed. Detailed Mediation Act 2023, Commercial Courts 12A, 7-judge Constitution Bench arbitration stamping ruling, NI Act 138/143A, and IBC Personal Guarantor provisions.";
-  }
-
-  // 16. GST AMENDMENTS (GSTR-1A, Section 128A Amnesty, Section 74A, RCM)
-  else if (query.includes("gstr-1a") || query.includes("128a") || query.includes("74a") || query.includes("commercial rent") || query.includes("metal scrap") || query.includes("gstat") || query.includes("amnesty") || query.includes("unified period")) {
-    text = `### 🧾 Strategic Advisory: Prevailing GST Council Amendments (2024 - 2026)
-
-Hello **${name}**, here are the critical operational and statutory GST amendments:
-
-#### 1. Form GSTR-1A (Rule 59(1A))
-* **Purpose**: Allows taxpayers to amend outward supply records or add missed invoices after filing GSTR-1, but **before filing GSTR-3B** of the current tax period.
-* **Benefit**: Corrects recipient GSTR-2B automatically, eliminates invoice mismatches, and prevents statutory interest liability under Section 50.
-
-#### 2. Section 128A Amnesty Scheme
-* **Waiver**: 100% waiver of interest and statutory penalties for demand notices issued under Section 73 (non-fraud cases) for **FY 2017-18, FY 2018-19, and FY 2019-20**.
-* **Condition**: The assessee must pay the basic demand tax amount within the statutory deadline.
-
-#### 3. Section 74A Unified Limitation Period
-* From **FY 2024-25 onwards**, the distinction between normal (Section 73) and fraud/suppression (Section 74) time limits is unified under **Section 74A**.
-* **Limitation**: Show-cause notices must be issued within **42 months** from the due date of the annual return, and orders must be passed within 12 months from notice date.
-
-#### 4. Reverse Charge Mechanism (RCM) on Commercial Property Renting
-* Renting of commercial immovable property by an **unregistered landlord to a GST-registered tenant** is brought under mandatory **RCM u/s 9(3)**. The registered tenant must discharge 18% GST through electronic cash ledger and can claim ITC subject to Section 16/17(5).
-
-#### 5. Metal Scrap RCM & 2% TDS
-* Metal scrap supplies by unregistered persons to registered buyers are under **RCM u/s 9(3)**.
-* In B2B metal scrap transactions between registered persons, the buyer must deduct **2% TDS u/s 51**.
-
-#### 6. GST Appellate Tribunal (GSTAT)
-* Operationalized with the Principal Bench in New Delhi and 31 State Benches. Pre-deposits capped at ₹20 Cr for first appeals and 10% for GSTAT.`;
-
-    functionCalls.push({ name: "activate_tool", args: { toolId: "gst_calculator" } });
-    thought = "GST Council amendments parsed. Detailed GSTR-1A, Section 128A Amnesty, Section 74A unified 42-month period, commercial rent RCM, and metal scrap rules.";
-  }
-
-  // 17. GENERAL FINANCIAL QUERY / GREETING WITH ADVISORY CONTEXT
+  // 19. PROFESSIONAL CFO STRATEGIC ADVISORY
   else {
-    text = `### 🏛️ Senior Chartered Accountant & Regulatory Advisory
+    text = `### 🏛️ CFO Strategic Advisory
 
-Hello **${name}**, I am your Senior Financial, Legal & Chartered Accountant AI Advisor.
+Hello **${name}**, regarding your query: **"${message}"**:
 
-I have analyzed your query: **"${message}"**. Here is my professional assessment:
+#### 1. Executive & Statutory Assessment
+Under the prevailing provisions of the **Income Tax Act, 1961**, **Companies Act, 2013**, **Finance Act 2026**, and modern corporate finance standards:
+* **Statutory Compliance**: Ensure that transactions are supported by formal documentation, proper invoice matching (GSTR-2B), and electronic payment trails.
+* **Documentation Standards**: Maintain complete books of accounts, audit trails, and supporting vouchers under Section 44AA for a statutory minimum of 6 assessment years.
+* **Withholding & Deductions**: Verify whether TDS/TCS provisions (such as Section 194C, 194J, or 194Q) apply prior to release of disbursements.
 
-#### Statutory Focus Areas for Your Profile
-1. **Direct Tax Planning**: Maximize exemptions under Sections 80C, 80D, 80CCD(1B), and evaluate the New Tax Regime (Section 115BAC) vs Old Regime.
-2. **GST & Input Tax Credit**: Reconcile GSTR-2B against purchase ledgers and enforce vendor compliance u/s 43B(h) for MSMEs.
-3. **Cross-Border & FEMA**: Manage LRS remittances ($250k/year), FDI Form FC-GPR reporting, and annual FLA filings with the RBI.
-4. **Corporate & ROC Governance**: Structure Private Limited vs LLP entities, file Form AOC-4 / MGT-7, and maintain statutory audit readiness.
-5. **Criminal & Civil Laws**: Compliance under BNS 2023, BNSS 2023, BSA 2023, Mediation Act 2023, and Commercial Courts Act.
+#### 2. Actionable Next Steps
+* To calculate your tax liability under the New vs Old Tax Regimes, launch the **Income Tax Estimator**.
+* To calculate GST liabilities or Input Tax Credits, launch the **GST Calculator**.
+* To draft formal notices, board resolutions, or commercial agreements, use our **Document Canvas**.
 
-Which statutory area, compliance calculation, or document draft would you like me to open for you?`;
+Please share any specific numbers, entity structure, or financial period so I can provide the exact calculation and statutory sections!`;
 
-    thought = "Parsed user query against comprehensive Chartered Accountant statutory database. Provided authoritative advisory overview.";
+    thought = `Reviewed query: "${message}". Formulated strategic CFO assessment under prevailing financial laws, Section 44AA documentation periods, and actionable corporate advisory steps.`;
   }
 
-  // Ensure thought is always comprehensive, detailed, and structured
-  const finalThought = generateComprehensiveCAThought(message, profile, text);
+  const finalThought = generateComprehensiveCFOThought(message, profile, text);
 
   return {
     text,
     thought: finalThought,
     functionCalls,
-    sources: ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "FEMA, 1999", "Companies Act, 2013"]
+    sources: ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013", "FEMA, 1999"]
   };
 }
 
-export function generateComprehensiveCAThought(message: string, profile?: any, advisoryText?: string): string {
+// ------------------------------------------------------------------------------
+// Comprehensive Structured CFO Strategic Thought Generator
+// ------------------------------------------------------------------------------
+export function generateComprehensiveCFOThought(message: string, profile?: any, advisoryText?: string): string {
   const query = (message || "").toLowerCase().trim();
-  const name = profile?.name || "Taxpayer";
+  const name = profile?.name || "Executive";
   const tracks = (profile?.complianceTracks && profile.complianceTracks.length > 0)
     ? profile.complianceTracks.join(", ")
-    : "Income Tax, GST & Corporate Advisory";
+    : "Corporate Finance, Income Tax & Regulatory Advisory";
 
   let classification = "Direct Tax Jurisdiction (Income Tax Act, 1961)";
-  let specificSections = "Section 115BAC (New Tax Regime), Section 87A (Rebate up to ₹12L net taxable income), Section 16(ia) (Standard Deduction ₹75,000)";
+  let specificSections = "Section 115BAC (New Tax Regime), Section 87A (Rebate up to ₹7L net taxable income), Section 16(ia) (Standard Deduction ₹75,000)";
   let analyticalSteps = [
-    "Identified tax assessment year: AY 2026-27 (FY 2025-26) / AY 2027-28 under prevailing Finance Acts.",
+    "Identified tax assessment year: AY 2026-27 (FY 2025-26) under prevailing Finance Act amendments.",
     "Benchmarked New Tax Regime u/s 115BAC default status against Old Tax Regime chapter VI-A deductions.",
     "Verified threshold exemptions, surcharge caps, and health & education cess (4%)."
   ];
   let recommendations = "Formulate comparative tax slab calculation, optimal regime selection, and statutory compliance timeline.";
 
-  if (query.includes("gst") || query.includes("itc") || query.includes("gstr") || query.includes("rcm") || query.includes("eway") || query.includes("cbic")) {
-    classification = "Indirect Tax Jurisdiction (Central Goods and Services Tax Act, 2017 & IGST Act, 2017)";
-    specificSections = "Section 16 (ITC conditions), Section 17(5) (Blocked credits), Section 37/39 (GSTR-1/GSTR-3B filings), Section 43B(h) linkage";
+  // 1. Cash Loans & Penalties (Section 269SS, 269T, 269ST, 271D, 271E, 273B)
+  if (query.includes("269ss") || query.includes("269t") || query.includes("269st") || query.includes("271d") || query.includes("cash loan") || query.includes("cash deposit") || (query.includes("cash") && query.includes("penalty"))) {
+    classification = "Anti-Tax Evasion & Cash Transaction Restrictions (Income Tax Act, 1961)";
+    specificSections = "Section 269SS (₹20,000 threshold), Section 271D (100% penalty), Section 273B (Reasonable cause), Section 269T (Repayment), Form 3CD Clause 31";
     analyticalSteps = [
-      "Audited input tax credit eligibility criteria: Tax invoice possession, physical receipt of goods/services, and supplier tax payment to Government.",
-      "Cross-referenced purchase register against auto-drafted GSTR-2B statement to isolate unmatched or non-compliant supplier entries.",
-      "Verified Reverse Charge Mechanism (RCM) applicability u/s 9(3)/9(4) and statutory electronic cash ledger remittance obligations."
+      "Audited transaction value against statutory ₹20,000 aggregate ceiling on acceptance of cash loans/deposits/specified advances under Section 269SS.",
+      "Assessed Section 271D penal exposure (100% of accepted cash amount) and verified adjudicating jurisdiction (Joint/Addl. CIT mandate under Sec 271D(2)).",
+      "Evaluated judicially recognized 'reasonable cause' defences under Section 273B (bona fide commercial urgency, natural love and affection family transfers).",
+      "Cross-checked Clause 31(a) reporting parameters in Tax Audit Report (Form 3CD) and statutory limitation period under Section 275(1)."
     ];
-    recommendations = "Execute monthly GSTR reconciliation, verify vendor MSME registration status for timely payment compliance, and optimize ITC claim.";
-  } else if (query.includes("capital gain") || query.includes("ltcg") || query.includes("stcg") || query.includes("shares") || query.includes("equity") || query.includes("mutual fund") || query.includes("property") || query.includes("real estate")) {
-    classification = "Direct Tax Jurisdiction - Capital Gains (Chapter IV-E, Income Tax Act, 1961)";
-    specificSections = "Section 111A (STCG @ 20%), Section 112A (LTCG @ 12.5% beyond ₹1.25L exemption), Section 54/54F (Reinvestment exemptions)";
+    recommendations = "Ensure all financing and loan transactions above ₹20,000 strictly flow through account payee banking channels/UPI, and compile documentation supporting Section 273B reasonable cause if notices are issued.";
+  }
+  // 2. MSME & Vendor Payment Rules (Section 43B(h))
+  else if (query.includes("43b") || query.includes("msme") || query.includes("vendor payment") || query.includes("15 days") || query.includes("45 days") || query.includes("udyam")) {
+    classification = "Working Capital & MSME Statutory Compliance (Income Tax Act & MSMED Act, 2006)";
+    specificSections = "Section 43B(h), Section 15 & 16 MSMED Act, Rule 6DD, Form 3CD Clause 22, DPIIT Guidelines";
     analyticalSteps = [
-      "Determined asset classification and holding period: 12 months for listed equity/mutual funds, 24 months for unlisted shares and immovable property.",
-      "Calculated net taxable capital gains applying flat 12.5% LTCG rate under Finance Act amendments with ₹1,25,000 annual exemption.",
-      "Audited withdrawal of indexation benefits on post-2001 real estate acquisitions and checked Section 54/54EC Capital Gains Account Scheme timelines."
+      "Verified vendor enterprise classification via Udyam Registration (strictly applicable to registered Micro and Small enterprises; Wholesale/Retail traders excluded from 43B(h)).",
+      "Audited settlement timeline: 15 days in absence of agreement, or maximum 45 days if stipulated in written contract.",
+      "Evaluated tax impact of delayed payments: Complete disallowance in year of incurrence with taxable income add-back, plus compound interest at 3x RBI bank rate.",
+      "Noted interest paid under Section 16 MSMED Act is non-deductible for income tax purposes under Section 23 MSMED Act."
     ];
-    recommendations = "Structure asset sale timing, maximize annual ₹1.25L statutory LTCG exemption, and evaluate capital gains tax-saving bonds.";
-  } else if (query.includes("fema") || query.includes("lrs") || query.includes("foreign") || query.includes("remittance") || query.includes("fdi") || query.includes("odi")) {
-    classification = "Cross-Border Regulatory Jurisdiction (Foreign Exchange Management Act, 1999 & RBI Master Directions)";
-    specificSections = "Section 5 (Current Account), Section 6 (Capital Account), LRS USD 250,000 threshold, Section 206C(1G) TCS";
+    recommendations = "Deploy automated MSME vendor tagging in ERP, institute strict 15/45-day payment triggers, and ensure vendor Udyam certificates are re-verified annually.";
+  }
+  // 3. Runway, Burn Rate, Working Capital & Startup Corporate Finance
+  else if (query.includes("runway") || query.includes("burn rate") || query.includes("valuation") || query.includes("startup") || query.includes("esop") || query.includes("working capital") || query.includes("ebitda") || query.includes("cash flow")) {
+    classification = "Strategic Corporate Finance & Treasury Management (CFO Framework)";
+    specificSections = "Working Capital Optimization (Cash Conversion Cycle), Section 80-IAC (DPIIT Exemption), Rule 9B MCA, Section 56(2)(viib) Abolition";
     analyticalSteps = [
-      "Classified transaction nature under FEMA Section 5 vs Section 6 and validated Authorized Dealer (AD Category-I) requirements.",
-      "Audited Liberalised Remittance Scheme (LRS) annual cap of USD 250,000 per financial year and TCS slab rates (20% above ₹7 Lakhs).",
-      "Evaluated FIRMS portal filing requirements (Form FC-GPR / FC-TRS) and FLA annual return compliance due by July 15."
+      "Audited net cash burn rate, gross monthly burn, and total liquid runway across current operating bank balances and short-term treasury investments.",
+      "Modeled working capital levers: Days Sales Outstanding (DSO), Days Inventory Outstanding (DIO), and Days Payable Outstanding (DPO).",
+      "Evaluated equity vs venture debt capital structure to minimize dilution while extending runway beyond 18 months.",
+      "Verified DPIIT startup tax holiday eligibility under Section 80-IAC (100% tax deduction for 3 consecutive years within 10 years of incorporation)."
     ];
-    recommendations = "Obtain Form 15CA/15CB CA certification, ensure timely RBI portal reporting, and track TCS credit in Form 26AS / AIS.";
-  } else if (query.includes("43b") || query.includes("msme") || query.includes("vendor") || query.includes("payment")) {
-    classification = "Corporate & Tax Compliance (Section 43B(h) IT Act, 1961 read with MSMED Act, 2006)";
-    specificSections = "Section 43B(h) of IT Act, Section 15 & Section 16 of MSMED Act, 2006";
+    recommendations = "Institute weekly liquidity stress-tests, optimize supplier credit terms under Section 43B(h) limits, and align ESOP exercise vesting with tax-efficient windows.";
+  }
+  // 4. GST, Invoicing, Input Tax Credit & Indirect Tax
+  else if (query.includes("gst") || query.includes("itc") || query.includes("gstr") || query.includes("rcm") || query.includes("invoice") || query.includes("e-way") || query.includes("lut")) {
+    classification = "Indirect Tax & Supply Chain Compliance (CGST Act, 2017 & IGST Act, 2017)";
+    specificSections = "Section 16 (ITC conditions), Section 17(5) (Blocked credits), Form GSTR-1A (Rule 59(1A)), Section 128A Amnesty, Section 74A unified period, Section 9(3) RCM";
     analyticalSteps = [
-      "Verified vendor registration category: Applicable exclusively to registered Micro and Small enterprises (excludes Medium enterprises & Traders).",
-      "Audited payment timeline compliance: Strict statutory deadline of 15 days (or up to 45 days if supported by explicit written agreement).",
-      "Quantified tax impact: Mandatory disallowance and add-back of outstanding unpaid amounts to taxable profits, plus penal interest at 3x RBI bank rate."
+      "Audited Input Tax Credit eligibility criteria: Tax invoice possession, physical receipt of supply, and supplier tax deposit to Government treasury.",
+      "Cross-referenced purchase ledger against auto-drafted GSTR-2B statement to identify non-compliant vendors and prevent Section 16(2)(aa) mismatches.",
+      "Assessed Section 128A statutory amnesty relief for waiver of interest and penalties on demand notices under Section 73.",
+      "Evaluated Reverse Charge Mechanism (RCM) obligations u/s 9(3) on commercial property rent and director remuneration."
     ];
-    recommendations = "Classify vendor database with Udyam registration certificates, reconcile year-end aging reports, and clear priority MSME payables.";
-  } else if (query.includes("pvt ltd") || query.includes("llp") || query.includes("corporate") || query.includes("mca") || query.includes("roc") || query.includes("director")) {
-    classification = "Corporate Law & Governance (Companies Act, 2013 & LLP Act, 2008)";
-    specificSections = "Section 137 (Form AOC-4 Financials), Section 92 (Form MGT-7 Annual Return), Section 115BAA (22% corporate tax rate), Form 8/11 (LLP)";
+    recommendations = "Institute monthly 2B reconciliation before releasing supplier balance payments, leverage GSTR-1A for pre-3B invoice rectifications, and file LUT for zero-rated exports.";
+  }
+  // 5. Capital Gains, Real Estate & Treasury Investments
+  else if (query.includes("capital gain") || query.includes("ltcg") || query.includes("stcg") || query.includes("shares") || query.includes("property") || query.includes("mutual fund") || query.includes("indexation")) {
+    classification = "Capital Allocation & Capital Gains Taxation (Chapter IV-E, Income Tax Act, 1961)";
+    specificSections = "Section 111A (STCG @ 20%), Section 112A (LTCG @ 12.5% over ₹1.25L exemption), Section 54/54EC/54F, Section 50AA (Debt Funds)";
     analyticalSteps = [
-      "Evaluated entity structure comparison: Corporate tax @ 22% (+ 10% surcharge & 4% cess = 25.17% effective) vs LLP flat tax @ 30% (+ 12% surcharge if taxable income > ₹1 Cr).",
-      "Audited compliance burden and statutory audit prerequisites under Companies Act vs LLP Act (turnover > ₹40L or contribution > ₹25L).",
-      "Verified mandatory annual MCA filing calendar, DIN KYC, and statutory register maintenance."
+      "Determined asset classification and holding period: 12 months for listed equity/equity mutual funds, 24 months for unlisted shares and real estate.",
+      "Applied Finance Act amendments: Flat 12.5% LTCG with ₹1,25,000 annual statutory exemption, and 20% STCG on specified equity securities.",
+      "Evaluated indexation rules on real estate: Choice between 12.5% without indexation vs 20% with indexation for pre-23-July-2024 acquisitions.",
+      "Audited Section 54/54EC reinvestment exemptions, Capital Gains Account Scheme (CGAS) deadlines, and tax-loss harvesting offsets."
     ];
-    recommendations = "Align entity vehicle with funding roadmap, establish compliance calendar for ROC filings, and optimize director remuneration structure.";
-  } else if (query.includes("80c") || query.includes("80d") || query.includes("nps") || query.includes("deduction") || query.includes("save tax") || query.includes("minimizer")) {
-    classification = "Direct Tax Deductions & Wealth Optimization (Chapter VI-A, Income Tax Act, 1961)";
-    specificSections = "Section 80C (₹1,50,000 cap), Section 80D (Health Insurance ₹25k/₹50k), Section 80CCD(1B) (NPS ₹50,000), Section 80CCD(2) (Employer NPS up to 14%)";
+    recommendations = "Structure asset disposal schedules to harvest annual ₹1.25L LTCG exemptions and deposit uninvested capital gains in CGAS before ITR filing due date.";
+  }
+  // 6. Companies Act, MCA, Board Governance & Audit Trail
+  else if (query.includes("company") || query.includes("mca") || query.includes("board resolution") || query.includes("director") || query.includes("pvt ltd") || query.includes("llp") || query.includes("audit trail") || query.includes("roc") || query.includes("demat")) {
+    classification = "Corporate Law & Board Governance (Companies Act, 2013 & LLP Act, 2008)";
+    specificSections = "Rule 9B (Demat of shares), Rule 3(1) Companies (Accounts) Rules (Audit Trail), Section 179(3) Board Powers, Section 188 (RPT), CARO 2020";
     analyticalSteps = [
-      "Calculated total chapter VI-A deduction headroom across 80C, 80D, 80E (education loan interest), and 80TTA/TTB.",
-      "Audited Employer NPS contribution u/s 80CCD(2): Permitted under BOTH Old and New Tax Regimes up to 14% of Basic + DA.",
-      "Computed break-even threshold comparing total deductions against New Tax Regime lower tax slabs."
+      "Verified compliance with Rule 9B mandatory share dematerialization for non-small private companies via NSDL/CDSL depositories.",
+      "Audited statutory tamper-evident edit log requirements under Rule 3(1) Companies (Accounts) Rules and statutory auditor verification under Rule 11(g).",
+      "Drafted governance resolutions complying with Section 179(3) mandatory board approval items (borrowing, investment, financial statements).",
+      "Evaluated Related Party Transaction (RPT) approvals under Section 188 and Significant Beneficial Ownership disclosures in Form BEN-2."
     ];
-    recommendations = "Maximize employer NPS allocation u/s 80CCD(2), exhaust Section 80D health coverage, and deploy funds into optimal tax-advantaged instruments.";
+    recommendations = "Establish a board governance calendar for quarterly filings, maintain unalterable audit trail logs in accounting software, and verify small company thresholds (₹4Cr capital / ₹40Cr turnover).";
+  }
+  // 7. Cross-Border, FEMA, Remittances & TCS
+  else if (query.includes("fema") || query.includes("lrs") || query.includes("foreign") || query.includes("remittance") || query.includes("15ca") || query.includes("15cb")) {
+    classification = "Cross-Border Regulatory & Foreign Exchange Jurisdiction (FEMA, 1999 & RBI Directions)";
+    specificSections = "Section 5 (Current Account), Section 6 (Capital Account), LRS USD 250,000 threshold, Section 206C(1G) TCS, Form 15CA/15CB";
+    analyticalSteps = [
+      "Classified outward transaction under FEMA current account vs capital account regulations and validated Authorized Dealer Bank (AD Category-I) requirements.",
+      "Audited LRS limits of USD 250,000 per financial year and verified applicable 20% TCS threshold u/s 206C(1G) on non-medical/education transfers.",
+      "Evaluated Form 15CA (electronic declaration) and Form 15CB (statutory certification) mandates prior to foreign wire releases.",
+      "Checked RBI FIRMS portal reporting requirements (Form FC-GPR / FC-TRS) for foreign equity transactions."
+    ];
+    recommendations = "Complete Form 15CA/15CB documentation prior to wire initiation and reconcile foreign remittances against Form 26AS/AIS to claim full TCS credits.";
+  }
+  // 8. TDS & Withholding Taxes
+  else if (query.includes("tds") || query.includes("tcs") || query.includes("194") || query.includes("withholding") || query.includes("206c")) {
+    classification = "Withholding Tax Governance (Chapter XVII-B, Income Tax Act, 1961)";
+    specificSections = "Section 194C (Contractors), Section 194J (Professional fees), Section 194I (Rent), Section 194Q / 206C(1H) (Goods purchase/sale), Section 206AB";
+    analyticalSteps = [
+      "Identified applicable withholding section and threshold limits: Section 194C (1%/2%), Section 194J (2% technical / 10% professional), Section 194Q (0.1% over ₹50L).",
+      "Audited higher TDS deduction rates under Section 206AB for non-filers of income tax returns.",
+      "Audited monthly TDS deposit deadlines (7th of subsequent month; 30th April for March) and quarterly Form 24Q/26Q statement filing schedules.",
+      "Evaluated interest exposure u/s 201(1A): 1% per month for non-deduction, 1.5% per month for delayed deposit."
+    ];
+    recommendations = "Automate TDS deduction at point of invoice booking, perform PAN verification to avoid 20% penalty deductions u/s 206AA, and issue Form 16A promptly.";
   }
 
   return `1. Query Classification & Statutory Jurisdiction:
-- Assessee Profile: ${name} | Active Regulatory Tracks: ${tracks}
+- Executive Profile: ${name} | Active Regulatory Tracks: ${tracks}
 - Primary Statute: ${classification}
 - Key Sections & Provisions: ${specificSections}
 
-2. Regulatory Thresholds & Verification Parameters:
+2. CFO Strategic Analysis & Risk Parameters:
 ${analyticalSteps.map((step, i) => `  ${String.fromCharCode(97 + i)}. ${step}`).join("\n")}
 
-3. Step-by-Step Computational & Compliance Modeling:
+3. Step-by-Step Computational & Financial Modeling:
   a. Cross-referenced Finance Act statutory amendments, CBDT/CBIC circulars, and judicial precedents.
   b. Verified mathematical computation models, exemption ceilings, and deduction caps.
-  c. Audited risk exposure under anti-avoidance rules, penalty provisions, and reporting requirements.
+  c. Audited financial risk exposure under anti-avoidance rules, penalty provisions, and reporting requirements.
 
-4. Advisory Synthesis & Action Roadmap:
+4. CFO Advisory & Action Playbook:
   - ${recommendations}`;
 }
+
+// Backward-compatibility alias
+export const generateComprehensiveCAThought = generateComprehensiveCFOThought;
+

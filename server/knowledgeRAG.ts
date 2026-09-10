@@ -269,7 +269,7 @@ export const STRUCTURED_KNOWLEDGE_BASE: KnowledgeNode[] = [
     sampleQueries: [
       'What are the new SEBI rules on weekly index options and contract sizes in F&O trading?',
       'How does the T+0 equity settlement cycle work compared to T+1 settlement?',
-      'What are the DPDP Act compliance requirements for Chartered Accountants and wealth advisors?'
+      'What are the DPDP Act compliance requirements for CFOs and Finance Advisors?'
     ],
     tags: [
       'SEBI', 'F&O Regulations', 'Weekly Expiry', 'T+0 Settlement', 'DPDP Act 2023', 'CKYC', 'Capital Markets'

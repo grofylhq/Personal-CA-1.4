@@ -244,7 +244,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
             <div className="flex items-center gap-3">
               <Sparkles size={16} className="text-brand-500 animate-pulse shrink-0" />
               <p className="text-xs text-slate-650 dark:text-slate-350 font-medium">
-                Connected Personal CA Ledger for <strong className="text-slate-800 dark:text-white">{profile.name}</strong>.
+                Connected Personal CFO Ledger for <strong className="text-slate-800 dark:text-white">{profile.name}</strong>.
               </p>
             </div>
             <button

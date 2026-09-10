@@ -517,7 +517,7 @@ const StartupOpportunities: React.FC = () => {
                           <div className="flex items-center gap-2 text-amber-400">
                             <Lightbulb size={14} className="shrink-0 text-amber-400" />
                             <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">
-                              Senior CA & VC Strategy Advisory Board
+                              CFO & VC Strategy Advisory Board
                             </span>
                           </div>
                           <p className="text-xs text-neutral-300 leading-relaxed font-medium">
