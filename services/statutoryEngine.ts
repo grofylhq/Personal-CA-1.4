@@ -137,7 +137,7 @@ export function generateStatutoryAdvisory(message: string, profile?: any): Statu
   if (/^(hi|hello|hey|greetings|good\s*morning|good\s*afternoon|good\s*evening|namaste|help|who\s*are\s*you|what\s*can\s*you\s*do)\b/i.test(query.trim()) || query.trim() === 'hi' || query.trim() === 'hello') {
     text = `### 👋 Welcome to Personal CFO & Finance Advisory
 
-Hello **${name}**, I am your Chief Financial Officer (CFO) and Senior Finance Advisor (Active Advisory Node: \`inclusionai/ling-3.0-flash-fin:free\`).
+Hello **${name}**, I am your Chief Financial Officer (CFO) and Senior Finance Advisor.
 
 I provide direct, high-precision executive advisory on:
 

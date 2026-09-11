@@ -300,17 +300,7 @@ const StartupOpportunities: React.FC = () => {
   return (
     <div id="startup-opportunities-panel" className="space-y-4 max-w-5xl mx-auto">
       {/* ECOSYSTEM STATUS HEADER */}
-      <div className="flex items-center justify-between text-xs px-1 select-none flex-wrap gap-2 pt-1">
-        <div className="flex items-center gap-2">
-          <span className="flex h-2 w-2 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
-          <span className="text-emerald-700 dark:text-emerald-400 uppercase tracking-wider text-[10px] font-bold flex items-center gap-1.5">
-            <Database size={12} /> Supabase Central Repository • Shared Live for All Users
-          </span>
-        </div>
-
+      <div className="flex items-center justify-end text-xs px-1 select-none flex-wrap gap-2 pt-1">
         <div className="flex items-center gap-2">
           <button
             onClick={() => fetchOpportunities(true)}

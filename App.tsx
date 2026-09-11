@@ -1582,10 +1582,6 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                       <h1 className="text-xs font-display font-bold text-slate-900 dark:text-white uppercase tracking-widest hidden sm:block">Personal CFO</h1>
                   </div>
                 )}
-                <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold tracking-tight" title="Active Statutory Financial Model: inclusionai/ling-3.0-flash-fin:free">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>ling-3.0-flash-fin:free</span>
-                </div>
               </div>
               <div className="flex items-center gap-2">
                 {hasStarted && (
@@ -1708,26 +1704,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                       <Logo size={22} animate={idx === messages.length - 1 && isLoading && !msg.content} /> 
                                     </div>
                                     <div className="flex-1 max-w-[calc(100%-3rem)] sm:max-w-[90%] md:max-w-[85%]">
-                                       <div className={`rounded-2xl rounded-tl-sm p-1 transition-colors relative group/bubble overflow-visible break-words ${msg.isError ? 'bg-rose-50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-900/20' : ''}`}>
-                                          {/* Action Buttons */}
-                                          <div className="absolute top-2 right-2 opacity-0 group-hover/bubble:opacity-100 transition-opacity flex items-center gap-1 z-20">
-                                            <button 
-                                              onClick={() => handleCopyMessage(msg.id, msg.content)}
-                                              className="p-1.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-white/10 text-slate-400 hover:text-brand-500 transition-colors"
-                                              title="Copy to clipboard"
-                                            >
-                                              {copiedMessageId === msg.id ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
-                                            </button>
-                                            {(idx === messages.length - 1 || msg.isError) && !isLoading && !isStreaming && (
-                                              <button
-                                                onClick={handleRegenerateLast}
-                                                className="p-1.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-white/10 text-slate-400 hover:text-brand-500 transition-colors"
-                                                title="Regenerate / Retry Advisory"
-                                              >
-                                                <RotateCcw size={14} />
-                                              </button>
-                                            )}
-                                          </div>
+                                        <div className={`rounded-2xl rounded-tl-sm p-1 transition-colors relative group/bubble overflow-visible break-words ${msg.isError ? 'bg-rose-50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-900/20' : ''}`}>
 
                                           {activeDraftingSession && msg.id === activeDraftingSession.messageId ? (
                                             <div className="w-full p-4 bg-slate-50 dark:bg-black/30 border border-slate-200/50 dark:border-white/10 rounded-2xl space-y-4 max-w-[550px] animate-fade-in no-print text-slate-800 dark:text-slate-200">
@@ -1908,9 +1885,42 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                                   {msg.isError && <AlertTriangle size={20} className="text-rose-500 shrink-0 mt-1" />}
                                                   <TypingText text={msg.content} isStreaming={isStreaming} isLast={idx === messages.length - 1} />
                                                 </div>
-                                                {msg.role === 'model' && msg.content && (
-                                                  <div className="pt-2 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-white/5 no-print relative z-30">
-                                                    <TextToSpeechButton text={msg.content} title="Listen to Advisory" align="left" />
+                                                {msg.role === 'model' && (msg.content || msg.isError) && (
+                                                  <div className="pt-2 flex flex-wrap items-center gap-2 border-t border-slate-100 dark:border-white/5 no-print relative z-30">
+                                                    {msg.content && (
+                                                      <TextToSpeechButton text={msg.content} title="Listen to Advisory" align="left" />
+                                                    )}
+                                                    {msg.content && (
+                                                      <button 
+                                                        id={`copy-advisory-btn-${msg.id}`}
+                                                        onClick={() => handleCopyMessage(msg.id, msg.content)}
+                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200/60 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all active:scale-95 shadow-sm"
+                                                        title="Copy Advisory to clipboard"
+                                                      >
+                                                        {copiedMessageId === msg.id ? (
+                                                          <>
+                                                            <Check size={13} className="text-emerald-500" />
+                                                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">Copied</span>
+                                                          </>
+                                                        ) : (
+                                                          <>
+                                                            <Copy size={13} className="text-slate-500 dark:text-slate-400" />
+                                                            <span>Copy</span>
+                                                          </>
+                                                        )}
+                                                      </button>
+                                                    )}
+                                                    {(idx === messages.length - 1 || msg.isError) && !isLoading && !isStreaming && (
+                                                      <button
+                                                        id={`regenerate-advisory-btn-${msg.id}`}
+                                                        onClick={handleRegenerateLast}
+                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200/60 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all active:scale-95 shadow-sm"
+                                                        title="Regenerate / Retry Advisory"
+                                                      >
+                                                        <RotateCcw size={13} className="text-slate-500 dark:text-slate-400" />
+                                                        <span>Regenerate</span>
+                                                      </button>
+                                                    )}
                                                   </div>
                                                 )}
                                                 {msg.memoryActionInfo && (

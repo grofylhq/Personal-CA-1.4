@@ -1068,22 +1068,6 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                          </section>
 
                          <section className="space-y-4">
-                            <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest px-2">Statutory AI Model</h4>
-                            <div className="p-5 bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 rounded-2xl flex items-center justify-between">
-                               <div className="flex items-center gap-4">
-                                  <div className="w-10 h-10 rounded-xl bg-brand-500/10 flex items-center justify-center text-brand-500 border border-brand-500/20">
-                                     <Cpu size={18} />
-                                  </div>
-                                  <div>
-                                     <h5 className="font-bold text-slate-900 dark:text-white text-sm">Default Financial Model</h5>
-                                     <p className="text-[11px] font-mono text-brand-600 dark:text-brand-400 font-semibold">inclusionai/ling-3.0-flash-fin:free</p>
-                                  </div>
-                               </div>
-                               <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold uppercase tracking-wider">Active</span>
-                            </div>
-                         </section>
-
-                         <section className="space-y-4">
                             <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest px-2">Communications</h4>
                             <div className="bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 rounded-3xl overflow-hidden">
                                <SettingToggle title="Statutory Deadlines" desc="GST, Income Tax, ROC Alerts" active={deadlinesOn} onToggle={() => setDeadlinesOn(!deadlinesOn)} />

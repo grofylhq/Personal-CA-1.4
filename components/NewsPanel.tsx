@@ -192,35 +192,34 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
     { id: 'Customs & Trade', label: 'Customs & DGFT Trade', categoryName: 'Customs & Trade' }
   ];
 
-  // Dynamically compute active category tabs based ON USER'S CHOSEN TRACKS
+  // Provide full list of available categories so user can view all 30 items or filter seamlessly
   const dynamicCategories = useMemo(() => {
-    const activeTrackCategories: string[] = [];
-    
-    prefTracks.forEach(tr => {
-      const option = trackOptions.find(o => o.id === tr || o.label.includes(tr));
-      if (option) {
-        if (!activeTrackCategories.includes(option.categoryName)) {
-          activeTrackCategories.push(option.categoryName);
-        }
-      } else {
-        if (!activeTrackCategories.includes(tr)) {
-          activeTrackCategories.push(tr);
-        }
-      }
-    });
+    return [
+      'All',
+      'Tailored',
+      'Direct Tax',
+      'Indirect Tax',
+      'Corporate Law',
+      'Banking & RBI',
+      'SEBI & Markets',
+      'Pinned'
+    ];
+  }, []);
 
-    return ['All', ...activeTrackCategories, 'Pinned'];
-  }, [prefTracks]);
+  useEffect(() => {
+    // Initial fetch on mount to ensure fresh sync with Supabase Cloud
+    handleRefresh(true);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
-      handleRefresh(news.length < 10);
+      handleRefresh(news.length < 20);
     }
   }, [isOpen]);
 
   const handleRefresh = async (isManual = false) => {
     const now = Date.now();
-    if (news.length < 10 || isManual) {
+    if (news.length === 0 || isManual) {
       setIsLoading(true);
     }
     setErrorMessage(null);
@@ -231,7 +230,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
       setNews(prevNews => {
         const newIds = new Set(fetchedItems.map(item => item.id));
         const oldUnique = prevNews.filter(item => !newIds.has(item.id));
-        const combined = [...fetchedItems, ...oldUnique].slice(0, 50);
+        const combined = [...fetchedItems, ...oldUnique].slice(0, 100);
         
         localStorage.setItem('intel_hub_news', JSON.stringify(combined));
         localStorage.setItem('intel_hub_last_fetch', String(now));
@@ -243,6 +242,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
         setTimeout(() => setSuccessMessage(null), 3500);
       }
     } catch (err) {
+      console.warn('Error refreshing intel news:', err);
       if (news.length === 0) {
         setNews(MOCK_NEWS as NewsItem[]);
         localStorage.setItem('intel_hub_news', JSON.stringify(MOCK_NEWS));
@@ -327,8 +327,10 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
     });
   };
 
-  // Helper to determine if an item matches user's chosen tracks with STRICT exclusion rules
+  // Helper to determine if an item matches user's chosen tracks
   const isItemMatchingUserTracks = (item: NewsItem, tracks: string[]) => {
+    if (!tracks || tracks.length === 0) return true;
+
     const cat = (item.category || '').toLowerCase();
     const auth = (item.authority || '').toLowerCase();
     const title = (item.title || '').toLowerCase();
@@ -336,94 +338,85 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
 
     const hasIncomeTaxTrack = tracks.some(t => t.toLowerCase().includes('income') || t.toLowerCase().includes('direct'));
     const hasGstTrack = tracks.some(t => t.toLowerCase().includes('gst') || t.toLowerCase().includes('indirect'));
-    const hasMcaTrack = tracks.some(t => t.toLowerCase().includes('mca') || t.toLowerCase().includes('corporate'));
+    const hasMcaTrack = tracks.some(t => t.toLowerCase().includes('mca') || t.toLowerCase().includes('corporate') || t.toLowerCase().includes('roc') || t.toLowerCase().includes('company'));
     const hasRbiTrack = tracks.some(t => t.toLowerCase().includes('rbi') || t.toLowerCase().includes('banking'));
     const hasSebiTrack = tracks.some(t => t.toLowerCase().includes('sebi') || t.toLowerCase().includes('market'));
     const hasDgftTrack = tracks.some(t => t.toLowerCase().includes('custom') || t.toLowerCase().includes('trade') || t.toLowerCase().includes('dgft'));
 
-    // HARD EXCLUSION GUARANTEE:
-    // If user did NOT explicitly opt into GST/Indirect Tax, reject ANY GST/ITC/CBIC item!
-    if (!hasGstTrack) {
-      if (cat.includes('indirect') || cat.includes('gst') || auth.includes('cbic') || title.includes('gst') || title.includes('itc') || summary.includes('gstr-2b')) {
-        return false;
-      }
+    // If item belongs to a domain the user opted out of, exclude it from tailored view
+    if (!hasGstTrack && (cat.includes('indirect') || cat.includes('gst') || auth.includes('cbic') || title.includes('gst') || title.includes('itc') || summary.includes('gstr-2b'))) {
+      return false;
     }
-    // If user did NOT opt into Corporate Law, reject MCA items
-    if (!hasMcaTrack) {
-      if (cat.includes('corporate') || auth.includes('mca') || title.includes('mca circular') || title.includes('form csr-2')) {
-        return false;
-      }
+    if (!hasMcaTrack && (cat.includes('corporate') || auth.includes('mca') || title.includes('mca circular') || title.includes('form csr-2'))) {
+      return false;
     }
-    // If user did NOT opt into RBI, reject RBI items
-    if (!hasRbiTrack) {
-      if (cat.includes('banking') || auth.includes('rbi') || title.includes('rbi master direction')) {
-        return false;
-      }
+    if (!hasRbiTrack && (cat.includes('banking') || auth.includes('rbi') || title.includes('rbi master direction'))) {
+      return false;
     }
-    // If user did NOT opt into SEBI, reject SEBI items
-    if (!hasSebiTrack) {
-      if (cat.includes('sebi') || auth.includes('sebi') || title.includes('sebi master circular')) {
-        return false;
-      }
+    if (!hasSebiTrack && (cat.includes('sebi') || auth.includes('sebi') || title.includes('sebi master circular'))) {
+      return false;
     }
 
-    // INCLUSION MATCHING:
-    if (hasIncomeTaxTrack) {
-      if (cat.includes('direct') || cat.includes('income') || auth.includes('cbdt') || title.includes('income tax') || title.includes('cbdt') || title.includes('itr') || summary.includes('income tax') || summary.includes('section')) {
-        return true;
-      }
+    // Inclusion matching
+    if (hasIncomeTaxTrack && (cat.includes('direct') || cat.includes('income') || auth.includes('cbdt') || title.includes('income tax') || title.includes('cbdt') || title.includes('itr') || summary.includes('income tax') || summary.includes('section'))) {
+      return true;
     }
-    if (hasGstTrack) {
-      if (cat.includes('indirect') || cat.includes('gst') || auth.includes('cbic') || title.includes('gst')) {
-        return true;
-      }
+    if (hasGstTrack && (cat.includes('indirect') || cat.includes('gst') || auth.includes('cbic') || title.includes('gst'))) {
+      return true;
     }
-    if (hasMcaTrack) {
-      if (cat.includes('corporate') || cat.includes('mca') || auth.includes('mca')) {
-        return true;
-      }
+    if (hasMcaTrack && (cat.includes('corporate') || cat.includes('mca') || auth.includes('mca') || title.includes('mca') || title.includes('companies act') || title.includes('roc'))) {
+      return true;
     }
-    if (hasRbiTrack) {
-      if (cat.includes('banking') || cat.includes('rbi') || auth.includes('rbi')) {
-        return true;
-      }
+    if (hasRbiTrack && (cat.includes('banking') || cat.includes('rbi') || auth.includes('rbi'))) {
+      return true;
     }
-    if (hasSebiTrack) {
-      if (cat.includes('sebi') || auth.includes('sebi')) {
-        return true;
-      }
+    if (hasSebiTrack && (cat.includes('sebi') || auth.includes('sebi'))) {
+      return true;
     }
-    if (hasDgftTrack) {
-      if (cat.includes('custom') || cat.includes('trade') || auth.includes('dgft')) {
-        return true;
-      }
+    if (hasDgftTrack && (cat.includes('custom') || cat.includes('trade') || auth.includes('dgft'))) {
+      return true;
     }
 
     return false;
   };
 
-  // Filter & Search computation based strictly on selected settings & Person Type
+  // Filter & Search computation based on selected category & persona
   const filteredNews = useMemo(() => {
     let sourceList = news;
 
     // Filter by category tab
     if (activeCategory === 'Pinned') {
       sourceList = savedIntel;
+    } else if (activeCategory === 'Tailored') {
+      // For 'Tailored', filter strictly by user's chosen tracks
+      sourceList = news.filter(item => isItemMatchingUserTracks(item, prefTracks));
     } else if (activeCategory !== 'All') {
       sourceList = news.filter(item => {
-        const itemCat = item.category.toLowerCase();
+        const itemCat = (item.category || '').toLowerCase();
         const activeCat = activeCategory.toLowerCase();
+        const auth = (item.authority || '').toLowerCase();
+        const title = (item.title || '').toLowerCase();
+
         if (activeCat.includes('direct') || activeCat.includes('income')) {
-          return itemCat.includes('direct') || itemCat.includes('income') || item.authority?.toLowerCase().includes('cbdt');
+          return itemCat.includes('direct') || itemCat.includes('income') || auth.includes('cbdt') || title.includes('cbdt') || title.includes('income tax');
         }
         if (activeCat.includes('indirect') || activeCat.includes('gst')) {
-          return itemCat.includes('indirect') || itemCat.includes('gst') || item.authority?.toLowerCase().includes('cbic');
+          return itemCat.includes('indirect') || itemCat.includes('gst') || auth.includes('cbic') || title.includes('cbic') || title.includes('gst');
+        }
+        if (activeCat.includes('corporate') || activeCat.includes('mca')) {
+          return itemCat.includes('corporate') || itemCat.includes('mca') || auth.includes('mca') || title.includes('mca') || title.includes('companies act');
+        }
+        if (activeCat.includes('banking') || activeCat.includes('rbi')) {
+          return itemCat.includes('banking') || itemCat.includes('rbi') || auth.includes('rbi') || title.includes('rbi');
+        }
+        if (activeCat.includes('sebi') || activeCat.includes('market')) {
+          return itemCat.includes('sebi') || itemCat.includes('market') || auth.includes('sebi') || title.includes('sebi');
         }
         return itemCat.includes(activeCat);
       });
     } else {
-      // For 'All', filter strictly by user's chosen tracks with hard exclusion rules
-      sourceList = news.filter(item => isItemMatchingUserTracks(item, prefTracks));
+      // For 'All', show ALL circulars from Supabase Cloud (all 30+ items)
+      sourceList = news;
     }
 
     if (!searchQuery.trim()) return sourceList;
@@ -786,20 +779,36 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                   </div>
                 )}
 
-                {/* Dynamic Category Tabs based strictly on User's Selected Tracks */}
+                {/* Category Navigation Tabs */}
                 <div className="px-4 sm:px-6 mt-5">
                   <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
                     {dynamicCategories.map(cat => (
                       <button 
                         key={cat}
                         onClick={() => setActiveCategory(cat)}
-                        className={`px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all whitespace-nowrap border shrink-0 cursor-pointer ${
+                        className={`px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all whitespace-nowrap border shrink-0 cursor-pointer flex items-center gap-1.5 ${
                           activeCategory === cat 
                             ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900 dark:border-white shadow-xs' 
                             : 'bg-slate-50 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 border-slate-200/60 dark:border-white/5 hover:border-brand-500/30'
                         }`}
                       >
-                        {cat === 'Pinned' ? `Pinned (${savedIntel.length})` : cat}
+                        <span>{cat === 'All' ? 'All Updates' : cat === 'Tailored' ? 'Tailored' : cat}</span>
+                        <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-mono font-bold ${
+                          activeCategory === cat
+                            ? 'bg-white/20 dark:bg-black/20 text-white dark:text-black'
+                            : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+                        }`}>
+                          {cat === 'All' ? news.length : cat === 'Tailored' ? tailoredCount : cat === 'Pinned' ? savedIntel.length : news.filter(n => {
+                            const c = (n.category || '').toLowerCase();
+                            const a = cat.toLowerCase();
+                            if (a.includes('direct')) return c.includes('direct') || c.includes('income');
+                            if (a.includes('indirect')) return c.includes('indirect') || c.includes('gst');
+                            if (a.includes('corporate')) return c.includes('corporate') || c.includes('mca');
+                            if (a.includes('banking')) return c.includes('banking') || c.includes('rbi');
+                            if (a.includes('sebi')) return c.includes('sebi') || c.includes('market');
+                            return c.includes(a);
+                          }).length}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -809,7 +818,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                 <section className="mt-5 px-4 sm:px-6">
                   <div className="flex items-center justify-between px-1 mb-3.5">
                     <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500 flex items-center gap-2">
-                      <Rss size={13} /> Relevant Updates ({filteredNews.length})
+                      <Rss size={13} /> {activeCategory === 'All' ? `All Statutory Bulletins (${filteredNews.length})` : activeCategory === 'Tailored' ? `Tailored for Your Profile (${filteredNews.length})` : `${activeCategory} Bulletins (${filteredNews.length})`}
                     </h3>
                   </div>
 
