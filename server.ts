@@ -31,13 +31,29 @@ const __dirname = path.dirname(__filename);
 
 // Auto-load .env and .env.local if present
 try {
-  const envPath = path.join(process.cwd(), ".env");
-  const envLocalPath = path.join(process.cwd(), ".env.local");
-  if (fs.existsSync(envPath) && typeof (process as any).loadEnvFile === "function") {
-    (process as any).loadEnvFile(envPath);
-  }
-  if (fs.existsSync(envLocalPath) && typeof (process as any).loadEnvFile === "function") {
-    (process as any).loadEnvFile(envLocalPath);
+  const envFiles = [path.join(process.cwd(), ".env"), path.join(process.cwd(), ".env.local")];
+  for (const ef of envFiles) {
+    if (fs.existsSync(ef)) {
+      if (typeof (process as any).loadEnvFile === "function") {
+        try { (process as any).loadEnvFile(ef); } catch (_) {}
+      }
+      try {
+        const content = fs.readFileSync(ef, "utf-8");
+        content.split("\n").forEach(line => {
+          const trimmed = line.trim();
+          if (trimmed && !trimmed.startsWith("#")) {
+            const eqIdx = trimmed.indexOf("=");
+            if (eqIdx > 0) {
+              const k = trimmed.substring(0, eqIdx).trim();
+              const v = trimmed.substring(eqIdx + 1).trim();
+              if (!process.env[k] || process.env[k] === "") {
+                process.env[k] = v;
+              }
+            }
+          }
+        });
+      } catch (_) {}
+    }
   }
 } catch (e) {
   // Graceful fallback
