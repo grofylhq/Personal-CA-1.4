@@ -1870,17 +1870,6 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                           ) : (
                                             msg.role === 'model' && !msg.content && isLoading && idx === messages.length - 1 ? <ThinkingDots /> : (
                                               <div className="space-y-4">
-                                                {msg.thought ? (
-                                                  <ModelThoughtBlock thought={msg.thought} />
-                                                ) : msg.role === 'model' && msg.content && !msg.isError ? (
-                                                  <ModelThoughtBlock 
-                                                    thought={generateComprehensiveCFOThought(
-                                                      idx > 0 && messages[idx - 1]?.content ? messages[idx - 1].content : "Corporate financial & statutory query",
-                                                      currentUser?.profile,
-                                                      msg.content
-                                                    )} 
-                                                  />
-                                                ) : null}
                                                 <div className="flex items-start gap-3">
                                                   {msg.isError && <AlertTriangle size={20} className="text-rose-500 shrink-0 mt-1" />}
                                                   <TypingText text={msg.content} isStreaming={isStreaming} isLast={idx === messages.length - 1} />

@@ -519,9 +519,27 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
               <div>
                 <h4 className="font-bold text-white mb-4">Company</h4>
                 <ul className="space-y-3 text-slate-400 text-sm">
-                  <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
-                  <li><a href="#" className="hover:text-white transition-colors">Careers</a></li>
-                  <li><a href="#" className="hover:text-white transition-colors">Press</a></li>
+                  <li>
+                    <a 
+                      href="https://www.linkedin.com/in/tarunsutharr/" 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="text-brand-400 hover:text-brand-300 font-medium transition-colors flex items-center gap-1.5"
+                    >
+                      <span>Founder: Tarun Suthar</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a 
+                      href="https://www.linkedin.com/in/tarunsutharr/" 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="hover:text-white transition-colors"
+                    >
+                      Connect on LinkedIn
+                    </a>
+                  </li>
+                  <li><a href="#" className="hover:text-white transition-colors">About Platform</a></li>
                   <li><a href="#" className="hover:text-white transition-colors">Contact</a></li>
                 </ul>
               </div>
@@ -538,7 +556,9 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
             </div>
             
             <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-              <div>© 2026 Personal CA · An Emergent Labs product</div>
+              <div>
+                © 2026 Personal CA · Founded by <a href="https://www.linkedin.com/in/tarunsutharr/" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white underline transition-colors">Tarun Suthar</a>
+              </div>
               <div className="flex gap-4">
                 <span>Not a tax advisor</span>
                 <span>Advisory via SEBI-RIA planners</span>

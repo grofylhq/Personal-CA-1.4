@@ -133,15 +133,12 @@ export async function getDatabaseStatus() {
     tableCounts,
     tableErrors: Object.keys(tableErrors).length > 0 ? tableErrors : undefined,
     storageMode: areAllTablesActive ? 'FULL_SUPABASE_CLOUD' : (isCoreActive ? 'HYBRID_SUPABASE' : 'LOCAL_CACHE'),
-    supabaseUrl: SUPABASE_URL,
-    projectRef: 'hogwuxhdarcezbiwkklv',
     setupRequired: !areAllTablesActive,
     message: areAllTablesActive
       ? 'All 11 Supabase production tables are active and connected.'
       : (isCoreActive 
-          ? 'Core users & intel tables are active. Run the SQL query in Supabase SQL Editor to activate normalized sub-tables.'
-          : 'Database schema needs to be executed in Supabase SQL Editor.'),
-    schemaSql: schemaSql || undefined
+          ? 'Core users & intel tables are active and synchronized.'
+          : 'Database infrastructure is initializing.')
   };
 }
 
