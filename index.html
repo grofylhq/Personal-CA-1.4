@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark" style="scroll-behavior: smooth; background-color: #0B0B0C;">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Personal CA 1.4</title>
-    <meta name="description" content="Personal AI Chief Financial Officer (CFO) and Senior Finance Advisor" />
-    <meta property="og:title" content="Personal CA 1.4" />
-    <meta property="og:description" content="Personal AI Chief Financial Officer (CFO) and Senior Finance Advisor" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personal CA 1.4 | Liquid Glass Interface</title>
+    <meta name="description" content="Personal AI Chief Financial Officer (CFO) and Senior Finance Advisor - Liquid Glass Interface" />
+    <meta property="og:title" content="Personal CA 1.4 | Liquid Glass Interface" />
+    <meta property="og:description" content="Personal AI Chief Financial Officer (CFO) and Senior Finance Advisor - Liquid Glass Interface" />
     <!-- Tailwind via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <script>
       tailwind.config = {
@@ -18,14 +20,24 @@
         theme: {
           extend: {
             fontFamily: {
-              sans: ['Inter', 'sans-serif'],
-              display: ['Plus Jakarta Sans', 'sans-serif'],
+              sans: ['Geist', 'Inter', 'sans-serif'],
+              geist: ['Geist', 'sans-serif'],
+              display: ['Geist', 'Plus Jakarta Sans', 'sans-serif'],
               mono: ['JetBrains Mono', 'monospace'],
               serif: ['Lora', 'serif'],
               thought: ['Lora', 'serif'],
               'serif-thought': ['Lora', 'serif'],
             },
             colors: {
+              darkbg: '#0B0B0C',
+              ink: '#FFFFFF',
+              accent: {
+                DEFAULT: '#A855F7',
+                400: '#C084FC',
+                500: '#A855F7',
+                600: '#9333EA',
+                700: '#7E22CE',
+              },
               brand: {
                 50: '#f0fdfa',
                 100: '#ccfbf1',
@@ -110,43 +122,117 @@
       };
     </script>
     <style>
+      :root {
+        --bg: #0B0B0C;
+        --ink: #FFFFFF;
+        --accent: #A855F7;
+      }
+
+      * { box-sizing: border-box; }
+
+      .liquid-glass {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+      }
+
+      .hero-gradient {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+        filter: blur(120px);
+        opacity: 0.15;
+        z-index: 0;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+
+      .nav-link { 
+        font-family: 'JetBrains Mono', monospace; 
+        font-size: 0.7rem; 
+        text-transform: uppercase; 
+        letter-spacing: 0.15em; 
+        opacity: 0.6; 
+        transition: opacity 0.2s ease, color 0.2s ease;
+      }
+      .nav-link:hover {
+        opacity: 1;
+        color: #FFFFFF;
+      }
+
+      .label { 
+        font-family: 'JetBrains Mono', monospace; 
+        font-size: 0.65rem; 
+        text-transform: uppercase; 
+        letter-spacing: 0.15em; 
+        opacity: 0.5; 
+      }
+
+      ::selection { 
+        background: var(--accent); 
+        color: white; 
+      }
+
       .font-serif-thought {
         font-family: 'Lora', Georgia, Cambria, "Times New Roman", Times, serif;
       }
+      html {
+        scroll-behavior: smooth;
+        background-color: #0B0B0C;
+        width: 100%;
+        min-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
       body { 
-        font-family: 'Inter', sans-serif; 
+        font-family: 'Geist', 'Inter', sans-serif; 
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        background-color: #f8fafc;
-        transition: background-color 0.3s ease;
+        background-color: #0B0B0C;
+        color: #FFFFFF;
+        min-height: 100vh;
+        width: 100%;
+        min-width: 100%;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      #root {
+        width: 100%;
+        min-width: 100%;
+        min-height: 100vh;
+        background-color: #0B0B0C;
       }
       
       .dark body {
-        background-color: #000000;
-        color: #f8fafc;
+        background-color: #0B0B0C;
+        color: #FFFFFF;
       }
       
       .mesh-bg {
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
+        inset: 0;
+        width: 100%;
+        height: 100%;
         z-index: -1;
-        background-color: #fcfcfc;
+        background-color: #0B0B0C;
         background-image: 
-          radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.03) 0px, transparent 50%),
+          radial-gradient(at 0% 0%, rgba(168, 85, 247, 0.05) 0px, transparent 50%),
           radial-gradient(at 100% 0%, rgba(20, 184, 166, 0.05) 0px, transparent 50%),
-          radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.03) 0px, transparent 50%),
-          radial-gradient(at 0% 100%, rgba(20, 184, 166, 0.05) 0px, transparent 50%);
+          radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.04) 0px, transparent 50%),
+          radial-gradient(at 0% 100%, rgba(20, 184, 166, 0.04) 0px, transparent 50%);
         transition: background-color 0.3s ease;
       }
 
       .dark .mesh-bg {
-        background-color: #000000;
+        background-color: #0B0B0C;
         background-image: 
-          radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-          radial-gradient(at 100% 0%, rgba(20, 184, 166, 0.12) 0px, transparent 40%);
+          radial-gradient(at 0% 0%, rgba(168, 85, 247, 0.08) 0px, transparent 50%),
+          radial-gradient(at 100% 0%, rgba(20, 184, 166, 0.08) 0px, transparent 40%);
       }
       
       .mesh-bg::after {
@@ -277,7 +363,7 @@
 }
 </script>
 </head>
-  <body class="text-slate-900 selection:bg-brand-100 selection:text-brand-900">
+  <body class="bg-[#0B0B0C] text-white selection:bg-[#A855F7]/30 selection:text-white">
     <div class="mesh-bg"></div>
     <div id="root"></div>
     

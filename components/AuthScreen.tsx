@@ -211,23 +211,6 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             Personal CA
           </div>
         )}
-
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 text-[10px] font-bold uppercase tracking-widest backdrop-blur-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand-500 dark:bg-brand-400 animate-pulse"></span>
-            <span>Secured Cloud Core</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleToggleTheme}
-            className="h-9 w-9 flex items-center justify-center rounded-xl bg-white/80 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 transition-all shadow-sm backdrop-blur-md cursor-pointer"
-            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            aria-label="Toggle theme"
-          >
-            {isDark ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} className="text-slate-700" />}
-          </button>
-        </div>
       </header>
 
       {/* Main Authentication Card Container */}
@@ -241,7 +224,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
         />
 
         {/* Form Card */}
-        <div className="w-full bg-white/90 dark:bg-[#0c1017]/85 backdrop-blur-2xl rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.06)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.6)] border border-slate-200/90 dark:border-white/10 relative overflow-hidden transition-all duration-300">
+        <div className="w-full bg-[#0c0c0c] dark:bg-[#0c0c0c] backdrop-blur-2xl rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.06)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.6)] border border-slate-200/90 dark:border-white/10 relative overflow-hidden transition-all duration-300">
           {/* Top Border Spotlight */}
           <div 
             className="absolute top-0 left-0 right-0 h-[2px] opacity-70 transition-all duration-200 pointer-events-none"
