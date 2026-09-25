@@ -1,129 +1,41 @@
 import React, { useState } from 'react';
 import { 
-  Shield, 
+  Terminal, 
   ShieldCheck, 
-  BrainCircuit, 
-  CheckCircle2, 
-  ArrowRight, 
-  FileText, 
-  Sparkles, 
-  TrendingUp, 
-  Scale, 
-  Building2, 
-  User, 
-  Layers, 
   Cpu, 
-  Zap, 
-  Lock, 
-  AlertCircle, 
-  Check, 
-  ChevronRight, 
-  Coins, 
-  BarChart3, 
-  PieChart, 
+  Layers, 
+  ArrowUpRight, 
   Activity, 
-  FileCheck, 
-  ScrollText, 
+  Code2, 
+  Scale, 
+  FileText, 
+  Binary, 
+  Sparkles, 
+  CheckCircle2, 
+  AlertTriangle, 
   Workflow, 
-  BadgePercent, 
-  FileSpreadsheet, 
-  AlertTriangle,
-  Send,
-  Download,
-  Terminal,
+  ChevronRight, 
+  ArrowRight, 
+  Lock,
+  Compass,
+  Database,
+  GitBranch,
+  Shield,
+  FileCheck2,
   ExternalLink
 } from 'lucide-react';
-import { motion, AnimatePresence, type Variants } from 'motion/react';
-import { Logo } from './Logo';
+import { motion, AnimatePresence } from 'motion/react';
 
-// Animation variants for bento grid sections (staggered fade-in & slide-up effects)
-const bentoContainerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.06
-    }
-  }
-};
+interface LandingPageProps {
+  onGetStarted: () => void;
+}
 
-const bentoCardVariants: Variants = {
-  hidden: { opacity: 0, y: 28 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.55,
-      ease: [0.22, 1, 0.36, 1] as const
-    }
-  }
-};
-
-const sectionHeaderVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: [0.22, 1, 0.36, 1] as const
-    }
-  }
-};
-
-export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStarted }) => {
-  const [activePersona, setActivePersona] = useState<'individual' | 'startup' | 'ca'>('individual');
-  const [calcRegime, setCalcRegime] = useState<'new' | 'old'>('new');
-  const [incomeValue, setIncomeValue] = useState<number>(1500000);
-  const [activeDrafterDoc, setActiveDrafterDoc] = useState<'nda' | 'rent' | 'consultancy'>('nda');
-  const [hasExecutedAgent, setHasExecutedAgent] = useState<boolean>(true);
-
-  // Quick tax computation modeler for the interactive calculator bento
-  const computeTax = (income: number, regime: 'new' | 'old') => {
-    if (regime === 'new') {
-      // 2025-26 New Tax Regime (Budget 2024 revised slabs) with standard deduction 75,000
-      const netTaxable = Math.max(0, income - 75000);
-      if (netTaxable <= 300000) return 0;
-      if (netTaxable <= 700000) return 0; // 87A rebate up to 7L
-      let tax = 0;
-      // 0-3L: Nil
-      // 3-7L: 5% (4L * 5% = 20,000)
-      // 7-10L: 10% (3L * 10% = 30,000)
-      // 10-12L: 15% (2L * 15% = 30,000)
-      // 12-15L: 20% (3L * 20% = 60,000)
-      // >15L: 30%
-      if (netTaxable > 1500000) {
-        tax = 20000 + 30000 + 30000 + 60000 + (netTaxable - 1500000) * 0.3;
-      } else if (netTaxable > 1200000) {
-        tax = 20000 + 30000 + 30000 + (netTaxable - 1200000) * 0.2;
-      } else if (netTaxable > 1000000) {
-        tax = 20000 + 30000 + (netTaxable - 1000000) * 0.15;
-      } else if (netTaxable > 700000) {
-        tax = 20000 + (netTaxable - 700000) * 0.1;
-      }
-      return Math.round(tax * 1.04); // 4% cess
-    } else {
-      // Old Regime with estimated 80C + 80D (2,00,000 deduction) + standard deduction 50,000
-      const deductions = 250000;
-      const netTaxable = Math.max(0, income - deductions);
-      if (netTaxable <= 500000) return 0;
-      let tax = 0;
-      // 2.5L-5L: 5% = 12500
-      // 5L-10L: 20% = 100000
-      // >10L: 30%
-      if (netTaxable > 1000000) {
-        tax = 12500 + 100000 + (netTaxable - 1000000) * 0.3;
-      } else if (netTaxable > 500000) {
-        tax = 12500 + (netTaxable - 500000) * 0.2;
-      }
-      return Math.round(tax * 1.04);
-    }
-  };
-
-  const calculatedTax = computeTax(incomeValue, calcRegime);
-  const otherRegimeTax = computeTax(incomeValue, calcRegime === 'new' ? 'old' : 'new');
-  const regimeDifference = Math.abs(calculatedTax - otherRegimeTax);
+export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
+  // Interactive scenario state for the Deterministic Engine Canvas
+  const [activeScenario, setActiveScenario] = useState<'87a' | '112a' | 'gst_rcm'>('87a');
+  
+  // Interactive state for the technical architecture layer inspector
+  const [selectedLayer, setSelectedLayer] = useState<number>(2);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -132,1352 +44,974 @@ export const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStart
     }
   };
 
-  return (
-    <div className="min-h-screen w-full bg-[#0B0B0C] text-[#FFFFFF] font-sans selection:bg-[#A855F7] selection:text-white relative overflow-x-hidden">
-      {/* Background ambient hero radial gradients */}
-      <div className="hero-gradient pointer-events-none" style={{ top: '-200px', left: '-200px' }} />
-      <div className="hero-gradient pointer-events-none" style={{ top: '40%', right: '-250px', opacity: 0.1 }} />
-      <div className="hero-gradient pointer-events-none" style={{ bottom: '-150px', left: '15%', opacity: 0.08 }} />
+  const scenarios = {
+    '87a': {
+      title: 'Section 87A Marginal Relief (FY 2025-26)',
+      statute: 'Finance Act 2024 · IT Act § 87A(1) r/w § 115BAC',
+      probabilisticOutput: {
+        tag: 'HALLUCINATION DETECTED // GENERAL_LLM_v4',
+        status: 'CRITICAL FAILURE · AUDIT RISK',
+        code: `// Output from standard Silicon Valley 70B Model:
+def compute_tax(income):
+    # Model recalls obsolete Budget 2023 limit
+    if income <= 700000:
+        return 0 # Standard rebate
+    else:
+        # Fails to compute marginal relief on 7,00,000 to 7,27,770 cliff!
+        tax = (income - 700000) * 0.10 + 20000
+        return tax # ₹25,000 tax on ₹7,10,000 income (Incorrect!)`,
+        critique: 'Applies stale FY 2023-24 rebate thresholds. Misses the statutory marginal relief amendment under sub-clause (b), producing an unlawful ₹25,000 tax demand.'
+      },
+      deterministicOutput: {
+        tag: 'PERSONAL_CA // SOVEREIGN_CORE_v0.1',
+        status: 'MATHEMATICALLY PROVEN · CBDT GAZETTE VERIFIED',
+        logs: [
+          '> Ingesting: CBDT Circular No. 04/2026 & Gazetted Finance Act § 115BAC(1A)',
+          '> Isolating Logic: Neural parser decoupled from arithmetic runtime',
+          '> Rule Invariant: Marginal Relief = Tax payable exceeds (Net Income - ₹7,00,000)',
+          '> Evaluated Slabs: 0-3L @0%, 3-7L @5% [₹20,000 base]',
+          '> Exact Rupee Proof: Gross Tax ₹21,000 -> Relief ₹11,000 applied',
+          '> Net Tax Payable: ₹10,000 + 4% HEC = ₹10,400 (Zero Hallucination)'
+        ],
+        verdict: 'Deterministic proof generated with statutory clause citation.'
+      }
+    },
+    '112a': {
+      title: 'LTCG Grandfathering Under Section 112A',
+      statute: 'Income Tax Act § 112A r/w CBDT Circular 07/2018',
+      probabilisticOutput: {
+        tag: 'HALLUCINATION DETECTED // GENERAL_LLM_v4',
+        status: 'ARITHMETIC ERROR · CLAUSE CONFUSION',
+        code: `// Output from standard Silicon Valley 70B Model:
+def ltcg_equity(sale_price, cost_price, fmv_jan31):
+    # Model guesses Cost Inflation Index (CII) applies
+    indexed_cost = cost_price * (363 / 280) # WRONG: CII disallowed u/s 112A
+    taxable_gain = sale_price - indexed_cost - 100000
+    return max(0, taxable_gain * 0.10) # Fabricates indexing formula`,
+        critique: 'Inappropriately injects Cost Inflation Indexing (which is prohibited under § 112A Proviso) and misinterprets the 31 Jan 2018 FMV ceiling rule.'
+      },
+      deterministicOutput: {
+        tag: 'PERSONAL_CA // SOVEREIGN_CORE_v0.1',
+        status: 'MATHEMATICALLY PROVEN · CBDT GAZETTE VERIFIED',
+        logs: [
+          '> Ingesting: § 112A Proviso 1 & 2 [Grandfathering Invariant Engine]',
+          '> Step 1: Lower of [FMV as on 31-Jan-2018, Actual Consideration]',
+          '> Step 2: Higher of [Step 1 Result, Actual Acquisition Cost]',
+          '> Indexation Check: Assert forbidden by § 112A(3) -> Execution blocked',
+          '> Exemption Applied: Strict ₹1,25,000 threshold under revised Budget 2024',
+          '> Symbolic Proof: Output strictly grounded to form ITR-2 Schedule CG'
+        ],
+        verdict: 'Zero arithmetic ambiguity. Full compliance with CBDT circular.'
+      }
+    },
+    'gst_rcm': {
+      title: 'GST Reverse Charge on Director Remuneration',
+      statute: 'Notification No. 13/2017-CT(R) & Circular 140/10/2020-GST',
+      probabilisticOutput: {
+        tag: 'HALLUCINATION DETECTED // GENERAL_LLM_v4',
+        status: 'LEGAL CONTEXT COLLAPSE',
+        code: `// Output from standard Silicon Valley 70B Model:
+"All payments made to corporate directors are strictly subject to 
+18% GST under Reverse Charge Mechanism (RCM) by the company."
+# FAILS to distinguish:
+# - Executive Directors under contract of service (TDS u/s 192 - NO GST)
+# - Independent Directors under sitting fee / commission (TDS u/s 194J - RCM Applies)`,
+        critique: 'Collapses employer-employee statutory carveouts under Schedule III of the CGST Act. Inadvertently creates false RCM tax liability for the company.'
+      },
+      deterministicOutput: {
+        tag: 'PERSONAL_CA // SOVEREIGN_CORE_v0.1',
+        status: 'STATUTORY PROOF · CIRCULAR 140 GROUNDED',
+        logs: [
+          '> Parser Trigger: Director payment ledger entry detected',
+          '> Disambiguation Logic: Inspect contract of service vs. contract for services',
+          '> Statutory Grounding: Verify TDS deduction section (192 Salary vs. 194J Professional)',
+          '> Schedule III Verification: Salaried component exempted under CGST Section 7(2)(a)',
+          '> Execution: Automated bifurcated journal entry with proof citation attached'
+        ],
+        verdict: 'Corporate liability protected. Dual statutory code verified.'
+      }
+    }
+  };
 
-      {/* Full-bleed sticky header with edge-to-edge backdrop blur and border */}
-      <header className="w-full sticky top-0 z-50 backdrop-blur-2xl bg-[#0B0B0C]/85 border-b border-white/[0.08] transition-all">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 h-20 flex items-center justify-between">
+  return (
+    <div className="min-h-screen w-full bg-[#030305] text-[#F4F4F6] font-sans selection:bg-[#6366F1] selection:text-white relative overflow-x-clip">
+      
+      {/* Dynamic Subsurface Luminescent Plasma Orbs (Liquid Glass Ambiance) */}
+      <div 
+        className="hero-gradient pointer-events-none" 
+        style={{ top: '-180px', left: '15%', opacity: 0.45 }} 
+      />
+      <div 
+        className="hero-gradient pointer-events-none" 
+        style={{ top: '35%', right: '-120px', width: '700px', height: '700px', opacity: 0.35, background: 'radial-gradient(circle, rgba(6, 182, 212, 0.15) 0%, rgba(139, 92, 246, 0.1) 40%, transparent 70%)' }} 
+      />
+      <div 
+        className="hero-gradient pointer-events-none" 
+        style={{ top: '70%', left: '-150px', width: '650px', height: '650px', opacity: 0.3, background: 'radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, transparent 70%)' }} 
+      />
+
+      {/* 1. Floating Liquid Glass Navigation Bar */}
+      <header className="fixed top-5 sm:top-6 inset-x-0 mx-auto max-w-5xl z-50 px-4">
+        <nav className="backdrop-blur-2xl bg-black/50 border border-white/10 px-5 sm:px-7 py-3 rounded-full flex items-center justify-between shadow-[0_8px_32px_0_rgba(0,0,0,0.45)] transition-all">
+          {/* Left: Monogram Glyph */}
           <div 
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="cursor-pointer group flex items-center gap-3.5 select-none"
+            className="cursor-pointer group flex items-center gap-2.5 select-none"
           >
-            <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.25)] group-hover:border-[#A855F7]/60 group-hover:shadow-[0_0_25px_rgba(168,85,247,0.4)] transition-all">
-              <Logo size={20} />
+            <div className="flex items-center justify-center font-mono text-xs font-bold text-cyan-400 tracking-wider">
+              <span className="text-indigo-400 group-hover:text-cyan-300 transition-colors">//</span>
             </div>
-            <div className="flex flex-col">
-              <span className="font-semibold text-lg sm:text-xl text-white tracking-tight leading-none group-hover:text-purple-300 transition-colors">
-                Personal CA
-              </span>
-              <span className="text-[10px] font-mono text-zinc-400 tracking-wider uppercase mt-1">
-                Vertical AI OS
-              </span>
-            </div>
+            <span className="text-xs font-mono font-bold tracking-[0.25em] text-white uppercase group-hover:text-zinc-200 transition-colors">
+              PERSONAL CA
+            </span>
           </div>
 
-          <div className="hidden md:flex items-center gap-8">
+          {/* Center: Desktop Navigation Links */}
+          <div className="hidden md:flex items-center gap-7">
             <button 
-              onClick={() => scrollToSection('product')}
-              className="text-xs font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors cursor-pointer py-2"
+              onClick={() => scrollToSection('thesis')}
+              className="text-xs font-mono text-zinc-400 hover:text-white transition-colors duration-200 cursor-pointer"
             >
-              Product
+              Thesis
             </button>
             <button 
               onClick={() => scrollToSection('architecture')}
-              className="text-xs font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors cursor-pointer py-2"
+              className="text-xs font-mono text-zinc-400 hover:text-white transition-colors duration-200 cursor-pointer"
             >
               Architecture
             </button>
             <button 
-              onClick={() => scrollToSection('roadmap')}
-              className="text-xs font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors cursor-pointer py-2"
+              onClick={() => scrollToSection('masterplan')}
+              className="text-xs font-mono text-zinc-400 hover:text-white transition-colors duration-200 cursor-pointer"
             >
-              Roadmap
+              Master Plan
             </button>
             <button 
-              onClick={() => scrollToSection('pricing')}
-              className="text-xs font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors cursor-pointer py-2"
+              onClick={() => scrollToSection('sandbox')}
+              className="text-xs font-mono text-zinc-400 hover:text-white transition-colors duration-200 cursor-pointer"
             >
-              Pricing
+              Research
             </button>
           </div>
 
+          {/* Right: Status Beacon & Launch CTA */}
           <div className="flex items-center gap-3">
-            <button 
+            <div className="hidden sm:flex items-center gap-2 pl-2">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              </span>
+              <span className="text-xs font-mono text-zinc-300">
+                v0.1 Sandbox
+              </span>
+            </div>
+
+            <button
               onClick={onGetStarted}
-              className="cursor-pointer px-5 sm:px-6 py-2.5 rounded-full bg-[#A855F7] hover:bg-[#9333EA] text-white font-semibold text-xs tracking-wider uppercase shadow-[0_0_25px_rgba(168,85,247,0.35)] hover:shadow-[0_0_35px_rgba(168,85,247,0.5)] active:scale-95 transition-all flex items-center gap-2"
+              className="text-xs px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-all duration-200 font-mono flex items-center gap-1.5 cursor-pointer shadow-[inset_0_0.5px_1px_rgba(255,255,255,0.2)] active:scale-95"
             >
-              <span>Launch MVP</span>
-              <ArrowRight size={14} />
+              <span>Launch Prototype</span>
+              <ArrowUpRight size={13} className="text-cyan-300" />
             </button>
           </div>
-        </div>
+        </nav>
       </header>
 
       <main className="w-full relative">
-        {/* 1. Hero Section */}
-        <section className="w-full pt-16 sm:pt-24 md:pt-32 pb-16 sm:pb-24 relative overflow-hidden">
-          <div className="max-w-5xl mx-auto px-6 sm:px-8 text-center flex flex-col items-center relative z-10">
-            <div className="mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-mono tracking-widest uppercase text-violet-300 backdrop-blur-md shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
-              <span>2ND PLACE · MEDIAL STARTUP SHOWCASE</span>
-            </div>
-            
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-display font-bold text-white tracking-tight leading-[1.08] sm:leading-[1.05] max-w-4xl mx-auto">
-              The Vertical AI OS for Finance, Tax &amp; Law.
-            </h1>
-            
-            <p className="text-base sm:text-xl text-zinc-300/80 max-w-2xl mx-auto my-8 sm:my-10 leading-relaxed font-normal">
-              Dashboards only observe. Generic AI hallucinates. Personal CA executes—reconciling statements and drafting legally sound documents.
-            </p>
+        
+        {/* 2. The Hero Manifesto: The Sovereign Intelligence North Star */}
+        <section className="pt-36 sm:pt-44 md:pt-48 pb-20 sm:pb-28 px-6 max-w-6xl mx-auto relative text-center">
+          
+          {/* Eyebrow Badge */}
+          <motion.div 
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="mb-8 inline-flex items-center gap-2 px-4 py-1.5 rounded-full backdrop-blur-xl bg-white/[0.04] border border-white/15 shadow-[inset_0_0.5px_1px_rgba(255,255,255,0.3)] text-[11px] font-mono tracking-widest text-zinc-300"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="text-zinc-200 uppercase font-semibold">FOUNDATIONAL INFRASTRUCTURE // SOVEREIGN DOMAIN R&amp;D</span>
+          </motion.div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
-              <button 
-                onClick={onGetStarted}
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#A855F7] hover:bg-[#9333EA] text-white font-bold text-xs uppercase tracking-wider shadow-[0_0_35px_rgba(168,85,247,0.45)] hover:shadow-[0_0_45px_rgba(168,85,247,0.6)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>TRY FREE MVP — ZERO SETUP</span>
-                <ArrowRight size={15} />
-              </button>
-              <button 
-                onClick={() => scrollToSection('architecture')}
-                className="w-full sm:w-auto liquid-glass px-7 py-4 text-xs font-mono font-medium text-white/90 hover:text-white hover:border-white/30 transition-all cursor-pointer flex items-center justify-center gap-2"
-              >
-                <span>[ EXPLORE ARCHITECTURE ]</span>
-                <Workflow size={14} className="opacity-70" />
-              </button>
-            </div>
+          {/* Main Headline (H1) */}
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="text-4xl sm:text-6xl md:text-7xl lg:text-[76px] font-display font-bold tracking-[-0.03em] leading-[1.08] sm:leading-[1.04] max-w-5xl mx-auto text-transparent bg-clip-text bg-gradient-to-b from-white via-zinc-200 to-zinc-500"
+          >
+            Engineering Sovereign Intelligence for Indian Law and Capital.
+          </motion.h1>
 
-            <div className="mt-10 sm:mt-12 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs font-mono text-zinc-400">
-              <span className="flex items-center gap-1.5 text-zinc-400">
-                <CheckCircle2 size={13} className="text-emerald-400" />
-                100% Deterministic Math
-              </span>
-              <span className="flex items-center gap-1.5 text-zinc-400">
-                <CheckCircle2 size={13} className="text-violet-400" />
-                Official CBDT &amp; RBI Grounding
-              </span>
-              <span className="flex items-center gap-1.5 text-zinc-400">
-                <CheckCircle2 size={13} className="text-indigo-400" />
-                Zero US Server Data Leaks
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* 2. Liquid Glass Interface & Interactive Preview */}
-        <section className="w-full pb-20 sm:pb-28 relative">
-          <div className="max-w-6xl mx-auto px-6 sm:px-8 space-y-8">
-            <div 
-              className="liquid-glass relative overflow-hidden transition-all duration-300 shadow-[0_25px_60px_rgba(0,0,0,0.6)] text-left grid grid-cols-1 md:grid-cols-2 gap-8 p-6 sm:p-10"
-            >
-              <div>
-                <div className="label text-violet-400 font-mono text-xs uppercase tracking-widest mb-2">System of Action</div>
-                <h2 className="text-2xl sm:text-3xl font-bold font-display text-white tracking-tight mb-4">
-                  Stop observing. Start acting.
-                </h2>
-                <p className="text-zinc-300/80 text-sm sm:text-base leading-relaxed mb-8">
-                  Generic dashboards leave you stranded. We bridge the gap between tax diagnostics and statutory execution.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <button 
-                    onClick={onGetStarted}
-                    className="px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer transition-all flex items-center gap-2 bg-[#A855F7] hover:bg-[#9333EA] text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] active:scale-95"
-                  >
-                    <span>Launch Prototype</span>
-                    <ArrowRight size={14} />
-                  </button>
-                  <button
-                    onClick={() => setHasExecutedAgent(!hasExecutedAgent)}
-                    className="px-4 py-2.5 rounded-full border border-white/10 bg-white/[0.04] text-[11px] font-mono text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-all cursor-pointer"
-                  >
-                    {hasExecutedAgent ? "[ Hide Live Trace ]" : "[ Reveal Live Agent Trace ]"}
-                  </button>
-                </div>
-              </div>
-
-              <div className="md:border-l border-white/10 md:pl-8 flex flex-col justify-center">
-                <div className="font-mono text-xs space-y-3.5">
-                  <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-[#A855F7]/40 transition-colors">
-                    <div className="flex items-center justify-between text-white font-semibold">
-                      <span>[01] AIS Reconciliation</span>
-                      <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">Zero Variance</span>
-                    </div>
-                    <p className="text-[11px] text-zinc-400 font-sans mt-1.5 leading-relaxed">
-                      Cross-reconciles SFT-006 transaction ledgers against 26AS with automated Section 87A grandfathering parity.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-[#A855F7]/40 transition-colors">
-                    <div className="flex items-center justify-between text-white font-semibold">
-                      <span>[02] Statutory Drafting</span>
-                      <span className="text-[10px] text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20">Cited Sec 148</span>
-                    </div>
-                    <p className="text-[11px] text-zinc-400 font-sans mt-1.5 leading-relaxed">
-                      Generates legally sound objection petitions, revision appeals, and legal notices with pinpoint paragraph citations.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-[#A855F7]/40 transition-colors">
-                    <div className="flex items-center justify-between text-white font-semibold">
-                      <span>[03] Real-time RBI/CBDT Compliance</span>
-                      <span className="text-[10px] text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded-full border border-indigo-500/20">Live Gazette</span>
-                    </div>
-                    <p className="text-[11px] text-zinc-400 font-sans mt-1.5 leading-relaxed">
-                      Autonomous ingestion of new Master Directions and CBDT circulars translated into instant portfolio action.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-        {/* Live Execution Interactive Comparison Canvas (revealed when toggled or expanded) */}
-        {hasExecutedAgent && (
+          {/* Visionary Subtext */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-left"
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="text-base sm:text-lg md:text-xl text-[#8F9098] max-w-3xl mx-auto mt-8 sm:mt-10 font-normal leading-relaxed text-center space-y-4"
           >
-            <div className="liquid-glass p-5 sm:p-6 shadow-[0_20px_60px_rgba(0,0,0,0.7)] relative overflow-hidden">
-              {/* Top Window Bar */}
-              <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/[0.08] px-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-                  <span className="text-[11px] font-mono text-zinc-400 ml-2">Personal CA // Autonomous Execution Trace (SFT-006 vs 26AS)</span>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  DETERMINISTIC ENGINE
-                </span>
-              </div>
-
-              {/* Split Screen Container */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Left Panel: Status Quo: System of Record */}
-                <div className="rounded-xl border border-rose-500/20 bg-rose-950/10 p-5 flex flex-col justify-between relative overflow-hidden">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded-md border border-rose-500/20">
-                        Status Quo: System of Record
-                      </span>
-                      <span className="text-[10px] font-mono text-zinc-500">Stale Dashboard</span>
-                    </div>
-
-                    <div className="bg-black/40 border border-white/5 rounded-lg p-4 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-rose-300">
-                          <AlertTriangle size={16} />
-                          <span className="text-xs font-bold font-mono">AIS Mismatch Detected</span>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-rose-400">₹42,000 Variance</span>
-                      </div>
-                      <p className="text-[11px] text-zinc-400 leading-relaxed">
-                        Taxpayer reported capital gains differ from SFT-006 transaction statement.
-                      </p>
-                    </div>
-
-                    <div className="border-l-2 border-zinc-700 pl-3 py-1 space-y-1">
-                      <span className="text-[10px] font-mono uppercase text-zinc-500 font-bold">System Inactivity Alert</span>
-                      <p className="text-xs text-zinc-400 italic">
-                        "Notice warning raised. Please login to the Income Tax Portal (e-Filing) to file formal objections or revisions manually."
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pt-6 mt-4 border-t border-white/5 flex items-center justify-between">
-                    <span className="text-[11px] text-zinc-500 font-mono">Action State:</span>
-                    <span className="text-[11px] font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
-                      User Stranded (0% Execution)
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right Panel: Personal CA: System of Action */}
-                <div className="rounded-xl border border-violet-500/30 bg-violet-950/20 p-5 flex flex-col justify-between relative overflow-hidden shadow-[inset_0_0_20px_rgba(139,92,246,0.1)]">
-                  <div className="space-y-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-violet-300 bg-violet-500/20 px-2.5 py-1 rounded-md border border-violet-500/30 flex items-center gap-1.5">
-                        <BrainCircuit size={12} className="text-violet-400" />
-                        Personal CA: System of Action
-                      </span>
-                      <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
-                        <CheckCircle2 size={11} />
-                        Autonomous Resolution
-                      </span>
-                    </div>
-
-                    {/* Step 1: Context */}
-                    <div className="bg-black/50 border border-violet-500/20 rounded-lg p-3 space-y-1">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-zinc-400 font-mono font-semibold flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
-                          1. Context
-                        </span>
-                        <span className="text-[10px] font-mono text-violet-300 bg-violet-500/10 px-1.5 py-0.5 rounded">Sec 87A / Cap Gains</span>
-                      </div>
-                      <p className="text-xs text-zinc-200 font-medium">
-                        CBDT Circular Match: ITAT Special Bench judgment on grandfathering parity applied.
-                      </p>
-                    </div>
-
-                    {/* Step 2: Action */}
-                    <div className="bg-black/50 border border-violet-500/20 rounded-lg p-3 space-y-1">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-zinc-400 font-mono font-semibold flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
-                          2. Action
-                        </span>
-                        <span className="text-[10px] font-mono text-emerald-300 bg-emerald-500/10 px-1.5 py-0.5 rounded">Deterministic</span>
-                      </div>
-                      <p className="text-xs text-zinc-200 font-medium">
-                        Reconciliation complete: ₹42,000 mapped to 100% statutory source with zero discrepancy.
-                      </p>
-                    </div>
-
-                    {/* Step 3: Execution */}
-                    <div className="bg-black/50 border border-violet-500/20 rounded-lg p-3 space-y-1">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-zinc-400 font-mono font-semibold flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
-                          3. Execution
-                        </span>
-                        <span className="text-[10px] font-mono text-teal-300 bg-teal-500/10 px-1.5 py-0.5 rounded">Ready to File</span>
-                      </div>
-                      <p className="text-xs text-zinc-200 font-medium">
-                        Draft legal response generated with citations. Formally ready for assessee sign-off.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Badge */}
-                  <div className="pt-4 mt-3 border-t border-white/10 flex items-center justify-between">
-                    <span className="text-[11px] font-mono text-violet-300 flex items-center gap-1.5">
-                      <ShieldCheck size={14} className="text-violet-400" />
-                      Zero Hallucinations · Paragraph Cited
-                    </span>
-                    <button 
-                      onClick={onGetStarted}
-                      className="px-3 py-1 bg-violet-600 hover:bg-violet-500 text-white rounded-md text-[11px] font-bold tracking-wide transition-colors cursor-pointer"
-                    >
-                      Review &amp; Execute
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <p>
+              Human society runs on legal code and financial contracts. In India, that code is trapped inside decades of disconnected gazettes, ambiguous circulars, and manual friction. Generalist AI cannot solve this—probabilistic language models hallucinate where deterministic accuracy is mandatory.
+            </p>
+            <p className="text-zinc-300 font-medium">
+              We are building a vertical intelligence engine: a sovereign, domain-specialized language model paired with deterministic execution rails to permanently automate financial and compliance friction across the Indian economy.
+            </p>
           </motion.div>
-        )}
-          </div>
-        </section>
 
-        {/* 3. Social Proof & Regulatory Anchor Bar */}
-        <section className="w-full py-16 sm:py-20 border-y border-white/[0.08] bg-zinc-950/70 relative">
-          <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-            <h3 className="text-xs font-mono uppercase tracking-widest text-zinc-400 text-center mb-10">
-              GROUNDED DIRECTLY IN AUTHENTIC INDIAN STATUTES &amp; INSTITUTIONAL FRAMEWORKS
-            </h3>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 sm:gap-6 text-center">
-              {[
-                { acronym: 'CBDT', name: 'Central Board of Direct Taxes', law: 'Income Tax Act 1961' },
-                { acronym: 'GSTN', name: 'Goods and Services Tax Network', law: 'CGST / IGST Acts 2017' },
-                { acronym: 'RBI', name: 'Reserve Bank of India', law: 'FEMA & Banking Regulations' },
-                { acronym: 'MCA', name: 'Ministry of Corporate Affairs', law: 'Companies Act 2013' },
-                { acronym: 'SEBI', name: 'Securities & Exchange Board', law: 'LODR & Inv Guidelines' },
-              ].map((inst, i) => (
-                <div 
-                  key={i} 
-                  className="p-4 sm:p-5 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:border-violet-500/40 transition-all group"
-                >
-                  <span className="text-xl font-display font-black tracking-tight text-zinc-200 group-hover:text-violet-400 transition-colors block">
-                    {inst.acronym}
-                  </span>
-                  <p className="text-[11px] text-zinc-400 font-medium mt-1 truncate">
-                    {inst.name}
-                  </p>
-                  <span className="text-[9px] font-mono text-zinc-500 uppercase tracking-wider block mt-1">
-                    {inst.law}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 4. The Problem: The Execution Gap */}
-        <section className="w-full py-24 sm:py-32 relative">
-          <div className="max-w-6xl mx-auto px-6 sm:px-8">
+          {/* Dual Call-to-Action */}
           <motion.div 
-            variants={sectionHeaderVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-40px" }}
-            className="text-center max-w-3xl mx-auto mb-16 space-y-3"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="mt-10 sm:mt-12 flex flex-wrap items-center justify-center gap-4"
           >
-            <span className="text-xs font-mono font-bold uppercase tracking-widest text-violet-400 bg-violet-500/10 px-3 py-1 rounded-full border border-violet-500/20">
-              THE INDUSTRY BOTTLENECK
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
-              Fintech gave us charts. It forgot to give us solutions.
-            </h2>
-            <p className="text-zinc-400 text-base sm:text-lg">
-              Modern taxpayers and founders don't have an information shortage. They have an execution bottleneck.
-            </p>
-          </motion.div>
-
-          {/* 3-Card Bento Comparison */}
-          <motion.div 
-            variants={bentoContainerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-6"
-          >
-            {/* Card 1: Dashboard Fatigue */}
-            <motion.div 
-              variants={bentoCardVariants}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="liquid-glass p-7 space-y-5 hover:border-white/20 transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-                  <BarChart3 size={24} />
-                </div>
-                <div className="rounded-lg bg-black/40 border border-white/5 p-3 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] text-zinc-400 font-mono">
-                    <span>Tax Shortfall Leak</span>
-                    <span className="text-rose-400 font-bold">₹1,84,000</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-                    <div className="w-3/4 h-full bg-amber-500" />
-                  </div>
-                  <span className="text-[10px] text-zinc-500 block">No action buttons available · Sunday 11:42 PM</span>
-                </div>
-                <h3 className="text-lg font-bold text-white font-display">
-                  Dashboards diagnose and abandon
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Apps show you tax shortfalls, liquidity leaks, and compliance deadlines—then leave you alone on confusing government portals on a Sunday morning.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-white/5 text-[11px] font-mono text-zinc-500 flex items-center gap-1.5">
-                <AlertCircle size={12} className="text-amber-400" />
-                Zero automatic resolution
-              </div>
-            </motion.div>
-
-            {/* Card 2: The Hallucination Trap */}
-            <motion.div 
-              variants={bentoCardVariants}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="liquid-glass p-7 space-y-5 hover:border-white/20 transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
-                  <Terminal size={24} />
-                </div>
-                <div className="rounded-lg bg-black/40 border border-white/5 p-3 space-y-1.5 font-mono text-[11px]">
-                  <p className="text-zinc-500">// Generic LLM Prompt</p>
-                  <p className="text-zinc-300">"Under Section 87A in FY 25-26, STCG is exempt up to..."</p>
-                  <p className="text-rose-400 font-bold text-[10px] pt-1">
-                    ⚠ HALLUCINATION: Cites repealed 2022 clause.
-                  </p>
-                </div>
-                <h3 className="text-lg font-bold text-white font-display">
-                  General AI invents outdated law
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Ask a general LLM about Section 87A marginal relief or new capital gains rules; it blends 2023 memory with 2026 queries. In tax and corporate law, a hallucination is a penalty notice.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-white/5 text-[11px] font-mono text-zinc-500 flex items-center gap-1.5">
-                <AlertCircle size={12} className="text-rose-400" />
-                Statutory risk: Notices &amp; Interest
-              </div>
-            </motion.div>
-
-            {/* Card 3: Fragmented Silos */}
-            <motion.div 
-              variants={bentoCardVariants}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="liquid-glass p-7 space-y-5 hover:border-white/20 transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-                  <Layers size={24} />
-                </div>
-                <div className="rounded-lg bg-black/40 border border-white/5 p-3 grid grid-cols-2 gap-2 text-center text-[10px] font-mono">
-                  <span className="bg-zinc-800/80 p-1.5 rounded text-zinc-400">5 Bank PDFs</span>
-                  <span className="bg-zinc-800/80 p-1.5 rounded text-zinc-400">GSTR-3B JSON</span>
-                  <span className="bg-zinc-800/80 p-1.5 rounded text-zinc-400">Contract Drive</span>
-                  <span className="bg-zinc-800/80 p-1.5 rounded text-zinc-400">Excel Ledger</span>
-                </div>
-                <h3 className="text-lg font-bold text-white font-display">
-                  Scattered tools, zero synergy
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Your banking data, legal contracts, tax computations, and compliance deadlines live across 5 different apps, forcing you to waste days doing manual data entry.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-white/5 text-[11px] font-mono text-zinc-500 flex items-center gap-1.5">
-                <AlertCircle size={12} className="text-indigo-400" />
-                Operational friction: 40+ hours wasted
-              </div>
-            </motion.div>
-          </motion.div>
-          </div>
-        </section>
-
-        {/* 5. The Solution: Core Product Capabilities (Feature Bento Grid) */}
-        <section id="product" className="w-full py-24 sm:py-32 relative scroll-mt-24 sm:scroll-mt-28">
-          <div className="max-w-6xl mx-auto px-6 sm:px-8">
-          <motion.div 
-            variants={sectionHeaderVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-40px" }}
-            className="text-center max-w-3xl mx-auto mb-16 space-y-3"
-          >
-            <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#A855F7] bg-[#A855F7]/10 px-3 py-1 rounded-full border border-[#A855F7]/20">
-              CAPABILITIES LIVE IN MVP
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
-              From apps that monitor, to an AI that executes.
-            </h2>
-            <p className="text-zinc-400 text-base sm:text-lg">
-              Deterministic engines that don't just calculate—they compose actions, draft binding papers, and keep you compliant.
-            </p>
-          </motion.div>
-
-          {/* 2x2 Asymmetric Bento Grid */}
-          <motion.div 
-            variants={bentoContainerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-60px" }}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6"
-          >
-            {/* Bento Box 1: Live Regulatory Radar (The Intel Hub) */}
-            <motion.div 
-              variants={bentoCardVariants}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              id="intel-hub" 
-              className="liquid-glass p-7 space-y-5 hover:border-[#A855F7]/40 transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold uppercase text-violet-400 bg-violet-500/10 px-2.5 py-1 rounded-md border border-violet-500/20">
-                    Live Regulatory Radar
-                  </span>
-                  <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Updated 2h ago
-                  </span>
-                </div>
-
-                {/* UI Preview Card */}
-                <div className="rounded-xl border border-white/10 bg-black/60 p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <span className="text-[10px] font-mono text-zinc-500 uppercase">RBI / Circular No. 2026/04</span>
-                      <h4 className="text-sm font-bold text-white mt-0.5">
-                        RBI Minimum Balance &amp; Penalty Mandates
-                      </h4>
-                    </div>
-                    <span className="text-[10px] font-mono bg-violet-500/20 text-violet-300 px-2 py-0.5 rounded border border-violet-500/30 shrink-0">
-                      High Impact
-                    </span>
-                  </div>
-                  <p className="text-xs text-zinc-400 leading-relaxed">
-                    New statutory cap prevents negative balance penalization on dormant current accounts. Automatic advisory generated.
-                  </p>
-                  <button 
-                    onClick={onGetStarted}
-                    className="w-full py-2 bg-gradient-to-r from-violet-600/30 to-indigo-600/30 hover:from-violet-600/50 hover:to-indigo-600/50 border border-violet-500/40 rounded-lg text-xs font-mono font-bold text-violet-200 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Sparkles size={13} className="text-violet-400" />
-                    <span>[ Consult AI on My Finances ]</span>
-                  </button>
-                </div>
-
-                <h3 className="text-xl font-bold text-white font-display">
-                  The Real-Time Intel Hub
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Statutes monitored in real time. We parse amendments from CBDT, RBI, and MCA the hour they publish, immediately calculating what they mean for your wallet, brackets, or business entity.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-white/5 text-xs text-zinc-500 font-mono">
-                Source verified: Gazettes of India &amp; Official Master Directions
-              </div>
-            </motion.div>
-
-            {/* Bento Box 2: Financial Vitality Engine */}
-            <motion.div 
-              variants={bentoCardVariants}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="liquid-glass p-7 space-y-5 hover:border-[#A855F7]/40 transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold uppercase text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20">
-                    Vitality Engine
-                  </span>
-                  <span className="text-[10px] font-mono text-zinc-400">Executive Health Index</span>
-                </div>
-
-                {/* UI Preview: Radial Dial / Metrics */}
-                <div className="rounded-xl border border-white/10 bg-black/60 p-4 flex items-center justify-between">
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">Financial Vitality Score</span>
-                    <div className="text-3xl font-display font-black text-white flex items-baseline gap-1">
-                      <span>78</span>
-                      <span className="text-sm font-normal text-zinc-500">/ 100</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[11px] text-emerald-400 font-medium">
-                      <TrendingUp size={12} />
-                      <span>Top 12% in tax-loss harvesting resilience</span>
-                    </div>
-                  </div>
-
-                  <div className="w-20 h-20 rounded-full border-4 border-zinc-800 border-t-violet-500 border-r-indigo-500 flex items-center justify-center relative shadow-[0_0_20px_rgba(139,92,246,0.3)]">
-                    <Activity size={24} className="text-violet-400" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                  <div className="bg-black/30 border border-white/5 p-2.5 rounded-lg">
-                    <span className="text-zinc-500 block text-[10px]">LIQUIDITY RUNWAY</span>
-                    <span className="text-white font-bold">14.2 Months</span>
-                  </div>
-                  <div className="bg-black/30 border border-white/5 p-2.5 rounded-lg">
-                    <span className="text-zinc-500 block text-[10px]">HARVESTABLE LOSS</span>
-                    <span className="text-violet-300 font-bold">₹1,18,500</span>
-                  </div>
-                </div>
-
-                <h3 className="text-xl font-bold text-white font-display">
-                  Financial Vitality Engine
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  A single operational score tracking liquidity, capital allocation, and statutory optimization. Move beyond tracking vibes to managing true financial resilience.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-white/5 text-xs text-zinc-500 font-mono">
-                Integrates Section 54F rollover &amp; emergency liquidity reserves
-              </div>
-            </motion.div>
-
-            {/* Bento Box 3: Chat-Integrated Financial Calculators */}
-            <motion.div 
-              variants={bentoCardVariants}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="liquid-glass p-7 space-y-5 hover:border-[#A855F7]/40 transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold uppercase text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-md border border-indigo-500/20">
-                    Interactive Computation
-                  </span>
-                  <span className="text-[10px] font-mono text-zinc-400">Zero Menu Hunting</span>
-                </div>
-
-                {/* UI Preview: Inline Calculator Simulation */}
-                <div className="rounded-xl border border-white/10 bg-black/60 p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono text-zinc-300 font-semibold">Annual Taxable Income:</span>
-                    <span className="text-xs font-mono font-bold text-violet-300 bg-violet-500/10 px-2 py-0.5 rounded border border-violet-500/20">
-                      ₹{(incomeValue).toLocaleString('en-IN')}
-                    </span>
-                  </div>
-
-                  {/* Slider Control */}
-                  <input 
-                    type="range" 
-                    min={600000} 
-                    max={3000000} 
-                    step={50000}
-                    value={incomeValue}
-                    onChange={(e) => setIncomeValue(Number(e.target.value))}
-                    className="w-full accent-violet-500 bg-zinc-800 h-1.5 rounded-lg cursor-pointer"
-                  />
-
-                  {/* Regime Switcher */}
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <button
-                      onClick={() => setCalcRegime('new')}
-                      className={`py-2 px-3 rounded-lg text-xs font-mono font-bold transition-all ${
-                        calcRegime === 'new'
-                          ? 'bg-violet-600 text-white shadow-sm'
-                          : 'bg-zinc-800 text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      New Regime: ₹{calculatedTax.toLocaleString('en-IN')}
-                    </button>
-                    <button
-                      onClick={() => setCalcRegime('old')}
-                      className={`py-2 px-3 rounded-lg text-xs font-mono font-bold transition-all ${
-                        calcRegime === 'old'
-                          ? 'bg-violet-600 text-white shadow-sm'
-                          : 'bg-zinc-800 text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      Old Regime: ₹{otherRegimeTax.toLocaleString('en-IN')}
-                    </button>
-                  </div>
-
-                  <div className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 p-2 rounded border border-emerald-500/20 flex items-center justify-between">
-                    <span>Recommended Regime:</span>
-                    <span className="font-bold uppercase">
-                      {calculatedTax <= otherRegimeTax ? "New Regime" : "Old Regime"} (Saves ₹{regimeDifference.toLocaleString('en-IN')})
-                    </span>
-                  </div>
-                </div>
-
-                <h3 className="text-xl font-bold text-white font-display">
-                  Chat-Integrated Financial Calculators
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Intent-driven computation. Don't hunt through menus for tools. Simply ask, and Personal CA pulls up the exact regime modeler, capital gains estimator, or HRA calculator inline.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-white/5 text-xs text-zinc-500 font-mono">
-                Deterministic calculation via symbolic rule tables
-              </div>
-            </motion.div>
-
-            {/* Bento Box 4: One-Click Legal & Compliance Drafter */}
-            <motion.div 
-              variants={bentoCardVariants}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="liquid-glass p-7 space-y-5 hover:border-[#A855F7]/40 transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold uppercase text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-md border border-purple-500/20">
-                    Statutory Drafter
-                  </span>
-                  <span className="text-[10px] font-mono text-zinc-400">Indian Legal Jurisdiction</span>
-                </div>
-
-                {/* UI Preview: Document Preview Pane */}
-                <div className="rounded-xl border border-white/10 bg-black/60 p-4 space-y-3">
-                  <div className="flex items-center gap-1.5 pb-2 border-b border-white/5">
-                    {(['nda', 'rent', 'consultancy'] as const).map((doc) => (
-                      <button
-                        key={doc}
-                        onClick={() => setActiveDrafterDoc(doc)}
-                        className={`px-2.5 py-1 rounded text-[10px] font-mono uppercase font-bold transition-all ${
-                          activeDrafterDoc === doc
-                            ? 'bg-purple-600 text-white'
-                            : 'bg-zinc-800 text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {doc === 'nda' ? 'Mutual NDA' : doc === 'rent' ? 'Rent Agreement' : 'Consultancy Agmt'}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="bg-zinc-950 p-3 rounded-lg border border-white/5 space-y-1.5 font-mono text-[11px]">
-                    <div className="flex items-center justify-between text-zinc-500 text-[10px]">
-                      <span>FORMAT: INDIAN CONTRACT ACT 1872</span>
-                      <span className="text-emerald-400">VALIDATED CLAUSES</span>
-                    </div>
-                    <p className="text-zinc-200 font-semibold truncate">
-                      {activeDrafterDoc === 'nda' && "NON-DISCLOSURE AGREEMENT (RECIPROCAL)"}
-                      {activeDrafterDoc === 'rent' && "RESIDENTIAL LEASE & LICENCE AGREEMENT"}
-                      {activeDrafterDoc === 'consultancy' && "MASTER STRATEGIC CONSULTANCY SERVICES AGMT"}
-                    </p>
-                    <p className="text-zinc-400 text-[10px] leading-relaxed line-clamp-2">
-                      "Governed under the laws of the Republic of India with exclusive arbitration jurisdiction in Mumbai / New Delhi..."
-                    </p>
-                  </div>
-
-                  <button 
-                    onClick={onGetStarted}
-                    className="w-full py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 rounded-lg text-xs font-mono font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                  >
-                    <Download size={13} />
-                    <span>Download Ready-To-Sign PDF/DOCX</span>
-                  </button>
-                </div>
-
-                <h3 className="text-xl font-bold text-white font-display">
-                  One-Click Legal &amp; Compliance Drafter
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Turn compliance friction into instant paperwork. Generate tailored consultancy contracts, rent agreements, and entity structuring briefs in seconds.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-white/5 text-xs text-zinc-500 font-mono">
-                Court-tested Indian arbitration and stamp duty guidance
-              </div>
-            </motion.div>
-          </motion.div>
-          </div>
-        </section>
-
-        {/* 6. The Proprietary Moat: Specialized Domain SLM vs. Generic Wrappers */}
-        <section id="architecture" className="w-full py-24 sm:py-32 bg-gradient-to-b from-zinc-950/90 via-[#0B0B0C] to-zinc-950/90 border-y border-white/[0.08] relative scroll-mt-24 sm:scroll-mt-28">
-          <div className="max-w-6xl mx-auto px-6 sm:px-8">
-            <motion.div 
-              variants={sectionHeaderVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-40px" }}
-              className="text-center max-w-3xl mx-auto mb-16 space-y-3"
-            >
-              <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#A855F7] bg-[#A855F7]/10 px-3 py-1 rounded-full border border-[#A855F7]/20">
-                PROPRIETARY ARCHITECTURAL MOAT
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
-                Engineered specifically for Indian law. Not a generic US wrapper.
-              </h2>
-              <p className="text-zinc-400 text-base sm:text-lg">
-                Why our technical approach guarantees deterministic accuracy where foundation models fail.
-              </p>
-            </motion.div>
-
-            {/* 3-Column Technical Pillar Architecture */}
-            <motion.div 
-              variants={bentoContainerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-60px" }}
-              className="grid grid-cols-1 md:grid-cols-3 gap-8"
-            >
-              {/* Column 1: Specialized Domain SLM */}
-              <motion.div 
-                variants={bentoCardVariants}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="liquid-glass p-8 space-y-5 hover:border-[#A855F7]/40 transition-all group"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-[#A855F7]/10 border border-[#A855F7]/20 flex items-center justify-center text-[#A855F7] group-hover:scale-110 transition-transform">
-                  <BrainCircuit size={28} />
-                </div>
-                <span className="text-xs font-mono uppercase text-[#A855F7] font-bold block">Pillar 01 // Domain Model</span>
-                <h3 className="text-xl font-bold text-white font-display">
-                  Vertical Training Corpus
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Trained ground-up on 30+ years of Income Tax Appellate Tribunal (ITAT) judgments, official gazette notifications, and Indian corporate compliance paperwork. Optimized for precision over edge inference.
-                </p>
-                <div className="pt-4 border-t border-white/5 text-[11px] font-mono text-zinc-500">
-                  Zero US-tax contamination · Indian accounting principles
-                </div>
-              </motion.div>
-
-              {/* Column 2: Deterministic Verification Layer */}
-              <motion.div 
-                variants={bentoCardVariants}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="liquid-glass p-8 space-y-5 hover:border-[#A855F7]/40 transition-all group"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
-                  <Scale size={28} />
-                </div>
-                <span className="text-xs font-mono uppercase text-indigo-400 font-bold block">Pillar 02 // Precision Engine</span>
-                <h3 className="text-xl font-bold text-white font-display">
-                  Symbolic Math + Rule Verification
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Language models shouldn't do tax arithmetic probabilistically. Our architecture combines neural language understanding with deterministic rule engines to guarantee exact mathematical figures.
-                </p>
-                <div className="pt-4 border-t border-white/5 text-[11px] font-mono text-zinc-500">
-                  Mathematical proof checks before token emission
-                </div>
-              </motion.div>
-
-              {/* Column 3: Two-Tier Ingestion Pipeline */}
-              <motion.div 
-                variants={bentoCardVariants}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="liquid-glass p-8 space-y-5 hover:border-[#A855F7]/40 transition-all group"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
-                  <Cpu size={28} />
-                </div>
-                <span className="text-xs font-mono uppercase text-purple-400 font-bold block">Pillar 03 // Memory Architecture</span>
-                <h3 className="text-xl font-bold text-white font-display">
-                  Zero Context-Drop Ingestion
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Combines vision document parsing with long-horizon context management. Upload 50-page bank statements, blurred invoices, and complex ledgers with zero memory blowup.
-                </p>
-                <div className="pt-4 border-t border-white/5 text-[11px] font-mono text-zinc-500">
-                  OCR-grade tabular extraction for complex passbooks
-                </div>
-              </motion.div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* 7. Built for the Whole Ecosystem (Segmented Tabs) */}
-        <section id="roadmap" className="w-full py-24 sm:py-32 relative scroll-mt-24 sm:scroll-mt-28">
-          <div className="max-w-6xl mx-auto px-6 sm:px-8">
-            <motion.div 
-              variants={sectionHeaderVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-40px" }}
-              className="text-center max-w-3xl mx-auto mb-16 space-y-3"
-            >
-            <span className="text-xs font-mono font-bold uppercase tracking-widest text-violet-400 bg-violet-500/10 px-3 py-1 rounded-full border border-violet-500/20">
-              EXPANSION ROADMAP
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
-              One platform. Specialized execution for every stakeholder.
-            </h2>
-            <p className="text-zinc-400 text-base sm:text-lg">
-              Tailored agentic operating systems serving salaried employees, scale-up founders, and practicing CAs.
-            </p>
-          </motion.div>
-
-          {/* Persona Switcher Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
-            <button
-              onClick={() => setActivePersona('individual')}
-              className={`px-5 py-3 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activePersona === 'individual'
-                  ? 'bg-zinc-800 text-white border border-white/20 shadow-lg'
-                  : 'bg-zinc-900/60 text-zinc-400 border border-white/5 hover:text-white'
-              }`}
-            >
-              <User size={16} />
-              <span>Individuals &amp; Taxpayers</span>
-              <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold ml-1">
-                LIVE NOW
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActivePersona('startup')}
-              className={`px-5 py-3 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activePersona === 'startup'
-                  ? 'bg-zinc-800 text-white border border-white/20 shadow-lg'
-                  : 'bg-zinc-900/60 text-zinc-400 border border-white/5 hover:text-white'
-              }`}
-            >
-              <Building2 size={16} />
-              <span>Founders, Startups &amp; SMEs</span>
-              <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-bold ml-1">
-                COMING SOON
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActivePersona('ca')}
-              className={`px-5 py-3 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activePersona === 'ca'
-                  ? 'bg-zinc-800 text-white border border-white/20 shadow-lg'
-                  : 'bg-zinc-900/60 text-zinc-400 border border-white/5 hover:text-white'
-              }`}
-            >
-              <Scale size={16} />
-              <span>Chartered Accountants &amp; Advocates</span>
-              <span className="text-[10px] bg-violet-500/20 text-violet-300 px-2 py-0.5 rounded-full font-bold ml-1">
-                IN DEVELOPMENT
-              </span>
-            </button>
-          </div>
-
-          {/* Tab Content Display */}
-          <div className="liquid-glass p-8 sm:p-12 relative overflow-hidden">
-            <AnimatePresence mode="wait">
-              {activePersona === 'individual' && (
-                <motion.div
-                  key="individual"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
-                >
-                  <div className="space-y-6">
-                    <div className="inline-flex items-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono px-3 py-1 rounded-full">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Live in Current MVP Release
-                    </div>
-                    <h3 className="text-2xl sm:text-3xl font-bold font-display text-white">
-                      The Personal Autonomous Tax &amp; Wealth Pilot
-                    </h3>
-                    <p className="text-zinc-400 text-sm leading-relaxed">
-                      For salaried professionals, consultants, and active investors who want zero compliance panic and optimized net wealth.
-                    </p>
-                    <ul className="space-y-3 text-sm text-zinc-300">
-                      {[
-                        "Dynamic tax regime evaluator (Old vs New down to the rupee)",
-                        "Capital gains modeling across Equity, Debt, Real Estate & F&O",
-                        "Live AIS/TIS discrepancy reconciliation with official source citations",
-                        "Instant legal document generator (Rent agreements, gift deeds)"
-                      ].map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5">
-                          <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <button 
-                      onClick={onGetStarted}
-                      className="px-6 py-3 bg-white text-black hover:bg-zinc-200 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
-                    >
-                      Test Individual Workflows
-                    </button>
-                  </div>
-
-                  <div className="rounded-xl border border-white/10 bg-black/60 p-5 space-y-3 font-mono text-xs">
-                    <div className="flex items-center justify-between pb-2 border-b border-white/5 text-[10px] text-zinc-500">
-                      <span>PROFILE: SALARIED + PORTFOLIO</span>
-                      <span className="text-emerald-400">OPTIMIZED STATUS</span>
-                    </div>
-                    <div className="p-3 bg-zinc-900 rounded-lg space-y-1">
-                      <span className="text-zinc-400 text-[10px]">SECTION 87A REBATE</span>
-                      <p className="text-white font-bold">100% Tax Relief Verified on STCG 111A</p>
-                    </div>
-                    <div className="p-3 bg-zinc-900 rounded-lg space-y-1">
-                      <span className="text-zinc-400 text-[10px]">HRA MAXIMIZATION ENGINE</span>
-                      <p className="text-white font-bold">₹1,44,000 Exempted via Metro Exemption Clause</p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              {activePersona === 'startup' && (
-                <motion.div
-                  key="startup"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
-                >
-                  <div className="space-y-6">
-                    <div className="inline-flex items-center gap-2 bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-mono px-3 py-1 rounded-full">
-                      <Sparkles size={12} />
-                      Sprint Q3 2026 Target
-                    </div>
-                    <h3 className="text-2xl sm:text-3xl font-bold font-display text-white">
-                      The Virtual AI CFO for High-Velocity Startups
-                    </h3>
-                    <p className="text-zinc-400 text-sm leading-relaxed">
-                      Transform messy operational bank accounts, vendor invoices, and compliance deadlines into an automated, investor-ready finance desk.
-                    </p>
-                    <ul className="space-y-3 text-sm text-zinc-300">
-                      {[
-                        "Automated bank-to-GST reconciliation engine",
-                        "Cash-flow forecasting & burn-rate intelligence",
-                        "Autonomous WhatsApp payment recovery agent for delayed receivables",
-                        "Entity formation comparisons (LLP vs. Pvt Ltd) and fundraising hygiene"
-                      ].map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5">
-                          <CheckCircle2 size={16} className="text-amber-400 shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <button 
-                      onClick={onGetStarted}
-                      className="px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-black font-bold rounded-xl text-xs uppercase tracking-wider transition-all cursor-pointer"
-                    >
-                      Join Founder Waitlist
-                    </button>
-                  </div>
-
-                  <div className="rounded-xl border border-white/10 bg-black/60 p-5 space-y-3 font-mono text-xs">
-                    <div className="flex items-center justify-between pb-2 border-b border-white/5 text-[10px] text-zinc-500">
-                      <span>MODULE: RECEIVABLES AGENT</span>
-                      <span className="text-amber-400">AUTONOMOUS DISPATCH</span>
-                    </div>
-                    <div className="p-3 bg-zinc-900 rounded-lg space-y-1">
-                      <span className="text-zinc-400 text-[10px]">INVOICE INV-2026-89</span>
-                      <p className="text-white font-bold">₹4,50,000 · 34 Days Overdue (MSME Samadhaan Act 45-day trigger)</p>
-                    </div>
-                    <div className="p-3 bg-zinc-900 rounded-lg space-y-1">
-                      <span className="text-zinc-400 text-[10px]">AUTONOMOUS REMINDER DISPATCHED</span>
-                      <p className="text-amber-300 font-bold">Formal statutory interest accrued: ₹6,750 (Compounded Monthly)</p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              {activePersona === 'ca' && (
-                <motion.div
-                  key="ca"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
-                >
-                  <div className="space-y-6">
-                    <div className="inline-flex items-center gap-2 bg-violet-500/10 text-violet-400 border border-violet-500/20 text-xs font-mono px-3 py-1 rounded-full">
-                      <Scale size={12} />
-                      Practitioner Collaborative Layer
-                    </div>
-                    <h3 className="text-2xl sm:text-3xl font-bold font-display text-white">
-                      10x Leverage for Practicing CAs &amp; Law Firms
-                    </h3>
-                    <p className="text-zinc-400 text-sm leading-relaxed">
-                      Eliminate mundane data extraction from messy client statements. Focus your practice on high-value litigation, structure advisory, and compliance assurance.
-                    </p>
-                    <ul className="space-y-3 text-sm text-zinc-300">
-                      {[
-                        "Automated transformation of messy client bank PDFs into CA-ready working papers",
-                        "Connect CA gateway routing complex procedural filings to certified practitioners",
-                        "10x operational leverage for solo and mid-tier practices",
-                        "Automated statutory case-law retrieval citing ITAT / High Court precedents"
-                      ].map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5">
-                          <CheckCircle2 size={16} className="text-violet-400 shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <button 
-                      onClick={onGetStarted}
-                      className="px-6 py-3 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition-all cursor-pointer"
-                    >
-                      Partner as a Certified CA
-                    </button>
-                  </div>
-
-                  <div className="rounded-xl border border-white/10 bg-black/60 p-5 space-y-3 font-mono text-xs">
-                    <div className="flex items-center justify-between pb-2 border-b border-white/5 text-[10px] text-zinc-500">
-                      <span>AUDIT PREPARATION DESK</span>
-                      <span className="text-violet-400">WORKING PAPER V2</span>
-                    </div>
-                    <div className="p-3 bg-zinc-900 rounded-lg space-y-1">
-                      <span className="text-zinc-400 text-[10px]">SECTION 40(A)(3) CASH VIOLATIONS</span>
-                      <p className="text-emerald-400 font-bold">0 Violations Detected across 2,400 Line Items</p>
-                    </div>
-                    <div className="p-3 bg-zinc-900 rounded-lg space-y-1">
-                      <span className="text-zinc-400 text-[10px]">GSTR-2B VS 3B ITC MATCHING</span>
-                      <p className="text-white font-bold">99.8% Matched · ₹14,200 Ineligible ITC Flagged</p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-          </div>
-        </section>
-
-        {/* 8. How It Works (The 3-Step Execution Workflow) */}
-        <section className="w-full py-24 sm:py-32 bg-zinc-950/40 border-y border-white/[0.06] relative">
-          <div className="max-w-5xl mx-auto px-6 sm:px-8 text-center">
-            <motion.div 
-              variants={sectionHeaderVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-40px" }}
-              className="max-w-2xl mx-auto mb-16 space-y-3"
-            >
-              <span className="text-xs font-mono font-bold uppercase tracking-widest text-violet-400 bg-violet-500/10 px-3 py-1 rounded-full border border-violet-500/20">
-                THE WORKFLOW
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
-                Three steps from friction to execution.
-              </h2>
-              <p className="text-zinc-400 text-base">
-                Engineered to minimize human data entry while ensuring complete statutory audit trails.
-              </p>
-            </motion.div>
-
-            <motion.div 
-              variants={bentoContainerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-60px" }}
-              className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left"
-            >
-              {/* Step 1: Ingest */}
-              <motion.div 
-                variants={bentoCardVariants}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="liquid-glass p-8 space-y-4 hover:border-[#A855F7]/30 transition-all relative"
-              >
-                <span className="text-4xl font-display font-black text-[#A855F7]/40">01</span>
-                <h3 className="text-xl font-bold text-white font-display">
-                  Connect Your Context
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Upload bank statements, drag in PDF invoices, or query your tax situation directly. Everything stays encrypted and confined to Indian data security standards.
-                </p>
-                <div className="pt-2 text-[11px] font-mono text-zinc-500">
-                  AES-256 + Local sandboxing
-                </div>
-              </motion.div>
-
-              {/* Step 2: Reason */}
-              <motion.div 
-                variants={bentoCardVariants}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="liquid-glass p-8 space-y-4 hover:border-[#A855F7]/30 transition-all relative"
-              >
-                <span className="text-4xl font-display font-black text-indigo-400/40">02</span>
-                <h3 className="text-xl font-bold text-white font-display">
-                  Deterministic Grounding
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  The engine runs statutory checks against live CBDT, GSTN, and MCA databases, verifying applicability down to the specific section and clause.
-                </p>
-                <div className="pt-2 text-[11px] font-mono text-zinc-500">
-                  Rule engine verification
-                </div>
-              </motion.div>
-
-              {/* Step 3: Execute */}
-              <motion.div 
-                variants={bentoCardVariants}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="liquid-glass p-8 space-y-4 hover:border-[#A855F7]/30 transition-all relative"
-              >
-                <span className="text-4xl font-display font-black text-[#A855F7]/40">03</span>
-                <h3 className="text-xl font-bold text-white font-display">
-                  Instant Actionable Output
-                </h3>
-                <p className="text-sm text-zinc-400 leading-relaxed">
-                  Receive audit-ready reconciliations, download legally sound documents, or execute tax optimizations with full audit logs.
-                </p>
-                <div className="pt-2 text-[11px] font-mono text-zinc-500">
-                  Court-tested statutory draft
-                </div>
-              </motion.div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* 9. Pricing & Early Access */}
-        <section id="pricing" className="w-full py-24 sm:py-32 relative scroll-mt-24 sm:scroll-mt-28">
-          <div className="max-w-4xl mx-auto px-6 sm:px-8">
-            <motion.div 
-              variants={sectionHeaderVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-40px" }}
-              className="text-center mb-12 space-y-3"
-            >
-              <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#A855F7] bg-[#A855F7]/10 px-3 py-1 rounded-full border border-[#A855F7]/20">
-                EARLY ACCESS PROGRAM
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-display font-bold text-white tracking-tight">
-                Simple, transparent access while we build in public.
-              </h2>
-            </motion.div>
-
-            {/* Pricing Card */}
-            <motion.div 
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] as const }}
-              className="liquid-glass p-8 sm:p-10 shadow-[0_0_50px_rgba(168,85,247,0.15)] relative overflow-hidden border border-[#A855F7]/30"
-            >
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-8 border-b border-white/10">
-                <div>
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#A855F7] bg-[#A855F7]/10 px-3 py-1 rounded-full border border-[#A855F7]/20">
-                    Early Access MVP
-                  </span>
-                  <h3 className="text-2xl font-bold text-white font-display mt-2">
-                    Complete Platform Sandbox
-                  </h3>
-                  <p className="text-xs text-zinc-400 mt-1">No credit card required. Help us shape the platform.</p>
-                </div>
-
-                <div className="text-left sm:text-right">
-                  <span className="text-4xl sm:text-5xl font-display font-black text-white">₹0</span>
-                  <span className="text-sm text-zinc-400 ml-1">/ Free</span>
-                  <p className="text-[11px] font-mono text-emerald-400 mt-0.5">100% Free During Beta</p>
-                </div>
-              </div>
-
-              {/* Feature Checklist */}
-              <div className="py-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[
-                  "10 Free AI consultations per session",
-                  "Full access to real-time Intel Hub & statutory alerts",
-                  "Complete Financial Vitality scoring & net worth tracking",
-                  "Core tax estimators (Capital Gains, HRA, Old vs. New Regime)",
-                  "Instant legal document generation templates",
-                  "Encrypted local storage adhering to Indian IT guidelines"
-                ].map((feat, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5 text-sm text-zinc-300">
-                    <CheckCircle2 size={16} className="text-[#A855F7] shrink-0" />
-                    <span>{feat}</span>
-                  </div>
-                ))}
-              </div>
-
-              <button 
-                onClick={onGetStarted}
-                className="w-full py-4 rounded-xl bg-[#A855F7] hover:bg-[#9333EA] text-white font-semibold text-sm uppercase tracking-wider shadow-lg shadow-[#A855F7]/30 active:scale-98 transition-all cursor-pointer"
-              >
-                Start Using Personal CA Now
-              </button>
-            </motion.div>
-
-            {/* Fiduciary Disclaimer Box */}
-            <div className="p-4 rounded-xl border border-white/5 bg-zinc-950/60 mt-6 text-center">
-              <p className="text-xs text-zinc-500 leading-relaxed max-w-3xl mx-auto">
-                <strong>Disclaimer:</strong> Personal CA is an AI-powered financial, tax, and legal productivity platform currently in MVP. It provides technology-enabled analysis and drafting assistance, not certified legal representation or SEBI-registered portfolio management. Users should consult licensed professionals for final statutory audits.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* 10. Final Call to Action (High-Conversion Footer Banner) */}
-        <section className="w-full py-28 sm:py-36 border-t border-white/[0.08] bg-gradient-to-b from-[#0B0B0C] to-zinc-950 text-center relative overflow-hidden">
-          <div className="max-w-4xl mx-auto px-6 sm:px-8 space-y-8 relative z-10">
-            <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
-              Stop drowning in financial data. Start executing.
-            </h2>
-            <p className="text-zinc-400 text-base sm:text-lg max-w-2xl mx-auto">
-              Join hundreds of individuals and founders using Personal CA to navigate compliance with zero hallucinations.
-            </p>
-            <div className="pt-2">
-              <button 
-                onClick={onGetStarted}
-                className="px-10 py-5 bg-white hover:bg-zinc-200 text-zinc-950 font-semibold rounded-xl text-lg shadow-[0_0_40px_rgba(168,85,247,0.25)] active:scale-95 transition-all cursor-pointer inline-flex items-center gap-3"
-              >
-                <span>Launch the Free MVP</span>
-                <ArrowRight size={20} />
-              </button>
-            </div>
-            <p className="text-xs font-mono text-zinc-500">
-              Runs in browser · No downloads required · Instant access
-            </p>
-          </div>
-        </section>
-      </main>
-
-      {/* Footer */}
-      <footer className="w-full border-t border-white/[0.08] bg-[#070708] py-14 sm:py-16 text-center">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 flex flex-col items-center gap-6">
-          <div className="font-mono text-xs text-zinc-500 uppercase tracking-widest">
-            © 2026 PERSONAL CA · ENGINEERED IN INDIA
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs font-mono text-zinc-400">
             <button 
-              onClick={() => scrollToSection('product')}
-              className="hover:text-white transition-colors cursor-pointer"
+              onClick={() => scrollToSection('thesis')}
+              className="px-7 py-3.5 rounded-2xl bg-white text-black font-medium hover:bg-zinc-200 transition-all duration-200 shadow-[0_0_40px_rgba(255,255,255,0.2)] flex items-center gap-2 cursor-pointer text-sm font-sans active:scale-98"
             >
-              [ PRODUCT ]
-            </button>
-            <button 
-              onClick={() => scrollToSection('architecture')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              [ ARCHITECTURE ]
-            </button>
-            <button 
-              onClick={() => scrollToSection('roadmap')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              [ ROADMAP ]
-            </button>
-            <button 
-              onClick={() => scrollToSection('pricing')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              [ PRICING ]
+              <span>Read the Architectural Thesis</span>
+              <span className="font-mono text-xs">↓</span>
             </button>
             <button 
               onClick={onGetStarted}
-              className="hover:text-violet-400 transition-colors cursor-pointer"
+              className="px-7 py-3.5 rounded-2xl backdrop-blur-xl bg-white/[0.05] border border-white/15 text-white hover:bg-white/[0.1] transition-all duration-200 flex items-center gap-2 cursor-pointer text-sm font-sans shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] active:scale-98"
             >
-              [ LAUNCH MVP ]
+              <span>Interact with v0.1 Sandbox</span>
+              <ArrowUpRight size={15} className="text-cyan-400" />
             </button>
+          </motion.div>
+
+          {/* Proof-of-Concept Disclaimer Pill */}
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="mt-8 flex items-center justify-center gap-2 text-xs font-mono text-zinc-500 max-w-2xl mx-auto px-4"
+          >
+            <span className="text-emerald-400">●</span>
+            <span>Status: Domain data ingestion active · Symbolic math core in benchmark validation · v0.1 sandbox open for testing</span>
+          </motion.div>
+
+          {/* 3. Interactive Hero Visual: The "Deterministic Engine" Canvas */}
+          <motion.div 
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.45 }}
+            className="mt-16 sm:mt-20 w-full max-w-5xl mx-auto text-left"
+          >
+            <div className="backdrop-blur-3xl bg-zinc-950/70 border border-white/15 rounded-3xl p-5 sm:p-8 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.15),0_25px_60px_rgba(0,0,0,0.7)] relative overflow-hidden">
+              
+              {/* Window Header & Scenario Selector */}
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                <div className="flex items-center gap-3">
+                  <div className="flex gap-2">
+                    <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
+                    <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
+                    <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
+                  </div>
+                  <span className="text-xs font-mono text-zinc-400">
+                    BENCHMARK SIMULATOR // PROBABILISTIC VS. DETERMINISTIC
+                  </span>
+                </div>
+
+                {/* Scenario Tabs */}
+                <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white/[0.03] border border-white/10 rounded-xl">
+                  {(['87a', '112a', 'gst_rcm'] as const).map((key) => (
+                    <button
+                      key={key}
+                      onClick={() => setActiveScenario(key)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer ${
+                        activeScenario === key
+                          ? 'bg-white/15 text-white shadow-sm border border-white/20'
+                          : 'text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      {key === '87a' && '§ 87A Marginal Relief'}
+                      {key === '112a' && '§ 112A Grandfathering'}
+                      {key === 'gst_rcm' && 'GST Director RCM'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Active Scenario Title Bar */}
+              <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono border-b border-white/5">
+                <div className="text-zinc-300 font-semibold flex items-center gap-2">
+                  <Terminal size={14} className="text-cyan-400" />
+                  <span>CASE SPEC: {scenarios[activeScenario].title}</span>
+                </div>
+                <div className="text-zinc-500">
+                  STATUTORY REFS: {scenarios[activeScenario].statute}
+                </div>
+              </div>
+
+              {/* Split-Pane System */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                
+                {/* Left Pane: Probabilistic Foundation Model */}
+                <div className="rounded-2xl border border-rose-500/30 bg-rose-950/[0.12] p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden shadow-[inset_0_1px_1px_rgba(244,63,94,0.2)]">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-400 bg-rose-500/20 px-2.5 py-1 rounded-md border border-rose-500/30">
+                        {scenarios[activeScenario].probabilisticOutput.tag}
+                      </span>
+                      <span className="text-[10px] font-mono text-rose-300/80">
+                        Status: UNRELIABLE
+                      </span>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-black/60 border border-rose-500/20 font-mono text-xs text-rose-200/90 whitespace-pre-wrap leading-relaxed overflow-x-auto custom-scrollbar">
+                      {scenarios[activeScenario].probabilisticOutput.code}
+                    </div>
+
+                    <div className="text-xs text-zinc-400 leading-relaxed font-sans border-t border-rose-500/20 pt-3">
+                      <strong className="text-rose-300 font-medium">Why it fails: </strong>
+                      {scenarios[activeScenario].probabilisticOutput.critique}
+                    </div>
+                  </div>
+
+                  <div className="mt-5 pt-3 border-t border-rose-500/20 flex items-center justify-between text-[11px] font-mono text-rose-400/80">
+                    <span className="flex items-center gap-1">
+                      <AlertTriangle size={13} className="text-rose-400" />
+                      Hallucination Risk: Critical
+                    </span>
+                    <span>Statutory Anchor: Null</span>
+                  </div>
+                </div>
+
+                {/* Right Pane: Personal CA Sovereign Core */}
+                <div className="rounded-2xl border border-cyan-500/30 bg-cyan-950/[0.15] p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden shadow-[inset_0_1px_1px_rgba(6,182,212,0.25)]">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-300 bg-cyan-500/20 px-2.5 py-1 rounded-md border border-cyan-500/30">
+                        {scenarios[activeScenario].deterministicOutput.tag}
+                      </span>
+                      <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
+                        <CheckCircle2 size={12} />
+                        VERIFIED RUNTIME
+                      </span>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-black/70 border border-cyan-500/20 font-mono text-xs text-cyan-100/90 space-y-1.5 leading-relaxed overflow-x-auto custom-scrollbar">
+                      {scenarios[activeScenario].deterministicOutput.logs.map((log, idx) => (
+                        <div key={idx} className={idx >= 4 ? 'text-emerald-300 font-semibold' : 'text-cyan-200/80'}>
+                          {log}
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="text-xs text-zinc-300 leading-relaxed font-sans border-t border-cyan-500/20 pt-3">
+                      <strong className="text-cyan-300 font-medium">Deterministic Guarantee: </strong>
+                      {scenarios[activeScenario].deterministicOutput.verdict}
+                    </div>
+                  </div>
+
+                  <div className="mt-5 pt-3 border-t border-cyan-500/20 flex items-center justify-between text-[11px] font-mono text-cyan-400/90">
+                    <span className="flex items-center gap-1.5 text-emerald-400">
+                      <ShieldCheck size={14} />
+                      Mathematically Proven
+                    </span>
+                    <span>Verified Against Gazette Notification</span>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+          </motion.div>
+
+        </section>
+
+        {/* 4. The First-Principles Thesis (3 Glassmorphic Monoliths) */}
+        <section id="thesis" className="py-24 sm:py-32 px-6 max-w-6xl mx-auto border-t border-white/5 scroll-mt-20">
+          
+          {/* Section Header */}
+          <motion.div 
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="space-y-3 mb-14"
+          >
+            <div className="text-xs font-mono uppercase tracking-[0.25em] text-cyan-400">
+              01 / PHILOSOPHY
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
+              The foundational axioms behind our engine.
+            </h2>
+            <p className="text-[#8F9098] text-base sm:text-lg max-w-2xl">
+              Why incremental software wrappers fail, and why solving Indian statutory compliance requires a fresh architectural paradigm.
+            </p>
+          </motion.div>
+
+          {/* 3-Column Monolith Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            {/* Monolith 1 */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4 }}
+              className="p-8 rounded-3xl backdrop-blur-xl bg-white/[0.02] border border-white/[0.08] hover:border-white/20 transition-all duration-300 relative group overflow-hidden shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between"
+            >
+              <div className="space-y-4">
+                <div className="text-[11px] font-mono font-bold tracking-widest text-indigo-400 uppercase">
+                  AXIOM_01 // THE LAW IS CODE
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold font-display text-white">
+                  Natural Language as Compiled Rules
+                </h3>
+                <p className="text-sm text-[#8F9098] leading-relaxed">
+                  Indian taxation and corporate statutes—from the Income Tax Act to GST and MCA regulations—are logical, deterministic systems expressed in human legal prose. Because existing software treats them as manual forms, millions of human hours are lost to mechanical compliance. We treat statutory law as compiled code waiting for an autonomous interpreter.
+                </p>
+              </div>
+
+              <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-zinc-500">
+                <span>Domain: Income Tax · GST · MCA</span>
+                <Code2 size={16} className="text-indigo-400/60" />
+              </div>
+            </motion.div>
+
+            {/* Monolith 2 */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              className="p-8 rounded-3xl backdrop-blur-xl bg-white/[0.02] border border-white/[0.08] hover:border-white/20 transition-all duration-300 relative group overflow-hidden shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between"
+            >
+              <div className="space-y-4">
+                <div className="text-[11px] font-mono font-bold tracking-widest text-cyan-400 uppercase">
+                  AXIOM_02 // THE HALLUCINATION BOUNDARY
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold font-display text-white">
+                  Why General AI Fails High-Stakes Law
+                </h3>
+                <p className="text-sm text-[#8F9098] leading-relaxed">
+                  Silicon Valley foundation models predict probabilities, not truth. In creative writing, probabilistic variation is a feature; in tax calculation and corporate compliance, a 2% hallucination rate leads directly to scrutiny notices and statutory liability. High-stakes law requires deterministic guarantees.
+                </p>
+              </div>
+
+              <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-zinc-500">
+                <span>Invariant: Zero-Tolerance Drift</span>
+                <Scale size={16} className="text-cyan-400/60" />
+              </div>
+            </motion.div>
+
+            {/* Monolith 3 */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: 0.2 }}
+              className="p-8 rounded-3xl backdrop-blur-xl bg-white/[0.02] border border-white/[0.08] hover:border-white/20 transition-all duration-300 relative group overflow-hidden shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between"
+            >
+              <div className="space-y-4">
+                <div className="text-[11px] font-mono font-bold tracking-widest text-violet-400 uppercase">
+                  AXIOM_03 // SYSTEMS OF ACTION
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold font-display text-white">
+                  Beyond Passive Dashboards
+                </h3>
+                <p className="text-sm text-[#8F9098] leading-relaxed">
+                  Traditional fintech dashboards observe problems; legacy chatbots converse about them. Neither takes action. We are engineering an agentic substrate capable of interpreting raw records, structuring reconciliations, and executing legal workflows with full verifiable provenance.
+                </p>
+              </div>
+
+              <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-zinc-500">
+                <span>Substrate: Autonomous Synthesis</span>
+                <Workflow size={16} className="text-violet-400/60" />
+              </div>
+            </motion.div>
+
           </div>
-        </div>
-      </footer>
+
+        </section>
+
+        {/* 5. The Deep-Tech Architecture: The 3-Layer System */}
+        <section id="architecture" className="py-24 sm:py-32 px-6 max-w-6xl mx-auto border-t border-white/5 scroll-mt-20">
+          
+          {/* Section Header */}
+          <motion.div 
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="space-y-3 mb-14"
+          >
+            <div className="text-xs font-mono uppercase tracking-[0.25em] text-cyan-400">
+              02 / TECHNICAL ARCHITECTURE
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
+              A vertically integrated stack for Indian statutory execution.
+            </h2>
+            <p className="text-[#8F9098] text-base sm:text-lg max-w-3xl">
+              Decoupling linguistic comprehension from mathematical and legal determinism.
+            </p>
+          </motion.div>
+
+          {/* Interactive Stack Visualizer & Panels */}
+          <div className="space-y-6">
+            
+            {/* Layer 03 (Top of Stack) */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              onClick={() => setSelectedLayer(3)}
+              className={`p-7 sm:p-10 rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
+                selectedLayer === 3
+                  ? 'bg-white/[0.04] border-violet-500/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(139,92,246,0.15)]'
+                  : 'bg-white/[0.02] border-white/[0.08] hover:border-white/20'
+              }`}
+            >
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                <div className="space-y-3 max-w-xl">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-[11px] font-mono text-violet-300 font-bold uppercase tracking-wider">
+                    <span>LAYER 03: THE ACTION FABRIC</span>
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-bold font-display text-white">
+                    Autonomous Execution &amp; Verification Fabric
+                  </h3>
+                  <p className="text-sm text-[#8F9098] leading-relaxed">
+                    The action synthesis runtime that orchestrates data feeds, reconciles statutory differences, and produces audit-ready legal output.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3 text-xs font-mono text-zinc-400">
+                  <div className="px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 flex items-center gap-1.5">
+                    <Workflow size={14} className="text-violet-400" />
+                    <span>Agent Runtime</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Layer 03 Technical Specs */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 pt-6 border-t border-white/5">
+                <div className="space-y-1.5 text-xs text-zinc-300">
+                  <span className="font-mono text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 01</span>
+                  <span>Document parsing engines that ingest multi-page bank feeds, GST returns, and unstructured receipts without context drop.</span>
+                </div>
+                <div className="space-y-1.5 text-xs text-zinc-300">
+                  <span className="font-mono text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 02</span>
+                  <span>Agentic runtime that prepares audit-ready workpapers, ledger reconciliations, and legally sound corporate contracts.</span>
+                </div>
+                <div className="space-y-1.5 text-xs text-zinc-300">
+                  <span className="font-mono text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 03</span>
+                  <span>Fiduciary integration layer connecting seamlessly with practicing Chartered Accountants rather than bypassing them.</span>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Glowing Interconnector 1 */}
+            <div className="flex items-center justify-center -my-3 relative z-10">
+              <div className="px-4 py-1 rounded-full bg-black/80 border border-white/10 text-[10px] font-mono text-zinc-500 backdrop-blur-md flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                <span>Deterministic Proof Validation Channel (Zero Token Drift)</span>
+              </div>
+            </div>
+
+            {/* Layer 02 (Middle of Stack) */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              onClick={() => setSelectedLayer(2)}
+              className={`p-7 sm:p-10 rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
+                selectedLayer === 2
+                  ? 'bg-white/[0.04] border-cyan-500/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(6,182,212,0.15)]'
+                  : 'bg-white/[0.02] border-white/[0.08] hover:border-white/20'
+              }`}
+            >
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                <div className="space-y-3 max-w-xl">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[11px] font-mono text-cyan-300 font-bold uppercase tracking-wider">
+                    <span>LAYER 02: THE LOGIC CORE</span>
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-bold font-display text-white">
+                    Deterministic Verification &amp; Symbolic Math Engine
+                  </h3>
+                  <p className="text-sm text-[#8F9098] leading-relaxed">
+                    A zero-probabilistic arithmetic rule compiler that converts statutory clauses into strict programmatic proofs.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3 text-xs font-mono text-zinc-400">
+                  <div className="px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 flex items-center gap-1.5">
+                    <Binary size={14} className="text-cyan-400" />
+                    <span>Symbolic Rule Prover</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Layer 02 Technical Specs */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 pt-6 border-t border-white/5">
+                <div className="space-y-1.5 text-xs text-zinc-300">
+                  <span className="font-mono text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 01</span>
+                  <span>Language models are never permitted to calculate tax math probabilistically. Arithmetic is strictly isolated.</span>
+                </div>
+                <div className="space-y-1.5 text-xs text-zinc-300">
+                  <span className="font-mono text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 02</span>
+                  <span>Symbolic rule compiler converts statutory clauses and tax notifications into strict programmatic proofs.</span>
+                </div>
+                <div className="space-y-1.5 text-xs text-zinc-300">
+                  <span className="font-mono text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 03</span>
+                  <span>Surcharges, marginal relief, capital gains indexing, and depreciation schedules are executed with zero-hallucination mathematical certainty.</span>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Glowing Interconnector 2 */}
+            <div className="flex items-center justify-center -my-3 relative z-10">
+              <div className="px-4 py-1 rounded-full bg-black/80 border border-white/10 text-[10px] font-mono text-zinc-500 backdrop-blur-md flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                <span>Statutory Embeddings &amp; Gazette Verification Bus</span>
+              </div>
+            </div>
+
+            {/* Layer 01 (Bottom of Stack) */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              onClick={() => setSelectedLayer(1)}
+              className={`p-7 sm:p-10 rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
+                selectedLayer === 1
+                  ? 'bg-white/[0.04] border-indigo-500/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(99,102,241,0.15)]'
+                  : 'bg-white/[0.02] border-white/[0.08] hover:border-white/20'
+              }`}
+            >
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                <div className="space-y-3 max-w-xl">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[11px] font-mono text-indigo-300 font-bold uppercase tracking-wider">
+                    <span>LAYER 01: THE FOUNDATION</span>
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-bold font-display text-white">
+                    Sovereign Domain Small Language Model (SLM)
+                  </h3>
+                  <p className="text-sm text-[#8F9098] leading-relaxed">
+                    Trained natively on 75+ years of Indian jurisprudence, eliminating foreign model bias and token wastage.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3 text-xs font-mono text-zinc-400">
+                  <div className="px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 flex items-center gap-1.5">
+                    <Cpu size={14} className="text-indigo-400" />
+                    <span>Domain SLM</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Layer 01 Technical Specs */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 pt-6 border-t border-white/5">
+                <div className="space-y-1.5 text-xs text-zinc-300">
+                  <span className="font-mono text-indigo-400 font-semibold uppercase text-[10px] block">Dataset Corpus</span>
+                  <span>Trained natively on 75+ years of Indian jurisprudence: Supreme Court tax rulings, ITAT orders, High Court verdicts, MCA notifications, and ICAI accounting frameworks.</span>
+                </div>
+                <div className="space-y-1.5 text-xs text-zinc-300">
+                  <span className="font-mono text-indigo-400 font-semibold uppercase text-[10px] block">Architecture</span>
+                  <span>Eliminates foreign statutory bias and token wastage inherent in generic Silicon Valley base models.</span>
+                </div>
+                <div className="space-y-1.5 text-xs text-zinc-300">
+                  <span className="font-mono text-indigo-400 font-semibold uppercase text-[10px] block">Semantic Specialization</span>
+                  <span>Focuses purely on legal comprehension, context parsing, and clause-level grounding without generic creative drift.</span>
+                </div>
+              </div>
+            </motion.div>
+
+          </div>
+
+        </section>
+
+        {/* 6. The Master Plan (Phased Roadmap) */}
+        <section id="masterplan" className="py-24 sm:py-32 px-6 max-w-6xl mx-auto border-t border-white/5 scroll-mt-20">
+          
+          {/* Section Header */}
+          <motion.div 
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="space-y-3 mb-16 text-center max-w-3xl mx-auto"
+          >
+            <div className="text-xs font-mono uppercase tracking-[0.25em] text-cyan-400">
+              03 / MASTER PLAN
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
+              The Multi-Year Execution Sequence.
+            </h2>
+            <p className="text-[#8F9098] text-base sm:text-lg">
+              A compounding engineering trajectory moving from public cognitive sandbox to sovereign national infrastructure.
+            </p>
+          </motion.div>
+
+          {/* 4-Phase Sequential Pipeline */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+            
+            {/* Phase 1 */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4 }}
+              className="p-7 rounded-3xl backdrop-blur-2xl bg-white/[0.03] border border-cyan-500/30 shadow-[inset_0_1px_1px_rgba(6,182,212,0.2),0_15px_35px_rgba(0,0,0,0.5)] flex flex-col justify-between relative group"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl font-mono font-bold text-cyan-400">01</span>
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    CURRENT // 2026
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold font-display text-white">
+                  Proof of Concept &amp; Cognitive Sandbox
+                </h3>
+                <ul className="space-y-2.5 text-xs text-zinc-300 font-sans">
+                  <li className="flex items-start gap-2">
+                    <span className="text-cyan-400 font-mono mt-0.5">·</span>
+                    <span>Launch experimental v0.1 public prototype with interactive legal and tax reasoning tools.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-cyan-400 font-mono mt-0.5">·</span>
+                    <span>Stress-test conversational edge cases across taxpayers, SMEs, and professionals.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-cyan-400 font-mono mt-0.5">·</span>
+                    <span>Curate benchmark evaluation datasets for Indian statutory reasoning.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-8 pt-4 border-t border-white/10 text-[10px] font-mono text-zinc-500">
+                Stage: Public Interface Active
+              </div>
+            </motion.div>
+
+            {/* Phase 2 */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              className="p-7 rounded-3xl backdrop-blur-2xl bg-white/[0.02] border border-white/[0.08] hover:border-white/20 transition-all duration-300 flex flex-col justify-between relative group"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl font-mono font-bold text-zinc-500 group-hover:text-zinc-300 transition-colors">02</span>
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    IN R&amp;D
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold font-display text-white">
+                  The Sovereign Domain Model
+                </h3>
+                <ul className="space-y-2.5 text-xs text-zinc-300 font-sans">
+                  <li className="flex items-start gap-2">
+                    <span className="text-indigo-400 font-mono mt-0.5">·</span>
+                    <span>Train our proprietary Indian Finance &amp; Legal SLM on curated institutional legal corpora.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-indigo-400 font-mono mt-0.5">·</span>
+                    <span>Implement real-time gazette ingestion indexing CBDT, RBI, GSTN, and MCA updates.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-indigo-400 font-mono mt-0.5">·</span>
+                    <span>Deploy verified symbolic math layer to guarantee zero mathematical errors.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-8 pt-4 border-t border-white/5 text-[10px] font-mono text-zinc-500">
+                Stage: Training Pipeline Engineering
+              </div>
+            </motion.div>
+
+            {/* Phase 3 */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: 0.2 }}
+              className="p-7 rounded-3xl backdrop-blur-2xl bg-white/[0.02] border border-white/[0.08] hover:border-white/20 transition-all duration-300 flex flex-col justify-between relative group"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl font-mono font-bold text-zinc-500 group-hover:text-zinc-300 transition-colors">03</span>
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/10 text-zinc-300 border border-white/15">
+                    PLANNED
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold font-display text-white">
+                  The Practice Leverage OS
+                </h3>
+                <ul className="space-y-2.5 text-xs text-zinc-300 font-sans">
+                  <li className="flex items-start gap-2">
+                    <span className="text-violet-400 font-mono mt-0.5">·</span>
+                    <span>Launch automated pre-audit working paper generation for Chartered Accountants and legal advocates.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-violet-400 font-mono mt-0.5">·</span>
+                    <span>Connect verified taxpayers to licensed professionals for formal statutory certifications.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-violet-400 font-mono mt-0.5">·</span>
+                    <span>Complete integration with RBI Account Aggregator framework and digital tax infrastructure.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-8 pt-4 border-t border-white/5 text-[10px] font-mono text-zinc-500">
+                Stage: Fiduciary Integration
+              </div>
+            </motion.div>
+
+            {/* Phase 4 */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: 0.3 }}
+              className="p-7 rounded-3xl backdrop-blur-2xl bg-white/[0.02] border border-white/[0.08] hover:border-white/20 transition-all duration-300 flex flex-col justify-between relative group"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl font-mono font-bold text-zinc-500 group-hover:text-zinc-300 transition-colors">04</span>
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/10 text-zinc-300 border border-white/15">
+                    THE HORIZON
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold font-display text-white">
+                  Sovereign Compliance Infrastructure
+                </h3>
+                <ul className="space-y-2.5 text-xs text-zinc-300 font-sans">
+                  <li className="flex items-start gap-2">
+                    <span className="text-cyan-400 font-mono mt-0.5">·</span>
+                    <span>Autonomous compliance substrate running quietly in the background of Indian commerce.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-cyan-400 font-mono mt-0.5">·</span>
+                    <span>Transforming complex statutory overhead into zero-friction, deterministic computation.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-cyan-400 font-mono mt-0.5">·</span>
+                    <span>Full national sovereignty over financial intelligence and corporate data.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-8 pt-4 border-t border-white/5 text-[10px] font-mono text-zinc-500">
+                Stage: Ambient Automation
+              </div>
+            </motion.div>
+
+          </div>
+
+        </section>
+
+        {/* 7. Transparent Disclaimer & Framing: The v0.1 Sandbox */}
+        <section id="sandbox" className="py-20 px-6 max-w-4xl mx-auto scroll-mt-20">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="backdrop-blur-2xl bg-zinc-950/80 border border-white/15 p-7 sm:p-10 rounded-3xl relative overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_20px_50px_rgba(0,0,0,0.6)]"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between pb-6 border-b border-white/10">
+              <span className="text-xs font-mono font-bold text-cyan-400 tracking-wider">
+                // ABOUT THE V0.1 RESEARCH PREVIEW
+              </span>
+              <span className="text-[11px] font-mono text-zinc-500">
+                RELEASE: SANDBOX-PUBLIC
+              </span>
+            </div>
+
+            {/* Body Text */}
+            <div className="mt-6 space-y-4 text-sm sm:text-base text-[#8F9098] leading-relaxed">
+              <p>
+                The prototype hosted on this domain today is not the final platform. It is an experimental v0.1 sandbox—a conversational wrapper paired with prototype calculators to test workflows and gather qualitative feedback directly in public.
+              </p>
+              <p>
+                We do not sell pre-mature promises. We do not claim certified SEBI advisory or autonomous government filing today. We are building foundational technology for the long term. If you test our sandbox today, you are helping build the feedback loops that train India&apos;s sovereign financial intelligence.
+              </p>
+            </div>
+
+            {/* Interactive CTA */}
+            <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="text-xs font-mono text-zinc-400">
+                Live sandbox includes real statutory tools &amp; document drafts.
+              </div>
+
+              <button
+                onClick={onGetStarted}
+                className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 hover:from-cyan-500/30 hover:to-indigo-500/30 border border-cyan-400/40 text-cyan-200 font-mono text-xs font-bold tracking-wider uppercase transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(6,182,212,0.2)] active:scale-95"
+              >
+                <span>Launch Sandbox Mode (v0.1)</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* 8. Collaborative Channels & Institutional Footer */}
+        <footer className="pt-24 pb-16 px-6 max-w-6xl mx-auto border-t border-white/10 text-center">
+          
+          <motion.div 
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="space-y-4 mb-16"
+          >
+            <h3 className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight">
+              Build the future of Indian capital infrastructure.
+            </h3>
+            <p className="text-[#8F9098] text-sm max-w-xl mx-auto">
+              We collaborate with leading ML researchers, tax authorities, and forward-thinking chartered accountancy firms across India.
+            </p>
+          </motion.div>
+
+          {/* Direct Access Links (Minimalist Monospace Grid) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono text-zinc-400 mb-16">
+            <a 
+              href="mailto:research@personalca.in"
+              className="p-4 rounded-xl border border-white/5 bg-white/[0.01] hover:bg-white/[0.04] hover:border-white/15 transition-all text-left flex items-center justify-between group"
+            >
+              <span>[ Research Partnerships &amp; ML ]</span>
+              <span className="text-cyan-400 group-hover:text-cyan-300">research@personalca.in</span>
+            </a>
+
+            <a 
+              href="mailto:partners@personalca.in"
+              className="p-4 rounded-xl border border-white/5 bg-white/[0.01] hover:bg-white/[0.04] hover:border-white/15 transition-all text-left flex items-center justify-between group"
+            >
+              <span>[ Design Partner Program ]</span>
+              <span className="text-indigo-400 group-hover:text-indigo-300">partners@personalca.in</span>
+            </a>
+
+            <div className="p-4 rounded-xl border border-white/5 bg-white/[0.01] hover:bg-white/[0.04] hover:border-white/15 transition-all text-left flex items-center justify-between group">
+              <span>[ Research Notes ]</span>
+              <span className="text-violet-400 group-hover:text-violet-300">X · LinkedIn · Substack</span>
+            </div>
+          </div>
+
+          {/* Institutional Disclaimer */}
+          <div className="max-w-3xl mx-auto mb-12 p-4 rounded-xl bg-black/40 border border-white/5 text-[11px] text-zinc-500 leading-relaxed font-sans text-center">
+            Personal CA is an AI research initiative and productivity software in active MVP testing. It does not provide registered legal advice or SEBI-certified investment advisory. Statutory filings require verification by qualified Chartered Accountants and advocates.
+          </div>
+
+          {/* Bottom Row */}
+          <div className="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
+            <div>
+              © 2026 Personal CA. All rights reserved.
+            </div>
+            <div className="flex items-center gap-2 text-zinc-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+              <span>Engineered for Indian Jurisprudence.</span>
+            </div>
+          </div>
+
+        </footer>
+
+      </main>
+
     </div>
   );
 };

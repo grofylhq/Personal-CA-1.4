@@ -1030,12 +1030,11 @@ const App: React.FC = () => {
     if (!textToSend.trim() && selectedFiles.length === 0) return;
     if (!currentUser) return;
 
-    const sub = currentUser.profile.subscription || { tier: 'free', messageCount: 0 };
-    if (sub.tier === 'free' && sub.messageCount >= 25) { setShowSubscription(true); return; }
-
     let nextProfile = { ...currentUser.profile };
     let sessionId = nextProfile.currentSessionId;
-    nextProfile.subscription = { ...nextProfile.subscription, messageCount: nextProfile.subscription.messageCount + 1 };
+    if (nextProfile.subscription) {
+      nextProfile.subscription = { ...nextProfile.subscription, messageCount: (nextProfile.subscription.messageCount || 0) + 1 };
+    }
 
     if (!sessionId) {
       sessionId = `session_${Date.now()}`;
@@ -1341,17 +1340,6 @@ Our premium shared statutory AI engine is currently experiencing high query volu
     return <LandingPage onGetStarted={() => setShowAuth(true)} />;
   }
 
-  const subTier = currentUser.profile.subscription?.tier || 'free';
-  const getTierGradient = (tier: SubscriptionTier) => {
-    switch(tier) {
-      case 'free': return 'from-slate-800 via-slate-900 to-black';
-      case 'expert': return 'from-indigo-600 via-brand-600 to-brand-700';
-      case 'professional': return 'from-amber-400 via-amber-600 to-black';
-      case 'core': return 'from-slate-600 to-slate-800';
-      default: return 'from-slate-100 to-slate-300';
-    }
-  };
-
   const isCanvasActive = !!activeDraft;
 
   return (
@@ -1510,44 +1498,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
           </div>
 
           <div className="p-4 bg-slate-50/50 dark:bg-black/50 border-t border-slate-100 dark:border-white/5 flex flex-col gap-4">
-               <button 
-                 onClick={() => setShowSubscription(true)}
-                 className={`group relative w-full overflow-hidden rounded-2xl p-4 transition-all text-left shadow-lg active:scale-95 bg-gradient-to-br ${getTierGradient(subTier)} hover:scale-[1.02]`}
-               >
-                 <div className="relative z-10 flex flex-col h-full justify-between">
-                   <div className="flex items-center justify-between mb-1.5">
-                     <span className="px-2 py-0.5 rounded-md bg-white/20 text-[8px] font-black uppercase tracking-widest border border-white/20 text-white">
-                       {subTier.toUpperCase()} NODE
-                     </span>
-                     {subTier === 'free' && (
-                       <span className="text-[9px] font-bold text-brand-300 dark:text-brand-300 flex items-center gap-1 bg-black/40 px-1.5 py-0.5 rounded-full">
-                         <Sparkles size={10} className="text-brand-300 animate-pulse" /> Sandbox
-                       </span>
-                     )}
-                   </div>
-                   <h4 className="text-xs font-black uppercase tracking-tight text-white mb-2">
-                     {subTier === 'free' ? 'Upgrade AI Capacity' : 'Executive CFO Advisory'}
-                   </h4>
-                   
-                   {subTier === 'free' && (
-                     <div className="mt-2 w-full space-y-1">
-                       <div className="flex justify-between items-center text-[9px] font-bold text-slate-300">
-                         <span>Sandbox Messages</span>
-                         <span>{(currentUser.profile.subscription?.messageCount || 0)} / 10 Free</span>
-                       </div>
-                       <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden p-[1px]">
-                         <div 
-                           className="h-full bg-gradient-to-r from-brand-400 to-indigo-400 rounded-full transition-all duration-500"
-                           style={{ width: `${Math.min(((currentUser.profile.subscription?.messageCount || 0) / 10) * 100, 100)}%` }}
-                         />
-                       </div>
-                       <p className="text-[8px] font-medium text-slate-400 italic pt-1">Click to view plans & unlock unlimited chat</p>
-                     </div>
-                   )}
-                 </div>
-               </button>
-
-             <button onClick={() => setShowProfile(true)} className="w-full group flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-all text-left border border-transparent">
+            <button onClick={() => setShowProfile(true)} className="w-full group flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-all text-left border border-transparent">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 border border-slate-100 dark:border-white/10 overflow-hidden">
                      {currentUser.profile.avatarUrl ? (
