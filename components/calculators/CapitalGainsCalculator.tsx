@@ -240,7 +240,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
   return (
     <div className="space-y-6 animate-slide-up pb-10">
       {/* Header section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Capital Gains Optimizer</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -332,7 +332,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
               type="number" 
               value={purchasePrice} 
               onChange={(e) => setPurchasePrice(Math.max(0, Number(e.target.value)))} 
-              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
             />
           </div>
           <div className="space-y-1">
@@ -344,7 +344,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
               type="number" 
               value={salePrice} 
               onChange={(e) => setSalePrice(Math.max(0, Number(e.target.value)))} 
-              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
             />
           </div>
           <div className="space-y-1">
@@ -356,7 +356,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
               type="number" 
               value={transferExpenses} 
               onChange={(e) => setTransferExpenses(Math.max(0, Number(e.target.value)))} 
-              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
             />
           </div>
         </div>
@@ -370,7 +370,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
             <select
               value={purchaseYear}
               onChange={(e) => handlePurchaseYearChange(Number(e.target.value))}
-              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-semibold text-sm outline-none dark:text-white"
+              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-semibold text-sm outline-none dark:text-white"
             >
               {Object.keys(CII_DB).map((yr) => (
                 <option key={yr} value={yr}>
@@ -387,7 +387,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
             <select
               value={saleYear}
               onChange={(e) => handleSaleYearChange(Number(e.target.value))}
-              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-semibold text-sm outline-none dark:text-white"
+              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-semibold text-sm outline-none dark:text-white"
             >
               <option value={2024}>FY 2024-25 (CII: 363)</option>
               <option value={2025}>FY 2025-26 (CII: 375)</option>
@@ -606,13 +606,13 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
            {/* Grandfathering Comparison Details */}
            {result.allowsGrandfathering && (
              <div className="bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm">
-                <div className="p-4 border-b border-slate-100 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50">
+                <div className="p-4 border-b border-slate-200 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50">
                   <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1">
                      <Scale size={11} /> Grandfathering Schemes Comparison
                   </p>
                 </div>
                 <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className={`p-3.5 rounded-xl border ${result.selectedRegime === 'unindexed' ? 'bg-brand-500/5 border-brand-500/20' : 'bg-slate-50 dark:bg-slate-900/40 border-slate-100 dark:border-slate-850'}`}>
+                  <div className={`p-3.5 rounded-xl border ${result.selectedRegime === 'unindexed' ? 'bg-brand-500/5 border-brand-500/20' : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-850'}`}>
                     <div className="flex justify-between items-center">
                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">12.5% Non-Indexed Scheme</span>
                        {result.selectedRegime === 'unindexed' && (
@@ -625,7 +625,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
                     </p>
                   </div>
 
-                  <div className={`p-3.5 rounded-xl border ${result.selectedRegime === 'indexed' ? 'bg-brand-500/5 border-brand-500/20' : 'bg-slate-50 dark:bg-slate-900/40 border-slate-100 dark:border-slate-850'}`}>
+                  <div className={`p-3.5 rounded-xl border ${result.selectedRegime === 'indexed' ? 'bg-brand-500/5 border-brand-500/20' : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-850'}`}>
                     <div className="flex justify-between items-center">
                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">20% Indexed Scheme</span>
                        {result.selectedRegime === 'indexed' && (

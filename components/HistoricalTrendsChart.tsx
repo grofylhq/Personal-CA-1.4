@@ -193,7 +193,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
   const hasLoggedTransactions = (profile.transactions || []).length > 0;
 
   return (
-    <div className="bg-white dark:bg-[#0c0c0c] rounded-3xl p-6 sm:p-8 border border-slate-100 dark:border-white/10 shadow-sm space-y-6 relative overflow-hidden transition-all">
+    <div className="bg-white dark:bg-[#0c0c0c] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-white/10 shadow-sm space-y-6 relative overflow-hidden transition-all">
       {/* Glow background accent */}
       <div className="absolute top-0 right-0 w-72 h-72 bg-brand-500/5 dark:bg-brand-500/10 rounded-full -mr-36 -mt-36 blur-3xl pointer-events-none" />
 
@@ -293,50 +293,50 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
 
       {/* Metric Cards Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 relative z-10">
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 space-y-1">
-          <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block">
+        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+          <span className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest block">
             {timeRange.toUpperCase()} Revenue Inflow
           </span>
           <span className="text-xl font-mono font-black text-slate-900 dark:text-white">
             ₹{(totalIncome / 100000).toFixed(2)}L
           </span>
-          <div className="flex items-center gap-1 text-[9px] text-emerald-500 font-bold">
+          <div className="flex items-center gap-1 text-[9px] text-emerald-600 dark:text-emerald-400 font-bold">
             <ArrowUpRight size={12} /> Verified Income
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 space-y-1">
-          <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block">
+        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+          <span className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest block">
             {timeRange.toUpperCase()} Total Outflow
           </span>
           <span className="text-xl font-mono font-black text-slate-900 dark:text-white">
             ₹{(totalSpending / 100000).toFixed(2)}L
           </span>
-          <div className="flex items-center gap-1 text-[9px] text-indigo-500 font-bold">
+          <div className="flex items-center gap-1 text-[9px] text-indigo-600 dark:text-indigo-400 font-bold">
             <ArrowDownRight size={12} /> Avg ₹{(totalSpending / (historicalData.length || 1) / 1000).toFixed(0)}k/mo
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 space-y-1">
-          <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block">
+        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+          <span className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest block">
             Tax Reserve
           </span>
-          <span className="text-xl font-mono font-black text-rose-500 dark:text-rose-400">
+          <span className="text-xl font-mono font-black text-rose-600 dark:text-rose-400">
             ₹{(totalTaxLiability / 100000).toFixed(2)}L
           </span>
-          <div className="flex items-center gap-1 text-[9px] text-rose-500 font-bold">
+          <div className="flex items-center gap-1 text-[9px] text-rose-600 dark:text-rose-400 font-bold">
             <ShieldAlert size={12} /> FY Statutory Estimate
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 space-y-1">
-          <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block">
+        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+          <span className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest block">
             Net Surplus Wealth
           </span>
-          <span className="text-xl font-mono font-black text-emerald-500 dark:text-emerald-400">
+          <span className="text-xl font-mono font-black text-emerald-600 dark:text-emerald-400">
             ₹{(totalSurplus / 100000).toFixed(2)}L
           </span>
-          <div className="flex items-center gap-1 text-[9px] text-emerald-500 font-bold">
+          <div className="flex items-center gap-1 text-[9px] text-emerald-600 dark:text-emerald-400 font-bold">
             <Zap size={12} /> {((totalSurplus / (totalIncome || 1)) * 100).toFixed(0)}% Savings Rate
           </div>
         </div>
@@ -345,7 +345,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
       {/* Main Recharts Area */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2 relative z-10">
         {/* Main Chart Column (8 Cols) */}
-        <div className="lg:col-span-8 bg-slate-50/50 dark:bg-white/[0.01] p-4 sm:p-6 rounded-2xl border border-slate-100 dark:border-white/5 space-y-4">
+        <div className="lg:col-span-8 bg-slate-50/50 dark:bg-white/[0.01] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-white/5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
               {metricView === 'spending' && <BarChart3 size={14} className="text-indigo-500" />}
@@ -431,7 +431,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
         </div>
 
         {/* Category Pie & Insight Column (4 Cols) */}
-        <div className="lg:col-span-4 bg-slate-50/50 dark:bg-white/[0.01] p-4 sm:p-6 rounded-2xl border border-slate-100 dark:border-white/5 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-4 bg-slate-50/50 dark:bg-white/[0.01] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-white/5 flex flex-col justify-between space-y-4">
           <div>
             <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">
               Outflow Allocation Mix
@@ -483,7 +483,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
 
       {/* TRANSACTION LEDGER TABLE (WHEN TOGGLED) */}
       {showLedgerTable && (
-        <div className="pt-4 border-t border-slate-100 dark:border-white/5 space-y-3 animate-fade-in">
+        <div className="pt-4 border-t border-slate-200 dark:border-white/5 space-y-3 animate-fade-in">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-2">
               <Receipt size={14} className="text-brand-500" /> Recorded Transactions Ledger

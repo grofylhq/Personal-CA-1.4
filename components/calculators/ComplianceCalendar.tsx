@@ -497,7 +497,7 @@ Continuing to bill clients once you cross the threshold without registration is 
     <div className="space-y-6 animate-slide-up pb-10">
       
       {/* Header section with Stats */}
-      <div className="flex flex-col gap-1 pb-4 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex flex-col gap-1 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white uppercase tracking-tight">Indian Statutory Cockpit</h3>
@@ -523,7 +523,7 @@ Continuing to bill clients once you cross the threshold without registration is 
 
       {/* Compliance Health Bento Scoreboard */}
       {!isConfiguring && (
-        <div className="grid grid-cols-2 gap-4 p-4 rounded-3xl bg-slate-50 dark:bg-slate-950/40 border border-slate-100 dark:border-slate-850">
+        <div className="grid grid-cols-2 gap-4 p-4 rounded-3xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-850">
           <div className="space-y-1">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Compliance Health</span>
             <div className="flex items-baseline gap-2">
@@ -560,7 +560,7 @@ Continuing to bill clients once you cross the threshold without registration is 
               <button
                 key={p.id}
                 onClick={() => handlePersonaChange(p.id)}
-                className={`p-3 rounded-2xl border text-left transition-all ${isSelected ? 'bg-white dark:bg-slate-900 border-brand-500 dark:border-brand-500 shadow-md scale-[1.01]' : 'bg-slate-50/50 dark:bg-slate-900/30 border-transparent hover:border-slate-100 dark:hover:border-slate-800 opacity-80 hover:opacity-100'}`}
+                className={`p-3 rounded-2xl border text-left transition-all ${isSelected ? 'bg-white dark:bg-slate-900 border-brand-500 dark:border-brand-500 shadow-md scale-[1.01]' : 'bg-slate-50/50 dark:bg-slate-900/30 border-transparent hover:border-slate-200 dark:hover:border-slate-800 opacity-80 hover:opacity-100'}`}
               >
                 <div className="flex items-center gap-2 mb-1">
                   <div className={`p-1.5 rounded-lg ${isSelected ? p.badgeColor : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}>
@@ -577,7 +577,7 @@ Continuing to bill clients once you cross the threshold without registration is 
 
       {/* Main Mode: TRACKS CONFIGURATION PANEL */}
       {isConfiguring ? (
-        <div className="space-y-4 animate-fade-in border-t border-slate-100 dark:border-slate-800 pt-4">
+        <div className="space-y-4 animate-fade-in border-t border-slate-200 dark:border-slate-800 pt-4">
           <div className="bg-brand-50 dark:bg-brand-900/15 border border-brand-100 dark:border-brand-950/40 p-4 rounded-2xl flex items-start gap-3">
             <Info size={18} className="text-brand-600 dark:text-brand-400 mt-0.5 shrink-0" />
             <p className="text-xs text-brand-700 dark:text-brand-300 leading-relaxed font-medium">
@@ -623,7 +623,7 @@ Continuing to bill clients once you cross the threshold without registration is 
           {/* Active Tracks Pills */}
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
             {(profile.complianceTracks || []).map(id => (
-              <span key={id} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-full text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest whitespace-nowrap">
+              <span key={id} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest whitespace-nowrap">
                 <div className="w-1.5 h-1.5 rounded-full bg-brand-500" /> {id}
               </span>
             ))}
@@ -769,7 +769,7 @@ Continuing to bill clients once you cross the threshold without registration is 
                   placeholder="Search timelines (e.g. GST, ITR, PF)" 
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-xs rounded-2xl focus:ring-1 focus:ring-brand-500 outline-none text-slate-800 dark:text-white transition-all"
+                  className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs rounded-2xl focus:ring-1 focus:ring-brand-500 outline-none text-slate-800 dark:text-white transition-all"
                 />
               </div>
 
@@ -894,10 +894,10 @@ Continuing to bill clients once you cross the threshold without registration is 
       {activeExplainer && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in" onClick={() => setActiveExplainer(null)}>
           <div 
-            className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4 text-left animate-slide-up"
+            className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl md:rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-left animate-slide-up"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3">
               <h3 className="font-display font-extrabold text-slate-900 dark:text-white text-base uppercase tracking-tight flex items-center gap-2">
                 <BookOpen size={18} className="text-brand-500" /> {activeExplainer.title}
               </h3>

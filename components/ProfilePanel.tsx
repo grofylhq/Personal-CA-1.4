@@ -220,7 +220,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
           >
             <div className="flex h-full flex-col md:flex-row">
               {/* Responsive Sidebar / Top Nav */}
-              <div className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-slate-100 dark:border-white/5 flex flex-col bg-slate-50/50 dark:bg-white/[0.02]">
+              <div className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-slate-200 dark:border-white/5 flex flex-col bg-slate-50/50 dark:bg-white/[0.02]">
                 <div className="p-4 md:p-6 flex flex-col gap-4 md:gap-0 overflow-hidden shrink-0 h-auto md:h-full">
               {/* Header */}
               <div className="flex items-center justify-between mb-0 md:mb-10 px-2 shrink-0">
@@ -256,7 +256,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                       <LogOut size={14} /> Sign Out
                    </button>
                  )}
-                 <button onClick={handleSaveProfile} className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-white text-black font-display font-bold text-[10px] uppercase tracking-widest hover:scale-[1.02] active:scale-95 transition-all shadow-xl border border-slate-100">
+                 <button onClick={handleSaveProfile} className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-black font-display font-bold text-[10px] uppercase tracking-widest hover:scale-[1.02] active:scale-95 transition-all shadow-md border border-slate-900 dark:border-white">
                     <Save size={14} /> SAVE PROFILE
                  </button>
               </div>
@@ -438,7 +438,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
 
                    {activeTab === 'finance' && (
                      <div className="space-y-8 animate-fade-in">
-                        <div className="relative group overflow-hidden rounded-[2rem] bg-slate-900 dark:bg-black border border-slate-100 dark:border-white/10 p-8 text-white shadow-xl">
+                        <div className="relative group overflow-hidden rounded-[2rem] bg-slate-900 dark:bg-black border border-slate-200 dark:border-white/10 p-8 text-white shadow-xl">
                            <div className="absolute top-0 right-0 p-8 opacity-5 scale-150 pointer-events-none">
                               <Activity size={200} />
                            </div>
@@ -606,13 +606,13 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                               {/* Search & Filter Controls */}
                               <div className="flex flex-col sm:flex-row gap-3">
                                 <div className="relative flex-1">
-                                  <Search className="absolute left-3.5 top-2.5 text-slate-500" size={16} />
+                                  <Search className="absolute left-3.5 top-2.5 text-slate-400" size={16} />
                                   <input
                                     type="text"
                                     placeholder="Search key facts..."
                                     value={searchMemory}
                                     onChange={(e) => setSearchMemory(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-2 bg-white/5 border border-white/10 text-white rounded-xl text-xs focus:outline-none focus:border-brand-500 transition-all placeholder:text-slate-500"
+                                    className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl text-xs focus:outline-none focus:border-brand-500 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
                                   />
                                 </div>
                                 <div className="flex gap-1 overflow-x-auto pb-1 max-w-full custom-scrollbar">
@@ -622,8 +622,8 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                       onClick={() => setFilterMemoryCategory(cat)}
                                       className={`px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-wider border whitespace-nowrap transition-all ${
                                         filterMemoryCategory === cat 
-                                          ? 'bg-brand-500 border-brand-500 text-black' 
-                                          : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                                          ? 'bg-brand-600 dark:bg-brand-500 border-brand-600 dark:border-brand-500 text-white dark:text-black font-extrabold shadow-xs' 
+                                          : 'bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10'
                                       }`}
                                     >
                                       {cat}
@@ -634,22 +634,22 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
 
                               {/* Inline Add/Edit Form */}
                               {isAddingFact && (
-                                <div className="p-4 bg-white/5 border border-white/10 rounded-2xl space-y-3.5 animate-scale-in">
-                                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">Add Context Fact</h4>
+                                <div className="p-4 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl space-y-3.5 animate-scale-in">
+                                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-300">Add Context Fact</h4>
                                   <div className="space-y-3">
                                     <textarea
                                       value={newFactText}
                                       onChange={(e) => setNewFactText(e.target.value)}
                                       placeholder="e.g. Planning overseas direct investment under FEMA regulations in Q3."
-                                      className="w-full bg-slate-950 border border-white/10 rounded-xl p-3 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-brand-500 min-h-[70px]"
+                                      className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-xl p-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-brand-500 min-h-[70px]"
                                     />
                                     <div className="flex flex-wrap sm:flex-nowrap justify-between gap-3 items-center">
                                       <div className="flex items-center gap-2">
-                                        <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Category:</span>
+                                        <span className="text-[10px] text-slate-600 dark:text-slate-400 uppercase font-bold tracking-wider">Category:</span>
                                         <select
                                           value={newFactCategory}
                                           onChange={(e) => setNewFactCategory(e.target.value as 'Personal' | 'Financial' | 'Business' | 'Preferences')}
-                                          className="bg-slate-950 border border-white/10 text-xs rounded-lg px-2 py-1 text-slate-200 focus:outline-none focus:border-brand-500"
+                                          className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-xs rounded-lg px-2 py-1 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-brand-500"
                                         >
                                           <option value="Personal">Personal</option>
                                           <option value="Financial">Financial</option>
@@ -660,7 +660,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                       <div className="flex gap-2 w-full sm:w-auto justify-end">
                                         <button
                                           onClick={() => setIsAddingFact(false)}
-                                          className="px-3.5 py-1.5 bg-white/5 text-slate-400 rounded-lg text-xs hover:bg-white/10 transition-all"
+                                          className="px-3.5 py-1.5 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 rounded-lg text-xs hover:bg-slate-200 dark:hover:bg-white/10 transition-all border border-slate-200 dark:border-transparent"
                                         >
                                           Cancel
                                         </button>
@@ -677,7 +677,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                             setNewFactText('');
                                             setIsAddingFact(false);
                                           }}
-                                          className="px-3.5 py-1.5 bg-brand-500 text-black font-bold rounded-lg text-xs hover:opacity-90 transition-all"
+                                          className="px-3.5 py-1.5 bg-brand-600 dark:bg-brand-500 text-white dark:text-black font-bold rounded-lg text-xs hover:opacity-90 transition-all shadow-xs"
                                         >
                                           Save Fact
                                         </button>
@@ -692,19 +692,19 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                 {filteredMemory.length > 0 ? filteredMemory.map((mem) => {
                                   const isEditing = editingFactId === mem.id;
                                   return (
-                                    <div key={mem.id} className="p-4 bg-white/5 border border-white/10 rounded-2xl flex justify-between items-start gap-4 group hover:border-brand-500/20 transition-all">
+                                    <div key={mem.id} className="p-4 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl flex justify-between items-start gap-4 group hover:border-brand-500/40 transition-all shadow-xs">
                                       <div className="flex-1 min-w-0">
                                         {isEditing ? (
                                           <div className="space-y-2">
                                             <textarea
                                               value={newFactText}
                                               onChange={(e) => setNewFactText(e.target.value)}
-                                              className="w-full bg-slate-950 border border-brand-500/40 rounded-xl p-3 text-xs text-white focus:outline-none min-h-[60px]"
+                                              className="w-full bg-white dark:bg-slate-950 border border-brand-500/50 rounded-xl p-3 text-xs text-slate-900 dark:text-white focus:outline-none min-h-[60px]"
                                             />
                                             <div className="flex justify-end gap-2">
                                               <button
                                                 onClick={() => setEditingFactId(null)}
-                                                className="px-2.5 py-1 bg-white/5 text-slate-400 rounded-md text-[10px]"
+                                                className="px-2.5 py-1 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 rounded-md text-[10px]"
                                               >
                                                 Cancel
                                               </button>
@@ -717,7 +717,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                                   handleChange('memoryBank', updated);
                                                   setEditingFactId(null);
                                                 }}
-                                                className="px-2.5 py-1 bg-brand-500 text-black font-bold rounded-md text-[10px]"
+                                                className="px-2.5 py-1 bg-brand-600 dark:bg-brand-500 text-white dark:text-black font-bold rounded-md text-[10px] shadow-xs"
                                               >
                                                 Save
                                               </button>
@@ -727,18 +727,18 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                           <>
                                             <div className="flex items-center gap-2 mb-1.5">
                                               <span className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
-                                                mem.category === 'Financial' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
-                                                mem.category === 'Business' ? 'bg-blue-500/10 border-blue-500/20 text-blue-400' :
-                                                mem.category === 'Preferences' ? 'bg-purple-500/10 border-purple-500/20 text-purple-400' :
-                                                'bg-brand-500/10 border-brand-500/20 text-brand-400'
+                                                mem.category === 'Financial' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400' :
+                                                mem.category === 'Business' ? 'bg-blue-500/10 border-blue-500/20 text-blue-700 dark:text-blue-400' :
+                                                mem.category === 'Preferences' ? 'bg-purple-500/10 border-purple-500/20 text-purple-700 dark:text-purple-400' :
+                                                'bg-brand-500/10 border-brand-500/20 text-brand-700 dark:text-brand-400'
                                               }`}>
                                                 {mem.category}
                                               </span>
-                                              <span className="text-[8px] text-slate-500 font-bold uppercase tracking-wider">
+                                              <span className="text-[8px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
                                                 {new Date(mem.timestamp).toLocaleDateString()}
                                               </span>
                                             </div>
-                                            <p className="text-xs text-slate-200 font-sans leading-relaxed break-words">{mem.fact}</p>
+                                            <p className="text-xs text-slate-800 dark:text-slate-200 font-sans leading-relaxed break-words">{mem.fact}</p>
                                           </>
                                         )}
                                       </div>
@@ -750,14 +750,14 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                               setNewFactText(mem.fact);
                                               setIsAddingFact(false);
                                             }} 
-                                            className="p-1.5 bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white rounded-lg transition-all"
+                                            className="p-1.5 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white rounded-lg transition-all"
                                             title="Edit Fact"
                                           >
                                             <Pencil size={11}/>
                                           </button>
                                           <button 
                                             onClick={() => handleChange('memoryBank', (profile.memoryBank || []).filter(m => m.id !== mem.id))} 
-                                            className="p-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg transition-all"
+                                            className="p-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 rounded-lg transition-all"
                                             title="Delete Fact"
                                           >
                                             <Trash2 size={11}/>
@@ -767,7 +767,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                     </div>
                                   );
                                 }) : (
-                                  <div className="text-center py-10 border border-dashed border-white/10 rounded-2xl">
+                                  <div className="text-center py-10 border border-dashed border-slate-300 dark:border-white/10 rounded-2xl">
                                     <p className="text-slate-500 text-xs">No context facts found.</p>
                                   </div>
                                 )}
@@ -912,7 +912,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                             {filteredVault.length > 0 ? filteredVault.map(v => {
                               const isEditing = editingVaultId === v.id;
                               return (
-                                <div key={v.id} className="p-5 bg-white dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 rounded-2xl flex flex-col justify-between min-h-[140px] group hover:shadow-md dark:hover:bg-white/[0.04] hover:border-indigo-500/20 transition-all relative">
+                                <div key={v.id} className="p-5 bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 rounded-2xl flex flex-col justify-between min-h-[140px] group hover:shadow-md dark:hover:bg-white/[0.04] hover:border-indigo-500/20 transition-all relative">
                                   {isEditing ? (
                                     <div className="space-y-2.5 w-full">
                                       <input
@@ -1027,7 +1027,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                         <div className="space-y-3">
                            <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest px-2 mb-2">Recent Transactions</h4>
                            {(profile.transactions || []).length > 0 ? profile.transactions.map((txn) => (
-                              <div key={txn.id} className="flex items-center justify-between p-4 bg-white dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 rounded-2xl shadow-sm">
+                              <div key={txn.id} className="flex items-center justify-between p-4 bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 rounded-2xl shadow-sm">
                                  <div className="flex flex-col">
                                     <h5 className="font-bold text-slate-900 dark:text-white text-sm">{txn.description}</h5>
                                     <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">{txn.date} &bull; {txn.category}</span>
@@ -1037,7 +1037,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                  </div>
                               </div>
                            )) : (
-                             <div className="py-20 text-center border-2 border-dashed border-slate-100 dark:border-white/5 rounded-[2rem]">
+                             <div className="py-20 text-center border-2 border-dashed border-slate-200 dark:border-white/5 rounded-[2rem]">
                                <p className="text-slate-400 font-medium text-sm">No transaction records found.</p>
                              </div>
                            )}
@@ -1050,9 +1050,9 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                          <section className="space-y-4">
                             <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest px-2">Appearance</h4>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                               <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 rounded-2xl">
+                               <div className="flex items-center justify-between p-5 bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 rounded-2xl">
                                   <div className="flex items-center gap-4">
-                                     <div className="w-10 h-10 rounded-xl bg-white dark:bg-black flex items-center justify-center text-slate-500 border border-slate-100 dark:border-white/10">
+                                     <div className="w-10 h-10 rounded-xl bg-white dark:bg-black flex items-center justify-center text-slate-500 border border-slate-200 dark:border-white/10">
                                         {theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}
                                      </div>
                                      <div>
@@ -1069,7 +1069,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
 
                          <section className="space-y-4">
                             <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest px-2">Communications</h4>
-                            <div className="bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 rounded-3xl overflow-hidden">
+                            <div className="bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 rounded-3xl overflow-hidden">
                                <SettingToggle title="Statutory Deadlines" desc="GST, Income Tax, ROC Alerts" active={deadlinesOn} onToggle={() => setDeadlinesOn(!deadlinesOn)} />
                                <SettingToggle title="Market Intelligence" desc="Daily economic briefing" active={intelOn} onToggle={() => setIntelOn(!intelOn)} />
                             </div>
@@ -1078,7 +1078,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                    )}
 
                    {/* Mobile Footer Actions */}
-                   <div className="md:hidden sticky bottom-0 -mx-5 -mb-32 mt-8 p-5 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md border-t border-slate-100 dark:border-white/5 space-y-3 z-50">
+                   <div className="md:hidden sticky bottom-0 -mx-5 -mb-32 mt-8 p-5 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md border-t border-slate-200 dark:border-white/5 space-y-3 z-50">
                       <button onClick={handleSaveProfile} className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-black font-display font-bold text-[10px] uppercase tracking-widest shadow-xl hover:scale-[1.02] active:scale-95 transition-transform">
                         <Save size={14} /> SAVE PROFILE
                      </button>
@@ -1119,7 +1119,7 @@ const NavButton = ({ active, onClick, icon, label }: any) => (
 const SettingToggle = ({ title, desc, active = false, onToggle }: any) => (
   <div 
     onClick={onToggle}
-    className="p-5 border-b border-slate-100 dark:border-white/5 flex items-center justify-between gap-4 last:border-0 hover:bg-white dark:hover:bg-white/5 transition-colors cursor-pointer group"
+    className="p-5 border-b border-slate-200 dark:border-white/5 flex items-center justify-between gap-4 last:border-0 hover:bg-white dark:hover:bg-white/5 transition-colors cursor-pointer group"
   >
      <div>
         <p className="font-bold text-slate-900 dark:text-white text-sm mb-0.5">{title}</p>
@@ -1132,7 +1132,7 @@ const SettingToggle = ({ title, desc, active = false, onToggle }: any) => (
 );
 
 const CompactInput = ({ label, value, onChange, icon }: any) => (
-  <div className="group relative bg-slate-50/50 dark:bg-white/[0.03] p-4 rounded-2xl border border-slate-100 dark:border-white/10 hover:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500 transition-all">
+  <div className="group relative bg-slate-50/50 dark:bg-white/[0.03] p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500 transition-all">
      <div className="flex justify-between items-center mb-1">
         <label className="text-[10px] font-bold text-slate-500 dark:text-slate-300 uppercase tracking-widest">
           <FinancialTooltip term={label} iconOnly={true}>{label}</FinancialTooltip>
@@ -1152,7 +1152,7 @@ const CompactInput = ({ label, value, onChange, icon }: any) => (
 );
 
 const IdentityInput = ({ label, value, onChange, icon, placeholder, disabled = false }: any) => (
-  <div className={`group bg-slate-50/50 dark:bg-white/[0.03] p-4 rounded-2xl border border-slate-100 dark:border-white/10 transition-all ${disabled ? 'opacity-80' : 'hover:border-slate-300 dark:hover:border-slate-700 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500'}`}>
+  <div className={`group bg-slate-50/50 dark:bg-white/[0.03] p-4 rounded-2xl border border-slate-200 dark:border-white/10 transition-all ${disabled ? 'opacity-80' : 'hover:border-slate-300 dark:hover:border-slate-700 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500'}`}>
      <div className="flex justify-between items-center mb-1.5">
         <label className="text-[9px] font-bold text-slate-500 dark:text-slate-300 uppercase tracking-[0.15em]">{label}</label>
         <div className="text-slate-400 dark:text-slate-400 group-focus-within:text-brand-500 transition-colors">{icon}</div>

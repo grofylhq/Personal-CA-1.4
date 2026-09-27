@@ -1,124 +1,211 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="100%" height="100%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1366 768" width="100%" height="100%">
   <defs>
-    <!-- Blur Filter -->
-    <filter id="ambientBlur" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="60" result="blur"/>
+    <!-- Radial Glows -->
+    <filter id="heroGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="70" result="blur"/>
     </filter>
-    <filter id="softGlow" x="-10%" y="-10%" width="120%" height="120%">
-      <feGaussianBlur stdDeviation="20" result="glow"/>
+    <filter id="subtleGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="25" result="blur"/>
     </filter>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#07080B"/>
-      <stop offset="100%" stop-color="#0D0E14"/>
+    <linearGradient id="sidebarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#020203"/>
+      <stop offset="100%" stop-color="#000000"/>
     </linearGradient>
-    <linearGradient id="orangeBadge" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F97316"/>
-      <stop offset="100%" stop-color="#EA580C"/>
+    <linearGradient id="orangeNode" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7A00"/>
+      <stop offset="50%" stop-color="#E8590C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
     </linearGradient>
-    <linearGradient id="glowBackdrop" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F97316" stop-opacity="0.35"/>
-      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.4"/>
-      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.25"/>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF2E93"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
     </linearGradient>
   </defs>
 
-  <!-- Ambient Blurred Glow Backdrop -->
-  <rect x="40" y="30" width="1120" height="620" rx="40" fill="url(#glowBackdrop)" filter="url(#ambientBlur)"/>
+  <!-- Canvas Background -->
+  <rect width="1366" height="768" fill="#000000"/>
 
-  <!-- Main App Window Frame -->
-  <rect x="30" y="20" width="1140" height="640" rx="24" fill="#0A0A0E" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+  <!-- Center Ambient Subsurface Lighting -->
+  <circle cx="820" cy="380" r="320" fill="#4338CA" opacity="0.08" filter="url(#heroGlow)"/>
 
-  <!-- Window Header Bar -->
-  <path d="M 30 44 Q 30 20 54 20 L 1146 20 Q 1170 20 1170 44 L 1170 65 L 30 65 Z" fill="rgba(255,255,255,0.03)"/>
-  <line x1="30" y1="65" x2="1170" y2="65" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <!-- ==================== LEFT SIDEBAR ==================== -->
+  <rect x="0" y="0" width="288" height="768" fill="url(#sidebarGrad)"/>
+  <line x1="288" y1="0" x2="288" y2="768" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
 
-  <!-- Window Controls -->
-  <circle cx="55" cy="42" r="5" fill="#EF4444" opacity="0.8"/>
-  <circle cx="75" cy="42" r="5" fill="#F59E0B" opacity="0.8"/>
-  <circle cx="95" cy="42" r="5" fill="#10B981" opacity="0.8"/>
-  <text x="120" y="46" fill="#6B7280" font-family="monospace" font-size="11">personal-cfo.app · enterprise-node</text>
+  <!-- Logo and App Name -->
+  <g transform="translate(24, 28)">
+    <!-- Monogram Polygon Logo -->
+    <path d="M 0 6 L 16 0 L 26 12 L 10 24 Z" fill="#F43F5E"/>
+    <path d="M 10 24 L 26 12 L 20 28 L 6 32 Z" fill="#A855F7"/>
+    <text x="38" y="20" fill="#FFFFFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, sans-serif" font-weight="900" font-size="15" letter-spacing="1">PERSONAL CFO</text>
+    
+    <!-- Sidebar Collapse Icon -->
+    <rect x="220" y="3" width="20" height="20" rx="4" fill="none" stroke="#71717A" stroke-width="1.5"/>
+    <line x1="233" y1="3" x2="233" y2="23" stroke="#71717A" stroke-width="1.5"/>
+  </g>
 
-  <!-- Header Right Pills -->
-  <rect x="1000" y="32" width="90" height="24" rx="6" fill="#18181B"/>
-  <rect x="1002" y="34" width="44" height="20" rx="4" fill="#27272A"/>
-  <text x="1013" y="48" fill="#FFFFFF" font-family="sans-serif" font-weight="bold" font-size="10">CHAT</text>
-  <text x="1058" y="48" fill="#71717A" font-family="sans-serif" font-size="10">DASH</text>
-  <rect x="1105" y="32" width="24" height="24" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
-  <rect x="1137" y="32" width="24" height="24" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+  <!-- + NEW CONSULTATION Button -->
+  <g transform="translate(16, 85)">
+    <rect width="256" height="48" rx="14" fill="#090A0E" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+    <text x="128" y="29" text-anchor="middle" fill="#FFFFFF" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="12" letter-spacing="1.5">+ NEW CONSULTATION</text>
+  </g>
 
-  <!-- Left Sidebar Area -->
-  <rect x="30" y="65" width="250" height="595" fill="#07080B"/>
-  <line x1="280" y1="65" x2="280" y2="660" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <!-- FOLDERS Section -->
+  <g transform="translate(24, 168)">
+    <text x="0" y="0" fill="#71717A" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800" letter-spacing="2">FOLDERS</text>
+    <!-- Add Folder Icon -->
+    <path d="M 230 -10 L 236 -10 L 239 -7 L 248 -7 L 248 2 L 230 2 Z" fill="none" stroke="#71717A" stroke-width="1.2"/>
+    <line x1="239" y1="-5" x2="239" y2="-1" stroke="#71717A" stroke-width="1.2"/>
+    <line x1="237" y1="-3" x2="241" y2="-3" stroke="#71717A" stroke-width="1.2"/>
+  </g>
 
-  <!-- Sidebar Brand -->
-  <polygon points="50,88 64,80 64,96" fill="#EC4899"/>
-  <polygon points="64,80 78,88 64,96" fill="#8B5CF6"/>
-  <text x="86" y="93" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="14" letter-spacing="1">PERSONAL CFO</text>
+  <!-- LIBRARY Item -->
+  <g transform="translate(24, 204)">
+    <!-- Library Books Icon -->
+    <rect x="0" y="2" width="3" height="12" fill="#14B8A6"/>
+    <rect x="5" y="0" width="3" height="14" fill="#14B8A6"/>
+    <text x="16" y="12" fill="#71717A" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800" letter-spacing="1.5">LIBRARY</text>
+    
+    <!-- 0 DOCS Badge -->
+    <rect x="180" y="1" width="46" height="16" rx="8" fill="#18181B"/>
+    <text x="203" y="12" text-anchor="middle" fill="#71717A" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700">0 DOCS</text>
+    
+    <!-- Chevron Down -->
+    <path d="M 234 6 L 238 10 L 242 6" fill="none" stroke="#71717A" stroke-width="1.5"/>
+  </g>
 
-  <!-- New Consultation Button -->
-  <rect x="48" y="115" width="214" height="38" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)"/>
-  <text x="85" y="139" fill="#FFFFFF" font-family="monospace" font-weight="bold" font-size="11">+ NEW CONSULTATION</text>
+  <!-- "No drafted documents yet." -->
+  <text x="24" y="248" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-style="italic" font-size="11">No drafted documents yet.</text>
 
-  <!-- Folders Section -->
-  <text x="50" y="185" fill="#71717A" font-family="monospace" font-size="10" letter-spacing="1.5">FOLDERS</text>
-  <rect x="48" y="200" width="214" height="32" rx="8" fill="rgba(255,255,255,0.03)"/>
-  <text x="65" y="220" fill="#E4E4E7" font-family="monospace" font-size="11">LIBRARY</text>
-  <text x="195" y="220" fill="#71717A" font-family="monospace" font-size="10">0 DOCS</text>
-  <text x="65" y="248" fill="#52525B" font-family="sans-serif" font-style="italic" font-size="10">No drafted documents yet.</text>
+  <!-- CONSULTATIONS Section -->
+  <g transform="translate(24, 290)">
+    <text x="0" y="0" fill="#71717A" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="800" letter-spacing="2">CONSULTATIONS</text>
+    <text x="0" y="28" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-style="italic" font-size="11">No uncategorized consultations.</text>
+  </g>
 
-  <text x="50" y="280" fill="#71717A" font-family="monospace" font-size="10" letter-spacing="1.5">CONSULTATIONS</text>
-  <text x="65" y="305" fill="#52525B" font-family="sans-serif" font-style="italic" font-size="10">No uncategorized consultations.</text>
+  <!-- Bottom Orange Node Card -->
+  <g transform="translate(16, 560)">
+    <!-- Orange Card Background -->
+    <rect width="256" height="92" rx="18" fill="url(#orangeNode)"/>
+    
+    <!-- Top Pill: PROFESSIONAL NODE -->
+    <rect x="16" y="14" width="112" height="18" rx="9" fill="rgba(0,0,0,0.25)"/>
+    <text x="72" y="26" text-anchor="middle" fill="#FFFFFF" font-family="'JetBrains Mono', monospace" font-size="8.5" font-weight="800" letter-spacing="1">PROFESSIONAL NODE</text>
+    
+    <!-- Title: EXECUTIVE CFO ADVISORY -->
+    <text x="16" y="58" fill="#FFFFFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, sans-serif" font-weight="900" font-size="13.5" letter-spacing="0.5">EXECUTIVE CFO ADVISORY</text>
+  </g>
 
-  <!-- Bottom Glowing Orange Card -->
-  <rect x="48" y="520" width="214" height="68" rx="16" fill="url(#orangeBadge)"/>
-  <rect x="58" y="530" width="105" height="16" rx="8" fill="rgba(0,0,0,0.2)"/>
-  <text x="66" y="542" fill="#FFFFFF" font-family="monospace" font-size="8" font-weight="bold">PROFESSIONAL NODE</text>
-  <text x="58" y="570" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="12" letter-spacing="0.5">EXECUTIVE CFO ADVISORY</text>
+  <!-- User Identity Hub at Bottom -->
+  <g transform="translate(24, 690)">
+    <!-- Circle Avatar with Logo -->
+    <circle cx="18" cy="18" r="18" fill="#18181B" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <path d="M 12 12 L 20 8 L 24 16 L 16 22 Z" fill="#F43F5E"/>
+    <path d="M 16 22 L 24 16 L 21 24 Z" fill="#8B5CF6"/>
+    
+    <text x="46" y="15" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-weight="700" font-size="13">User</text>
+    <text x="46" y="28" fill="#71717A" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700" letter-spacing="1">IDENTITY HUB</text>
+  </g>
 
-  <!-- User Info -->
-  <circle cx="68" cy="620" r="14" fill="#EC4899"/>
-  <text x="92" y="618" fill="#FFFFFF" font-family="sans-serif" font-weight="bold" font-size="12">User</text>
-  <text x="92" y="630" fill="#71717A" font-family="monospace" font-size="9" letter-spacing="1">IDENTITY HUB</text>
+  <!-- ==================== TOP NAVIGATION ==================== -->
+  <g transform="translate(1110, 24)">
+    <!-- CHAT / DASH Segmented Toggle -->
+    <rect width="136" height="36" rx="10" fill="#121316" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+    <rect x="3" y="3" width="65" height="30" rx="8" fill="#222328"/>
+    <text x="35" y="22" text-anchor="middle" fill="#FFFFFF" font-family="'JetBrains Mono', monospace" font-weight="800" font-size="11">CHAT</text>
+    <text x="100" y="22" text-anchor="middle" fill="#71717A" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="11">DASH</text>
+    
+    <!-- Grid App Switcher Icon -->
+    <g transform="translate(150, 0)">
+      <rect width="36" height="36" rx="10" fill="#121316" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <rect x="11" y="11" width="5" height="5" rx="1" fill="#A1A1AA"/>
+      <rect x="20" y="11" width="5" height="5" rx="1" fill="#A1A1AA"/>
+      <rect x="11" y="20" width="5" height="5" rx="1" fill="#A1A1AA"/>
+      <rect x="20" y="20" width="5" height="5" rx="1" fill="#A1A1AA"/>
+    </g>
 
-  <!-- Center Stage Canvas -->
-  <rect x="281" y="65" width="888" height="594" fill="#08090C"/>
-  <circle cx="725" cy="280" r="220" fill="#6366F1" opacity="0.06" filter="url(#softGlow)"/>
+    <!-- Notification Bell Icon -->
+    <g transform="translate(196, 0)">
+      <rect width="36" height="36" rx="10" fill="#121316" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <path d="M 18 10 C 14.5 10 13 13 13 17 L 11 21 L 25 21 L 23 17 C 23 13 21.5 10 18 10 Z" fill="none" stroke="#A1A1AA" stroke-width="1.4"/>
+      <circle cx="18" cy="24" r="1.5" fill="#A1A1AA"/>
+    </g>
+  </g>
 
-  <!-- Heading -->
-  <text x="725" y="210" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="34" letter-spacing="-0.5">How may I advise you?</text>
+  <!-- ==================== MAIN CHAT STAGE ==================== -->
+  
+  <!-- Central Greeting -->
+  <text x="827" y="220" text-anchor="middle" fill="#FFFFFF" font-family="'Geist', -apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="44" letter-spacing="-1">How may I advise you?</text>
 
-  <!-- 4 Action Cards -->
-  <!-- Card 1 -->
-  <rect x="450" y="250" width="265" height="74" rx="14" fill="#121318" stroke="rgba(255,255,255,0.08)"/>
-  <text x="470" y="278" fill="#FFFFFF" font-family="sans-serif" font-weight="bold" font-size="14">Founders Agreement</text>
-  <text x="470" y="302" fill="#9CA3AF" font-family="sans-serif" font-size="11">Draft startup equity vesting agreement.</text>
+  <!-- 4 Prompt Action Cards (2x2 Grid) -->
+  <g transform="translate(502, 275)">
+    <!-- Card 1: Founders Agreement -->
+    <g transform="translate(0, 0)">
+      <rect width="310" height="88" rx="18" fill="#0C0D12" stroke="rgba(255,255,255,0.07)" stroke-width="1.2"/>
+      <text x="20" y="34" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-weight="700" font-size="15">Founders Agreement</text>
+      <text x="20" y="58" fill="#8F9098" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12">Draft startup equity vesting agreement.</text>
+    </g>
 
-  <!-- Card 2 -->
-  <rect x="735" y="250" width="265" height="74" rx="14" fill="#121318" stroke="rgba(255,255,255,0.08)"/>
-  <text x="755" y="278" fill="#FFFFFF" font-family="sans-serif" font-weight="bold" font-size="14">Draft Notice Response</text>
-  <text x="755" y="302" fill="#9CA3AF" font-family="sans-serif" font-size="11">Draft reply to Section 143(1) Intimation.</text>
+    <!-- Card 2: Draft Notice Response -->
+    <g transform="translate(330, 0)">
+      <rect width="310" height="88" rx="18" fill="#0C0D12" stroke="rgba(255,255,255,0.07)" stroke-width="1.2"/>
+      <text x="20" y="34" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-weight="700" font-size="15">Draft Notice Response</text>
+      <text x="20" y="58" fill="#8F9098" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12">Draft reply to Section 143(1) Intimation.</text>
+    </g>
 
-  <!-- Card 3 -->
-  <rect x="450" y="338" width="265" height="74" rx="14" fill="#121318" stroke="rgba(255,255,255,0.08)"/>
-  <text x="470" y="366" fill="#FFFFFF" font-family="sans-serif" font-weight="bold" font-size="14">Capital Gains Tax</text>
-  <text x="470" y="390" fill="#9CA3AF" font-family="sans-serif" font-size="11">Assess impact of 12.5% LTCG and 20% STCG.</text>
+    <!-- Card 3: Capital Gains Tax -->
+    <g transform="translate(0, 104)">
+      <rect width="310" height="88" rx="18" fill="#0C0D12" stroke="rgba(255,255,255,0.07)" stroke-width="1.2"/>
+      <text x="20" y="34" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-weight="700" font-size="15">Capital Gains Tax</text>
+      <text x="20" y="58" fill="#8F9098" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12">Assess impact of 12.5% LTCG and 20% STCG.</text>
+    </g>
 
-  <!-- Card 4 (Teal Accent) -->
-  <rect x="735" y="338" width="265" height="74" rx="14" fill="#121318" stroke="rgba(255,255,255,0.08)"/>
-  <text x="755" y="366" fill="#2DD4BF" font-family="sans-serif" font-weight="bold" font-size="14">Board Resolution</text>
-  <text x="755" y="390" fill="#9CA3AF" font-family="sans-serif" font-size="11">Draft borrowings approval u/s 179(3)(d).</text>
+    <!-- Card 4: Board Resolution (Teal Accent) -->
+    <g transform="translate(330, 104)">
+      <rect width="310" height="88" rx="18" fill="#0C0D12" stroke="rgba(255,255,255,0.07)" stroke-width="1.2"/>
+      <text x="20" y="34" fill="#2DD4BF" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-weight="700" font-size="15">Board Resolution</text>
+      <text x="20" y="58" fill="#8F9098" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12">Draft borrowings approval u/s 179(3)(d).</text>
+    </g>
+  </g>
 
-  <!-- Bottom Pills -->
-  <rect x="440" y="475" width="145" height="28" rx="14" fill="rgba(255,255,255,0.08)"/>
-  <text x="455" y="493" fill="#D1D5DB" font-family="sans-serif" font-size="11">+ STRATEGIC OPTIONS</text>
+  <!-- Bottom Pills: STRATEGIC OPTIONS & Improve Prompt -->
+  <g transform="translate(492, 532)">
+    <!-- + STRATEGIC OPTIONS Pill -->
+    <rect width="172" height="34" rx="17" fill="#14151B" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <text x="18" y="21" fill="#E4E4E7" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700">+ STRATEGIC OPTIONS</text>
 
-  <rect x="595" y="475" width="115" height="28" rx="14" fill="rgba(255,255,255,0.04)"/>
-  <text x="610" y="493" fill="#6B7280" font-family="sans-serif" font-size="11">Improve Prompt</text>
+    <!-- ✨ Improve Prompt Pill -->
+    <g transform="translate(182, 0)">
+      <rect width="140" height="34" rx="17" fill="#101116" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+      <path d="M 22 17 L 24 12 L 26 17 L 31 19 L 26 21 L 24 26 L 22 21 L 17 19 Z" fill="#71717A"/>
+      <text x="36" y="21" fill="#71717A" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="500">Improve Prompt</text>
+    </g>
+  </g>
 
-  <!-- Capsule Search Input Bar -->
-  <rect x="440" y="520" width="560" height="52" rx="26" fill="#13141A" stroke="rgba(255,255,255,0.1)"/>
-  <text x="465" y="552" fill="#6B7280" font-family="sans-serif" font-size="18">+</text>
-  <text x="495" y="551" fill="#6B7280" font-family="sans-serif" font-size="13">Ask about Budget 2025 &amp; 2026...</text>
-  <circle cx="965" cy="546" r="16" fill="#27272A"/>
-  <polygon points="961,541 972,546 961,551" fill="#9CA3AF"/>
+  <!-- Big Input Bar Capsule -->
+  <g transform="translate(492, 578)">
+    <rect width="665" height="66" rx="33" fill="#0E0F14" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+    
+    <!-- Plus Icon Button -->
+    <circle cx="34" cy="33" r="14" fill="rgba(255,255,255,0.04)"/>
+    <line x1="28" y1="33" x2="40" y2="33" stroke="#A1A1AA" stroke-width="1.8"/>
+    <line x1="34" y1="27" x2="34" y2="39" stroke="#A1A1AA" stroke-width="1.8"/>
+    
+    <!-- Placeholder Text -->
+    <text x="70" y="38" fill="#71717A" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5">Ask about Budget 2025 &amp; 2026...</text>
+    
+    <!-- Mic Icon -->
+    <g transform="translate(565, 23)">
+      <rect x="4" y="2" width="8" height="12" rx="4" fill="none" stroke="#71717A" stroke-width="1.6"/>
+      <path d="M 1 9 C 1 14 15 14 15 9" fill="none" stroke="#71717A" stroke-width="1.6"/>
+      <line x1="8" y1="15" x2="8" y2="19" stroke="#71717A" stroke-width="1.6"/>
+    </g>
+
+    <!-- Send Arrow Button Circle -->
+    <g transform="translate(605, 17)">
+      <circle cx="16" cy="16" r="16" fill="#1E2028"/>
+      <path d="M 10 16 L 22 10 L 17 22 L 15 17 Z" fill="#71717A"/>
+    </g>
+  </g>
+
 </svg>

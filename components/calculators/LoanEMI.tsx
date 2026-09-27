@@ -210,7 +210,7 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
 
   return (
     <div className="space-y-6 animate-slide-up pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Smart Loan Architect</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Amortization scheduler & Prepayment optimization</p>
@@ -275,7 +275,7 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
               <input 
                 type="number" step="0.05" value={rate} 
                 onChange={(e) => setRate(Math.max(1, parseFloat(e.target.value) || 0))} 
-                className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+                className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
               />
            </div>
            <div>
@@ -283,7 +283,7 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
               <input 
                 type="number" value={tenure} 
                 onChange={(e) => setTenure(Math.max(1, parseInt(e.target.value) || 0))} 
-                className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+                className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
               />
            </div>
         </div>
@@ -325,7 +325,7 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
       {result && (
         <div className="space-y-5 animate-fade-in">
           {/* Main Repayment Badge stats */}
-          <div className="bg-slate-900 dark:bg-slate-950 border dark:border-slate-800 rounded-[2.5rem] p-7 text-white shadow-xl relative overflow-hidden group">
+          <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-[2.5rem] p-7 text-white shadow-xl relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 opacity-5"><TrendingDown size={100} /></div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 pb-4 border-b border-white/10 relative z-10">
@@ -365,7 +365,7 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
           </div>
 
           {/* Visual Recharts Area Chart */}
-          <div className="bg-white dark:bg-slate-950 p-4 border border-slate-100 dark:border-slate-900 rounded-2xl">
+          <div className="bg-white dark:bg-slate-950 p-4 border border-slate-200 dark:border-slate-900 rounded-2xl">
              <p className="text-[9px] text-slate-400 uppercase font-black tracking-widest mb-3 px-1">Debt Reduction Amortization Path</p>
              <div className="h-44 w-full">
                <ResponsiveContainer width="100%" height="100%">
@@ -392,7 +392,7 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
           </div>
 
           {/* Amortization Schedule Table */}
-          <div className="bg-white dark:bg-slate-950 border border-slate-100 dark:border-slate-850 rounded-2xl overflow-hidden shadow-xs">
+          <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-2xl overflow-hidden shadow-xs">
              <div className="p-4 border-b border-slate-50 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1">
                    <Calendar size={11} /> Detailed Amortization Timeline (Yearly)
@@ -403,7 +403,7 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
              <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                    <thead>
-                      <tr className="bg-slate-50/40 dark:bg-slate-900/40 border-b border-slate-100 dark:border-slate-850 text-[10px] text-slate-400 uppercase font-bold tracking-wider">
+                      <tr className="bg-slate-50/40 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-850 text-[10px] text-slate-400 uppercase font-bold tracking-wider">
                          <th className="py-2.5 px-4">Year</th>
                          <th className="py-2.5 px-4 text-right">Start Balance</th>
                          <th className="py-2.5 px-4 text-right">Principal Paid</th>

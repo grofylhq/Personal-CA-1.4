@@ -789,7 +789,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                         className={`px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all whitespace-nowrap border shrink-0 cursor-pointer flex items-center gap-1.5 ${
                           activeCategory === cat 
                             ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900 dark:border-white shadow-xs' 
-                            : 'bg-slate-50 dark:bg-white/[0.02] text-slate-500 dark:text-slate-400 border-slate-200/60 dark:border-white/5 hover:border-brand-500/30'
+                            : 'bg-slate-50 dark:bg-white/[0.02] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/5 hover:border-brand-500/30'
                         }`}
                       >
                         <span>{cat === 'All' ? 'All Updates' : cat === 'Tailored' ? 'Tailored' : cat}</span>
@@ -817,7 +817,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                 {/* Unified Circulars List */}
                 <section className="mt-5 px-4 sm:px-6">
                   <div className="flex items-center justify-between px-1 mb-3.5">
-                    <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500 flex items-center gap-2">
+                    <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 dark:text-slate-400 flex items-center gap-2">
                       <Rss size={13} /> {activeCategory === 'All' ? `All Statutory Bulletins (${filteredNews.length})` : activeCategory === 'Tailored' ? `Tailored for Your Profile (${filteredNews.length})` : `${activeCategory} Bulletins (${filteredNews.length})`}
                     </h3>
                   </div>
@@ -825,7 +825,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                   <div className="space-y-4">
                     {isLoading ? (
                       Array.from({ length: 3 }).map((_, i) => (
-                        <div key={i} className="h-40 rounded-3xl bg-slate-50 dark:bg-slate-900/60 animate-pulse border border-slate-100 dark:border-white/5" />
+                        <div key={i} className="h-40 rounded-3xl bg-slate-50 dark:bg-slate-900/60 animate-pulse border border-slate-200 dark:border-white/5" />
                       ))
                     ) : filteredNews.length > 0 ? (
                       filteredNews.map((item, idx) => {
@@ -884,12 +884,12 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                               </h4>
 
                               {/* Date & Relevance Reason */}
-                              <div className="flex items-center gap-2 sm:gap-3 text-[10px] text-slate-400 dark:text-slate-500 font-medium mb-3 flex-wrap">
-                                <span className="flex items-center gap-1 shrink-0">
+                              <div className="flex items-center gap-2 sm:gap-3 text-[10px] text-slate-500 dark:text-slate-400 font-medium mb-3 flex-wrap">
+                                <span className="flex items-center gap-1 shrink-0 font-semibold">
                                   <Calendar size={11} /> {item.date}
                                 </span>
                                 {item.relevanceReason && (
-                                  <span className="text-slate-500 dark:text-slate-400 font-semibold truncate max-w-full">
+                                  <span className="text-slate-600 dark:text-slate-400 font-semibold truncate max-w-full">
                                     • {item.relevanceReason}
                                   </span>
                                 )}
@@ -905,7 +905,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                                 <div className="space-y-3 mt-3 animate-fade-in">
                                   {/* Senior CA Action Strategy */}
                                   {item.caTake && (
-                                    <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5">
+                                    <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5">
                                       <p className="text-[9px] text-brand-600 dark:text-brand-400 font-black uppercase tracking-wider mb-0.5 flex items-center gap-1">
                                         <Sparkles size={11} /> Action Strategy
                                       </p>
@@ -935,7 +935,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                                   )}
 
                                   {/* Cross-Feature Synchronization Actions */}
-                                  <div className="pt-2 flex flex-wrap items-center gap-2 border-t border-slate-100 dark:border-white/5">
+                                  <div className="pt-2 flex flex-wrap items-center gap-2 border-t border-slate-200 dark:border-white/5">
                                     {onDraftAdvisory && (
                                       <button
                                         onClick={() => onDraftAdvisory(item.title, item.summary)}
@@ -964,7 +964,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                               )}
 
                               {/* Card Footer Actions */}
-                              <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-slate-100 dark:border-white/5 gap-2">
+                              <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-slate-200 dark:border-white/5 gap-2">
                                 {/* Read More Toggle Button - Startup Hub Style */}
                                 <button
                                   type="button"

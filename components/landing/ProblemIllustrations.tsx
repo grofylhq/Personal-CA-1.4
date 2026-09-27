@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 // Illustration 1: Dashboard Fatigue (Data trapped behind dead ends)
 export const DashboardFatigueIllustration: React.FC = () => {
   return (
-    <div className="w-full h-44 rounded-xl bg-black/50 border border-white/5 relative overflow-hidden flex items-center justify-center p-3">
+    <div className="w-full h-44 rounded-xl bg-slate-950 dark:bg-black/50 border border-slate-200 dark:border-white/5 relative overflow-hidden flex items-center justify-center p-3">
       <svg className="w-full h-full" viewBox="0 0 320 160" fill="none">
         {/* Ambient glow */}
         <circle cx="160" cy="80" r="60" fill="#F59E0B" fillOpacity="0.08" />
@@ -57,7 +57,7 @@ export const DashboardFatigueIllustration: React.FC = () => {
 // Illustration 2: The Hallucination Trap (Probabilistic divergence vs. Statutory Law)
 export const HallucinationTrapIllustration: React.FC = () => {
   return (
-    <div className="w-full h-44 rounded-xl bg-black/50 border border-white/5 relative overflow-hidden flex items-center justify-center p-3">
+    <div className="w-full h-44 rounded-xl bg-slate-950 dark:bg-black/50 border border-slate-200 dark:border-white/5 relative overflow-hidden flex items-center justify-center p-3">
       <svg className="w-full h-full" viewBox="0 0 320 160" fill="none">
         {/* Glow */}
         <circle cx="240" cy="80" r="50" fill="#EF4444" fillOpacity="0.08" />
@@ -106,7 +106,7 @@ export const HallucinationTrapIllustration: React.FC = () => {
 // Illustration 3: Fragmented Silos (Isolated islands with broken sync)
 export const FragmentedSilosIllustration: React.FC = () => {
   return (
-    <div className="w-full h-44 rounded-xl bg-black/50 border border-white/5 relative overflow-hidden flex items-center justify-center p-3">
+    <div className="w-full h-44 rounded-xl bg-slate-950 dark:bg-black/50 border border-slate-200 dark:border-white/5 relative overflow-hidden flex items-center justify-center p-3">
       <svg className="w-full h-full" viewBox="0 0 320 160" fill="none">
         {/* Glow */}
         <circle cx="80" cy="50" r="40" fill="#6366F1" fillOpacity="0.08" />

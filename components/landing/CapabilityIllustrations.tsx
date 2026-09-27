@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 // 1. Live Regulatory Radar Sweep Animation
 export const RadarSweepSVG: React.FC = () => {
   return (
-    <div className="w-full h-44 rounded-xl bg-black/60 border border-white/5 relative overflow-hidden flex items-center justify-center">
+    <div className="w-full h-44 rounded-xl bg-slate-950 dark:bg-black/60 border border-slate-200 dark:border-white/5 relative overflow-hidden flex items-center justify-center">
       <svg className="w-full h-full" viewBox="0 0 320 170" fill="none">
         <defs>
           <radialGradient id="radar-glow" cx="160" cy="85" r="80">
@@ -107,7 +107,7 @@ export const RadarSweepSVG: React.FC = () => {
 // 2. Financial Vitality Heartbeat & Gauge SVG
 export const VitalityGaugeSVG: React.FC = () => {
   return (
-    <div className="w-full h-44 rounded-xl bg-black/60 border border-white/5 relative overflow-hidden flex items-center justify-center">
+    <div className="w-full h-44 rounded-xl bg-slate-950 dark:bg-black/60 border border-slate-200 dark:border-white/5 relative overflow-hidden flex items-center justify-center">
       <svg className="w-full h-full" viewBox="0 0 320 170" fill="none">
         <defs>
           <linearGradient id="vitality-gauge-grad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -162,7 +162,7 @@ export const VitalityGaugeSVG: React.FC = () => {
 // 3. Symbolic Math Prover SVG Illustration
 export const SymbolicMathProverSVG: React.FC = () => {
   return (
-    <div className="w-full h-44 rounded-xl bg-black/60 border border-white/5 relative overflow-hidden flex items-center justify-center p-2">
+    <div className="w-full h-44 rounded-xl bg-slate-950 dark:bg-black/60 border border-slate-200 dark:border-white/5 relative overflow-hidden flex items-center justify-center p-2">
       <svg className="w-full h-full" viewBox="0 0 320 160" fill="none">
         {/* Left: Probabilistic Neural Cloud */}
         <rect x="25" y="45" width="70" height="70" rx="8" fill="#18181B" stroke="#8B5CF6" strokeWidth="1.5" />
@@ -204,7 +204,7 @@ export const SymbolicMathProverSVG: React.FC = () => {
 // 4. Document Seal & Statutory Drafter SVG
 export const DocumentShieldSVG: React.FC = () => {
   return (
-    <div className="w-full h-44 rounded-xl bg-black/60 border border-white/5 relative overflow-hidden flex items-center justify-center p-2">
+    <div className="w-full h-44 rounded-xl bg-slate-950 dark:bg-black/60 border border-slate-200 dark:border-white/5 relative overflow-hidden flex items-center justify-center p-2">
       <svg className="w-full h-full" viewBox="0 0 320 160" fill="none">
         {/* Document Parchment Sheet */}
         <rect x="75" y="20" width="170" height="120" rx="6" fill="#18181B" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />

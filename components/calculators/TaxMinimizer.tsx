@@ -397,7 +397,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
     <div className="space-y-6 animate-slide-up pb-10">
       
       {/* YEAR & TITLE HERO */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-black text-slate-900 dark:text-white flex items-center gap-2">
               <Coins className="text-emerald-500 animate-pulse" size={22} />
@@ -556,9 +556,9 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
       </div>
 
       {/* TABS CONTROLS FOR CATEGORIZED EXEMPTIONS */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 p-5 space-y-5 shadow-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 space-y-5 shadow-sm">
         
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <ClipboardCheck className="text-emerald-500" size={18} />
             <span className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-widest">Exemption parameters config</span>
@@ -655,7 +655,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               
               {/* Sec 80C simulator */}
-              <div className={`p-4 rounded-xl border ${apply80C ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-100 dark:border-slate-800 opacity-60'}`}>
+              <div className={`p-4 rounded-xl border ${apply80C ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-200 dark:border-slate-800 opacity-60'}`}>
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-2">
                     <input 
@@ -683,7 +683,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
               </div>
 
               {/* Sec 80D simulator */}
-              <div className={`p-4 rounded-xl border ${apply80D ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-100 dark:border-slate-800 opacity-60'}`}>
+              <div className={`p-4 rounded-xl border ${apply80D ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-200 dark:border-slate-800 opacity-60'}`}>
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-2">
                     <input 
@@ -711,7 +711,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
               </div>
 
               {/* Sec 80CCD Voluntary NPS */}
-              <div className={`p-4 rounded-xl border ${apply80CCD ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-100 dark:border-slate-800 opacity-60'}`}>
+              <div className={`p-4 rounded-xl border ${apply80CCD ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-200 dark:border-slate-800 opacity-60'}`}>
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-2">
                     <input 
@@ -739,7 +739,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
               </div>
 
               {/* Corporate NPS */}
-              <div className={`p-4 rounded-xl border ${apply80CCD2 ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-100 dark:border-slate-800 opacity-60'}`}>
+              <div className={`p-4 rounded-xl border ${apply80CCD2 ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-200 dark:border-slate-800 opacity-60'}`}>
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-2">
                     <input 
@@ -776,7 +776,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               
               {/* Home Loan Interest Sec 24b */}
-              <div className={`p-4 rounded-xl border ${applyHomeLoan ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-100 dark:border-slate-800 opacity-60'}`}>
+              <div className={`p-4 rounded-xl border ${applyHomeLoan ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-200 dark:border-slate-800 opacity-60'}`}>
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-2">
                     <input 
@@ -804,7 +804,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
               </div>
 
               {/* HRA Exemption Sec 10(13A) */}
-              <div className={`p-4 rounded-xl border md:col-span-2 ${applyHRA ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-100 dark:border-slate-800 opacity-60'}`}>
+              <div className={`p-4 rounded-xl border md:col-span-2 ${applyHRA ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-200 dark:border-slate-800 opacity-60'}`}>
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-2">
                     <input 
@@ -910,7 +910,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
                           <span className="font-bold text-slate-900 dark:text-white">{formatCurrency(calculatedHRAExemption)}</span>
                         </div>
                         {hraBreakEven.feasible ? (
-                          <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-1 text-[10px] text-indigo-600 dark:text-indigo-400">
+                          <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-1 text-[10px] text-indigo-600 dark:text-indigo-400">
                             <p className="font-semibold leading-relaxed">
                               💡 <strong>Break-Even rent found</strong>: You must pay a minimum rent of <strong>{formatCurrency(hraBreakEven.rentNeeded)}/month</strong> to get an HRA exemption of <strong>{formatCurrency(hraBreakEven.exemptionNeeded)}</strong>. This will make the Old Regime equal or cheaper than the New Regime!
                             </p>
@@ -919,7 +919,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
                             </p>
                           </div>
                         ) : (
-                          <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 text-slate-400 italic">
+                          <div className="pt-1.5 border-t border-slate-200 dark:border-slate-800 text-slate-400 italic">
                             💡 Even with the maximum HRA exemption ({formatCurrency(hraReceived)}), the Old Regime cannot match or beat the New Regime based on your other savings. The New Regime remains your optimal choice.
                           </div>
                         )}
@@ -938,7 +938,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
               </div>
 
               {/* Sec 80G Charitable donations */}
-              <div className={`p-4 rounded-xl border ${apply80G ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-100 dark:border-slate-800 opacity-60'}`}>
+              <div className={`p-4 rounded-xl border ${apply80G ? 'bg-slate-50/50 dark:bg-slate-950 border-emerald-500/10' : 'bg-slate-50/20 dark:bg-slate-900/10 border-slate-200 dark:border-slate-800 opacity-60'}`}>
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-2">
                     <input 
@@ -989,7 +989,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
                 className={`p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between h-56 relative overflow-hidden ${
                   saver.applied && utilizationPercent >= 95
                     ? 'bg-emerald-500/5 border-emerald-500/20 dark:border-emerald-500/15'
-                    : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800/80 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800/80 shadow-sm'
                 }`}
               >
                 {/* Header elements */}
@@ -1015,7 +1015,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
                 </p>
 
                 {/* Sub Metadata parameters grid */}
-                <div className="grid grid-cols-3 gap-2 bg-slate-50 dark:bg-slate-950 p-2 rounded-xl text-[9px] font-bold text-slate-400 border border-slate-100 dark:border-slate-850">
+                <div className="grid grid-cols-3 gap-2 bg-slate-50 dark:bg-slate-950 p-2 rounded-xl text-[9px] font-bold text-slate-400 border border-slate-200 dark:border-slate-850">
                   <div>
                     <span className="text-[8px] uppercase tracking-wider text-slate-400 font-bold block">Lock-In</span>
                     <span className="text-slate-700 dark:text-slate-300 block truncate">{saver.lockIn}</span>
@@ -1031,7 +1031,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
                 </div>
 
                 {/* Required HR Proof details */}
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-850 flex items-center gap-2 mt-3">
+                <div className="pt-2 border-t border-slate-200 dark:border-slate-850 flex items-center gap-2 mt-3">
                   <FileText size={12} className="text-indigo-400 shrink-0" />
                   <div className="min-w-0">
                     <span className="text-[8px] font-black uppercase tracking-widest text-slate-400 block">HR Proof required:</span>

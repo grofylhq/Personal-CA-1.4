@@ -219,7 +219,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
     <div className="space-y-6 animate-slide-up pb-10 select-none w-full max-w-full overflow-hidden">
       
       {/* HEADER BAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Compound Wealth Simulator</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">SIP, Lumpsum & Step-up Wealth Simulator with Inflation & LTCG Tax Impact</p>
@@ -312,7 +312,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
               onClick={() => setRate(preset.rate)}
               className={`p-2.5 rounded-xl border text-left transition-all ${
                 rate === preset.rate 
-                  ? 'bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-100 text-white dark:text-black shadow-md' 
+                  ? 'bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-200 text-white dark:text-black shadow-md' 
                   : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-brand-500 text-slate-700 dark:text-slate-300'
               }`}
             >
@@ -420,7 +420,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
                   onClick={() => setStepUp(v)}
                   className={`flex-1 py-2 text-[10px] font-bold rounded-xl border transition-all ${
                     stepUp === v 
-                      ? 'bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-100 text-white dark:text-black font-black' 
+                      ? 'bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-200 text-white dark:text-black font-black' 
                       : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 hover:border-brand-300'
                   }`}
                 >
@@ -432,7 +432,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
         )}
 
         {/* STATUTORY LTCG TAX & INFLATION TOGGLES */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-900">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-900">
           
           {/* LTCG Tax Toggle */}
           <div className="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
@@ -545,7 +545,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
       {/* VISUALIZATION TABS (CHART vs TABLE vs RATIO) */}
       <div className="bg-white dark:bg-slate-950 p-5 border border-slate-200 dark:border-slate-850 rounded-2xl space-y-4">
         
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-900 pb-3">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-900 pb-3">
           <h4 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2">
             <BarChart2 size={16} className="text-brand-500" /> Capital Growth Trajectory
           </h4>
@@ -683,7 +683,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
 
       {/* MILESTONE GOAL ARCHITECT & BACK-CALCULATOR */}
       <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-4 shadow-sm">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
             <Target className="text-emerald-500" size={20} />
             <div>

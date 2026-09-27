@@ -436,7 +436,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
   return (
     <div className="space-y-6 animate-slide-up pb-10">
       {/* HEADER CONTROLS */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-black text-slate-900 dark:text-white flex items-center gap-2">
               <Calculator className="text-emerald-500" size={22} />
@@ -507,7 +507,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
       )}
 
       {/* TAXPAYER AGE CATEGORY PICKER */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
         <div className="space-y-0.5">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Taxpayer Age Bracket</span>
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Under Old Regime, age affects your basic exemption ceiling (Up to ₹5L for Super Seniors).</span>
@@ -538,7 +538,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
       <div className="space-y-3">
         
         {/* Salary & Other Standard Heads */}
-        <div className="border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm transition-all duration-300">
+        <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm transition-all duration-300">
           <button onClick={() => setExpandedSection(expandedSection === 'salary' ? null : 'salary')} className="w-full px-4 py-3 flex items-center justify-between bg-slate-50/50 dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-widest flex items-center gap-2">
               <Layers size={14} className="text-emerald-500" /> Salary, Profession & Others
@@ -563,7 +563,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
               </div>
 
               {/* Presumptive taxation selector */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-3">
+              <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Presumptive Taxation Optimizer (Sec 44AD / 44ADA)</h4>
@@ -582,7 +582,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
                 </div>
 
                 {isPresumptive && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800/60 animate-fade-in">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800/60 animate-fade-in">
                     <div className="space-y-2">
                       <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Scheme Type</label>
                       <div className="flex gap-2">
@@ -591,7 +591,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
                           className={`flex-1 py-2 px-3 rounded-xl font-bold text-xs border transition-all ${
                             presumptiveType === '44ADA'
                               ? 'bg-indigo-600/10 text-indigo-600 border-indigo-500/20 dark:bg-indigo-500/10'
-                              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-100 dark:border-slate-800 hover:bg-slate-50'
+                              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-50'
                           }`}
                         >
                           Sec 44ADA (Professionals)
@@ -601,7 +601,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
                           className={`flex-1 py-2 px-3 rounded-xl font-bold text-xs border transition-all ${
                             presumptiveType === '44AD'
                               ? 'bg-indigo-600/10 text-indigo-600 border-indigo-500/20 dark:bg-indigo-500/10'
-                              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-100 dark:border-slate-800 hover:bg-slate-50'
+                              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-50'
                           }`}
                         >
                           Sec 44AD (Businesses)
@@ -627,7 +627,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
                               className={`flex-1 py-1.5 px-2 rounded-lg font-bold text-[10px] border transition-all ${
                                 presumptiveDigitalPercent === 100
                                   ? 'bg-emerald-600/10 text-emerald-600 border-emerald-500/20'
-                                  : 'bg-white dark:bg-slate-900 text-slate-600 border-slate-100 dark:border-slate-800'
+                                  : 'bg-white dark:bg-slate-900 text-slate-600 border-slate-200 dark:border-slate-800'
                               }`}
                             >
                               100% Digital (6% profit)
@@ -637,7 +637,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
                               className={`flex-1 py-1.5 px-2 rounded-lg font-bold text-[10px] border transition-all ${
                                 presumptiveDigitalPercent === 0
                                   ? 'bg-amber-600/10 text-amber-600 border-amber-500/20'
-                                  : 'bg-white dark:bg-slate-900 text-slate-600 border-slate-100 dark:border-slate-800'
+                                  : 'bg-white dark:bg-slate-900 text-slate-600 border-slate-200 dark:border-slate-800'
                               }`}
                             >
                               Cash Involved (8% profit)
@@ -697,7 +697,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
         </div>
 
         {/* Capital Gains (Surgical breakdown for Special Rates) */}
-        <div className="border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm transition-all duration-300">
+        <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm transition-all duration-300">
           <button onClick={() => setExpandedSection(expandedSection === 'cg' ? null : 'cg')} className="w-full px-4 py-3 flex items-center justify-between bg-slate-50/50 dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-widest flex items-center gap-2">
               <TrendingUp size={14} className="text-emerald-500" /> Advanced Capital Gains Breakdown
@@ -720,7 +720,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
         </div>
 
         {/* House Property Section */}
-        <div className="border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm transition-all duration-300">
+        <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm transition-all duration-300">
           <button onClick={() => setExpandedSection(expandedSection === 'hp' ? null : 'hp')} className="w-full px-4 py-3 flex items-center justify-between bg-slate-50/50 dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-widest flex items-center gap-2">
               <Calculator size={14} className="text-emerald-500" /> House Property (u/s 24)
@@ -735,7 +735,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
                 <InputGroup label="Interest on Home Loan" value={hpInterest} onChange={setHpInterest} desc="Self-occupied/Let-out interest" />
               </div>
               
-              <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl text-[11px] font-medium text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-slate-800 shadow-inner">
+              <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl text-[11px] font-medium text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 shadow-inner">
                 <div className="flex justify-between mb-1.5"><span>Net Annual Value (Rent - Taxes):</span> <span className="font-bold text-slate-850 dark:text-slate-200">₹{Math.max(0, rentReceived - muniTaxes).toLocaleString()}</span></div>
                 <div className="flex justify-between mb-1.5"><span>Standard Deduction (30% u/s 24a):</span> <span className="text-rose-500">-₹{(Math.max(0, rentReceived - muniTaxes) * 0.3).toLocaleString()}</span></div>
                 <div className="flex justify-between mb-1.5"><span>Home Loan Interest Deduction (u/s 24b):</span> <span className="text-rose-500">-₹{hpInterest.toLocaleString()}</span></div>
@@ -752,7 +752,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
         </div>
 
         {/* Deductions Breakdown */}
-        <div className="border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm transition-all duration-300">
+        <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 shadow-sm transition-all duration-300">
           <button onClick={() => setExpandedSection(expandedSection === 'ded' ? null : 'ded')} className="w-full px-4 py-3 flex items-center justify-between bg-slate-50/50 dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-widest flex items-center gap-2">
               <ShieldCheck size={14} className="text-emerald-500" /> Deductions Checklist
@@ -778,7 +778,7 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
       </div>
 
       {/* DYNAMIC PROGRESS SLAB PROGRESS BAR VISUALIZER */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl p-5 space-y-4 shadow-sm">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-4 shadow-sm">
         <div className="flex items-center gap-3">
           <Sparkles className="text-emerald-500" size={16} />
           <span className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-widest">Regime Slabs Utilization Bar</span>

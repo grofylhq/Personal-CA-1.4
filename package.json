@@ -17,6 +17,8 @@
     "@supabase/supabase-js": "^2.110.2",
     "@types/dompurify": "^3.2.0",
     "@types/express": "^5.0.6",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.0.0",
     "dompurify": "^3.4.15",
     "esbuild": "^0.28.1",
     "express": "^5.2.1",

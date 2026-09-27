@@ -500,7 +500,7 @@ const StartupOpportunities: React.FC = () => {
 
                   {/* EXPANDABLE SECTION */}
                   {isExpanded && (
-                    <div className="pt-3 border-t border-slate-100 dark:border-neutral-850 space-y-3.5 animate-fade-in">
+                    <div className="pt-3 border-t border-slate-200 dark:border-neutral-850 space-y-3.5 animate-fade-in">
                       {/* CA CURATOR STRATEGY ADVISORY */}
                       {opp.curatorNotes && (
                         <div className="bg-slate-900 dark:bg-black border border-amber-500/30 rounded-xl p-3.5 space-y-1.5 shadow-xs">
@@ -544,7 +544,7 @@ const StartupOpportunities: React.FC = () => {
                   )}
 
                   {/* BOTTOM ACTION BAR */}
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-neutral-850 gap-2 flex-wrap">
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-neutral-850 gap-2 flex-wrap">
                     {/* Expand / Collapse Toggle */}
                     <button
                       type="button"

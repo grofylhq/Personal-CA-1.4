@@ -43,7 +43,7 @@ const GratuityCalculator: React.FC<Props> = ({ initialData }) => {
   };
   return (
     <div className="space-y-6 animate-slide-up pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Gratuity Compliance Planner</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Payment of Gratuity Act, 1972 statutory rules</p>
@@ -85,7 +85,7 @@ const GratuityCalculator: React.FC<Props> = ({ initialData }) => {
            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">
              {isCovered ? 'Last Drawn Salary (Basic + DA)' : '10-Month Average Salary (Basic + DA)'}
            </label>
-           <div className="relative overflow-hidden rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 transition-all focus-within:ring-2 focus-within:ring-brand-500/20">
+           <div className="relative overflow-hidden rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all focus-within:ring-2 focus-within:ring-brand-500/20">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
               <input 
                 type="number" 
@@ -140,7 +140,7 @@ const GratuityCalculator: React.FC<Props> = ({ initialData }) => {
            )}
 
            {/* Statutory description card */}
-           <div className="p-4 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl flex items-start gap-3">
+           <div className="p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex items-start gap-3">
               <Scale size={16} className="text-brand-500 shrink-0 mt-0.5" />
               <div className="text-[11px] text-slate-500 leading-relaxed">
                  <p className="font-semibold text-slate-700 dark:text-slate-300 mb-1">Formula & Compliance Basis:</p>

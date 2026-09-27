@@ -30,7 +30,7 @@ const CAGRCalculator: React.FC<Props> = ({ initialData }) => {
   };
   return (
     <div className="space-y-6 animate-slide-up">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">CAGR Growth</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Compound Annual Growth Rate</p>
@@ -51,22 +51,22 @@ const CAGRCalculator: React.FC<Props> = ({ initialData }) => {
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
            <div>
-              <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Initial Value</label>
-              <input type="number" value={initialValue} onChange={(e) => setInitialValue(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border-none dark:border-slate-800 rounded-xl font-display font-semibold outline-none dark:text-white" />
+              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Initial Value</label>
+              <input type="number" value={initialValue} onChange={(e) => setInitialValue(Number(e.target.value))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
            </div>
            <div>
-              <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Final Value</label>
-              <input type="number" value={finalValue} onChange={(e) => setFinalValue(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border-none dark:border-slate-800 rounded-xl font-display font-semibold outline-none dark:text-white" />
+              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Final Value</label>
+              <input type="number" value={finalValue} onChange={(e) => setFinalValue(Number(e.target.value))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
            </div>
         </div>
         <div>
-           <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Duration (Years)</label>
-           <input type="number" value={years} onChange={(e) => setYears(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border-none dark:border-slate-800 rounded-xl font-display font-semibold outline-none dark:text-white" />
+           <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Duration (Years)</label>
+           <input type="number" value={years} onChange={(e) => setYears(Number(e.target.value))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
         </div>
       </div>
 
       {result && (
-        <div className="bg-slate-900 dark:bg-slate-950 border dark:border-slate-800 rounded-2xl p-6 text-white shadow-xl relative group overflow-hidden">
+        <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-2xl p-6 text-white shadow-xl relative group overflow-hidden">
           <div className="absolute inset-0 bg-brand-500/10 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-700"></div>
           <div className="relative z-10">
             <p className="text-slate-400 text-xs uppercase tracking-widest font-bold mb-1">Growth Rate (CAGR)</p>

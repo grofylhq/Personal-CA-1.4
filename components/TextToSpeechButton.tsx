@@ -273,7 +273,7 @@ export const TextToSpeechButton: React.FC<Props> = ({
           } top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-2.5rem)] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-black/15 dark:shadow-black/70 rounded-2xl p-3.5 sm:p-4 z-50 space-y-3 text-xs animate-scale-in ring-1 ring-black/5 dark:ring-white/10`}
         >
           {/* Popover Header */}
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/10">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/10">
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
               <Volume2 size={13} className="text-brand-500" /> Read Aloud Settings
             </span>
@@ -339,7 +339,7 @@ export const TextToSpeechButton: React.FC<Props> = ({
           )}
 
           {/* Engine Status Subtitle */}
-          <div className="pt-2 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-[9px] text-slate-400 dark:text-slate-500 font-medium">
+          <div className="pt-2 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-[9px] text-slate-400 dark:text-slate-500 font-medium">
             <span>Browser Speech Synthesis</span>
             <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Audio Ready

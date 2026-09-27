@@ -156,12 +156,12 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
             className={`fixed inset-y-0 right-0 z-50 w-full ${getPanelWidthClass()} bg-white dark:bg-black shadow-2xl transition-all duration-300`}
           >
             <div className="h-full flex flex-col bg-white dark:bg-black transition-colors">
-          <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-850 flex justify-between items-center bg-white/80 dark:bg-black/80 backdrop-blur-md sticky top-0 z-10">
+          <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-850 flex justify-between items-center bg-white/90 dark:bg-black/80 backdrop-blur-md sticky top-0 z-10">
             <div className="flex items-center gap-3 min-w-0">
               {activeToolId ? (
                 <button 
                   onClick={() => onSelectTool('')} 
-                  className="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-850 text-slate-500 dark:text-slate-400 transition-colors shrink-0"
+                  className="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-850 text-slate-600 dark:text-slate-400 transition-colors shrink-0"
                   title="Back to financial tools list"
                 >
                   <ChevronLeft size={20} />
@@ -174,7 +174,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
                 <h2 className="font-display font-bold text-slate-900 dark:text-white text-base md:text-lg leading-tight uppercase tracking-tight truncate">
                   {activeToolId === 'startup_opportunities' ? 'Ecosystem Opportunities Hub' : (activeToolId ? TOOLS.find(t => t.id === activeToolId)?.name : 'Financial Tools')}
                 </h2>
-                {!activeToolId && <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Select a utility to begin</p>}
+                {!activeToolId && <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">Select a utility to begin</p>}
               </div>
             </div>
             
@@ -253,7 +253,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
 
                 {categories.map((cat, idx) => (
                   <div key={cat} className="animate-slide-up" style={{ animationDelay: `${idx * 0.1}s` }}>
-                    <h3 className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500 mb-4 px-2">
+                    <h3 className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-600 dark:text-slate-400 mb-4 px-2">
                       {cat.replace('_', ' ')}
                     </h3>
                     
@@ -262,19 +262,19 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
                         <button
                           key={tool.id}
                           onClick={() => onSelectTool(tool.id)}
-                          className="w-full flex items-center p-4 rounded-2xl bg-slate-50/50 dark:bg-slate-900/50 border border-transparent hover:bg-white dark:hover:bg-slate-850 hover:border-slate-100 dark:hover:border-slate-800 hover:shadow-premium dark:hover:shadow-none transition-all duration-300 group text-left relative overflow-hidden"
+                          className="w-full flex items-center p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-white/5 hover:bg-white dark:hover:bg-slate-850 hover:border-slate-300 dark:hover:border-slate-800 hover:shadow-md dark:hover:shadow-none transition-all duration-300 group text-left relative overflow-hidden"
                         >
-                          <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-800 flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform duration-300">
+                          <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform duration-300">
                             {getIcon(tool.icon, false)}
                           </div>
                           
                           <div className="ml-4 flex-1">
                             <h4 className="font-display font-semibold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{tool.name}</h4>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">{tool.description}</p>
+                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-1">{tool.description}</p>
                           </div>
                           
                           <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
-                             <ArrowRight size={14} className="text-slate-600 dark:text-slate-300" />
+                             <ArrowRight size={14} className="text-slate-700 dark:text-slate-300" />
                           </div>
                         </button>
                       ))}

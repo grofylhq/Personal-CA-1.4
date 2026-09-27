@@ -29,7 +29,7 @@ import {
   FileText, Calculator, TrendingUp, 
   ChevronRight, MessageSquare, 
   BarChart3, ShieldCheck, Plus, 
-  X, Clock, ChevronLeft, Moon, Sun,
+  X, Clock, ChevronLeft,
   Paperclip, Shield, Square, PlusCircle, Crown, Loader2, HelpCircle, FilePlus, Zap, Wand2, 
   Library, FolderOpen, ArrowRight, Maximize2, PanelLeftClose, PanelLeft, AlertCircle, Wand,
   Paperclip as PaperclipIcon,
@@ -409,7 +409,7 @@ const AnimatedPlaceholder: React.FC = () => {
 
   return (
     <div className="absolute inset-y-0 left-2 right-14 pointer-events-none overflow-hidden flex items-center">
-      <span key={index} className="text-slate-400 text-[11px] md:text-sm italic animate-placeholder-slide whitespace-nowrap block truncate w-full">
+      <span key={index} className="text-slate-500 dark:text-slate-400 text-[11px] md:text-sm italic animate-placeholder-slide whitespace-nowrap block truncate w-full">
         {phrases[index]}
       </span>
     </div>
@@ -609,8 +609,13 @@ const App: React.FC = () => {
   }, [currentUser?.profile?.currentSessionId]);
 
   useEffect(() => {
-    if (theme === 'dark') document.documentElement.classList.add('dark');
-    else document.documentElement.classList.remove('dark');
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.documentElement.style.backgroundColor = '#030305';
+    } else {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.style.backgroundColor = '#f8fafc';
+    }
     localStorage.setItem('theme', theme);
   }, [theme]);
 
@@ -1294,7 +1299,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
       key={session.id} 
       draggable 
       onDragStart={(e) => handleDragStart(e, session.id)}
-      className={`w-full group flex flex-col p-3 rounded-xl text-left transition-all relative ${currentUser?.profile.currentSessionId === session.id ? 'bg-slate-100/80 dark:bg-white/5' : 'hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer'}`}
+      className={`w-full group flex flex-col p-3 rounded-xl text-left transition-all relative ${currentUser?.profile.currentSessionId === session.id ? 'bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/5 shadow-xs' : 'hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer'}`}
     >
       <div className="flex items-start justify-between w-full">
         {editingSessionId === session.id ? (
@@ -1308,7 +1313,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
             autoFocus
           />
         ) : (
-          <button onClick={() => switchSession(session.id)} className={`text-xs font-bold truncate pr-2 text-left flex-1 ${currentUser?.profile.currentSessionId === session.id ? 'text-slate-900 dark:text-white' : 'text-slate-500'}`}> {session.title} </button>
+          <button onClick={() => switchSession(session.id)} className={`text-xs truncate pr-2 text-left flex-1 ${currentUser?.profile.currentSessionId === session.id ? 'text-slate-950 dark:text-white font-bold' : 'text-slate-700 hover:text-slate-950 dark:text-slate-400 dark:hover:text-slate-200 font-semibold'}`}> {session.title} </button>
         )}
         <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
           <button onClick={(e) => startEditingSession(e, session)} className="p-1 text-slate-400 hover:text-brand-500 transition-colors">
@@ -1319,7 +1324,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
           </button>
         </div>
       </div>
-      <div className="flex items-center gap-1.5 mt-1 opacity-50 cursor-pointer w-fit" onClick={() => switchSession(session.id)}>
+      <div className="flex items-center gap-1.5 mt-1 opacity-60 cursor-pointer w-fit text-slate-600 dark:text-slate-400" onClick={() => switchSession(session.id)}>
         <Clock size={10} />
         <span className="text-[9px] font-bold"> {new Date(session.lastUpdated).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} </span>
       </div>
@@ -1337,16 +1342,16 @@ Our premium shared statutory AI engine is currently experiencing high query volu
         />
       );
     }
-    return <LandingPage onGetStarted={() => setShowAuth(true)} />;
+    return <LandingPage onGetStarted={() => setShowAuth(true)} theme={theme} onToggleTheme={toggleTheme} />;
   }
 
   const isCanvasActive = !!activeDraft;
 
   return (
-    <div className="flex h-[100dvh] font-sans text-slate-800 dark:text-slate-200 relative bg-slate-50/30 dark:bg-black overflow-hidden transition-colors duration-300">
-      <aside className={`fixed inset-y-0 left-0 z-50 bg-white/95 dark:bg-[#0a0a0a] transform transition-transform duration-500 ease-out border-r border-slate-100 dark:border-white/5 backdrop-blur-xl flex flex-col shadow-2xl lg:shadow-none w-72 ${showHistory ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 pointer-events-none'}`}>
+    <div className="flex h-[100dvh] font-sans text-slate-900 dark:text-slate-100 relative bg-[#f8fafc] dark:bg-black overflow-hidden transition-colors duration-300">
+      <aside className={`fixed inset-y-0 left-0 z-50 bg-white dark:bg-[#0a0a0a] transform transition-transform duration-500 ease-out border-r border-slate-200 dark:border-white/5 backdrop-blur-xl flex flex-col shadow-2xl lg:shadow-none w-72 ${showHistory ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 pointer-events-none'}`}>
         <div className="flex-1 flex flex-col w-72 overflow-hidden">
-          <div className="h-[72px] px-6 border-b border-slate-50 dark:border-slate-850 flex items-center justify-between shrink-0">
+          <div className="h-[72px] px-6 border-b border-slate-200 dark:border-slate-850 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5" onClick={() => { setMessages([]); setHasStarted(false); setActiveDraft(null); }} style={{cursor: 'pointer'}}>
               <Logo size={28} />
               <h2 className="font-display font-bold text-slate-900 dark:text-white uppercase tracking-tight text-sm">Personal CFO</h2>
@@ -1356,7 +1361,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
             </button>
           </div>
           <div className="p-4">
-            <button onClick={createNewSession} className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-800 dark:text-white text-slate-900 py-3 rounded-xl font-display font-bold text-xs uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-slate-750 transition-all shadow-md border border-slate-200 dark:border-slate-700 active:scale-[0.98]">
+            <button onClick={createNewSession} className="w-full flex items-center justify-center gap-2 bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:text-white py-3 rounded-xl font-display font-bold text-xs uppercase tracking-widest transition-all shadow-md border border-slate-900 dark:border-slate-700 active:scale-[0.98]">
               <Plus size={16} /> New Consultation
             </button>
           </div>
@@ -1404,7 +1409,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                   </div>
                   
                   {expandedFolders[folder.id] && (
-                    <div className="pl-6 pr-2 py-1 space-y-1 border-l-2 border-slate-100 dark:border-white/5 ml-4">
+                    <div className="pl-6 pr-2 py-1 space-y-1 border-l-2 border-slate-200 dark:border-white/5 ml-4">
                       {(Array.isArray(currentUser?.profile?.chatSessions) ? currentUser.profile.chatSessions : []).filter(s => s.folderId === folder.id).sort((a,b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime()).map(renderSessionItem)}
                       {(Array.isArray(currentUser?.profile?.chatSessions) ? currentUser.profile.chatSessions : []).filter(s => s.folderId === folder.id).length === 0 && (
                         <p className="text-[10px] text-slate-400 italic py-2 pl-2">Empty folder. Drop sessions here.</p>
@@ -1497,10 +1502,10 @@ Our premium shared statutory AI engine is currently experiencing high query volu
             </div>
           </div>
 
-          <div className="p-4 bg-slate-50/50 dark:bg-black/50 border-t border-slate-100 dark:border-white/5 flex flex-col gap-4">
+          <div className="p-4 bg-slate-50/50 dark:bg-black/50 border-t border-slate-200 dark:border-white/5 flex flex-col gap-4">
             <button onClick={() => setShowProfile(true)} className="w-full group flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-all text-left border border-transparent">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 border border-slate-100 dark:border-white/10 overflow-hidden">
+                  <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10 overflow-hidden">
                      {currentUser.profile.avatarUrl ? (
                        <img src={currentUser.profile.avatarUrl} className="w-full h-full object-cover" alt="" />
                      ) : (
@@ -1509,7 +1514,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                   </div>
                   <div className="truncate">
                     <p className="text-[11px] font-bold text-slate-900 dark:text-white leading-none truncate">{currentUser.name}</p>
-                    <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase mt-0.5">Identity Hub</p>
+                    <p className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase mt-0.5">Identity Hub</p>
                   </div>
                 </div>
              </button>
@@ -1518,11 +1523,11 @@ Our premium shared statutory AI engine is currently experiencing high query volu
       </aside>
 
       <main className={`flex flex-col relative min-w-0 transition-all duration-500 h-full ${showHistory ? 'lg:pl-72' : 'lg:pl-0'} ${isCanvasActive ? (isDraftFullscreen ? 'md:w-[320px] lg:w-[380px]' : 'md:w-1/2') : 'flex-1'}`}>
-          <header className={`fixed top-0 left-0 z-30 h-[72px] transition-all duration-500 ${showHistory ? 'lg:left-72' : 'lg:left-0'} ${hasStarted ? 'bg-white/80 dark:bg-[#050505]/80 backdrop-blur-xl border-b border-slate-100 dark:border-white/5 shadow-sm' : ''} ${isCanvasActive ? (isDraftFullscreen ? 'md:right-[calc(100%-320px)] lg:right-[calc(100%-380px)]' : 'md:right-1/2') : 'right-0'}`}>
+          <header className={`fixed top-0 left-0 z-30 h-[72px] transition-all duration-500 ${showHistory ? 'lg:left-72' : 'lg:left-0'} ${hasStarted ? 'bg-white/95 dark:bg-[#050505]/80 backdrop-blur-xl border-b border-slate-200 dark:border-white/10 shadow-xs' : ''} ${isCanvasActive ? (isDraftFullscreen ? 'md:right-[calc(100%-320px)] lg:right-[calc(100%-380px)]' : 'md:right-1/2') : 'right-0'}`}>
             <div className="h-full w-full flex items-center justify-between px-6">
               <div className="flex items-center gap-3">
                 {!showHistory && (
-                  <button onClick={() => setShowHistory(true)} className="p-2 -ml-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-850 transition-colors"> 
+                  <button onClick={() => setShowHistory(true)} className="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-850 transition-colors"> 
                     <PanelLeft size={20} />
                   </button>
                 )}
@@ -1536,20 +1541,20 @@ Our premium shared statutory AI engine is currently experiencing high query volu
               </div>
               <div className="flex items-center gap-2">
                 {hasStarted && (
-                  <div className="flex bg-slate-100 dark:bg-white/5 p-1 rounded-xl mr-2 scale-90 sm:scale-100 border border-slate-200 dark:border-white/5">
-                    <button onClick={() => setCurrentView('chat')} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'chat' ? 'bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>Chat</button>
-                    <button onClick={() => setCurrentView('dashboard')} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'dashboard' ? 'bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>Dash</button>
+                  <div className="flex bg-slate-100 dark:bg-white/5 p-1 rounded-xl mr-2 scale-90 sm:scale-100 border border-slate-200 dark:border-white/10 shadow-xs">
+                    <button onClick={() => setCurrentView('chat')} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'chat' ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'}`}>Chat</button>
+                    <button onClick={() => setCurrentView('dashboard')} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'dashboard' ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'}`}>Dash</button>
                   </div>
                 )}
                 {!isOnline && (
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/20 text-amber-500 text-[9px] font-black uppercase tracking-widest animate-pulse mr-2" title="Offline Mode - accessing cached data">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[9px] font-black uppercase tracking-widest animate-pulse mr-2" title="Offline Mode - accessing cached data">
                     <CloudOff size={11} className="shrink-0" />
                     <span>Offline</span>
                   </div>
                 )}
                 <div className="flex items-center gap-1.5">
-                  <button onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-sm"><LayoutGrid size={16} /></button>
-                  <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-sm"><Bell size={16} /></button>
+                  <button onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs"><LayoutGrid size={16} /></button>
+                  <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs"><Bell size={16} /></button>
                 </div>
               </div>
             </div>
@@ -1563,8 +1568,8 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                      <div className="w-24 h-24 relative z-10 animate-float"> <Logo size={96} className="shadow-2xl rounded-3xl" /> </div>
                    </div>
                    <h2 className="text-3xl md:text-5xl font-display font-bold text-slate-900 dark:text-white mb-2 text-center tracking-tight">Personal CFO</h2>
-                   <p className="text-slate-500 dark:text-slate-400 text-center max-w-md mb-10 text-base font-light">Executive Financial Strategy & Statutory Advisory.</p>
-                   <button onClick={() => setHasStarted(true)} className="flex items-center gap-2 bg-slate-900 dark:bg-slate-100 dark:text-black px-7 py-3 rounded-2xl font-display font-bold hover:bg-slate-800 shadow-lg uppercase tracking-widest text-xs transition-all">Start Consult <ChevronRight size={16} /></button>
+                   <p className="text-slate-600 dark:text-slate-400 text-center max-w-md mb-10 text-base font-normal">Executive Financial Strategy & Statutory Advisory.</p>
+                   <button onClick={() => setHasStarted(true)} className="flex items-center gap-2 bg-slate-900 text-white dark:bg-slate-100 dark:text-black hover:bg-slate-800 dark:hover:bg-slate-200 px-7 py-3 rounded-2xl font-display font-bold shadow-lg uppercase tracking-widest text-xs transition-all active:scale-95">Start Consult <ChevronRight size={16} /></button>
                 </div>
               ) : (
                 <div className="flex-1 flex flex-col overflow-hidden px-4 md:px-10 lg:px-6 relative">
@@ -1614,9 +1619,9 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                             <h2 className="text-xl md:text-3xl font-display font-bold text-slate-900 dark:text-white tracking-tight">How may I advise you?</h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full px-4 pt-2">
                               {recommendedSuggestions.map((s, i) => (
-                                <button key={i} onClick={() => handleSend(s.prompt)} className="p-4 bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/5 rounded-2xl text-left hover:border-brand-300 transition-all duration-300 group">
-                                  <h4 className="font-display font-bold text-slate-800 dark:text-slate-100 text-sm mb-1 group-hover:text-brand-600 transition-colors">{s.title}</h4>
-                                  <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{s.description}</p>
+                                <button key={i} onClick={() => handleSend(s.prompt)} className="p-4 bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-2xl text-left hover:border-brand-500 hover:shadow-md transition-all duration-300 group shadow-xs">
+                                  <h4 className="font-display font-bold text-slate-900 dark:text-slate-100 text-sm mb-1 group-hover:text-brand-600 transition-colors">{s.title}</h4>
+                                  <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">{s.description}</p>
                                 </button>
                               ))}
                             </div>
@@ -1626,20 +1631,20 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                               <div key={msg.id} className={`group flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'} animate-slide-up relative`}>
                                 {msg.role === 'user' ? (
                                   <div className="flex flex-col items-end gap-2 max-w-[85%]">
-                                    <div className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white px-4 py-3 rounded-2xl rounded-tr-md shadow-sm text-sm break-words border border-slate-200 dark:border-white/5 relative group/userbubble pr-10"> 
+                                    <div className="bg-slate-900 text-white dark:bg-slate-800 dark:text-white px-4 py-3 rounded-2xl rounded-tr-md shadow-md text-sm break-words border border-slate-800 dark:border-white/10 relative group/userbubble pr-10"> 
                                       {msg.content}
                                       <button 
                                         onClick={() => handleCopyMessage(msg.id, msg.content)}
-                                        className="absolute top-1.5 right-1.5 opacity-0 group-hover/userbubble:opacity-100 transition-opacity p-1.5 bg-white dark:bg-slate-700 rounded-lg shadow-sm border border-slate-200 dark:border-white/10 text-slate-400 hover:text-brand-500 z-20"
+                                        className="absolute top-1.5 right-1.5 opacity-0 group-hover/userbubble:opacity-100 transition-opacity p-1.5 bg-slate-800 dark:bg-slate-700 rounded-lg shadow-sm border border-slate-700 dark:border-white/10 text-slate-300 hover:text-white z-20"
                                         title="Copy to clipboard"
                                       >
-                                        {copiedMessageId === msg.id ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                                        {copiedMessageId === msg.id ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
                                       </button>
                                     </div>
                                     {msg.attachments && (
                                       <div className="flex flex-wrap justify-end gap-1.5">
                                         {msg.attachments.map((file, fIdx) => (
-                                          <div key={fIdx} className="flex items-center gap-1.5 px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-full shadow-sm">
+                                          <div key={fIdx} className="flex items-center gap-1.5 px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-full shadow-xs">
                                             <div className="text-brand-500">
                                               {file.type.includes('image') ? <FileImage size={10} /> : <FileText size={10} />}
                                             </div>
@@ -1671,7 +1676,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                                     What is the formal name of the statutory or strategic document you would like to draft?
                                                   </p>
                                                   <div className="space-y-1.5">
-                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Document Name</label>
+                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Document Name</label>
                                                     <input
                                                       type="text"
                                                       placeholder="e.g., LLP Partnership Deed, NDA, Board Resolution..."
@@ -1713,7 +1718,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
 
                                                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <div className="space-y-1">
-                                                      <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Document Type</label>
+                                                      <label className="text-[9px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Document Type</label>
                                                       <select
                                                         value={activeDraftingSession.fields.docType}
                                                         onChange={(e) => setActiveDraftingSession(prev => prev ? {
@@ -1731,7 +1736,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                                     </div>
 
                                                     <div className="space-y-1">
-                                                      <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Jurisdiction / State</label>
+                                                      <label className="text-[9px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Jurisdiction / State</label>
                                                       <input
                                                         type="text"
                                                         placeholder="e.g., India - Delhi"
@@ -1746,7 +1751,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                                   </div>
 
                                                   <div className="space-y-1">
-                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Parties / Entities Involved</label>
+                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Parties / Entities Involved</label>
                                                     <input
                                                       type="text"
                                                       placeholder="e.g., Alpha Solutions Pvt Ltd & Jane Doe"
@@ -1760,7 +1765,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                                   </div>
 
                                                   <div className="space-y-1">
-                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Core Purpose & Scope</label>
+                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Core Purpose & Scope</label>
                                                     <textarea
                                                       rows={2}
                                                       placeholder="e.g., Define services, payment schedules, intellectual property ownership..."
@@ -1774,7 +1779,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                                   </div>
 
                                                   <div className="space-y-1">
-                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Key Terms & Conditions</label>
+                                                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">Key Terms & Conditions</label>
                                                     <textarea
                                                       rows={2}
                                                       placeholder="e.g., ₹50,000 monthly retainer, 30 days termination notice, no competitive interest..."
@@ -1826,7 +1831,10 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                                   <TypingText text={msg.content} isStreaming={isStreaming} isLast={idx === messages.length - 1} />
                                                 </div>
                                                 {msg.role === 'model' && (msg.content || msg.isError) && (
-                                                  <div className="pt-2 flex flex-wrap items-center gap-2 border-t border-slate-100 dark:border-white/5 no-print relative z-30">
+                                                  <div 
+                                                    style={{ borderRadius: '0px', borderStyle: 'none', borderWidth: '0px', zIndex: 0 }} 
+                                                    className="pt-2 flex flex-wrap items-center gap-2 border-0 border-none rounded-none no-print relative z-0"
+                                                  >
                                                     {msg.content && (
                                                       <TextToSpeechButton text={msg.content} title="Listen to Advisory" align="left" />
                                                     )}
@@ -1834,7 +1842,8 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                                       <button 
                                                         id={`copy-advisory-btn-${msg.id}`}
                                                         onClick={() => handleCopyMessage(msg.id, msg.content)}
-                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200/60 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all active:scale-95 shadow-sm"
+                                                        style={{ height: '28.2153px' }}
+                                                        className="h-[28.2153px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200/60 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all active:scale-95 shadow-sm"
                                                         title="Copy Advisory to clipboard"
                                                       >
                                                         {copiedMessageId === msg.id ? (
@@ -1854,7 +1863,8 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                                       <button
                                                         id={`regenerate-advisory-btn-${msg.id}`}
                                                         onClick={handleRegenerateLast}
-                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200/60 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all active:scale-95 shadow-sm"
+                                                        style={{ height: '29.2014px' }}
+                                                        className="h-[29.2014px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200/60 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all active:scale-95 shadow-sm"
                                                         title="Regenerate / Retry Advisory"
                                                       >
                                                         <RotateCcw size={13} className="text-slate-500 dark:text-slate-400" />
@@ -1873,8 +1883,8 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                                   const recommended = getRecommendedTool(msg.content, idx > 0 ? messages[idx - 1].content : undefined);
                                                   if (recommended) {
                                                     return (
-                                                      <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/5 flex flex-col gap-2 max-w-sm animate-fade-in no-print">
-                                                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
+                                                      <div className="mt-3 pt-3 border-t border-slate-200 dark:border-white/5 flex flex-col gap-2 max-w-sm animate-fade-in no-print">
+                                                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
                                                           <Sparkles size={10} className="text-brand-500 animate-pulse" />
                                                           Suggested Interactive Tool
                                                         </p>
@@ -1973,9 +1983,9 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                              const contextualSources = getContextualSources(msg.content, msg.groundingSources);
                                              if (contextualSources.length === 0) return null;
                                              return (
-                                               <div className="mt-6 pt-6 border-t border-slate-100 dark:border-white/5">
+                                               <div className="mt-6 pt-6 border-t border-slate-200 dark:border-white/5">
                                                  <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest flex items-center gap-1.5 mb-3"> <Shield size={10} className="text-brand-500" /> Statutory Sources </p>
-                                                 <div className="flex flex-wrap gap-2"> {contextualSources.map((source, sIdx) => ( <a key={sIdx} href={source.uri} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 dark:bg-slate-900/40 hover:bg-brand-50 dark:hover:bg-white/5 border border-slate-100 dark:border-white/10 rounded-lg text-[10px] font-bold text-slate-600 dark:text-slate-400 transition-all max-w-full truncate hover:scale-[1.02]"> {source.title} </a> ))} </div>
+                                                 <div className="flex flex-wrap gap-2"> {contextualSources.map((source, sIdx) => ( <a key={sIdx} href={source.uri} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 dark:bg-slate-900/40 hover:bg-brand-50 dark:hover:bg-white/5 border border-slate-200 dark:border-white/10 rounded-lg text-[10px] font-bold text-slate-600 dark:text-slate-400 transition-all max-w-full truncate hover:scale-[1.02]"> {source.title} </a> ))} </div>
                                                </div>
                                              );
                                            })()}
@@ -2028,19 +2038,23 @@ Please format this beautifully, reference appropriate statutory provisions (like
                       <div className="flex items-center gap-2">
                         <div ref={quickActionsRef} className="relative shrink-0">
                           {/* Strategic Options - Refined small size */}
-                          <button onClick={() => setShowQuickActions(!showQuickActions)} className={`flex items-center justify-center px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all border shadow-lg ${showQuickActions ? 'bg-slate-900 text-white dark:bg-white dark:text-black scale-105' : 'bg-white dark:bg-[#1a1a1a] text-slate-900 dark:text-white border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}`}>
+                          <button 
+                            onClick={() => setShowQuickActions(!showQuickActions)} 
+                            style={{ height: '34.2014px' }}
+                            className={`h-[34.2014px] flex items-center justify-center px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all border shadow-lg ${showQuickActions ? 'bg-slate-900 text-white dark:bg-white dark:text-black scale-105' : 'bg-white dark:bg-[#1a1a1a] text-slate-900 dark:text-white border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}`}
+                          >
                             <Plus size={12} className={`mr-1.5 transition-transform duration-300 ${showQuickActions ? 'rotate-45' : ''}`} /> 
                             <span className="whitespace-nowrap">Strategic Options</span>
                           </button>
                           {showQuickActions && (
-                            <div className="absolute bottom-full left-0 mb-3 w-64 bg-white dark:bg-[#1a1a1a] border border-slate-100 dark:border-white/10 rounded-[1.75rem] shadow-2xl p-2 z-50 animate-scale-in">
-                              <button onClick={() => { setShowGuidedLearning(true); setShowQuickActions(false); }} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                            <div className="absolute bottom-full left-0 mb-3 w-64 bg-white dark:bg-[#1a1a1a] border border-slate-200 dark:border-white/10 rounded-[1.75rem] shadow-2xl p-2 z-50 animate-scale-in">
+                              <button onClick={() => { setShowGuidedLearning(true); setShowQuickActions(false); }} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group">
                                 <div className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center group-hover:scale-110 transition-transform"><HelpCircle size={16}/></div>
-                                <div><p className="text-xs font-bold text-slate-900 dark:text-white">Pathways</p><p className="text-[9px] text-slate-500">Guided intelligence</p></div>
+                                <div><p className="text-xs font-bold text-slate-900 dark:text-white">Pathways</p><p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Guided intelligence</p></div>
                               </button>
-                              <button onClick={handleInitiateDraftFlow} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                              <button onClick={handleInitiateDraftFlow} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group">
                                 <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform"><FilePlus size={16}/></div>
-                                <div><p className="text-xs font-bold text-slate-900 dark:text-white">Statutory Draft</p><p className="text-[9px] text-slate-500">Legal precision</p></div>
+                                <div><p className="text-xs font-bold text-slate-900 dark:text-white">Statutory Draft</p><p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Legal precision</p></div>
                               </button>
                             </div>
                           )}
@@ -2051,7 +2065,8 @@ Please format this beautifully, reference appropriate statutory provisions (like
                           type="button"
                           onClick={optimizePrompt}
                           disabled={!input.trim() || isOptimizing}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all border shrink-0 text-xs font-semibold shadow-sm ${
+                          style={{ height: '37px', width: '37px' }}
+                          className={`h-[37px] w-[37px] flex items-center justify-center rounded-full transition-all border shrink-0 text-xs font-semibold shadow-sm ${
                             isOptimizing 
                               ? 'bg-amber-500 text-white animate-pulse border-transparent' 
                               : input.trim()
@@ -2061,7 +2076,6 @@ Please format this beautifully, reference appropriate statutory provisions (like
                           title="Improve prompt with CFO & statutory precision"
                         >
                           {isOptimizing ? <Loader2 size={13} className="animate-spin text-white" /> : <Wand2 size={13} className={input.trim() ? "text-amber-600 dark:text-amber-400" : "text-slate-400"} />}
-                          <span className="hidden sm:inline">Improve Prompt</span>
                         </button>
                       </div>
 
@@ -2073,10 +2087,10 @@ Please format this beautifully, reference appropriate statutory provisions (like
                           profile={currentUser?.profile} 
                         />
                       ) : (
-                        <div className="bg-slate-100 dark:bg-[#121212] rounded-[28px] p-2 flex items-center gap-2 shadow-2xl border border-slate-200 dark:border-white/5 transition-all focus-within:ring-2 focus-within:ring-brand-500/20 group">
+                        <div className="bg-white dark:bg-[#121212] rounded-[28px] p-2 flex items-center gap-2 shadow-xl border border-slate-300 dark:border-white/10 transition-all focus-within:ring-2 focus-within:ring-brand-500/20 group">
                             <div className="flex items-center shrink-0">
                               <input type="file" ref={fileInputRef} className="hidden" multiple onChange={onFilesSelected} accept="*/*" />
-                              <button onClick={() => fileInputRef.current?.click()} className="w-11 h-11 flex items-center justify-center rounded-full text-slate-500 hover:text-brand-500 hover:bg-brand-50 dark:hover:bg-white/5 transition-all"> <Plus size={22}/> </button>
+                              <button onClick={() => fileInputRef.current?.click()} className="w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-all"> <Plus size={22}/> </button>
                             </div>
                             <div className="flex-1 relative min-h-[48px] flex items-center px-2 overflow-hidden">
                                <textarea 
@@ -2087,7 +2101,8 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                   onKeyDown={handleKeyDown} 
                                   disabled={isStreaming || isTranscribing} 
                                   placeholder=""
-                                  className="w-full bg-transparent border-none focus:ring-0 resize-none py-3.5 max-h-[150px] text-sm custom-scrollbar text-slate-900 dark:text-slate-100 z-10 font-medium placeholder:text-slate-400 dark:placeholder:text-slate-600" 
+                                  style={{ height: '29.2014px' }}
+                                  className="h-[29.2014px] w-full bg-transparent border-none focus:ring-0 resize-none py-1 max-h-[150px] text-sm custom-scrollbar text-slate-900 dark:text-slate-100 z-10 font-medium placeholder:text-slate-400 dark:placeholder:text-slate-600 leading-normal" 
                                />
                                {!input && <AnimatedPlaceholder />}
                             </div>
@@ -2095,7 +2110,7 @@ Please format this beautifully, reference appropriate statutory provisions (like
                               <button 
                                 onClick={() => setIsVoiceAssistantOpen(true)} 
                                 title="Start Voice Mode"
-                                className="w-11 h-11 flex items-center justify-center rounded-full text-slate-500 hover:text-brand-500 hover:bg-brand-50 dark:hover:bg-white/5 active:scale-95 transition-all relative group"
+                                className="w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 active:scale-95 transition-all relative group"
                               > 
                                 <Mic size={22}/> 
                                 <span className="absolute -top-8 bg-slate-900 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-md">

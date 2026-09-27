@@ -530,7 +530,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                         {activePathDetail.faqs.map((faq, idx) => (
                           <div 
                             key={idx}
-                            className="border-b border-slate-100 dark:border-slate-800/60 last:border-b-0 py-3"
+                            className="border-b border-slate-200 dark:border-slate-800/60 last:border-b-0 py-3"
                           >
                             <button
                               onClick={() => setSelectedFaq(selectedFaq === idx ? null : idx)}
@@ -663,7 +663,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                             </div>
 
                             {/* Footer Progress & CTA */}
-                            <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between relative z-10">
+                            <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800/60 flex items-center justify-between relative z-10">
                               <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                                 {completedCount > 0 ? (
                                   <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
@@ -695,7 +695,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
 
                   {/* Bespoke Pathway Architect (Custom Pathway Generator) */}
                   <div className="bg-white dark:bg-[#050608] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 p-6 md:p-8 space-y-6 shadow-sm">
-                    <div className="flex items-center gap-3.5 pb-4 border-b border-slate-100 dark:border-slate-800/60">
+                    <div className="flex items-center gap-3.5 pb-4 border-b border-slate-200 dark:border-slate-800/60">
                       <div className="p-3 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-2xl shrink-0">
                         <Sliders size={20} />
                       </div>

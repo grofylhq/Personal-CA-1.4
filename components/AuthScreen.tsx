@@ -224,7 +224,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
         />
 
         {/* Form Card */}
-        <div className="w-full bg-[#0c0c0c] dark:bg-[#0c0c0c] backdrop-blur-2xl rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.06)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.6)] border border-slate-200/90 dark:border-white/10 relative overflow-hidden transition-all duration-300">
+        <div className="w-full bg-white dark:bg-[#0c0c0c] backdrop-blur-2xl rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.06)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.6)] border border-slate-200 dark:border-white/10 relative overflow-hidden transition-all duration-300">
           {/* Top Border Spotlight */}
           <div 
             className="absolute top-0 left-0 right-0 h-[2px] opacity-70 transition-all duration-200 pointer-events-none"
@@ -407,7 +407,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             </div>
           )}
 
-          <div className="mt-7 pt-5 border-t border-slate-100 dark:border-white/10 flex items-center justify-center gap-2 text-slate-500 dark:text-slate-400 text-[11px] font-medium">
+          <div className="mt-7 pt-5 border-t border-slate-200 dark:border-white/10 flex items-center justify-center gap-2 text-slate-500 dark:text-slate-400 text-[11px] font-medium">
             <Zap size={13} className="text-brand-500 shrink-0" />
             <span>Supabase Cloud Auth & Row Level Security</span>
           </div>

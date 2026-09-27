@@ -307,7 +307,7 @@ export const ModulePathway: React.FC<ModulePathwayProps> = ({ toolId, toolName, 
         <div className="flex items-center gap-2 mb-2">
           <BookOpen className="text-brand-500 w-4 h-4" />
           <span className="text-[10px] font-black uppercase tracking-widest text-brand-600 dark:text-brand-400">Study & Learn Pathway</span>
-          <span className="ml-auto text-[9px] font-bold bg-white dark:bg-slate-900 border border-slate-100 dark:border-white/10 px-2 py-0.5 rounded-full text-slate-500">
+          <span className="ml-auto text-[9px] font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 px-2 py-0.5 rounded-full text-slate-500">
             {pathway.timeEstimate}
           </span>
         </div>
@@ -397,7 +397,7 @@ export const ModulePathway: React.FC<ModulePathwayProps> = ({ toolId, toolName, 
                 </p>
 
                 {/* Key takeaway indicator */}
-                <div className="mt-2 bg-slate-50 dark:bg-white/[0.02] p-2 rounded-lg border border-slate-100 dark:border-white/5 text-[10px] flex items-start gap-1.5 font-medium text-slate-600 dark:text-slate-400">
+                <div className="mt-2 bg-slate-50 dark:bg-white/[0.02] p-2 rounded-lg border border-slate-200 dark:border-white/5 text-[10px] flex items-start gap-1.5 font-medium text-slate-600 dark:text-slate-400">
                   <Sparkles size={11} className="text-brand-500 mt-0.5 shrink-0" />
                   <span>
                     <strong className="text-slate-800 dark:text-slate-200 font-bold">CA Best Practice:</strong> {step.keyTakeaway}
@@ -432,7 +432,7 @@ export const ModulePathway: React.FC<ModulePathwayProps> = ({ toolId, toolName, 
                   />
                 </button>
                 {selectedFaq === idx && (
-                  <div className="p-3 pt-0 border-t border-slate-100 dark:border-white/5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed bg-slate-50/30 dark:bg-white/[0.005]">
+                  <div className="p-3 pt-0 border-t border-slate-200 dark:border-white/5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed bg-slate-50/30 dark:bg-white/[0.005]">
                     {faq.answer}
                   </div>
                 )}

@@ -42,7 +42,7 @@ export const FileThumbnail: React.FC<{ file: File, onRemove: () => void }> = ({ 
   return (
     <>
       <div className="relative group flex items-center gap-2 px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl shadow-sm hover:shadow-md transition-all">
-        <div className="w-8 h-8 flex items-center justify-center rounded overflow-hidden shrink-0 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-white/5 cursor-pointer" onClick={() => setShowModal(true)}>
+        <div className="w-8 h-8 flex items-center justify-center rounded overflow-hidden shrink-0 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-white/5 cursor-pointer" onClick={() => setShowModal(true)}>
           {file.type.startsWith('image/') && objectUrl ? (
             <img src={objectUrl} alt={file.name} className="w-full h-full object-cover" />
           ) : (
@@ -50,8 +50,8 @@ export const FileThumbnail: React.FC<{ file: File, onRemove: () => void }> = ({ 
           )}
         </div>
         <div className="flex flex-col max-w-[120px] justify-center cursor-pointer" onClick={() => setShowModal(true)}>
-          <span className="text-[11px] font-bold truncate dark:text-slate-200 leading-tight hover:text-brand-500 transition-colors">{file.name}</span>
-          <span className="text-[9px] font-medium text-slate-400 uppercase tracking-wider mt-0.5">
+          <span className="text-[11px] font-bold truncate text-slate-900 dark:text-slate-200 leading-tight hover:text-brand-500 transition-colors">{file.name}</span>
+          <span className="text-[9px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-0.5">
             {file.type.split('/')[1] || file.name.split('.').pop() || 'FILE'} • {(file.size / 1024).toFixed(0)}KB
           </span>
         </div>

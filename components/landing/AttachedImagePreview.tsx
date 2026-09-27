@@ -52,7 +52,7 @@ export const AttachedImagePreview: React.FC<AttachedImagePreviewProps> = ({ onLa
       </div>
 
       {/* 3. The Attached Image Mockup Window (Pixel-Perfect Recreation with Blur Effect) */}
-      <div className="relative rounded-2xl sm:rounded-[2rem] border border-white/15 bg-[#0A0A0E]/95 backdrop-blur-2xl shadow-[0_20px_70px_rgba(0,0,0,0.85)] overflow-hidden">
+      <div className="relative rounded-2xl sm:rounded-[2rem] border border-slate-300/80 dark:border-white/15 bg-[#0A0A0E]/95 backdrop-blur-2xl shadow-2xl dark:shadow-[0_20px_70px_rgba(0,0,0,0.85)] overflow-hidden">
         
         {/* Subtle Frosted Header Bar */}
         <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-white/10 bg-white/[0.02]">

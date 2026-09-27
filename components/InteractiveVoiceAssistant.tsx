@@ -354,7 +354,7 @@ export const InteractiveVoiceAssistant: React.FC<Props> = ({
       <div className="relative w-full max-w-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl overflow-hidden p-6 md:p-8 flex flex-col items-center text-center space-y-6">
         
         {/* Top Header Bar */}
-        <div className="w-full flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-4">
+        <div className="w-full flex items-center justify-between border-b border-slate-200 dark:border-white/5 pb-4">
           <div className="flex items-center gap-2">
             <span className={`w-2.5 h-2.5 rounded-full ${isLiveS2S ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
             <div>
@@ -531,7 +531,7 @@ export const InteractiveVoiceAssistant: React.FC<Props> = ({
 
         {/* Quick Voice Suggestions */}
         {!userTranscript && voiceState === 'listening' && (
-          <div className="w-full space-y-2 pt-2 border-t border-slate-100 dark:border-white/5">
+          <div className="w-full space-y-2 pt-2 border-t border-slate-200 dark:border-white/5">
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 text-left flex items-center gap-1">
               <HelpCircle size={11} /> Try asking:
             </p>
@@ -562,7 +562,7 @@ export const InteractiveVoiceAssistant: React.FC<Props> = ({
         )}
 
         {/* Voice Persona Selector */}
-        <div className="w-full border-t border-slate-100 dark:border-white/5 pt-3 flex items-center justify-between text-xs">
+        <div className="w-full border-t border-slate-200 dark:border-white/5 pt-3 flex items-center justify-between text-xs">
           <div className="flex items-center gap-1.5">
             <Sliders size={13} className="text-slate-400" />
             <select

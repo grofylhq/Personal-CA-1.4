@@ -8,6 +8,7 @@ export const Logo = ({ size = 24, className = "", animate = false }: { size?: nu
     height={size} 
     className={`${className} ${animate ? 'animate-pulse scale-110 transition-all duration-700' : ''}`}
     alt="Personal CA App Logo"
+    referrerPolicy="no-referrer"
   />
 );
 

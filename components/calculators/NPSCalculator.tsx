@@ -60,7 +60,7 @@ const NPSCalculator: React.FC<Props> = ({ initialData }) => {
   };
   return (
     <div className="space-y-6 animate-slide-up pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">NPS Retirement Strategist</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">National Pension Scheme Wealth Architect</p>
@@ -90,11 +90,11 @@ const NPSCalculator: React.FC<Props> = ({ initialData }) => {
         <div className="grid grid-cols-2 gap-4">
            <div className="space-y-1">
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">Current Age</label>
-              <input type="number" min="18" max="59" value={age} onChange={(e) => setAge(Math.min(59, Math.max(18, Number(e.target.value))))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
+              <input type="number" min="18" max="59" value={age} onChange={(e) => setAge(Math.min(59, Math.max(18, Number(e.target.value))))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
            </div>
            <div className="space-y-1">
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">Equity/Debt Return (% p.a.)</label>
-              <input type="number" step="0.5" min="5" max="18" value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
+              <input type="number" step="0.5" min="5" max="18" value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
            </div>
         </div>
 
@@ -110,7 +110,7 @@ const NPSCalculator: React.FC<Props> = ({ initialData }) => {
            
            <div className="space-y-1">
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">Expected Annuity Return (%)</label>
-              <input type="number" step="0.1" value={annuityYield} onChange={(e) => setAnnuityYield(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
+              <input type="number" step="0.1" value={annuityYield} onChange={(e) => setAnnuityYield(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
            </div>
         </div>
 
@@ -155,7 +155,7 @@ const NPSCalculator: React.FC<Props> = ({ initialData }) => {
            </div>
 
            {/* Stacked Horizon Bar Visualizer */}
-           <div className="p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl space-y-3">
+           <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-3">
               <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                  <span>Corpus Split Allocation</span>
                  <span className="text-brand-600 dark:text-brand-400">{100 - annuityRatio}% Lump sum vs {annuityRatio}% Pension</span>
@@ -180,7 +180,7 @@ const NPSCalculator: React.FC<Props> = ({ initialData }) => {
              </div>
            )}
 
-           <div className="p-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-850 rounded-2xl flex items-start gap-3">
+           <div className="p-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-850 rounded-2xl flex items-start gap-3">
               <Info size={16} className="text-brand-500 shrink-0 mt-0.5" />
               <div className="text-[11px] text-slate-500 leading-relaxed">
                  <span className="font-bold">Statutory Note:</span> Lump sum withdrawals (up to 60% of total corpus) are 100% tax-free. The remaining 40% (or more) must be utilized to buy annuity pension plans which are fully taxable as regular income in the year of receipt.

@@ -7,6 +7,12 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, (process as any).cwd(), '');
   return {
     plugins: [react()],
+    resolve: {
+      alias: {
+        '@vercel/analytics/next': '@vercel/analytics/react',
+        '@vercel/speed-insights/next': '@vercel/speed-insights/react',
+      }
+    },
     define: {
       // Explicitly define process.env.API_KEY to ensure it gets replaced during build
       'process.env.API_KEY': JSON.stringify(env.API_KEY)

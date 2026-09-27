@@ -396,7 +396,7 @@ export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) =
                     </p>
                   </div>
 
-                  <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-white/5">
+                  <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-white/5">
                     {/* Tags */}
                     <div className="flex flex-wrap gap-1">
                       {node.tags.map((t, tidx) => (

@@ -223,7 +223,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
   return (
     <div className="h-full flex flex-col bg-slate-50 dark:bg-black border-l border-slate-200 dark:border-white/5 animate-fade-in relative overflow-hidden transition-colors duration-500">
       {/* Visual Top Bar */}
-      <div className="h-[72px] flex items-center justify-between px-4 md:px-6 bg-white dark:bg-black border-b border-slate-100 dark:border-white/5 z-[60] shrink-0">
+      <div className="h-[72px] flex items-center justify-between px-4 md:px-6 bg-white dark:bg-black border-b border-slate-200 dark:border-white/5 z-[60] shrink-0">
         <div className="flex items-center gap-3 overflow-hidden flex-1 mr-4">
            <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center shrink-0 border border-brand-500/20">
               <FileText size={22} />
@@ -318,7 +318,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                 </button>
 
                 {showExportMenu && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#1a1a1a] border border-slate-100 dark:border-white/10 rounded-2xl shadow-2xl p-2 z-[70] animate-scale-in">
+                  <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#1a1a1a] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl p-2 z-[70] animate-scale-in">
                     <button onClick={handleExportWord} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
                       <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Download size={16}/></div>
                       <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider">MS Word</span>
@@ -327,7 +327,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                       <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Printer size={16}/></div>
                       <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider">PDF / Print</span>
                     </button>
-                    <button onClick={handleSaveToGoogleDrive} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group border-t border-slate-100 dark:border-white/5 pt-3 mt-1">
+                    <button onClick={handleSaveToGoogleDrive} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group border-t border-slate-200 dark:border-white/5 pt-3 mt-1">
                       <div className="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Cloud size={16}/></div>
                       <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider">Google Drive</span>
                     </button>
@@ -443,7 +443,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
             </div>
           )}
 
-          <div className="bg-white dark:bg-[#0c0c0c] min-h-[1000px] shadow-2xl dark:shadow-none border border-slate-100 dark:border-white/5 rounded-3xl overflow-hidden print:border-none print:shadow-none print:rounded-none transition-colors duration-500">
+          <div className="bg-white dark:bg-[#0c0c0c] min-h-[1000px] shadow-2xl dark:shadow-none border border-slate-200 dark:border-white/5 rounded-3xl overflow-hidden print:border-none print:shadow-none print:rounded-none transition-colors duration-500">
             
             <div className="h-2 bg-gradient-to-r from-brand-600 via-indigo-500 to-brand-600" />
             
@@ -451,25 +451,25 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                {isEditing ? (
                  <div className="space-y-6">
                    <div className="space-y-2">
-                     <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Document Title</label>
+                     <label className="text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">Document Title</label>
                      <input
                        type="text"
                        value={editedTitle}
                        onChange={(e) => setEditedTitle(e.target.value)}
-                       className="w-full bg-transparent text-slate-900 dark:text-white font-display font-black text-2xl uppercase tracking-tight border-b border-dashed border-slate-200 dark:border-white/10 pb-2 focus:outline-none focus:border-brand-500"
+                       className="w-full bg-transparent text-slate-900 dark:text-white font-display font-black text-2xl uppercase tracking-tight border-b border-dashed border-slate-300 dark:border-white/10 pb-2 focus:outline-none focus:border-brand-500"
                        placeholder="Document Title"
                      />
                    </div>
 
                    <div className="space-y-2">
                      <div className="flex items-center justify-between">
-                       <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Markdown Content</label>
-                       <span className="text-[9px] font-black text-brand-500 dark:text-brand-400 uppercase tracking-widest">Markdown Supported</span>
+                       <label className="text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">Markdown Content</label>
+                       <span className="text-[9px] font-black text-brand-600 dark:text-brand-400 uppercase tracking-widest">Markdown Supported</span>
                      </div>
                      <textarea
                        value={editedContent}
                        onChange={(e) => setEditedContent(e.target.value)}
-                       className="w-full min-h-[600px] bg-slate-50 dark:bg-black/40 text-slate-800 dark:text-slate-200 font-mono text-sm leading-relaxed p-4 rounded-2xl border border-slate-200/50 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500 transition-all resize-y custom-scrollbar"
+                       className="w-full min-h-[600px] bg-slate-50 dark:bg-black/40 text-slate-800 dark:text-slate-200 font-mono text-sm leading-relaxed p-4 rounded-2xl border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500 transition-all resize-y custom-scrollbar"
                        placeholder="Start drafting in Markdown..."
                      />
                    </div>
@@ -477,17 +477,17 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                ) : (
                  <>
                    {/* Professional Metadata Header */}
-                   <div className="mb-16 border-b border-slate-100 dark:border-white/5 pb-12 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+                   <div className="mb-16 border-b border-slate-200 dark:border-white/5 pb-12 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
                       <div className="space-y-4">
-                         <p className="text-[11px] font-black text-brand-500 dark:text-brand-400 uppercase tracking-[0.5em] leading-none">PERSONAL CA SYNTHESIZED DRAFT</p>
+                         <p className="text-[11px] font-black text-brand-600 dark:text-brand-400 uppercase tracking-[0.5em] leading-none">PERSONAL CA SYNTHESIZED DRAFT</p>
                          <div className="flex items-center gap-3">
                             <span className="px-3 py-1 bg-slate-900 text-white dark:bg-white dark:text-black text-[10px] font-black uppercase tracking-widest rounded-lg border border-slate-800 dark:border-transparent">LEGALLY INFORMED</span>
-                            <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em]">CONFIDENTIAL</p>
+                            <p className="text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-[0.2em]">CONFIDENTIAL</p>
                          </div>
                       </div>
                       <div className="md:text-right space-y-2 shrink-0">
                          <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-[0.1em]">{new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</p>
-                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">REF: {draft.id.toUpperCase()}</p>
+                         <p className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest">REF: {draft.id.toUpperCase()}</p>
                       </div>
                    </div>
 
@@ -505,7 +505,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                    </div>
 
                    {/* Execution Area */}
-                   <div className="mt-40 pt-16 border-t border-slate-100 dark:border-white/5 grid grid-cols-1 sm:grid-cols-2 gap-24">
+                   <div className="mt-40 pt-16 border-t border-slate-200 dark:border-white/5 grid grid-cols-1 sm:grid-cols-2 gap-24">
                       <div className="space-y-16">
                          <div className="h-px bg-slate-200 dark:bg-white/10 w-full" />
                          <div className="space-y-2">

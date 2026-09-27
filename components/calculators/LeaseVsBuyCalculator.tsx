@@ -126,7 +126,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
   };
   return (
     <div className="space-y-6 animate-slide-up pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Lease vs. Buy Evaluator</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Net Present Value (NPV) & Tax Shield Optimizer</p>
@@ -159,7 +159,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
                  setSalvageValue(Math.round(val * 0.20)); // auto calculate 20% salvage
                  setLeaseRent(Math.round(val * 0.225)); // auto estimate lease rate
                }} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
           <div className="space-y-1">
@@ -167,7 +167,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
              <input 
                type="number" step="5000" value={leaseRent} 
                onChange={(e) => setLeaseRent(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
         </div>
@@ -178,7 +178,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
              <input 
                type="number" step="0.1" value={loanRate} 
                onChange={(e) => setLoanRate(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
           <div className="space-y-1">
@@ -186,7 +186,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
              <input 
                type="number" min="1" max="15" value={tenure} 
                onChange={(e) => setTenure(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
           <div className="space-y-1">
@@ -194,7 +194,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
              <input 
                type="number" step="1000" value={salvageValue} 
                onChange={(e) => setSalvageValue(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
         </div>
@@ -205,7 +205,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
              <input 
                type="number" step="0.1" value={taxRate} 
                onChange={(e) => setTaxRate(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
           <div className="space-y-1">
@@ -213,7 +213,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
              <input 
                type="number" step="0.5" value={discountRate} 
                onChange={(e) => setDiscountRate(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
           <div className="space-y-1">
@@ -221,7 +221,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
              <input 
                type="number" step="1000" value={maintenance} 
                onChange={(e) => setMaintenance(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
         </div>
@@ -257,13 +257,13 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
 
           {/* Side-by-side present values */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-850">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-850">
                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Borrow & Buy Option</p>
                <h4 className="text-lg font-bold text-slate-800 dark:text-slate-200 mt-1">₹{result.buyNPV.toLocaleString()} <span className="text-xs text-slate-400">NPV</span></h4>
                <p className="text-[10px] text-slate-500 mt-1">Absolute cash outflow: ₹{result.buyNetCash.toLocaleString()}</p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-850">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-850">
                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Leasing Option</p>
                <h4 className="text-lg font-bold text-slate-800 dark:text-slate-200 mt-1">₹{result.leaseNPV.toLocaleString()} <span className="text-xs text-slate-400">NPV</span></h4>
                <p className="text-[10px] text-slate-500 mt-1">Absolute cash outflow: ₹{result.leaseNetCash.toLocaleString()}</p>
@@ -272,7 +272,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
 
           {/* Year-by-year cash flows */}
           <div className="bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-100 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
+            <div className="p-4 border-b border-slate-200 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Discounted Net Outflows Schedule</p>
               <span className="text-[9px] bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded font-bold uppercase">{tenure} Years</span>
             </div>
@@ -280,7 +280,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-100/50 dark:bg-slate-900/20 text-slate-400 font-bold border-b border-slate-100 dark:border-slate-850">
+                  <tr className="bg-slate-100/50 dark:bg-slate-900/20 text-slate-400 font-bold border-b border-slate-200 dark:border-slate-850">
                     <th className="p-3 text-center">Yr</th>
                     <th className="p-3">Buy Net Out</th>
                     <th className="p-3">Buy Discounted</th>
@@ -304,7 +304,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
           </div>
 
           {/* CA / CFO Statutory Note */}
-          <div className="p-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-850 rounded-2xl flex items-start gap-3">
+          <div className="p-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-850 rounded-2xl flex items-start gap-3">
              <Info size={16} className="text-indigo-500 shrink-0 mt-0.5" />
              <div className="text-[11px] text-slate-500 leading-relaxed">
                 <span className="font-bold">Tax Shields Explained:</span> In the <span className="font-bold">Buy Option</span>, interest expenses, depreciation, and operating maintenance costs are fully tax-deductible. In the <span className="font-bold">Lease Option</span>, the entire lease rental payment is recognized as an operational expense (OPEX) under Section 37, which can provide a massive front-loaded tax benefit for vehicles or machinery.

@@ -23,7 +23,7 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="border-b border-slate-100 dark:border-slate-800/60 py-4">
+    <div className="border-b border-slate-200 dark:border-slate-800/60 py-4">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex justify-between items-center text-left py-2 font-medium text-slate-800 dark:text-slate-200 hover:text-brand-500 dark:hover:text-brand-400 transition-colors focus:outline-none"
@@ -125,7 +125,7 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ isOpen, onClose, 
         </div>
 
         <h3 className="text-xl font-display font-bold mb-1 tracking-tight">{name}</h3>
-        <p className={`text-xs mb-6 min-h-[32px] ${popular ? 'text-slate-400' : 'text-slate-500'}`}>
+        <p className={`text-xs mb-6 min-h-[32px] ${popular ? 'text-slate-300' : 'text-slate-600 dark:text-slate-400 font-medium'}`}>
           {tagline}
         </p>
 

@@ -121,7 +121,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
 
   return (
     <div className="space-y-6 animate-slide-up pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">HRA & Rent Optimizer</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Section 10(13A) Exemption & Sec 80GG Deductions</p>
@@ -204,7 +204,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
           </div>
 
           {/* Salary details */}
-          <div className="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-100 dark:border-slate-850 space-y-4">
+          <div className="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-850 space-y-4">
             <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                <Percent size={14} className="text-amber-500" /> CTC Salary Components ({frequency === 'monthly' ? 'Monthly' : 'Annual'})
             </h4>
@@ -217,7 +217,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                  </div>
                  <div className="relative">
                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                   <input type="number" value={basic} onChange={(e) => setBasic(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                   <input type="number" value={basic} onChange={(e) => setBasic(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
                  </div>
               </div>
 
@@ -228,7 +228,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                  </div>
                  <div className="relative">
                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                   <input type="number" value={da} onChange={(e) => setDa(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                   <input type="number" value={da} onChange={(e) => setDa(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
                  </div>
               </div>
 
@@ -239,7 +239,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                  </div>
                  <div className="relative">
                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                   <input type="number" value={commission} onChange={(e) => setCommission(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                   <input type="number" value={commission} onChange={(e) => setCommission(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
                  </div>
               </div>
             </div>
@@ -257,7 +257,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                </div>
                <div className="relative">
                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                 <input type="number" value={hra} onChange={(e) => setHra(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                 <input type="number" value={hra} onChange={(e) => setHra(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
                </div>
             </div>
 
@@ -268,14 +268,14 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                </div>
                <div className="relative">
                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                 <input type="number" value={rent} onChange={(e) => setRent(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                 <input type="number" value={rent} onChange={(e) => setRent(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
                </div>
             </div>
           </div>
 
           {steps && (
             <div className="space-y-5 animate-fade-in">
-              <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] p-6 shadow-sm space-y-5">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2rem] p-6 shadow-sm space-y-5">
                 <div className="flex items-center justify-between">
                   <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
                     <Info size={12} className="text-blue-500" /> Exemption Limit Formulas (Least of 3)
@@ -320,7 +320,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
               </div>
 
               {/* Exemption Split Ratio visualization bar */}
-              <div className="p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl space-y-2">
+              <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-2">
                  <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">
                     <span>Taxability Breakdown</span>
                     <span>{steps.exemptPercent.toFixed(0)}% Exempt / {steps.taxablePercent.toFixed(0)}% Taxable</span>
@@ -336,7 +336,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
               </div>
 
               {/* Main stats visual badge */}
-              <div className="bg-slate-900 dark:bg-slate-950 border dark:border-slate-800 rounded-[2.5rem] p-8 text-white shadow-2xl relative overflow-hidden group">
+              <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-[2.5rem] p-8 text-white shadow-2xl relative overflow-hidden group">
                  <div className="absolute right-0 top-0 p-6 opacity-5 rotate-12 group-hover:rotate-0 transition-transform duration-1000">
                     <CheckCircle2 size={80} />
                  </div>
@@ -393,7 +393,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                 <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Annual Rent Paid (₹)</label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                  <input type="number" value={getAnnualEquivalent(rent)} onChange={(e) => setRent(frequency === 'annually' ? Math.max(0, Number(e.target.value)) : Math.max(0, Math.round(Number(e.target.value) / 12)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white" />
+                  <input type="number" value={getAnnualEquivalent(rent)} onChange={(e) => setRent(frequency === 'annually' ? Math.max(0, Number(e.target.value)) : Math.max(0, Math.round(Number(e.target.value) / 12)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white" />
                 </div>
              </div>
 
@@ -401,7 +401,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                 <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Adjusted Annual Gross Total Income (GTI) (₹)</label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                  <input type="number" value={adjustedGTI} onChange={(e) => setAdjustedGTI(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white" />
+                  <input type="number" value={adjustedGTI} onChange={(e) => setAdjustedGTI(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white" />
                 </div>
                 <p className="text-[8px] text-slate-400 px-1 leading-normal">Total income minus long-term/short-term gains, Section 80C deductions, etc.</p>
              </div>
@@ -409,7 +409,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
 
           {ggSteps && (
             <div className="space-y-5 animate-fade-in">
-              <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] p-6 shadow-sm space-y-5">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2rem] p-6 shadow-sm space-y-5">
                 <div className="flex items-center justify-between">
                   <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
                     <Info size={12} className="text-amber-500" /> Deduction Breakup (Least of 3)
@@ -451,7 +451,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
               </div>
 
               {/* Deduction results summary */}
-              <div className="bg-slate-900 dark:bg-slate-950 border dark:border-slate-800 rounded-[2.5rem] p-8 text-white shadow-2xl relative overflow-hidden group">
+              <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-[2.5rem] p-8 text-white shadow-2xl relative overflow-hidden group">
                  <div className="absolute right-0 top-0 p-6 opacity-5 rotate-12 group-hover:rotate-0 transition-transform duration-1000">
                     <Home size={80} />
                  </div>

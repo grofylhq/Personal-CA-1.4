@@ -29,7 +29,7 @@ const BreakEvenCalculator: React.FC<Props> = ({ initialData }) => {
   };
   return (
     <div className="space-y-6 animate-slide-up">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Break-Even Point</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Volume to Profit Analysis</p>
@@ -49,23 +49,23 @@ const BreakEvenCalculator: React.FC<Props> = ({ initialData }) => {
 
       <div className="space-y-4">
          <div>
-            <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Fixed Costs (Monthly)</label>
-            <input type="number" value={fixed} onChange={(e) => setFixed(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border-none dark:border-slate-800 rounded-xl font-display font-semibold outline-none dark:text-white" />
+            <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Fixed Costs (Monthly)</label>
+            <input type="number" value={fixed} onChange={(e) => setFixed(Number(e.target.value))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
          </div>
          <div className="grid grid-cols-2 gap-4">
             <div>
-               <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Variable Cost / Unit</label>
-               <input type="number" value={variable} onChange={(e) => setVariable(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border-none dark:border-slate-800 rounded-xl font-display font-semibold outline-none dark:text-white" />
+               <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Variable Cost / Unit</label>
+               <input type="number" value={variable} onChange={(e) => setVariable(Number(e.target.value))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
             </div>
             <div>
-               <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Price / Unit</label>
-               <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border-none dark:border-slate-800 rounded-xl font-display font-semibold outline-none dark:text-white" />
+               <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Price / Unit</label>
+               <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
             </div>
          </div>
       </div>
 
       {result && (
-        <div className="bg-slate-900 dark:bg-slate-950 border dark:border-slate-800 rounded-2xl p-6 text-white shadow-xl space-y-6 overflow-hidden relative transition-colors">
+        <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-2xl p-6 text-white shadow-xl space-y-6 overflow-hidden relative transition-colors">
            <div className="absolute top-0 right-0 p-4 opacity-10"><Target size={60} /></div>
            <div className="relative z-10">
               <p className="text-slate-400 text-xs uppercase tracking-widest font-bold mb-1">Required Sales Volume</p>

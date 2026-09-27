@@ -28,7 +28,7 @@ const MarginCalculator: React.FC<Props> = ({ initialData }) => {
   };
   return (
     <div className="space-y-6 animate-slide-up">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Margin & Markup</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Unit Economics Utility</p>
@@ -48,17 +48,17 @@ const MarginCalculator: React.FC<Props> = ({ initialData }) => {
 
       <div className="grid grid-cols-2 gap-4">
          <div>
-            <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Cost Price</label>
-            <input type="number" value={cost} onChange={(e) => setCost(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border-none dark:border-slate-800 rounded-xl font-display font-semibold outline-none dark:text-white" />
+            <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Cost Price</label>
+            <input type="number" value={cost} onChange={(e) => setCost(Number(e.target.value))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
          </div>
          <div>
-            <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Selling Price</label>
-            <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border-none dark:border-slate-800 rounded-xl font-display font-semibold outline-none dark:text-white" />
+            <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Selling Price</label>
+            <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
          </div>
       </div>
 
       {result && (
-        <div className="bg-slate-900 dark:bg-slate-950 border dark:border-slate-800 rounded-2xl p-6 text-white shadow-xl space-y-6 transition-colors">
+        <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-2xl p-6 text-white shadow-xl space-y-6 transition-colors">
            <div>
               <p className="text-slate-400 text-xs uppercase tracking-widest font-bold mb-1">Gross Margin</p>
               <h4 className="text-5xl font-display font-bold text-brand-300 dark:text-brand-400">{result.margin}%</h4>

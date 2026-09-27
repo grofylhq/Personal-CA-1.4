@@ -103,7 +103,7 @@ const ELSSCalculator: React.FC<Props> = ({ initialData, profile, onUpdateProfile
   };
   return (
     <div className="space-y-6 animate-slide-up pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">ELSS Compounding Strategist</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Section 80C Equity Advantage Comparison</p>
@@ -185,7 +185,7 @@ const ELSSCalculator: React.FC<Props> = ({ initialData, profile, onUpdateProfile
                min="8" max="25" step="0.5"
                value={customELSSReturn} 
                onChange={(e) => setCustomELSSReturn(Number(e.target.value))} 
-               className="w-full p-2 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-xs outline-none dark:text-white text-center" 
+               className="w-full p-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs outline-none dark:text-white text-center" 
              />
           </div>
         </div>
@@ -207,7 +207,7 @@ const ELSSCalculator: React.FC<Props> = ({ initialData, profile, onUpdateProfile
       {summary && (
         <div className="space-y-6">
            {/* Visual Chart */}
-           <div className="bg-white dark:bg-slate-950 p-4 border border-slate-100 dark:border-slate-900 rounded-2xl">
+           <div className="bg-white dark:bg-slate-950 p-4 border border-slate-200 dark:border-slate-900 rounded-2xl">
              <p className="text-[9px] text-slate-400 dark:text-slate-500 uppercase font-bold tracking-wider mb-3">Projected Compounding Value Over Time</p>
              <div className="h-48 w-full">
                <ResponsiveContainer width="100%" height="100%">
@@ -335,7 +335,7 @@ const ELSSCalculator: React.FC<Props> = ({ initialData, profile, onUpdateProfile
              </div>
            </div>
 
-           <div className="p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+           <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
               <div className="flex items-start gap-3">
                 <Info size={16} className="text-brand-500 shrink-0 mt-0.5" />
                 <div className="text-[11px] text-slate-500 leading-relaxed">

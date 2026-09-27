@@ -108,7 +108,7 @@ const GoalWizard: React.FC<Props> = ({ profile, onUpdateProfile }) => {
   return (
     <div className="space-y-8 animate-slide-up pb-10">
       {/* Progress Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
          <div className="flex items-center gap-4">
             <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-500/10 flex items-center justify-center text-brand-600">
                <Target size={22} />
@@ -172,7 +172,7 @@ const GoalWizard: React.FC<Props> = ({ profile, onUpdateProfile }) => {
                      type="text" 
                      value={goal.name} 
                      onChange={(e) => setGoal({...goal, name: e.target.value})}
-                     className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-4 text-sm font-bold focus:ring-2 focus:ring-brand-500/20 outline-none dark:text-white"
+                     className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-sm font-bold focus:ring-2 focus:ring-brand-500/20 outline-none dark:text-white"
                      placeholder="e.g., Retirement Fund 2045"
                    />
                 </div>
@@ -278,7 +278,7 @@ const GoalWizard: React.FC<Props> = ({ profile, onUpdateProfile }) => {
       </div>
 
       {/* Navigation Footer */}
-      <div className="flex gap-4 pt-6 border-t border-slate-100 dark:border-slate-800">
+      <div className="flex gap-4 pt-6 border-t border-slate-200 dark:border-slate-800">
          {step > 1 && (
            <button 
              onClick={() => setStep(prev => prev - 1)}

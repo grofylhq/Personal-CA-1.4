@@ -56,7 +56,7 @@ const FDCalculator: React.FC<Props> = ({ initialData }) => {
   };
   return (
     <div className="space-y-6 animate-slide-up pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Tax-Aware FD Analytics</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Guaranteed Interest Returns & Post-Tax Yields</p>
@@ -91,11 +91,11 @@ const FDCalculator: React.FC<Props> = ({ initialData }) => {
         <div className="grid grid-cols-2 gap-4">
            <div>
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1">Interest Rate (% p.a.)</label>
-              <input type="number" step="0.1" value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
+              <input type="number" step="0.1" value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
            </div>
            <div>
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1">Period (Years)</label>
-              <input type="number" value={years} onChange={(e) => setYears(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
+              <input type="number" value={years} onChange={(e) => setYears(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
            </div>
         </div>
 
@@ -120,7 +120,7 @@ const FDCalculator: React.FC<Props> = ({ initialData }) => {
              <select 
                value={taxBracket} 
                onChange={(e) => setTaxBracket(Number(e.target.value))}
-               className="w-full p-2 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-xs outline-none dark:text-white"
+               className="w-full p-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs outline-none dark:text-white"
              >
                <option value="0">0% (Nil)</option>
                <option value="5">5% Slab</option>
@@ -164,7 +164,7 @@ const FDCalculator: React.FC<Props> = ({ initialData }) => {
            </div>
 
            {/* Tax Burden Itemized Breakout */}
-           <div className="p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl space-y-2.5">
+           <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-2.5">
              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Taxation Impact Breakdown</p>
              <div className="space-y-1.5 text-xs">
                <div className="flex justify-between text-slate-500">
@@ -197,7 +197,7 @@ const FDCalculator: React.FC<Props> = ({ initialData }) => {
              </div>
            )}
 
-           <div className="p-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-850 rounded-2xl flex items-start gap-3">
+           <div className="p-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-850 rounded-2xl flex items-start gap-3">
               <Info size={16} className="text-brand-500 shrink-0 mt-0.5" />
               <div className="text-[11px] text-slate-500 leading-relaxed">
                  <span className="font-bold">CA Tip:</span> Consider distributing FDs across family members with lower taxable incomes, or explore debt-mutual funds or arbitrage funds which can offer better tax efficiency.

@@ -428,7 +428,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
 
   return (
     <div className="space-y-6 animate-slide-up pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Statutory GST Hub</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Invoice generator, RCM, & Composition analytics</p>
@@ -470,7 +470,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
 
       {/* Global Supply Location selector (Shared between Quick & Invoice mode) */}
       {activeTab !== 'composition' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/80 rounded-2xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/80 rounded-2xl">
           <div className="flex items-center justify-between sm:border-r border-slate-200/50 dark:border-slate-850 sm:pr-4">
              <div className="flex items-center gap-2.5">
                 <Globe size={16} className="text-indigo-500" />
@@ -528,7 +528,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                   type="number" 
                   value={amount} 
                   onChange={(e) => setAmount(Math.max(0, parseFloat(e.target.value) || 0))}
-                  className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white"
+                  className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white"
                 />
               </div>
             </div>
@@ -538,7 +538,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pricing Treatment</span>
                 <FinancialTooltip term="GST Exclusive" iconOnly={true} />
               </div>
-              <div className="flex bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-1 rounded-xl">
+              <div className="flex bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl">
                  <button onClick={() => setType('exclusive')} className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg transition-all ${type === 'exclusive' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>GST Exclusive</button>
                  <button onClick={() => setType('inclusive')} className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg transition-all ${type === 'inclusive' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>GST Inclusive</button>
               </div>
@@ -565,7 +565,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
 
           {result && (
             <div className="space-y-4">
-              <div className="bg-slate-900 dark:bg-slate-950 border dark:border-slate-800 rounded-[2.5rem] p-6 text-white shadow-xl relative overflow-hidden group">
+              <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-[2.5rem] p-6 text-white shadow-xl relative overflow-hidden group">
                 <div className="absolute top-0 right-0 p-4 opacity-5"><Receipt size={100} /></div>
                 
                 <div className="flex justify-between items-end mb-6 border-b border-white/10 pb-4">
@@ -614,13 +614,13 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
               </div>
 
               {/* Statutory Presets helpful guide info */}
-              <div className="p-4 bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 rounded-2xl space-y-2">
+              <div className="p-4 bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-2">
                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
                    <Info size={11} className="text-indigo-500" /> GST Treatment Classifications
                  </p>
                  <div className="grid grid-cols-1 gap-2">
                     {GST_RATE_PRESETS.map((p, idx) => (
-                      <div key={idx} className="flex justify-between items-start text-xs border-b border-slate-100/50 dark:border-slate-850 pb-1.5 last:border-0 last:pb-0">
+                      <div key={idx} className="flex justify-between items-start text-xs border-b border-slate-200/50 dark:border-slate-850 pb-1.5 last:border-0 last:pb-0">
                          <div>
                             <span className="font-bold text-slate-800 dark:text-slate-200">{p.label}</span>
                             <p className="text-[10px] text-slate-400">{p.desc}</p>
@@ -657,7 +657,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* COLUMN 1: AI Invoice OCR Scanner & Log History */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-4 flex flex-col justify-between">
+            <div className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
               <div className="space-y-3">
                 <div>
                   <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
@@ -735,40 +735,40 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
               {/* Parsed Metadata Display/Inputs */}
               <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-200/40 dark:border-white/5">
                 <div className="space-y-0.5">
-                  <span className="text-[8px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Vendor/Supplier</span>
+                  <span className="text-[8px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-wider">Vendor/Supplier</span>
                   <input
                     type="text"
                     value={vendorName}
                     onChange={(e) => setVendorName(e.target.value)}
                     placeholder="M/S Standard Corp"
-                    className="w-full px-2 py-1.5 bg-white dark:bg-slate-850 border border-slate-100 dark:border-slate-800 rounded-lg text-[10px] font-medium outline-none dark:text-white"
+                    className="w-full px-2 py-1.5 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-lg text-[10px] font-medium outline-none dark:text-white"
                   />
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[8px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Invoice Date</span>
+                  <span className="text-[8px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-wider">Invoice Date</span>
                   <input
                     type="text"
                     value={invoiceDate}
                     onChange={(e) => setInvoiceDate(e.target.value)}
                     placeholder="e.g. 17-Jul-2026"
-                    className="w-full px-2 py-1.5 bg-white dark:bg-slate-850 border border-slate-100 dark:border-slate-800 rounded-lg text-[10px] font-medium outline-none dark:text-white"
+                    className="w-full px-2 py-1.5 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-lg text-[10px] font-medium outline-none dark:text-white"
                   />
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[8px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Invoice No.</span>
+                  <span className="text-[8px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-wider">Invoice No.</span>
                   <input
                     type="text"
                     value={invoiceNumber}
                     onChange={(e) => setInvoiceNumber(e.target.value)}
                     placeholder="e.g. INV-2026-01"
-                    className="w-full px-2 py-1.5 bg-white dark:bg-slate-850 border border-slate-100 dark:border-slate-800 rounded-lg text-[10px] font-medium outline-none dark:text-white"
+                    className="w-full px-2 py-1.5 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-lg text-[10px] font-medium outline-none dark:text-white"
                   />
                 </div>
               </div>
             </div>
 
             {/* COLUMN 2: Manual Line Item Editor */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-4">
+            <div className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
               <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                 <Plus size={14} className="text-indigo-500" /> Add Supply Line Item
               </h4>
@@ -781,7 +781,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                     placeholder="e.g. Graphic Designing Services" 
                     value={newItemDesc}
                     onChange={(e) => setNewItemDesc(e.target.value)}
-                    className="w-full p-2.5 bg-white dark:bg-slate-850 border border-slate-100 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-medium"
+                    className="w-full p-2.5 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-medium"
                   />
                 </div>
 
@@ -795,7 +795,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                     placeholder="e.g. 998311" 
                     value={newItemHsn}
                     onChange={(e) => setNewItemHsn(e.target.value)}
-                    className="w-full p-2.5 bg-white dark:bg-slate-850 border border-slate-100 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-mono"
+                    className="w-full p-2.5 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-mono"
                   />
                 </div>
               </div>
@@ -810,7 +810,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                       value={newItemPrice || ''}
                       onChange={(e) => setNewItemPrice(Math.max(0, parseFloat(e.target.value) || 0))}
                       placeholder="0.00"
-                      className="w-full pl-5 pr-2 py-2.5 bg-white dark:bg-slate-850 border border-slate-100 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-bold"
+                      className="w-full pl-5 pr-2 py-2.5 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-bold"
                     />
                   </div>
                 </div>
@@ -821,7 +821,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                     type="number" 
                     value={newItemQty}
                     onChange={(e) => setNewItemQty(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="w-full px-3 py-2.5 bg-white dark:bg-slate-850 border border-slate-100 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-bold"
+                    className="w-full px-3 py-2.5 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-bold"
                   />
                 </div>
 
@@ -830,7 +830,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                   <select 
                     value={newItemRate}
                     onChange={(e) => setNewItemRate(Number(e.target.value))}
-                    className="w-full px-2 py-2.5 bg-white dark:bg-slate-850 border border-slate-100 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-bold"
+                    className="w-full px-2 py-2.5 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-bold"
                   >
                     <option value={18}>18% (Services)</option>
                     <option value={12}>12% (IT Goods)</option>
@@ -864,7 +864,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                   const itemNet = item.price * item.qty;
                   const itemGST = (itemNet * item.rate) / 100;
                   return (
-                    <div key={item.id} className="flex items-center justify-between p-3 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl gap-3 shadow-xs hover:border-indigo-100 dark:hover:border-slate-700 transition-all">
+                    <div key={item.id} className="flex items-center justify-between p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl gap-3 shadow-xs hover:border-indigo-100 dark:hover:border-slate-700 transition-all">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3">
                           <p className="font-bold text-xs text-slate-800 dark:text-slate-200 truncate">{item.desc}</p>
@@ -898,8 +898,8 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
           {invoiceItems.length > 0 && (
             <div className="relative group animate-fade-in">
               <div className="absolute inset-0 bg-indigo-600 rounded-[2.5rem] blur opacity-5 group-hover:opacity-10 transition-opacity"></div>
-              <div className="relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-900 dark:text-white p-6 rounded-[2rem] shadow-md flex flex-col gap-4">
-                <div className="flex flex-wrap justify-between items-center text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest pb-3 border-b border-slate-100 dark:border-slate-850 gap-2">
+              <div className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white p-6 rounded-[2rem] shadow-md flex flex-col gap-4">
+                <div className="flex flex-wrap justify-between items-center text-xs font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-widest pb-3 border-b border-slate-200 dark:border-slate-850 gap-2">
                    <span className="flex items-center gap-1.5"><FileText size={14} className="text-indigo-500" /> Statutory Invoice summary</span>
                    <div className="flex items-center gap-3">
                      <button 
@@ -933,7 +933,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                   </div>
                   
                   {!isInterState ? (
-                    <div className="space-y-1 border-y border-dashed border-slate-100 dark:border-slate-850 py-2.5">
+                    <div className="space-y-1 border-y border-dashed border-slate-200 dark:border-slate-850 py-2.5">
                       <div className="flex justify-between text-slate-400">
                         <span>Central GST (CGST Component)</span>
                         <span className="font-mono text-indigo-500 font-semibold">₹{totals.totalCGST.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
@@ -944,7 +944,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                       </div>
                     </div>
                   ) : (
-                    <div className="flex justify-between border-y border-dashed border-slate-100 dark:border-slate-850 py-2.5 text-slate-400">
+                    <div className="flex justify-between border-y border-dashed border-slate-200 dark:border-slate-850 py-2.5 text-slate-400">
                       <span>Integrated GST (IGST Component)</span>
                       <span className="font-mono text-indigo-500 font-semibold">₹{totals.totalIGST.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                     </div>
@@ -970,7 +970,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
 
           {/* Compliance Records History */}
           {savedInvoices.length > 0 && (
-            <div className="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-3">
+            <div className="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
               <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center justify-between">
                 <span className="flex items-center gap-1.5"><History size={14} className="text-indigo-500" /> Compliance Records & Saved Invoices</span>
                 <span className="text-[10px] text-slate-400 normal-case font-medium">{savedInvoices.length} entries saved</span>
@@ -978,7 +978,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
 
               <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                 {savedInvoices.map((inv) => (
-                  <div key={inv.id} className="flex flex-wrap items-center justify-between p-2.5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl gap-2 hover:border-indigo-100 dark:hover:border-slate-700 transition-colors">
+                  <div key={inv.id} className="flex flex-wrap items-center justify-between p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl gap-2 hover:border-indigo-100 dark:hover:border-slate-700 transition-colors">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-3">
                         <span className="font-extrabold text-[11px] text-slate-800 dark:text-slate-200 truncate">{inv.vendorName}</span>
@@ -1072,7 +1072,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                     <button
                       key={cat.id}
                       onClick={() => setTaxpayerCategory(cat.id as any)}
-                      className={`py-2.5 px-3 text-left rounded-xl border text-[11px] font-bold transition-all ${taxpayerCategory === cat.id ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900' : 'bg-slate-50 dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-slate-500'}`}
+                      className={`py-2.5 px-3 text-left rounded-xl border text-[11px] font-bold transition-all ${taxpayerCategory === cat.id ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500'}`}
                     >
                       {cat.label}
                     </button>
@@ -1108,7 +1108,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
             </div>
 
             {isCompositionEligible && (
-              <div className="bg-slate-900 dark:bg-slate-950 border dark:border-slate-800 rounded-[2rem] p-6 text-white shadow-xl relative overflow-hidden">
+              <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-[2rem] p-6 text-white shadow-xl relative overflow-hidden">
                 <p className="text-[10px] text-brand-300 font-extrabold uppercase tracking-widest mb-1">Estimated Flat Composition Tax</p>
                 <p className="text-3xl font-display font-black">₹{compositionTax.toLocaleString()}</p>
                 <div className="h-px bg-white/10 dark:bg-slate-850 my-4" />

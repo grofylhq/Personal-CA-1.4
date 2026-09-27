@@ -161,7 +161,7 @@ const DocumentAuditor: React.FC = () => {
     <div className="space-y-6 max-w-6xl mx-auto p-1 text-slate-800 dark:text-slate-200">
         <div className="bg-white dark:bg-[#0c0c0c] border border-slate-200 dark:border-white/10 rounded-3xl p-12 text-center max-w-md mx-auto shadow-sm flex flex-col items-center justify-center space-y-6">
           <div className="relative">
-            <div className="w-16 h-16 rounded-full border-4 border-slate-100 dark:border-white/5 border-t-brand-500 animate-spin" />
+            <div className="w-16 h-16 rounded-full border-4 border-slate-200 dark:border-white/5 border-t-brand-500 animate-spin" />
             <ShieldCheck size={20} className="text-brand-500 absolute inset-0 m-auto animate-pulse" />
           </div>
           <div className="space-y-2">
@@ -170,7 +170,7 @@ const DocumentAuditor: React.FC = () => {
               Activating AI Document parsing. Preserving table dimensions, auditing CASH u/s 40A(3), checking TDS deductibility, and performing ledger cross-referencing...
             </p>
           </div>
-          <div className="w-full bg-slate-50 dark:bg-slate-950 rounded-xl p-3 border border-slate-100 dark:border-white/5">
+          <div className="w-full bg-slate-50 dark:bg-slate-950 rounded-xl p-3 border border-slate-200 dark:border-white/5">
             <div className="flex items-center justify-between text-[9px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest">
               <span>Status</span>
               <span className="text-brand-500">Context Caching Enabled</span>
@@ -290,7 +290,7 @@ const DocumentAuditor: React.FC = () => {
               className="w-full max-w-md bg-white dark:bg-[#0c0c0c] border border-slate-200 dark:border-white/10 rounded-2xl shadow-md p-6 font-mono text-[9px] text-slate-600 dark:text-slate-400 space-y-4"
             >
               {/* Simulated Paper Header */}
-              <div className="border-b border-slate-100 dark:border-white/5 pb-4 text-center space-y-1">
+              <div className="border-b border-slate-200 dark:border-white/5 pb-4 text-center space-y-1">
                 <div className="text-[11px] font-bold tracking-tight text-slate-800 dark:text-white uppercase">STATUTORY TRANSACTION REPORT</div>
                 <div className="text-[8px] text-slate-400">PAGE 1 OF 2 • AUDITED ON FINANCE_ACT_2026</div>
               </div>
@@ -307,7 +307,7 @@ const DocumentAuditor: React.FC = () => {
                   <div 
                     key={idx} 
                     onClick={() => setSelectedDiscrepancy(idx)}
-                    className={`grid grid-cols-12 gap-1 py-1.5 border-b border-slate-100 dark:border-white/5 cursor-pointer transition-all rounded px-1 -mx-1 ${
+                    className={`grid grid-cols-12 gap-1 py-1.5 border-b border-slate-200 dark:border-white/5 cursor-pointer transition-all rounded px-1 -mx-1 ${
                       selectedDiscrepancy === idx 
                         ? 'bg-brand-500/10 border-brand-500/30' 
                         : 'hover:bg-slate-50 dark:hover:bg-white/5'
@@ -325,7 +325,7 @@ const DocumentAuditor: React.FC = () => {
               </div>
 
               {/* Simulated Metadata Block */}
-              <div className="bg-slate-50 dark:bg-white/5 p-3 rounded-xl space-y-1 text-slate-500 border border-slate-100 dark:border-white/5">
+              <div className="bg-slate-50 dark:bg-white/5 p-3 rounded-xl space-y-1 text-slate-500 border border-slate-200 dark:border-white/5">
                 <div className="font-bold text-[8px] uppercase tracking-wider text-slate-400">Metadata Extraction</div>
                 <div>Doc Type: {file?.type || 'application/pdf'}</div>
                 <div>File Size: {((file?.size || 0)/1024).toFixed(1)} KB</div>
@@ -355,7 +355,7 @@ const DocumentAuditor: React.FC = () => {
         <div className="lg:col-span-7 flex flex-col bg-white dark:bg-[#0c0c0c] border border-slate-200 dark:border-white/10 rounded-3xl p-6 shadow-sm space-y-6">
           
           {/* Summary KPI Block */}
-          <div className="bg-slate-50 dark:bg-slate-950 rounded-2xl p-4 border border-slate-100 dark:border-white/5">
+          <div className="bg-slate-50 dark:bg-slate-950 rounded-2xl p-4 border border-slate-200 dark:border-white/5">
             <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-1.5">
               <ShieldCheck size={12} className="text-brand-500" /> Audit Executive Summary
             </h4>
@@ -380,7 +380,7 @@ const DocumentAuditor: React.FC = () => {
           </div>
 
           {/* Tab Controllers */}
-          <div className="flex border-b border-slate-100 dark:border-white/5 pb-0.5">
+          <div className="flex border-b border-slate-200 dark:border-white/5 pb-0.5">
             <button
               onClick={() => setActiveTab('discrepancies')}
               className={`px-4 py-2 text-[10px] font-black uppercase tracking-wider transition-all border-b-2 -mb-px ${
@@ -415,7 +415,7 @@ const DocumentAuditor: React.FC = () => {
                     className={`p-4 border rounded-2xl transition-all cursor-pointer ${
                       selectedDiscrepancy === idx 
                         ? 'bg-slate-50 dark:bg-white/5 border-brand-500/50' 
-                        : 'bg-slate-50/30 dark:bg-white/5 border-slate-100 dark:border-white/5 hover:border-slate-200 dark:hover:border-white/10'
+                        : 'bg-slate-50/30 dark:bg-white/5 border-slate-200 dark:border-white/5 hover:border-slate-200 dark:hover:border-white/10'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2.5">
@@ -470,7 +470,7 @@ const DocumentAuditor: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="space-y-1 bg-white/50 dark:bg-black/40 p-3 rounded-xl border border-slate-100 dark:border-white/5">
+                    <div className="space-y-1 bg-white/50 dark:bg-black/40 p-3 rounded-xl border border-slate-200 dark:border-white/5">
                       <span className="text-[9px] font-black uppercase tracking-wider text-brand-500 flex items-center gap-1">
                         <Sparkles size={10} /> Remediation & Defense Strategy:
                       </span>
@@ -485,7 +485,7 @@ const DocumentAuditor: React.FC = () => {
           </div>
 
           {/* Quick Action Dock */}
-          <div className="pt-4 border-t border-slate-100 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#0c0c0c]">
+          <div className="pt-4 border-t border-slate-200 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#0c0c0c]">
             <div className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold text-center sm:text-left">
               Select discrepancies to review their insights, or re-run anytime.
             </div>

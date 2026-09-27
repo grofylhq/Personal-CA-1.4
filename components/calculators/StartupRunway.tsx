@@ -33,7 +33,7 @@ const StartupRunway: React.FC<Props> = ({ initialData }) => {
 
   return (
     <div className="space-y-6 animate-slide-up">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Runway Analyst</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Burn & Survivability metrics</p>
@@ -53,35 +53,35 @@ const StartupRunway: React.FC<Props> = ({ initialData }) => {
 
       <div className="space-y-5">
         <div>
-           <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5 px-1">Total Cash Reserve</label>
+           <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-widest mb-1.5 px-1">Total Cash Reserve</label>
            <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
               <input 
                 type="number" value={cash} 
                 onChange={(e) => setCash(Number(e.target.value))} 
-                className="w-full pl-8 pr-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-display font-bold outline-none focus:ring-2 focus:ring-brand-500/20 dark:text-white" 
+                className="w-full pl-8 pr-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-display font-bold outline-none focus:ring-2 focus:ring-brand-500/20 dark:text-white" 
               />
            </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
            <div className="col-span-2">
-              <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5 px-1">Monthly Recurring Revenue (MRR)</label>
-              <input type="number" value={revenue} onChange={(e) => setRevenue(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-display font-bold outline-none dark:text-white" />
+              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-widest mb-1.5 px-1">Monthly Recurring Revenue (MRR)</label>
+              <input type="number" value={revenue} onChange={(e) => setRevenue(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-display font-bold outline-none dark:text-white" />
            </div>
            <div>
-              <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5 px-1">Fixed Burn (Rent/Salary)</label>
-              <input type="number" value={fixedExpenses} onChange={(e) => setFixedExpenses(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-display font-bold outline-none dark:text-white" />
+              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-widest mb-1.5 px-1">Fixed Burn (Rent/Salary)</label>
+              <input type="number" value={fixedExpenses} onChange={(e) => setFixedExpenses(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-display font-bold outline-none dark:text-white" />
            </div>
            <div>
-              <label className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5 px-1">Variable Burn (Ads/Dev)</label>
-              <input type="number" value={variableExpenses} onChange={(e) => setVariableExpenses(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-display font-bold outline-none dark:text-white" />
+              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-widest mb-1.5 px-1">Variable Burn (Ads/Dev)</label>
+              <input type="number" value={variableExpenses} onChange={(e) => setVariableExpenses(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-display font-bold outline-none dark:text-white" />
            </div>
         </div>
       </div>
 
       {result && (
-        <div className={`rounded-3xl p-6 text-white shadow-xl relative overflow-hidden transition-colors duration-500 ${result.status === 'Critical' ? 'bg-rose-900 border dark:border-rose-700' : result.status === 'Fair' ? 'bg-amber-900 border dark:border-amber-700' : 'bg-slate-900 dark:bg-slate-950 border dark:border-slate-800'}`}>
+        <div className={`rounded-3xl p-6 text-white shadow-xl relative overflow-hidden transition-colors duration-500 ${result.status === 'Critical' ? 'bg-rose-900 border dark:border-rose-700' : result.status === 'Fair' ? 'bg-amber-900 border dark:border-amber-700' : 'bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800'}`}>
            <div className="absolute right-0 top-0 p-6 opacity-5 rotate-12"><Activity size={120} /></div>
            <div className="relative z-10">
               <div className="flex justify-between items-start mb-6">

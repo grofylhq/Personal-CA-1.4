@@ -57,26 +57,26 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
   const currentMode = pipelineModes[activePipeline];
 
   return (
-    <div className="w-full rounded-[1.5rem] border border-white/10 bg-white/[0.03] backdrop-blur-[20px] p-4 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.7)] relative overflow-hidden text-left">
+    <div className="w-full rounded-[1.5rem] border border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-white/[0.03] backdrop-blur-[20px] p-4 sm:p-6 shadow-xl dark:shadow-[0_25px_70px_rgba(0,0,0,0.7)] relative overflow-hidden text-left">
       {/* Top Ambient Glow */}
       <div 
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 blur-[80px] opacity-30 pointer-events-none transition-all duration-700"
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 blur-[80px] opacity-20 dark:opacity-30 pointer-events-none transition-all duration-700"
         style={{ background: currentMode.statusColor }}
       />
 
       {/* Interactive Mode Switcher Bar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-5 mb-5 border-b border-white/10 relative z-10">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-200 dark:border-white/10 relative z-10">
         <div className="flex items-center gap-2">
           <div className="w-2.5 h-2.5 rounded-full bg-[#6366F1] animate-pulse shadow-[0_0_10px_rgba(99,102,241,0.8)]" />
-          <span className="text-[0.65rem] font-mono uppercase tracking-[0.2em] text-white font-bold">
+          <span className="text-[0.65rem] font-mono uppercase tracking-[0.2em] text-slate-900 dark:text-white font-bold">
             Interactive Architecture
           </span>
-          <span className="text-[0.65rem] font-mono text-zinc-500 uppercase tracking-widest hidden md:inline">
+          <span className="text-[0.65rem] font-mono text-slate-500 dark:text-zinc-500 uppercase tracking-widest hidden md:inline">
             // Deterministic Logic Flow
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-full bg-black/50 border border-white/10">
+        <div className="flex items-center gap-1.5 p-1 rounded-full bg-slate-100 dark:bg-black/50 border border-slate-200 dark:border-white/10">
           {(['reconciliation', 'statute', 'legal'] as const).map((mode) => (
             <button
               key={mode}
@@ -84,7 +84,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
               className={`px-3 py-1 rounded-full text-[0.7rem] font-mono font-medium transition-all cursor-pointer ${
                 activePipeline === mode
                   ? 'bg-[#6366F1] text-white shadow-[0_0_15px_rgba(99,102,241,0.45)]'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5'
               }`}
             >
               {mode === 'reconciliation' && 'Tax Mismatch'}
@@ -329,31 +329,31 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
       {/* Bottom Live Execution HUD Feed */}
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* Metric 1 */}
-        <div className="p-3 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-mono text-zinc-500 uppercase block">Active Ingestion Context</span>
-            <p className="text-xs font-semibold text-zinc-200 mt-0.5 truncate">{currentMode.input}</p>
+            <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 uppercase block">Active Ingestion Context</span>
+            <p className="text-xs font-semibold text-slate-800 dark:text-zinc-200 mt-0.5 truncate">{currentMode.input}</p>
           </div>
         </div>
 
         {/* Metric 2 */}
-        <div className="p-3 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-mono text-violet-400 uppercase block">Verification Prover</span>
-            <p className="text-xs font-semibold text-zinc-200 mt-0.5 truncate">{currentMode.core}</p>
+            <span className="text-[10px] font-mono text-violet-600 dark:text-violet-400 uppercase block">Verification Prover</span>
+            <p className="text-xs font-semibold text-slate-800 dark:text-zinc-200 mt-0.5 truncate">{currentMode.core}</p>
           </div>
-          <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 shrink-0">
+          <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 shrink-0">
             {currentMode.accuracy}
           </span>
         </div>
 
         {/* Metric 3 */}
-        <div className="p-3 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-mono text-zinc-500 uppercase block">Statutory Citation Anchor</span>
-            <p className="text-xs font-semibold text-violet-300 mt-0.5 truncate">{currentMode.citation}</p>
+            <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 uppercase block">Statutory Citation Anchor</span>
+            <p className="text-xs font-semibold text-violet-700 dark:text-violet-300 mt-0.5 truncate">{currentMode.citation}</p>
           </div>
-          <ShieldCheck size={16} className="text-violet-400 shrink-0" />
+          <ShieldCheck size={16} className="text-violet-600 dark:text-violet-400 shrink-0" />
         </div>
       </div>
     </div>

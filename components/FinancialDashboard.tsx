@@ -248,29 +248,29 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Glowing Score Wheel Card (8 Columns) */}
-        <div className="lg:col-span-8 bg-white dark:bg-[#0c0c0c] rounded-3xl p-6 sm:p-8 border border-slate-100 dark:border-white/10 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-8 relative overflow-hidden transition-all hover:border-slate-200 dark:hover:border-white/15">
+        <div className="lg:col-span-8 bg-white dark:bg-[#0c0c0c] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-white/10 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-8 relative overflow-hidden transition-all hover:border-slate-300 dark:hover:border-white/15">
           <div className="absolute top-0 left-0 w-80 h-80 bg-brand-500/5 dark:bg-brand-500/10 rounded-full -ml-40 -mt-40 blur-3xl pointer-events-none" />
           
           <div className="flex-1 space-y-4 relative z-10 text-center sm:text-left">
-            <div className="inline-flex items-center gap-2 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+            <div className="inline-flex items-center gap-2 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400">
               <ShieldCheck size={12} className="text-brand-500" /> Statutory Algorithmic Vitality
             </div>
             <div>
               <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight sm:text-3xl">
                 Financial Vitality Score
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md font-medium leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-md font-medium leading-relaxed">
                 Your vitality rating is <span className={`font-bold ${health.color}`}>{health.label}</span>. {health.description}
               </p>
             </div>
             
             {/* Health contributor indicators */}
             <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-white/[0.02] p-2 rounded-xl border border-slate-100 dark:border-white/5">
+              <div className="flex items-center gap-2 text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/[0.02] p-2.5 rounded-xl border border-slate-200 dark:border-white/5">
                 <div className={`w-1.5 h-1.5 rounded-full ${savingsRate > 15 ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                 <span>Savings Ratio: {savingsRate.toFixed(0)}%</span>
               </div>
-              <div className="flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-white/[0.02] p-2 rounded-xl border border-slate-100 dark:border-white/5">
+              <div className="flex items-center gap-2 text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-white/[0.02] p-2.5 rounded-xl border border-slate-200 dark:border-white/5">
                 <div className={`w-1.5 h-1.5 rounded-full ${(totalLiabilities / (totalAssetsSum || 1)) < 0.25 ? 'bg-emerald-500' : 'bg-rose-500'}`} />
                 <span>Leverage: {((totalLiabilities / (totalAssetsSum || 1)) * 100).toFixed(0)}%</span>
               </div>
@@ -278,13 +278,13 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
           </div>
 
           {/* Radial Circular Progress Score */}
-          <div className="relative shrink-0 flex items-center justify-center z-10 bg-slate-50 dark:bg-white/[0.01] p-6 rounded-3xl border border-slate-100 dark:border-white/5">
+          <div className="relative shrink-0 flex items-center justify-center z-10 bg-slate-50 dark:bg-white/[0.01] p-6 rounded-3xl border border-slate-200 dark:border-white/5">
             <svg className="w-36 h-36 transform -rotate-90">
               <circle 
                 cx="72" 
                 cy="72" 
                 r="60" 
-                className="stroke-slate-100 dark:stroke-white/5" 
+                className="stroke-slate-200 dark:stroke-white/10" 
                 strokeWidth="10" 
                 fill="transparent" 
               />
@@ -303,7 +303,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             </svg>
             <div className="absolute text-center">
               <span className="text-4xl font-mono font-black text-slate-800 dark:text-white leading-none tracking-tight">{healthScore}</span>
-              <span className="text-[10px] block font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1">VITALITY</span>
+              <span className="text-[10px] block font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest mt-1">VITALITY</span>
             </div>
           </div>
         </div>
@@ -352,29 +352,29 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
         {insights.length > 0 && (
           <div className="space-y-4">
             <div className="flex items-center justify-between px-2">
-              <h3 className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] flex items-center gap-2">
+              <h3 className="text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
                 <Zap size={14} className="text-emerald-500 animate-pulse" /> Profile Insights & Milestones
               </h3>
-              <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">{insights.length} Advisory Suggestions</span>
+              <span className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">{insights.length} Advisory Suggestions</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {insights.map(insight => (
                 <div 
                   key={insight.id} 
-                  className="bg-white dark:bg-[#0c0c0c] p-5 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm transition-all duration-300 relative overflow-hidden"
+                  className="bg-white dark:bg-[#0c0c0c] p-5 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm transition-all duration-300 relative overflow-hidden"
                 >
                   <div className="flex gap-4 items-start">
                     <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border shadow-sm ${insight.color}`}>
                       {insight.icon}
                     </div>
                     <div className="space-y-1">
-                      <span className="text-[8px] font-black bg-slate-50 dark:bg-white/5 text-slate-400 dark:text-slate-500 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                      <span className="text-[8px] font-black bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded-md uppercase tracking-wider">
                         {insight.type}
                       </span>
                       <h4 className="font-bold text-slate-900 dark:text-white text-sm leading-snug">
                         {insight.title}
                       </h4>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
                         {insight.description}
                       </p>
                     </div>
@@ -387,73 +387,73 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
 
         {/* STATS ROW */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white dark:bg-[#0c0c0c] p-6 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm relative overflow-hidden transition-all group">
+          <div className="bg-white dark:bg-[#0c0c0c] p-6 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden transition-all group">
             <div className="flex items-start justify-between">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-inner shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shadow-inner shrink-0">
                 <Wallet size={20} />
               </div>
-              <span className="text-[9px] font-black bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-1 rounded-lg uppercase tracking-wider">
+              <span className="text-[9px] font-black bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-2 py-1 rounded-lg uppercase tracking-wider">
                 Liquid Index
               </span>
             </div>
             <div className="mt-4">
-              <div className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+              <div className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">
                 Net Worth Capital
               </div>
               <h3 className="text-2xl font-black text-slate-900 dark:text-white mt-1 leading-none">
                 ₹{(netWorth / 100000).toFixed(2)}L
               </h3>
             </div>
-            <div className="mt-4 pt-3 border-t border-slate-50 dark:border-white/5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
+            <div className="mt-4 pt-3 border-t border-slate-200/60 dark:border-white/5 flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase">
               <span>Assets: ₹{(totalAssetsSum / 100000).toFixed(1)}L</span>
-              <span className="text-rose-500 dark:text-rose-400">Debt: ₹{(totalLiabilities / 100000).toFixed(1)}L</span>
+              <span className="text-rose-600 dark:text-rose-400">Debt: ₹{(totalLiabilities / 100000).toFixed(1)}L</span>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#0c0c0c] p-6 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm relative overflow-hidden transition-all group">
+          <div className="bg-white dark:bg-[#0c0c0c] p-6 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden transition-all group">
             <div className="flex items-start justify-between">
-              <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-inner shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 flex items-center justify-center shadow-inner shrink-0">
                 <TrendingUp size={20} />
               </div>
               <button 
                 onClick={() => setShowIncomeExpenseModal(true)}
-                className="text-[9px] font-black px-2 py-1 rounded-lg uppercase tracking-wider bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
+                className="text-[9px] font-black px-2 py-1 rounded-lg uppercase tracking-wider bg-slate-100 hover:bg-slate-200 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-transparent transition-all"
               >
                 Edit Flow
               </button>
             </div>
             <div className="mt-4">
-              <div className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+              <div className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">
                 Monthly Surplus
               </div>
               <h3 className="text-2xl font-black text-slate-900 dark:text-white mt-1 leading-none">
                 ₹{(savings / 1000).toFixed(1)}k
               </h3>
             </div>
-            <div className="mt-4 pt-3 border-t border-slate-50 dark:border-white/5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
+            <div className="mt-4 pt-3 border-t border-slate-200/60 dark:border-white/5 flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase">
               <span>Inflow: ₹{(monthlyIncome / 1000).toFixed(0)}k</span>
               <span>Outflow: ₹{(monthlyExpenses / 1000).toFixed(0)}k</span>
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#0c0c0c] p-6 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm relative overflow-hidden transition-all group">
+          <div className="bg-white dark:bg-[#0c0c0c] p-6 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden transition-all group">
             <div className="flex items-start justify-between">
-              <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-inner shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center shadow-inner shrink-0">
                 <Target size={20} />
               </div>
-              <span className="text-[9px] font-black bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-1 rounded-lg uppercase tracking-wider">
+              <span className="text-[9px] font-black bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 px-2 py-1 rounded-lg uppercase tracking-wider">
                 {profile.riskAppetite} Risk
               </span>
             </div>
             <div className="mt-4">
-              <p className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Active Goals</p>
+              <p className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">Active Goals</p>
               <h3 className="text-2xl font-black text-slate-900 dark:text-white mt-1 leading-none">
                 {(profile.goals || []).length} Milestones
               </h3>
             </div>
-            <div className="mt-4 pt-3 border-t border-slate-50 dark:border-white/5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">
-              <button onClick={() => onLaunchTool('goal_wizard')} className="text-brand-500 hover:underline">+ Add Goal</button>
-              <button onClick={() => onLaunchTool('rebalancer')} className="text-indigo-500 hover:underline">Rebalance</button>
+            <div className="mt-4 pt-3 border-t border-slate-200/60 dark:border-white/5 flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase">
+              <button onClick={() => onLaunchTool('goal_wizard')} className="text-brand-600 dark:text-brand-400 hover:underline">+ Add Goal</button>
+              <button onClick={() => onLaunchTool('rebalancer')} className="text-indigo-600 dark:text-indigo-400 hover:underline">Rebalance</button>
             </div>
           </div>
         </div>
@@ -476,42 +476,42 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                 return (
                   <div 
                     key={goal.id} 
-                    className="bg-white dark:bg-[#0c0c0c] p-5 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm transition-all group relative overflow-hidden"
+                    className="bg-white dark:bg-[#0c0c0c] p-5 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm transition-all group relative overflow-hidden"
                   >
                     <div className="flex items-center justify-between gap-3 mb-4">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-white/5 flex items-center justify-center text-slate-500 dark:text-slate-400 shadow-inner shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-700 dark:text-slate-400 shadow-inner shrink-0">
                           {getGoalIcon(goal.category)}
                         </div>
                         <div className="min-w-0">
                           <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
                             {goal.name}
                           </h4>
-                          <p className="text-[9px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest mt-0.5">
+                          <p className="text-[9px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-widest mt-0.5">
                             {goal.category}
                           </p>
                         </div>
                       </div>
-                      <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5 text-slate-500 dark:text-slate-400 shrink-0">
+                      <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/5 text-slate-700 dark:text-slate-400 shrink-0">
                         {new Date(goal.targetDate).getFullYear()}
                       </span>
                     </div>
 
                     <div className="space-y-3">
                       <div className="flex justify-between items-baseline">
-                        <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Accumulated</span>
+                        <span className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-wider">Accumulated</span>
                         <span className="text-lg font-mono font-black text-slate-900 dark:text-white">
-                          ₹{(currentVal / 100000).toFixed(1)}L <span className="text-[10px] text-slate-400 font-normal">/ ₹{(goal.targetAmount / 100000).toFixed(0)}L</span>
+                          ₹{(currentVal / 100000).toFixed(1)}L <span className="text-[10px] text-slate-500 font-normal">/ ₹{(goal.targetAmount / 100000).toFixed(0)}L</span>
                         </span>
                       </div>
                       <div>
-                        <div className="w-full h-1.5 bg-slate-50 dark:bg-white/5 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
                           <div 
                             className={`h-full rounded-full transition-all duration-1000 ${progress >= 70 ? 'bg-emerald-500' : progress >= 40 ? 'bg-brand-500' : 'bg-amber-500'}`}
                             style={{ width: `${progress}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-[8px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest mt-1">
+                        <div className="flex justify-between text-[8px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-widest mt-1">
                           <span>Saved: {progress}%</span>
                           <span>₹{Math.max(0, Math.round((goal.targetAmount - currentVal) / 100000))}L remaining</span>
                         </div>
@@ -523,7 +523,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                             setShowGoalContributionModal(goal);
                             setContributionAmount('');
                           }}
-                          className="w-full py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/10 transition-all flex items-center justify-center gap-1.5"
+                          className="w-full py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition-all flex items-center justify-center gap-1.5"
                         >
                           <Plus size={12} /> Log Contribution
                         </button>
@@ -535,9 +535,9 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
 
               <button 
                 onClick={() => onLaunchTool('goal_wizard')}
-                className="flex flex-col items-center justify-center p-5 rounded-3xl border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-brand-500 dark:hover:border-brand-500/30 transition-all text-slate-400 hover:text-brand-500 group h-full min-h-[140px] bg-slate-50/20 dark:bg-white/[0.01]"
+                className="flex flex-col items-center justify-center p-5 rounded-3xl border-2 border-dashed border-slate-300 dark:border-white/10 hover:border-brand-500 dark:hover:border-brand-500/30 transition-all text-slate-600 hover:text-brand-600 group h-full min-h-[140px] bg-slate-50/50 dark:bg-white/[0.01]"
               >
-                <PlusCircle size={28} className="mb-2 group-hover:scale-110 transition-transform text-slate-400" />
+                <PlusCircle size={28} className="mb-2 group-hover:scale-110 transition-transform text-slate-500" />
                 <span className="text-[10px] font-black uppercase tracking-widest">Add New Goal</span>
               </button>
             </div>
@@ -546,7 +546,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
 
         {/* PORTFOLIO PIE CHART & CASHFLOW BAR */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white dark:bg-[#0c0c0c] p-6 sm:p-8 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm relative group">
+          <div className="bg-white dark:bg-[#0c0c0c] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm relative group">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h4 className="text-base font-black text-slate-900 dark:text-white uppercase tracking-tight">Portfolio Asset Distribution</h4>
@@ -579,16 +579,16 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#0c0c0c] p-6 sm:p-8 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm flex flex-col justify-between">
+          <div className="bg-white dark:bg-[#0c0c0c] p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm flex flex-col justify-between">
             <div className="space-y-3">
               <h4 className="text-base font-black text-slate-900 dark:text-white uppercase tracking-tight">Monthly Inflow vs Outflow Ratio</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
                 Out of ₹{monthlyIncome.toLocaleString()} monthly revenue, ₹{monthlyExpenses.toLocaleString()} goes to expenses, leaving a surplus of ₹{savings.toLocaleString()} ({savingsRate.toFixed(0)}%).
               </p>
             </div>
             <div className="space-y-3 pt-4">
               <div>
-                <div className="flex justify-between text-[10px] font-bold text-slate-500 mb-1">
+                <div className="flex justify-between text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">
                   <span>Expenses ({((monthlyExpenses / (monthlyIncome || 1)) * 100).toFixed(0)}%)</span>
                   <span>Surplus ({savingsRate.toFixed(0)}%)</span>
                 </div>
@@ -597,33 +597,33 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                   <div className="h-full bg-emerald-500" style={{ width: `${Math.max(0, savingsRate)}%` }} />
                 </div>
               </div>
-              <div className="flex justify-between text-xs font-mono font-bold pt-2 border-t border-slate-100 dark:border-white/5">
-                <span className="text-rose-500">Expenses: ₹{monthlyExpenses.toLocaleString()}</span>
-                <span className="text-emerald-500">Surplus: ₹{savings.toLocaleString()}</span>
+              <div className="flex justify-between text-xs font-mono font-bold pt-2 border-t border-slate-200 dark:border-white/5">
+                <span className="text-rose-600 dark:text-rose-400">Expenses: ₹{monthlyExpenses.toLocaleString()}</span>
+                <span className="text-emerald-600 dark:text-emerald-400">Surplus: ₹{savings.toLocaleString()}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* ROADMAP PROJECTIONS CHART */}
-        <div className="bg-[#0b0c10] dark:bg-black p-6 sm:p-8 rounded-3xl shadow-2xl relative overflow-hidden border border-white/5">
+        <div className="bg-white dark:bg-black p-6 sm:p-8 rounded-3xl shadow-sm dark:shadow-2xl relative overflow-hidden border border-slate-200 dark:border-white/10 transition-colors">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6">
             <div>
-              <div className="inline-flex items-center gap-2 bg-brand-500/10 px-3 py-1 rounded-full text-[10px] font-black text-brand-400 uppercase tracking-widest border border-brand-500/20 mb-2">
+              <div className="inline-flex items-center gap-2 bg-brand-500/10 px-3 py-1 rounded-full text-[10px] font-black text-brand-600 dark:text-brand-400 uppercase tracking-widest border border-brand-500/20 mb-2">
                 <Sparkles size={12} /> Wealth Projection Engine
               </div>
-              <h4 className="text-2xl font-black text-white tracking-tight">Financial Freedom Trajectory</h4>
+              <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Financial Freedom Trajectory</h4>
             </div>
-            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl backdrop-blur-md">
-              <p className="text-[8px] text-slate-400 font-black uppercase tracking-widest">Maturity Target ({selectedProjectionYear})</p>
-              <p className="text-2xl font-mono font-black text-brand-400">₹{(selectedYearData.wealth / 100000).toFixed(2)}L</p>
+            <div className="bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 p-4 rounded-2xl backdrop-blur-md">
+              <p className="text-[8px] text-slate-500 dark:text-slate-400 font-black uppercase tracking-widest">Maturity Target ({selectedProjectionYear})</p>
+              <p className="text-2xl font-mono font-black text-brand-600 dark:text-brand-400">₹{(selectedYearData.wealth / 100000).toFixed(2)}L</p>
             </div>
           </div>
 
           <div className="space-y-2 mb-4">
-            <div className="flex justify-between items-center text-[10px] font-black text-slate-400 uppercase tracking-widest">
+            <div className="flex justify-between items-center text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">
               <span>Horizon Year:</span>
-              <span className="text-brand-400 font-mono font-black">{selectedProjectionYear}</span>
+              <span className="text-brand-600 dark:text-brand-400 font-mono font-black">{selectedProjectionYear}</span>
             </div>
             <input 
               type="range" 
@@ -632,7 +632,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
               step={1} 
               value={selectedProjectionYear} 
               onChange={(e) => setSelectedProjectionYear(parseInt(e.target.value))}
-              className="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-brand-500"
+              className="w-full h-1.5 bg-slate-200 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-brand-500"
             />
           </div>
 

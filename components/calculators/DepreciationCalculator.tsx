@@ -106,7 +106,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
   };
   return (
     <div className="space-y-6 animate-slide-up pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
          <div>
             <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">Depreciation & Asset Modeler</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Companies Act vs Income Tax Act comparisons (SLM vs WDV)</p>
@@ -158,7 +158,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
                  setCost(v);
                  setScrapValue(Math.round(v * 0.05)); // auto set 5% salvage
                }} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
           <div className="space-y-1">
@@ -166,7 +166,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
              <input 
                type="number" step="500" value={scrapValue} 
                onChange={(e) => setScrapValue(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
         </div>
@@ -177,7 +177,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
              <input 
                type="number" min="1" max="50" value={usefulLife} 
                onChange={(e) => setUsefulLife(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
           <div className="space-y-1">
@@ -185,7 +185,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
              <input 
                type="number" step="0.5" min="1" max="100" value={wdvRate} 
                onChange={(e) => setWdvRate(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
           </div>
         </div>
@@ -220,7 +220,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
 
           {/* Schedule Table */}
           <div className="bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-100 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
+            <div className="p-4 border-b border-slate-200 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Year-by-Year Depreciation Schedule</p>
               <span className="text-[9px] bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 px-2 py-0.5 rounded font-bold uppercase">Up to {usefulLife} Years</span>
             </div>
@@ -228,7 +228,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-100/50 dark:bg-slate-900/20 text-slate-400 font-bold border-b border-slate-100 dark:border-slate-850">
+                  <tr className="bg-slate-100/50 dark:bg-slate-900/20 text-slate-400 font-bold border-b border-slate-200 dark:border-slate-850">
                     <th className="p-3 text-center">Yr</th>
                     <th className="p-3">SLM Dep</th>
                     <th className="p-3">SLM Book Val</th>
@@ -259,7 +259,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
              </div>
           </div>
 
-          <div className="p-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-850 rounded-2xl flex items-start gap-3">
+          <div className="p-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-850 rounded-2xl flex items-start gap-3">
              <Info size={16} className="text-brand-500 shrink-0 mt-0.5" />
              <div className="text-[11px] text-slate-500 leading-relaxed">
                 <span className="font-bold">CA Tax-Saving Tip:</span> Check if your business qualified for "Additional Depreciation" up to 20% on brand new plant or machinery installed in the previous year. This can significantly reduce taxable business profits.
