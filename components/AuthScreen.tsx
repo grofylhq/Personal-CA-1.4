@@ -188,11 +188,6 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             transform: 'translate(-50%, -50%)'
           }}
         />
-
-        {/* Architectural Dot Grid Overlay */}
-        <div 
-          className="absolute inset-0 opacity-[0.25] dark:opacity-[0.35] bg-[radial-gradient(#94a3b8_1px,transparent_1px)] dark:bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" 
-        />
       </div>
 
       {/* Top App Theme Bar */}
