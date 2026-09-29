@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { generateStatutoryAdvisory } from "../services/statutoryEngine.ts";
+import { generateStatutoryAdvisory, extractDraftFromText } from "../services/statutoryEngine.ts";
 
 const OPENROUTER_MODELS = [
   "inclusionai/ling-3.0-flash-fin:free",
@@ -105,11 +105,17 @@ User name: ${profile?.name || "Client"}.`
           }
 
           if (responseText && responseText.length > 0) {
+            const functionCalls: any[] = [];
+            const extractedDraft = extractDraftFromText(responseText, { prompt: cleanMessage });
+            if (extractedDraft) {
+              functionCalls.push({ name: "draft_document", args: extractedDraft });
+            }
+
             return res.status(200).json({
               success: true,
               text: responseText,
               thought: thought || `Verified via ${model}`,
-              functionCalls: [],
+              functionCalls,
               sources: ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013"],
               mode: mode || "ai_advisory",
               model
@@ -167,11 +173,17 @@ User name: ${profile?.name || "Client"}.`;
         }
 
         if (genText.length > 0) {
+          const functionCalls: any[] = [];
+          const extractedDraft = extractDraftFromText(genText, { prompt: cleanMessage });
+          if (extractedDraft) {
+            functionCalls.push({ name: "draft_document", args: extractedDraft });
+          }
+
           return res.status(200).json({
             success: true,
             text: genText,
             thought: thought || "Formulated dynamic CFO strategic assessment.",
-            functionCalls: [],
+            functionCalls,
             sources: ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013"],
             mode: mode || "ai_advisory",
             model: `google/${gemModel}`

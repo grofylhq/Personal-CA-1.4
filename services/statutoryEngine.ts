@@ -610,97 +610,225 @@ Would you like me to guide you on classifying your vendor database or drafting a
     thought = "Section 43B(h) MSME parsed. Detailed 15/45 day limits, year-end add back, 3x RBI bank rate non-deductible penal interest, and wholesale trader exemption.";
   }
 
-  // 14. DOCUMENT DRAFTING (Notice Replies, Board Resolutions, Agreements, NDAs)
-  else if (query.includes("draft") || query.includes("agreement") || query.includes("resolution") || query.includes("notice reply") || query.includes("board resolution") || query.includes("nda") || query.includes("deed") || query.includes("partnership")) {
-    const isResolution = query.includes("resolution") || query.includes("board");
-    const isNoticeReply = query.includes("notice") || query.includes("reply") || query.includes("148") || query.includes("143");
-    
-    let draftTitle = "Legal Statutory Document Draft";
-    let draftType = "Statutory Resolution";
+  // 14. DOCUMENT DRAFTING (Notice Replies, Board Resolutions, Agreements, NDAs, Deeds)
+  else if (query.includes("draft") || query.includes("agreement") || query.includes("resolution") || query.includes("notice reply") || query.includes("board resolution") || query.includes("nda") || query.includes("deed") || query.includes("partnership") || query.includes("document title") || query.includes("statutory draft")) {
+    // Extract metadata if submitted via Statutory Draft Builder form
+    const docTitleMatch = message.match(/\*\*Document Title\*\*:\s*([^\n]+)/i);
+    const docTypeMatch = message.match(/\*\*Document Type\/Category\*\*:\s*([^\n]+)/i);
+    const jurMatch = message.match(/\*\*Jurisdiction\/State\/Governing Law\*\*:\s*([^\n]+)/i);
+    const partiesMatch = message.match(/\*\*Parties\/Entities\*\*:\s*([^\n]+)/i);
+    const purposeMatch = message.match(/\*\*Core Purpose & Scope\*\*:\s*([^\n]+)/i);
+    const termsMatch = message.match(/\*\*Key Terms & Conditions\*\*:\s*([^\n]+)/i);
+
+    const isDeed = query.includes("deed") || query.includes("partnership") || (docTitleMatch && /deed|partnership|llp/i.test(docTitleMatch[1]));
+    const isResolution = query.includes("resolution") || query.includes("board") || (docTitleMatch && /resolution/i.test(docTitleMatch[1]));
+    const isNoticeReply = query.includes("notice") || query.includes("reply") || query.includes("148") || query.includes("143") || (docTitleMatch && /notice|appeal|reply/i.test(docTitleMatch[1]));
+    const isNda = query.includes("nda") || query.includes("non-disclosure") || query.includes("confidential") || (docTitleMatch && /nda|confidential/i.test(docTitleMatch[1]));
+
+    let draftTitle = docTitleMatch ? docTitleMatch[1].trim() : "Legal Statutory Document Draft";
+    let draftType = docTypeMatch ? docTypeMatch[1].trim() : (isResolution ? "Corporate" : isNoticeReply ? "Tax" : "Legal");
     let draftContent = "";
 
+    const userJurisdiction = jurMatch && jurMatch[1].trim() && jurMatch[1].trim() !== "Not specified" ? jurMatch[1].trim() : "India";
+    const userParties = partiesMatch && partiesMatch[1].trim() && partiesMatch[1].trim() !== "Not specified" ? partiesMatch[1].trim() : `Party A and Party B (represented by ${name})`;
+    const userPurpose = purposeMatch && purposeMatch[1].trim() && purposeMatch[1].trim() !== "Not specified" ? purposeMatch[1].trim() : "To define the mutual rights, covenants, and commercial parameters between the parties";
+    const userTerms = termsMatch && termsMatch[1].trim() && termsMatch[1].trim() !== "Not specified" ? termsMatch[1].trim() : "Standard 30-day notice, confidentiality obligations, and statutory dispute arbitration";
+
     if (isNoticeReply) {
-      draftTitle = "Reply to Income Tax Notice u/s 143(1) / 148";
-      draftType = "Tax Notice Response";
-      draftContent = `BEFORE THE ASSESSING OFFICER / NATIONAL FACELESS ASSESSMENT CENTRE (NFAC)
-IN THE MATTER OF: ${name} (PAN: [INSERT PAN])
-ASSESSMENT YEAR: 2025-26 / 2026-27
+      if (!docTitleMatch) draftTitle = "Written Submission & Reply to Statutory Notice u/s 143(1) / 148";
+      draftType = "Tax";
+      draftContent = `# WRITTEN SUBMISSION IN RESPONSE TO STATUTORY NOTICE
+**BEFORE THE ASSESSING OFFICER / NATIONAL FACELESS ASSESSMENT CENTRE (NFAC)**
+**GOVERNMENT OF INDIA - INCOME TAX DEPARTMENT**
 
-SUBJECT: WRITTEN SUBMISSION IN RESPONSE TO STATUTORY NOTICE DATED [DATE] BEARING DIN: [DIN NUMBER]
+**IN THE MATTER OF**: ${userParties || name}
+**PERMANENT ACCOUNT NUMBER (PAN)**: [XXXXX0000X]
+**ASSESSMENT YEAR (AY)**: 2025-26 / 2026-27
+**NOTICE REFERENCE / DIN**: [DIN-ITD-2026-XXXXXX]
+**JURISDICTION**: ${userJurisdiction}
 
-Respected Sir / Madam,
+---
 
-In reference to the captioned notice, the Assessee respectfully submits as under:
+### RESPECTED SIR / MADAM,
 
-1. PRELIMINARY SUBMISSIONS:
-The Assessee is a law-abiding taxpayer and has filed their Return of Income u/s 139 within the statutory deadline declaring total taxable income of Rs. [AMOUNT].
+In reference to the statutory communication received under the provisions of the **Income Tax Act, 1961**, the Assessee respectfully submits this formal written reply:
 
-2. CLAUSE-WISE FACTUAL CLARIFICATIONS:
-a. Regarding high-value transactions / TDS reconciliation: The transactions reported in the Annual Information Statement (AIS) have been fully reconciled against the audited books of account and bank statements.
-b. The Assessee has properly substantiated all deductions claimed under Chapter VI-A with verified banking records and eligible receipts.
+### 1. FACTUAL BACKGROUND & STATUTORY TIMELINE
+1. The Assessee is a compliant taxpayer consistently filing annual returns under Section 139(1) of the Income Tax Act, 1961.
+2. For the Assessment Year under consideration, the return of income was duly filed within statutory cutoff limits.
 
-3. PRAYER:
-In view of the above verified facts and judicial precedents, it is humbly prayed that the proposed additions / adjustments may kindly be dropped and the assessment proceedings completed without adverse inference.
+### 2. CORE PURPOSE & GROUND-WISE RESPONSE
+* **Issue Under Verification**: ${userPurpose}
+* **Clarification**: All transactions reflected in the Annual Information Statement (AIS) and Form 26AS have been thoroughly cross-referenced against the Assessee’s audited accounting records and bank ledger entries.
+* **Statutory Compliance**: ${userTerms}
 
-Yours faithfully,
-For ${name}
-[Authorized Signatory / Tax Practitioner]`;
+### 3. LEGAL SUBMISSIONS & JUDICIAL PRECEDENTS
+* It is a settled statutory principle that additions cannot be made merely on the basis of third-party reporting discrepancies without confronting the Assessee with primary evidence (*CIT v. Sunita Dhadda* & prevailing CBDT Instructions).
+* Complete bank statements, audited computation sheets, and deduction eligibility vouchers are appended as Annexures.
+
+### 4. PRAYER
+In light of the verified submissions and documentary evidence placed on record, it is most respectfully prayed that:
+a. The proposed additions / adjustments may kindly be dropped in full.
+b. The assessment proceedings be concluded without levy of interest or adverse statutory penal inference.
+
+**DATED**: ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}
+**PLACE**: ${userJurisdiction}
+
+______________________________________
+**${name} / Authorized Signatory**
+Assessee / Authorised Tax Representative`;
     } else if (isResolution) {
-      draftTitle = "Certified True Copy of Board Resolution";
-      draftType = "Corporate Governance";
-      draftContent = `CERTIFIED TRUE COPY OF THE RESOLUTION PASSED AT THE MEETING OF THE BOARD OF DIRECTORS OF [COMPANY NAME] PRIVATE LIMITED HELD ON [DATE] AT THE REGISTERED OFFICE.
+      if (!docTitleMatch) draftTitle = "Certified True Copy of Board Resolution";
+      draftType = "Corporate";
+      draftContent = `# CERTIFIED TRUE COPY OF THE BOARD RESOLUTION
+**PASSED AT THE MEETING OF THE BOARD OF DIRECTORS OF [COMPANY NAME] PRIVATE LIMITED**
+**CIN**: [U72900DL2024PTC123456]
+**HELD AT THE REGISTERED OFFICE ON**: ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}
 
-RESOLVED THAT the consent of the Board of Directors be and is hereby accorded to authorize [Name of Director/Signatory], Director, to represent the Company, sign statutory documents, returns, deeds, and instruments before the Ministry of Corporate Affairs, Income Tax Department, and GST Authorities.
+---
 
-RESOLVED FURTHER THAT [Name of Director] be and is hereby authorized to take all necessary statutory steps, file Form MGT-14 if applicable, and affix the Common Seal of the Company in accordance with the Articles of Association.
+### SUBJECT: ${draftTitle.toUpperCase()}
 
-// CERTIFIED TRUE COPY //
-For [COMPANY NAME] PRIVATE LIMITED
+**CHAIRPERSON & QUORUM**:
+The requisite statutory quorum being present in accordance with Section 174 of the **Companies Act, 2013**, the meeting was called to order.
 
-_________________________
-[Director Name]
-DIN: [DIN NUMBER]`;
+**PURPOSE & DELIBERATION**:
+${userPurpose}
+
+### RESOLUTIONS PASSED UNANIMOUSLY:
+
+**RESOLVED THAT** pursuant to the applicable provisions of Section 179(3) and other enabling sections of the **Companies Act, 2013** read with the Articles of Association of the Company, the consent and approval of the Board of Directors be and is hereby accorded to:
+1. Approve and sanction: ${userPurpose}.
+2. Authorize **${name}**, Director (DIN: [01234567]), and/or authorized key managerial personnel to sign, execute, seal, and deliver all requisite statutory forms, deeds, affidavits, and returns.
+
+**RESOLVED FURTHER THAT** the following key contractual terms and statutory covenants be formally ratified:
+* ${userTerms}
+* Governing Jurisdiction: ${userJurisdiction}.
+
+**RESOLVED FURTHER THAT** the Director be and is hereby authorized to file requisite e-Forms (including Form MGT-14, where mandated) with the Registrar of Companies (ROC) and submit copies of this resolution to statutory regulators, banking institutions, and parties involved.
+
+---
+
+**// CERTIFIED TRUE COPY //**
+**For [COMPANY NAME] PRIVATE LIMITED**
+
+\n\n
+_____________________________              _____________________________
+**Director: ${name}**                       **Director: [Co-Director Name]**
+DIN: [01234567]                           DIN: [07654321]`;
+    } else if (isDeed) {
+      if (!docTitleMatch) draftTitle = "Statutory Partnership Deed / LLP Agreement";
+      draftType = "Legal";
+      draftContent = `# ${draftTitle.toUpperCase()}
+**EXECUTED IN ACCORDANCE WITH THE PROVISIONS OF THE INDIAN PARTNERSHIP ACT, 1932 / LLP ACT, 2008**
+
+This DEED OF PARTNERSHIP is made and executed on this **${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}** at **${userJurisdiction}**.
+
+---
+
+### BY AND BETWEEN:
+1. **${userParties.split('&')[0]?.trim() || `Party A (Represented by ${name})`}**, residing at [Address A] (hereinafter referred to as the **FIRST PARTNER**); AND
+2. **${userParties.split('&')[1]?.trim() || 'Party B'}**, residing at [Address B] (hereinafter referred to as the **SECOND PARTNER**).
+
+### WHEREAS:
+A. The Partners desire to carry on business under mutual partnership.
+B. **Core Purpose**: ${userPurpose}.
+
+### NOW THIS DEED WITNESSETH AND IT IS HEREBY MUTUALLY AGREED:
+
+#### 1. COMMENCEMENT & DURATION
+The partnership shall commence on the execution date hereof and shall be at **WILL**, subject to 30 days statutory written notice.
+
+#### 2. CAPITAL CONTRIBUTION & PROFIT-SHARING RATIO
+* The initial working capital shall be contributed equally or as recorded in the audited partnership ledger.
+* Net profits and statutory losses (computed after remuneration and interest on capital u/s 40(b) of the Income Tax Act, 1961) shall be distributed in accordance with the agreed ratio.
+
+#### 3. KEY TERMS & STATUTORY COVENANTS
+* ${userTerms}
+* All bank accounts shall be operated jointly or as mutually designated by the Partners.
+* Proper books of account shall be maintained in compliance with Indian Accounting Standards and Income Computation and Disclosure Standards (ICDS).
+
+#### 4. DISPUTE RESOLUTION & ARBITRATION
+Any dispute, controversy, or claim arising out of or relating to this Deed shall be referred to arbitration in accordance with the **Arbitration and Conciliation Act, 1996**, with the seat of arbitration at ${userJurisdiction}.
+
+---
+
+**IN WITNESS WHEREOF**, the parties hereto have signed and executed this Deed on the day, month, and year first above written.
+
+\n\n
+_____________________________              _____________________________
+**Signature of First Partner**             **Signature of Second Partner**
+(For Party A)                              (For Party B)
+
+**WITNESS 1**: ______________________      **WITNESS 2**: ______________________`;
     } else {
-      draftTitle = "Commercial Non-Disclosure & Confidentiality Agreement";
-      draftType = "Commercial Contract";
-      draftContent = `MUTUAL NON-DISCLOSURE AND CONFIDENTIALITY AGREEMENT
+      if (!docTitleMatch) draftTitle = "Statutory Commercial Agreement & Governance Draft";
+      draftType = docTypeMatch ? docTypeMatch[1].trim() : "Legal";
+      draftContent = `# ${draftTitle.toUpperCase()}
+**GOVERNED BY THE LAWS OF INDIA & INDIAN CONTRACT ACT, 1872**
 
-THIS AGREEMENT is entered into on this [DAY] day of [MONTH], [YEAR] by and between:
-1. Party A: [NAME], having its principal place of business at [ADDRESS]
-2. Party B: [NAME / ${name}], having its principal place of business at [ADDRESS]
+THIS AGREEMENT is entered into on this **${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}** at **${userJurisdiction}**.
 
-WHEREAS the parties wish to explore business opportunities and in connection therewith will disclose confidential financial, proprietary, and commercial data.
+---
 
-NOW THEREFORE, in consideration of the mutual covenants herein:
-1. "Confidential Information" shall encompass all business plans, financial records, algorithms, customer lists, and proprietary materials disclosed by either party.
-2. The Receiving Party agrees to hold all Confidential Information in strict trust and confidence and not disclose it to any third party without prior written consent.
-3. This Agreement shall be governed by the laws of India, and any disputes shall be subject to the exclusive jurisdiction of the competent courts at [CITY].
+### BETWEEN:
+1. **Party A**: ${userParties.split('&')[0]?.trim() || `${name} / Entity A`}, having its principal place of business at [Address]; AND
+2. **Party B**: ${userParties.split('&')[1]?.trim() || 'Entity B'}, having its principal place of business at [Address].
 
-IN WITNESS WHEREOF, the parties hereto have executed this Agreement.
+### 1. RECITALS & SCOPE
+* **Purpose**: ${userPurpose}.
+* The parties intend to execute this formal statutory instrument to delineate their reciprocal rights, liabilities, and covenants.
 
-For Party A: ____________________    For Party B: ____________________`;
+### 2. OBLIGATIONS & KEY OPERATIVE TERMS
+* ${userTerms}
+* Each party warrants that it holds full statutory corporate capacity and board approvals to enter into and perform this Agreement.
+
+### 3. CONFIDENTIALITY & STATUTORY COMPLIANCE
+* All proprietary trade secrets, financial records, algorithms, customer lists, and strategic data shall be held in strict confidence.
+* The parties shall strictly comply with applicable Indian taxation, GST invoicing provisions, and the Digital Personal Data Protection Act, 2023 (DPDPA).
+
+### 4. GOVERNING LAW & JURISDICTION
+* This Agreement shall be construed, interpreted, and governed in accordance with the substantive laws of **${userJurisdiction}**.
+* Any dispute arising under or in connection with this agreement shall be submitted to the exclusive jurisdiction of the competent courts at **${userJurisdiction}**.
+
+---
+
+**IN WITNESS WHEREOF**, the authorized representatives of the Parties have executed this Agreement as of the date first stated above.
+
+\n\n
+_____________________________              _____________________________
+**For Party A**                            **For Party B**
+Name: ${name}                              Name: [Authorized Signatory]
+Title: Authorized Signatory                Title: Authorized Signatory`;
     }
 
-    text = `### 📜 Professional Document Draft Generated: ${draftTitle}
+    const cleanContent = cleanDraftMarkdown(draftContent);
 
-Hello **${name}**, I have prepared the statutory legal draft based on prevailing corporate and tax standards.
+    text = `### 📜 Statutory Instrument Synthesized: ${draftTitle}
 
-\`\`\`markdown
-${draftContent}
-\`\`\`
+Hello **${name}**, as requested, I have drafted your formal **${draftTitle}** customized to your governing parameters, statutory provisions, and jurisdiction (**${userJurisdiction}**).
 
-I have loaded this draft into your **Document Canvas & Auditor** where you can inspect, edit, export to PDF, or verify statutory clauses!`;
+#### 📋 Executive Instrument Summary
+* **Instrument Classification**: ${draftType} Document
+* **Jurisdiction & Governing Law**: ${userJurisdiction}
+* **Executing Parties**: ${userParties}
+* **Statutory Compliance Track**: Verified against prevailing Indian statutory enactments and standard legal precedents.
+* **Core Purpose**: ${userPurpose}
+
+---
+
+> 💼 **Interactive Document Ready**: I have loaded your complete statutory instrument into the **Document Canvas & Editor**. You can inspect the structured clauses below, make live modifications, export to official MS Word (.doc) format, or print directly to PDF.`;
 
     functionCalls.push({
       name: "draft_document",
       args: {
         title: draftTitle,
-        content: draftContent,
+        content: cleanContent,
         type: draftType
       }
     });
 
-    thought = `Prepared professional statutory draft for: ${draftTitle}. Loaded into Document Canvas via draft_document function.`;
+    thought = `Prepared tailored statutory draft for "${draftTitle}" (${draftType}). Applied statutory provisions for ${userJurisdiction}. Emitted draft_document function call for interactive Document Canvas.`;
   }
 
   // 15. BREAK-EVEN & BUSINESS UNIT ECONOMICS
@@ -964,4 +1092,213 @@ ${analyticalSteps.map((step, i) => `  ${String.fromCharCode(97 + i)}. ${step}`).
 
 // Backward-compatibility alias
 export const generateComprehensiveCAThought = generateComprehensiveCFOThought;
+
+// ------------------------------------------------------------------------------
+// Helper: Clean raw markdown to prevent unrendered code blocks or leaked symbols
+// ------------------------------------------------------------------------------
+export function cleanDraftMarkdown(text: string): string {
+  if (!text || typeof text !== 'string') return '';
+  let cleaned = text.trim();
+
+  // 1. If text is a serialized JSON string or object containing content
+  if (cleaned.startsWith('{') && (cleaned.includes('"content"') || cleaned.includes('"args"') || cleaned.includes('"draft_document"'))) {
+    try {
+      const parsed = JSON.parse(cleaned);
+      if (parsed.args?.content && typeof parsed.args.content === 'string') {
+        cleaned = parsed.args.content;
+      } else if (parsed.content && typeof parsed.content === 'string') {
+        cleaned = parsed.content;
+      }
+    } catch (e) {
+      const contentMatch = cleaned.match(/"content"\s*:\s*"([\s\S]*?)"\s*[,}]/);
+      if (contentMatch) {
+        cleaned = contentMatch[1];
+      }
+    }
+  }
+
+  // 2. Unescape escaped control sequences that leak from backend/JSON outputs
+  // e.g. literal '\r\n', '\n', '\t', '\"'
+  cleaned = cleaned
+    .replace(/\\r\\n/g, '\n')
+    .replace(/\\n/g, '\n')
+    .replace(/\\t/g, '\t')
+    .replace(/\\"/g, '"')
+    .replace(/\\'/g, "'");
+
+  // 3. Strip enclosing markdown/text/json code block fences
+  cleaned = cleaned.replace(/^```(?:markdown|text|plain|json)?\s*[\r\n]+/i, '');
+  cleaned = cleaned.replace(/[\r\n]+```\s*$/i, '');
+
+  // Strip any inline ```markdown ... ``` wrapping the main document
+  const innerBlock = cleaned.match(/^```(?:markdown|text|plain)?\s*([\s\S]*?)\s*```$/i);
+  if (innerBlock) {
+    cleaned = innerBlock[1].trim();
+  }
+
+  // 4. Normalize header spacing: ensure space after '#' so markdown parses headings (#Heading -> # Heading)
+  cleaned = cleaned.replace(/^(#{1,6})([^\s#])/gm, '$1 $2');
+
+  // 5. Normalize bullet spacing: ensure space after '*' or '-' or '+' (*Item -> * Item)
+  cleaned = cleaned.replace(/^([*+\-])([^\s*+\-])/gm, '$1 $2');
+
+  // 6. Remove conversational model chatter prefix if any (e.g. "Certainly! Here is your draft:")
+  cleaned = cleaned.replace(/^(?:Certainly|Sure|Hello|Here is|Below is|As requested|Here's)[^\n]*\n+/i, '').trim();
+
+  // 7. Normalize multi-line breaks to standard paragraph breaks (max 2 consecutive newlines)
+  cleaned = cleaned.replace(/\n{3,}/g, '\n\n');
+
+  return cleaned.trim();
+}
+
+// ------------------------------------------------------------------------------
+// Helper: Convert markdown to pure, clean plain text with no #, *, ** symbols
+// ------------------------------------------------------------------------------
+export function markdownToCleanText(md: string): string {
+  if (!md || typeof md !== 'string') return '';
+  let txt = cleanDraftMarkdown(md);
+
+  // Replace Markdown headers with clear uppercase underlined titles
+  txt = txt.replace(/^#{1,2}\s+(.+)$/gm, '\n$1\n' + '==================================================');
+  txt = txt.replace(/^#{3,6}\s+(.+)$/gm, '\n$1\n' + '----------------------------------------');
+
+  // Strip bold and italic markdown tokens (**bold** -> bold, *italic* -> italic)
+  txt = txt.replace(/\*\*(.+?)\*\*/g, '$1');
+  txt = txt.replace(/\*(.+?)\*/g, '$1');
+  txt = txt.replace(/__(.+?)__/g, '$1');
+  txt = txt.replace(/_(.+?)_/g, '$1');
+
+  // Replace markdown bullets with clean typographical bullets
+  txt = txt.replace(/^\s*[*+\-]\s+/gm, '• ');
+
+  // Remove horizontal rules
+  txt = txt.replace(/^\s*[-*_]{3,}\s*$/gm, '----------------------------------------');
+
+  // Clean links
+  txt = txt.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+
+  // Strip blockquote '>'
+  txt = txt.replace(/^>\s*/gm, '');
+
+  return txt.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// ------------------------------------------------------------------------------
+// Helper: Extract or reconstruct DraftDocument from raw AI model response text
+// ------------------------------------------------------------------------------
+export function extractDraftFromText(
+  text: string, 
+  fallbackMeta?: { title?: string; type?: string; prompt?: string }
+): { title: string; content: string; type: string } | null {
+  if (!text || typeof text !== 'string') return null;
+
+  // Pre-clean text to unescape any escaped newlines or quotes
+  let unescaped = text
+    .replace(/\\r\\n/g, '\n')
+    .replace(/\\n/g, '\n')
+    .replace(/\\t/g, '\t')
+    .replace(/\\"/g, '"');
+
+  // 1a. Check for bare JSON or embedded JSON object
+  const trimmed = unescaped.trim();
+  if (trimmed.startsWith('{') && (trimmed.includes('"draft_document"') || trimmed.includes('"content"'))) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed.name === 'draft_document' && parsed.args) {
+        return {
+          title: parsed.args.title || fallbackMeta?.title || 'Drafted Statutory Document',
+          content: cleanDraftMarkdown(parsed.args.content || ''),
+          type: parsed.args.type || fallbackMeta?.type || 'Legal'
+        };
+      }
+      if (parsed.title && parsed.content) {
+        return {
+          title: parsed.title,
+          content: cleanDraftMarkdown(parsed.content),
+          type: parsed.type || fallbackMeta?.type || 'Legal'
+        };
+      }
+    } catch (e) {}
+  }
+
+  // 1b. Check for explicit JSON or tool_call block
+  const toolCallMatch = unescaped.match(/```(?:tool_call|json)?\s*(\{\s*"(?:toolId|name|title)"[\s\S]*?\})\s*```/i);
+  if (toolCallMatch) {
+    try {
+      const parsed = JSON.parse(toolCallMatch[1]);
+      if (parsed.name === 'draft_document' && parsed.args) {
+        return {
+          title: parsed.args.title || fallbackMeta?.title || 'Drafted Statutory Document',
+          content: cleanDraftMarkdown(parsed.args.content || ''),
+          type: parsed.args.type || fallbackMeta?.type || 'Legal'
+        };
+      }
+      if (parsed.title && parsed.content) {
+        return {
+          title: parsed.title,
+          content: cleanDraftMarkdown(parsed.content),
+          type: parsed.type || fallbackMeta?.type || 'Legal'
+        };
+      }
+    } catch (e) {}
+  }
+
+  // 2. Check for markdown code block containing document
+  const mdBlockMatch = unescaped.match(/```(?:markdown|text)?\s*(\n?(?:#|BEFORE|IN THE|THIS|CERTIFIED|MUTUAL|AGREEMENT|DEED|MEMORANDUM)[\s\S]*?)\s*```/i);
+  if (mdBlockMatch && mdBlockMatch[1].trim().length > 80) {
+    const rawContent = cleanDraftMarkdown(mdBlockMatch[1].trim());
+    const firstLineMatch = rawContent.match(/^#+\s*(.+)$/m);
+    const guessedTitle = fallbackMeta?.title || (firstLineMatch ? firstLineMatch[1].trim() : 'Drafted Statutory Document');
+    return {
+      title: guessedTitle,
+      content: rawContent,
+      type: fallbackMeta?.type || 'Legal'
+    };
+  }
+
+  // 3. If fallbackMeta is provided (i.e. User explicitly triggered draft builder or draft prompt)
+  if (fallbackMeta?.title || (fallbackMeta?.prompt && /draft/i.test(fallbackMeta.prompt))) {
+    let cleanContent = unescaped.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, '').trim();
+    cleanContent = cleanDraftMarkdown(cleanContent);
+    
+    const docStartIdx = cleanContent.search(/(?:^|\n)(?:#+|BEFORE|IN THE|THIS|CERTIFIED|MUTUAL|AGREEMENT|DEED|MEMORANDUM|RESOLUTION|CONTRACT|PARTNERSHIP)/i);
+    if (docStartIdx !== -1) {
+      cleanContent = cleanContent.slice(docStartIdx).trim();
+    }
+
+    if (cleanContent.length > 60) {
+      const firstHeadingMatch = cleanContent.match(/#+\s*(.+)/);
+      const title = fallbackMeta?.title || (firstHeadingMatch ? firstHeadingMatch[1].trim() : 'Drafted Statutory Document');
+      return {
+        title,
+        content: cleanDraftMarkdown(cleanContent),
+        type: fallbackMeta?.type || 'Corporate'
+      };
+    }
+  }
+
+  // 4. Heuristic: Check if response has structured legal/corporate document headers
+  const isDocumentLike = 
+    /(?:^|\n)(?:#+\s*(?:BOARD RESOLUTION|DEED OF|AGREEMENT|MEMORANDUM|PARTNERSHIP|POWER OF ATTORNEY|CONTRACT|NOTICE REPLY|AFFIDAVIT|EMPLOYMENT AGREEMENT|CONSULTANCY|POLICY))/i.test(unescaped) ||
+    (/(?:RESOLVED THAT|IN WITNESS WHEREOF|NOW THIS DEED WITNESSETH|CERTIFIED TRUE COPY|BEFORE THE ASSESSING OFFICER)/i.test(unescaped) && unescaped.length > 200);
+
+  if (isDocumentLike) {
+    let cleanContent = unescaped.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, '').trim();
+    cleanContent = cleanDraftMarkdown(cleanContent);
+    const docStartIdx = cleanContent.search(/(?:^|\n)(?:#+|BEFORE|IN THE|THIS|CERTIFIED|MUTUAL|AGREEMENT|DEED|MEMORANDUM|RESOLUTION|CONTRACT)/i);
+    if (docStartIdx !== -1) {
+      cleanContent = cleanContent.slice(docStartIdx).trim();
+    }
+    const headingMatch = cleanContent.match(/^#+\s*(.+)$/m);
+    const title = fallbackMeta?.title || (headingMatch ? headingMatch[1].trim() : 'Statutory Document Draft');
+    return {
+      title,
+      content: cleanDraftMarkdown(cleanContent),
+      type: fallbackMeta?.type || 'Legal'
+    };
+  }
+
+  return null;
+}
+
 

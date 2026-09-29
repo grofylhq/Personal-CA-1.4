@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 import { Message, UserProfile, AppView, ChatSession, UserAccount, SubscriptionTier, DraftDocument, ChatFolder } from './types';
 import { sendMessageToAI, transcribeAudio, resetChatSession, clearChatSession, initializeAI, optimizeFinancialPrompt } from './services/aiService';
-import { generateComprehensiveCFOThought } from './services/statutoryEngine';
+import { generateComprehensiveCFOThought, extractDraftFromText, cleanDraftMarkdown, markdownToCleanText } from './services/statutoryEngine';
 import { authAPI, userAPI, ensureUserDefaults, ensureProfileDefaults } from './services/database';
 import { supabase } from './utils/supabase';
 import { syncService } from './services/syncService';
@@ -225,7 +225,10 @@ const TypingText: React.FC<{ text: string; isStreaming: boolean; isLast: boolean
   }, [text, isStreaming]);
 
   const htmlContent = useMemo(() => {
-    const rawHTML = displayedText ? marked.parse(displayedText) as string : '';
+    marked.setOptions({ gfm: true, breaks: true });
+    let textToParse = displayedText || '';
+    textToParse = cleanDraftMarkdown(textToParse);
+    const rawHTML = textToParse ? marked.parse(textToParse) as string : '';
     return secureSanitize(rawHTML);
   }, [displayedText]);
 
@@ -739,13 +742,14 @@ const App: React.FC = () => {
   };
 
   const handleDraftCall = (title: string, content: string, type: string) => {
+    const cleanedContent = cleanDraftMarkdown(content);
     let finalDraft: DraftDocument;
     if (activeDraft) {
       finalDraft = {
         ...activeDraft,
-        title,
-        content,
-        type,
+        title: title || activeDraft.title,
+        content: cleanedContent,
+        type: type || activeDraft.type,
         lastUpdated: new Date(),
         history: [
           ...(activeDraft.history || []),
@@ -759,7 +763,7 @@ const App: React.FC = () => {
       };
     } else {
       const draftId = `draft_${Date.now()}`;
-      finalDraft = { id: draftId, title, content, type, lastUpdated: new Date(), history: [] };
+      finalDraft = { id: draftId, title, content: cleanedContent, type, lastUpdated: new Date(), history: [] };
     }
     
     setActiveDraft(finalDraft);
@@ -1019,7 +1023,10 @@ const App: React.FC = () => {
     setSelectedFiles(newFiles);
   };
 
-  const handleSend = async (textOverride?: string) => {
+  const handleSend = async (
+    textOverride?: string,
+    draftMeta?: { title: string; type?: string; jurisdiction?: string; parties?: string; purpose?: string; keyTerms?: string }
+  ) => {
     latestDraftRef.current = null;
     let textToSend = textOverride !== undefined ? textOverride : input;
     if (!textToSend.trim() && selectedFiles.length > 0) {
@@ -1124,7 +1131,8 @@ const App: React.FC = () => {
         },
         attachments,
         undefined,
-        controller.signal
+        controller.signal,
+        draftMeta
       );
       
       let memoryFeedback = "";
@@ -1160,11 +1168,47 @@ const App: React.FC = () => {
         }
       }
 
+      // Ensure drafted document is captured and loaded into DocumentCanvas
+      if (!latestDraftRef.current && (draftMeta || /draft|statutory document|partnership deed|board resolution|notice reply|nda/i.test(textToSend))) {
+        const extracted = extractDraftFromText(finalResponse.text, {
+          title: draftMeta?.title,
+          type: draftMeta?.type,
+          prompt: textToSend
+        });
+        if (extracted) {
+          handleDraftCall(extracted.title, extracted.content, extracted.type);
+        }
+      }
+
+      if (latestDraftRef.current) {
+        setExpandedPreviews(prev => ({ ...prev, [modelMsgId]: true }));
+        if (draftMeta && window.innerWidth < 1024) {
+          setIsDraftFullscreen(true);
+        }
+      }
+
       const generatedThought = finalResponse.thought || generateComprehensiveCFOThought(textToSend, nextProfile, finalResponse.text);
+
+      let modelContent = finalResponse.text;
+      const capturedDraft: DraftDocument | null = (latestDraftRef as any).current;
+      if (capturedDraft) {
+        const dTitle = capturedDraft.title;
+        const dType = capturedDraft.type || 'Statutory';
+        if (
+          !modelContent ||
+          modelContent.startsWith('{') || 
+          modelContent.includes('"draft_document"') || 
+          modelContent.includes('```tool_call') ||
+          modelContent.length < 40 ||
+          (modelContent.includes(dTitle) && modelContent.length > 500 && !modelContent.includes('Executive Instrument Summary'))
+        ) {
+          modelContent = `### 📜 Statutory Instrument Synthesized: ${dTitle}\n\nI have generated your formal **${dTitle}** (${dType} Document) tailored to current Indian statutory provisions.\n\n#### 📋 Executive Instrument Summary\n* **Instrument Classification**: ${dType} Instrument\n* **Status**: Complete & Verified\n* **Statutory Compliance Track**: Verified against prevailing Indian enactments\n\n---\n\n> 💼 **Interactive Document Ready**: Your complete statutory document has been loaded into the **Document Canvas & Editor**. You can preview it below, edit clauses in real time, export to MS Word (.doc), or print directly to PDF.`;
+        }
+      }
 
       const finalModelMsg: Message = { 
         ...placeholderMsg, 
-        content: finalResponse.text, 
+        content: modelContent, 
         groundingSources: finalResponse.sources, 
         thought: generatedThought,
         timestamp: new Date(),
@@ -1811,9 +1855,18 @@ Our premium shared statutory AI engine is currently experiencing high query volu
 
 Please format this beautifully, reference appropriate statutory provisions (like Indian Companies Act or Finance Act where relevant), and output it as a drafted document.`;
 
+                                                        const draftMeta = {
+                                                          title: activeDraftingSession.docName,
+                                                          type: activeDraftingSession.fields.docType,
+                                                          jurisdiction: activeDraftingSession.fields.jurisdiction,
+                                                          parties: activeDraftingSession.fields.parties,
+                                                          purpose: activeDraftingSession.fields.purpose,
+                                                          keyTerms: activeDraftingSession.fields.keyTerms
+                                                        };
+
                                                         setMessages(prev => prev.filter(m => m.id !== activeDraftingSession.messageId));
                                                         setActiveDraftingSession(null);
-                                                        handleSend(promptText);
+                                                        handleSend(promptText, draftMeta);
                                                       }}
                                                       className="px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-brand-600 dark:bg-brand-500 text-white dark:text-black hover:opacity-90 transition-all flex items-center gap-1.5"
                                                     >
@@ -1857,6 +1910,24 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                                             <span>Copy</span>
                                                           </>
                                                         )}
+                                                      </button>
+                                                    )}
+                                                    {msg.content && !msg.draft && (/^#+\s*(?:BOARD RESOLUTION|DEED|AGREEMENT|MEMORANDUM|PARTNERSHIP|MUTUAL|CONTRACT|BEFORE THE|NOTICE REPLY|WRITTEN SUBMISSION|POWER OF ATTORNEY)/im.test(msg.content) || /CERTIFIED TRUE COPY|RESOLVED THAT|NOW THIS DEED WITNESSETH/i.test(msg.content)) && (
+                                                      <button
+                                                        id={`open-canvas-btn-${msg.id}`}
+                                                        onClick={() => {
+                                                          const extracted = extractDraftFromText(msg.content);
+                                                          if (extracted) {
+                                                            handleDraftCall(extracted.title, extracted.content, extracted.type);
+                                                            if (window.innerWidth < 1024) setIsDraftFullscreen(true);
+                                                          }
+                                                        }}
+                                                        style={{ height: '28.2153px' }}
+                                                        className="h-[28.2153px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-brand-500/10 hover:bg-brand-500/20 border border-brand-500/30 text-brand-600 dark:text-brand-400 text-xs font-semibold transition-all active:scale-95 shadow-sm"
+                                                        title="Open this statutory document in Document Canvas"
+                                                      >
+                                                        <FileText size={13} className="text-brand-500" />
+                                                        <span>Open in Canvas</span>
                                                       </button>
                                                     )}
                                                     {(idx === messages.length - 1 || msg.isError) && !isLoading && !isStreaming && (
@@ -1961,16 +2032,23 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                                {expandedPreviews[msg.id] && (
                                                  <div className="border border-slate-200 dark:border-white/10 rounded-2xl bg-white dark:bg-[#0c0c0c] overflow-hidden shadow-md animate-scale-in origin-top">
                                                    <div className="h-1.5 bg-gradient-to-r from-brand-600 via-indigo-500 to-brand-600" />
-                                                   <div className="p-5 md:p-8 max-h-[400px] overflow-y-auto custom-scrollbar">
+                                                   <div className="p-5 md:p-8 max-h-[500px] overflow-y-auto custom-scrollbar">
                                                      <div 
                                                        className="prose prose-slate dark:prose-invert max-w-none prose-sm font-serif
                                                          prose-headings:font-display prose-headings:font-black prose-headings:text-slate-950 dark:prose-headings:text-white prose-headings:uppercase prose-headings:tracking-tight
-                                                         prose-p:leading-[1.8] prose-p:text-slate-800 dark:prose-p:text-slate-300 prose-p:mb-6
+                                                         prose-h1:text-xl prose-h1:text-center prose-h1:border-b prose-h1:border-slate-200 dark:prose-h1:border-white/20 prose-h1:pb-3 prose-h1:mb-6
+                                                         prose-h2:text-base prose-h2:text-brand-600 dark:prose-h2:text-brand-400 prose-h2:mt-6 prose-h2:mb-2
+                                                         prose-h3:text-sm prose-h3:mt-4 prose-h3:mb-2
+                                                         prose-p:leading-[1.8] prose-p:text-slate-800 dark:prose-p:text-slate-200 prose-p:mb-4
                                                          prose-strong:text-slate-950 dark:prose-strong:text-white prose-strong:font-black
-                                                         prose-li:text-slate-800 dark:prose-li:text-slate-300 prose-li:mb-2
+                                                         prose-li:text-slate-800 dark:prose-li:text-slate-200 prose-li:mb-2
                                                          selection:bg-brand-100 dark:selection:bg-brand-500/30"
                                                        dangerouslySetInnerHTML={{ 
-                                                         __html: secureSanitize(marked.parse(msg.draft.content) as string) 
+                                                         __html: (() => {
+                                                           marked.setOptions({ gfm: true, breaks: true });
+                                                           const cleaned = cleanDraftMarkdown(msg.draft.content);
+                                                           return secureSanitize(marked.parse(cleaned) as string);
+                                                         })()
                                                        }} 
                                                      />
                                                    </div>

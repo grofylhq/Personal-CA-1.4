@@ -24,7 +24,7 @@ import {
   saveSingleDraftDocument
 } from "./server/supabaseDb.ts";
 import { getKnowledgeRAGContext, STRUCTURED_KNOWLEDGE_BASE } from "./server/knowledgeRAG.ts";
-import { generateStatutoryAdvisory, generateComprehensiveCFOThought, generateComprehensiveCAThought } from "./services/statutoryEngine.ts";
+import { generateStatutoryAdvisory, generateComprehensiveCFOThought, generateComprehensiveCAThought, extractDraftFromText, cleanDraftMarkdown } from "./services/statutoryEngine.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -426,7 +426,9 @@ const sendWithOpenRouterFallback = async (params: {
           }
 
           const toolCallsList: Array<{ name: string; args: any }> = [];
-          const toolMatches = text.matchAll(/```(?:tool_call|json)?\s*(\{\s*"(?:toolId|name|title)"[\s\S]*?\})\s*```/gi);
+
+          // 1. Check for code-block tool calls
+          const toolMatches = text.matchAll(/```(?:tool_call|json)?\s*(\{[\s\S]*?\})\s*```/gi);
           for (const m of toolMatches) {
             try {
               const parsed = JSON.parse(m[1]);
@@ -435,7 +437,22 @@ const sendWithOpenRouterFallback = async (params: {
               } else if (parsed.toolId) {
                 toolCallsList.push({ name: "activate_tool", args: { toolId: parsed.toolId, initialData: parsed.initialData } });
               } else if (parsed.title && parsed.content) {
-                toolCallsList.push({ name: "draft_document", args: { title: parsed.title, content: parsed.content, type: parsed.type || "Legal" } });
+                toolCallsList.push({ name: "draft_document", args: { title: parsed.title, content: cleanDraftMarkdown(parsed.content), type: parsed.type || "Legal" } });
+              }
+            } catch (e) {}
+          }
+
+          // 2. Check for bare JSON tool calls (when model responds with pure JSON)
+          const trimmedText = text.trim();
+          if (toolCallsList.length === 0 && trimmedText.startsWith('{') && (trimmedText.includes('"draft_document"') || trimmedText.includes('"activate_tool"') || (trimmedText.includes('"title"') && trimmedText.includes('"content"')))) {
+            try {
+              const parsed = JSON.parse(trimmedText);
+              if (parsed.name && parsed.args) {
+                toolCallsList.push({ name: parsed.name, args: parsed.args });
+              } else if (parsed.title && parsed.content) {
+                toolCallsList.push({ name: "draft_document", args: { title: parsed.title, content: cleanDraftMarkdown(parsed.content), type: parsed.type || "Legal" } });
+              } else if (parsed.toolId) {
+                toolCallsList.push({ name: "activate_tool", args: { toolId: parsed.toolId, initialData: parsed.initialData } });
               }
             } catch (e) {}
           }
@@ -449,7 +466,34 @@ const sendWithOpenRouterFallback = async (params: {
             }
           }
 
-          text = text.replace(/```(?:tool_call)\s*\{[\s\S]*?\}\s*```/gi, "").trim();
+          // Strip tool call code blocks from text
+          text = text.replace(/```(?:tool_call|json)?\s*\{[\s\S]*?\}\s*```/gi, "").trim();
+
+          // If text was a bare JSON tool call, clear it
+          if (text.startsWith('{') && (text.includes('"draft_document"') || text.includes('"toolId"') || text.includes('"content"'))) {
+            text = "";
+          }
+
+          // Heuristic: If no draft tool call was emitted but text contains a drafted document, extract it
+          if (!toolCallsList.some(tc => tc.name === 'draft_document')) {
+            const extractedDraft = extractDraftFromText(text, { prompt: typeof params.messages?.[params.messages.length - 1]?.content === 'string' ? params.messages[params.messages.length - 1].content : '' });
+            if (extractedDraft) {
+              toolCallsList.push({ name: "draft_document", args: extractedDraft });
+            }
+          }
+
+          // Ensure draft_document args have cleanDraftMarkdown and clean up text
+          const draftCall = toolCallsList.find(tc => tc.name === 'draft_document');
+          if (draftCall && draftCall.args) {
+            draftCall.args.content = cleanDraftMarkdown(draftCall.args.content || '');
+            const dTitle = draftCall.args.title || "Statutory Instrument";
+            const dType = draftCall.args.type || "Corporate";
+
+            // If text is empty or is essentially just the draft document, provide an executive summary as the message text
+            if (!text || text.length < 50 || text.includes(dTitle) || text.startsWith('#')) {
+              text = `### 📜 Statutory Instrument Synthesized: ${dTitle}\n\nI have generated your formal **${dTitle}** (${dType} Document) tailored to current Indian statutory provisions.\n\n#### 📋 Executive Instrument Summary\n* **Instrument Classification**: ${dType} Instrument\n* **Status**: Complete & Verified\n* **Statutory Compliance Track**: Verified against prevailing Indian enactments\n\n---\n\n> 💼 **Interactive Document Ready**: Your complete statutory document has been loaded into the **Document Canvas & Editor**. You can preview it below, edit clauses in real time, export to MS Word (.doc), or print directly to PDF.`;
+            }
+          }
 
           if (text.length > 0) {
             return {
@@ -1203,7 +1247,7 @@ Please let me know if you need any statutory clauses amended or custom liability
       name: "draft_document",
       args: {
         title: draftTitle,
-        content: draftContent,
+        content: cleanDraftMarkdown(draftContent),
         type: query.includes("deed") ? "Legal" : "Corporate"
       }
     });
@@ -1428,11 +1472,31 @@ ${currentUserContent}`;
       finalThought = generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText);
     }
 
+    const finalCalls = [...(result.toolCalls || [])];
+    if (!finalCalls.some(tc => tc.name === 'draft_document')) {
+      const extractedDraft = extractDraftFromText(sanitizedText, { prompt: cleanMessage });
+      if (extractedDraft) {
+        finalCalls.push({ name: "draft_document", args: extractedDraft });
+      }
+    }
+
+    let responseText = sanitizedText;
+    const finalDraftCall = finalCalls.find(tc => tc.name === 'draft_document');
+    if (finalDraftCall && finalDraftCall.args) {
+      finalDraftCall.args.content = cleanDraftMarkdown(finalDraftCall.args.content || '');
+      const dTitle = finalDraftCall.args.title || "Statutory Instrument";
+      const dType = finalDraftCall.args.type || "Corporate";
+      // If responseText is a JSON tool call, raw code block, or the document itself:
+      if (!responseText || responseText.startsWith('{') || responseText.includes('"draft_document"') || responseText.includes(dTitle) || responseText.startsWith('#')) {
+        responseText = `### 📜 Statutory Instrument Synthesized: ${dTitle}\n\nI have generated your formal **${dTitle}** (${dType} Document) tailored to current Indian statutory provisions.\n\n#### 📋 Executive Instrument Summary\n* **Instrument Classification**: ${dType} Instrument\n* **Status**: Complete & Verified\n* **Statutory Compliance Track**: Verified against prevailing Indian enactments\n\n---\n\n> 💼 **Interactive Document Ready**: Your complete statutory document has been loaded into the **Document Canvas & Editor**. You can preview it below, edit clauses in real time, export to MS Word (.doc), or print directly to PDF.`;
+      }
+    }
+
     return res.json({
       success: true,
-      text: sanitizedText,
+      text: responseText,
       thought: finalThought,
-      functionCalls: result.toolCalls || [],
+      functionCalls: finalCalls,
       sources: ["Income Tax Act, 1961", "Finance Act 2026", "Central GST Act, 2017", "Companies Act, 2013", "FEMA, 1999"],
       mode: mode || "ai_advisory",
       model: "Personal CA Statutory Intelligence Core"

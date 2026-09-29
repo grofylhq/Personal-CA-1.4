@@ -1,11 +1,11 @@
 
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { X, FileText, Download, Printer, Sparkles, ChevronDown, ExternalLink, ChevronLeft, ChevronRight, History, Cloud, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { X, FileText, Download, Printer, Sparkles, ChevronDown, ExternalLink, ChevronLeft, ChevronRight, History, Cloud, Loader2, CheckCircle, AlertCircle, Copy, Check } from 'lucide-react';
 import { marked } from 'marked';
 import { DraftDocument } from '../types';
 import { connectGoogleDrive, uploadDraftToDrive } from '../services/googleDriveService';
-import { TextToSpeechButton } from './TextToSpeechButton';
 import { secureSanitize } from '../utils/security';
+import { cleanDraftMarkdown, markdownToCleanText } from '../services/statutoryEngine';
 
 interface Props {
   draft: DraftDocument;
@@ -187,10 +187,35 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
     }
   };
 
+  const [copiedType, setCopiedType] = useState<'clean' | 'markdown' | null>(null);
+
+  const handleCopyCleanText = async () => {
+    try {
+      const cleanText = markdownToCleanText(currentDisplayedDraft.content);
+      await navigator.clipboard.writeText(cleanText);
+      setCopiedType('clean');
+      setTimeout(() => setCopiedType(null), 2500);
+    } catch (e) {
+      console.error("Failed to copy clean text", e);
+    }
+  };
+
+  const handleCopyMarkdown = async () => {
+    try {
+      const cleanMd = cleanDraftMarkdown(currentDisplayedDraft.content);
+      await navigator.clipboard.writeText(cleanMd);
+      setCopiedType('markdown');
+      setTimeout(() => setCopiedType(null), 2500);
+    } catch (e) {
+      console.error("Failed to copy markdown", e);
+    }
+  };
+
   const htmlContent = useMemo(() => {
     if (!currentDisplayedDraft?.content) return '';
     marked.setOptions({ gfm: true, breaks: true });
-    const raw = marked.parse(currentDisplayedDraft.content) as string;
+    const cleaned = cleanDraftMarkdown(currentDisplayedDraft.content);
+    const raw = marked.parse(cleaned) as string;
     return secureSanitize(raw);
   }, [currentDisplayedDraft?.content]);
 
@@ -204,9 +229,19 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
   const handleExportWord = () => {
     if (!draft) return;
     setShowExportMenu(false);
-    const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export</title><style>body { font-family: 'Times New Roman', serif; padding: 40px; }</style></head><body>";
+    const header = `<!DOCTYPE html><html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${currentDisplayedDraft.title}</title><style>
+      body { font-family: 'Times New Roman', serif; padding: 40px; line-height: 1.6; color: #111; font-size: 12pt; }
+      h1 { font-size: 16pt; text-align: center; text-transform: uppercase; font-weight: bold; margin-bottom: 12pt; padding-bottom: 6pt; border-bottom: 1.5pt solid #000; }
+      h2, h3 { font-size: 13pt; text-transform: uppercase; font-weight: bold; margin-top: 14pt; margin-bottom: 6pt; }
+      p { font-size: 11pt; text-align: justify; margin-bottom: 10pt; line-height: 1.5; }
+      ul, ol { margin-left: 24pt; margin-bottom: 10pt; }
+      li { font-size: 11pt; margin-bottom: 4pt; }
+      hr { border: none; border-top: 1pt solid #000; margin: 16pt 0; }
+    </style></head><body>`;
     const footer = "</body></html>";
-    const formattedContent = draft.content.replace(/\n/g, '<br/>');
+    marked.setOptions({ gfm: true, breaks: true });
+    const cleaned = cleanDraftMarkdown(currentDisplayedDraft.content);
+    const formattedContent = marked.parse(cleaned) as string;
     const sourceHTML = header + formattedContent + footer;
     
     const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
@@ -280,15 +315,6 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
             </>
           ) : (
             <>
-              <TextToSpeechButton text={currentDisplayedDraft.content} title="Listen to Document" align="right" />
-              {selectedVersionIndex === -1 && (
-                <button
-                  onClick={() => setIsEditing(true)}
-                  className="h-10 px-4 rounded-xl bg-brand-500/10 text-brand-500 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest hover:bg-brand-500/20 shadow-sm transition-all border border-brand-500/20"
-                >
-                  Edit
-                </button>
-              )}
               {totalVersions > 1 && (
                 <div className="hidden sm:flex items-center gap-1 mr-2 bg-slate-100 dark:bg-white/5 p-1 rounded-lg border border-slate-200 dark:border-white/10">
                   <button 
@@ -318,18 +344,41 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                 </button>
 
                 {showExportMenu && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#1a1a1a] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl p-2 z-[70] animate-scale-in">
-                    <button onClick={handleExportWord} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                  <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1a1a1a] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl p-2 z-[70] animate-scale-in">
+                    <button onClick={handleExportWord} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
                       <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Download size={16}/></div>
-                      <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider">MS Word</span>
+                      <div>
+                        <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider block">MS Word (.doc)</span>
+                        <span className="text-[9px] text-slate-500 dark:text-slate-400">Formatted headings & clauses</span>
+                      </div>
                     </button>
-                    <button onClick={handlePrint} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                    <button onClick={handlePrint} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
                       <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Printer size={16}/></div>
-                      <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider">PDF / Print</span>
+                      <div>
+                        <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider block">PDF / Print</span>
+                        <span className="text-[9px] text-slate-500 dark:text-slate-400">Executive court-ready format</span>
+                      </div>
                     </button>
-                    <button onClick={handleSaveToGoogleDrive} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group border-t border-slate-200 dark:border-white/5 pt-3 mt-1">
+                    <button onClick={handleCopyCleanText} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                      <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Copy size={16}/></div>
+                      <div>
+                        <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider block">Clean Plain Text</span>
+                        <span className="text-[9px] text-slate-500 dark:text-slate-400">Pure text without symbols</span>
+                      </div>
+                    </button>
+                    <button onClick={handleCopyMarkdown} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                      <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center group-hover:scale-110 transition-transform"><FileText size={16}/></div>
+                      <div>
+                        <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider block">Markdown</span>
+                        <span className="text-[9px] text-slate-500 dark:text-slate-400">Standard markdown code</span>
+                      </div>
+                    </button>
+                    <button onClick={handleSaveToGoogleDrive} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group border-t border-slate-200 dark:border-white/5 pt-2 mt-1">
                       <div className="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Cloud size={16}/></div>
-                      <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider">Google Drive</span>
+                      <div>
+                        <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider block">Google Drive</span>
+                        <span className="text-[9px] text-slate-500 dark:text-slate-400">Save to Google Docs</span>
+                      </div>
                     </button>
                   </div>
                 )}
@@ -494,12 +543,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                    {/* Content Area */}
                    <div className="overflow-x-auto max-w-full custom-scrollbar-horizontal pb-8">
                      <article 
-                       className="prose prose-slate dark:prose-invert max-w-none 
-                         prose-headings:font-display prose-headings:font-black prose-headings:text-slate-950 dark:prose-headings:text-white prose-headings:uppercase prose-headings:tracking-tight
-                         prose-p:leading-[2] prose-p:text-slate-800 dark:prose-p:text-slate-300 prose-p:mb-10 prose-p:text-lg
-                         prose-strong:text-slate-950 dark:prose-strong:text-white prose-strong:font-black
-                         prose-li:text-slate-800 dark:prose-li:text-slate-300 prose-li:mb-3 prose-li:text-lg
-                         font-serif selection:bg-brand-100 dark:selection:bg-brand-500/30"
+                       className="prose prose-slate dark:prose-invert max-w-none prose-headings:font-display prose-headings:font-black prose-headings:text-slate-950 dark:prose-headings:text-white prose-headings:uppercase prose-headings:tracking-tight prose-h1:text-2xl sm:prose-h1:text-3xl prose-h1:text-center prose-h1:border-b-2 prose-h1:border-slate-900 dark:prose-h1:border-white/40 prose-h1:pb-6 prose-h1:mb-10 prose-h2:text-lg sm:prose-h2:text-xl prose-h2:mt-10 prose-h2:mb-4 prose-h2:text-brand-700 dark:prose-h2:text-brand-400 prose-h2:border-b prose-h2:border-slate-200 dark:prose-h2:border-white/10 prose-h2:pb-2 prose-h3:text-sm sm:prose-h3:text-base prose-h3:mt-8 prose-h3:mb-3 prose-h3:tracking-wide prose-h3:text-slate-900 dark:prose-h3:text-slate-100 prose-p:leading-[2] prose-p:text-slate-800 dark:prose-p:text-slate-200 prose-p:mb-6 prose-p:text-base prose-p:text-justify prose-strong:text-slate-950 dark:prose-strong:text-white prose-strong:font-black prose-ul:my-4 prose-ol:my-4 prose-li:text-slate-800 dark:prose-li:text-slate-200 prose-li:mb-2 prose-li:text-base prose-hr:my-10 prose-hr:border-slate-300 dark:prose-hr:border-white/10 font-serif selection:bg-brand-100 dark:selection:bg-brand-500/30"
                        dangerouslySetInnerHTML={{ __html: htmlContent }}
                      />
                    </div>

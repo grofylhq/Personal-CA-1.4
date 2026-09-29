@@ -235,7 +235,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-3xl xs:text-4xl sm:text-6xl md:text-7xl lg:text-[76px] font-display font-bold tracking-tight sm:tracking-[-0.03em] leading-[1.12] sm:leading-[1.04] max-w-5xl mx-auto text-slate-950 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-b dark:from-white dark:via-zinc-200 dark:to-zinc-500 break-words"
           >
-            Engineering Sovereign Intelligence for Indian Law and Capital.
+            Engineering the Sovereign Intelligence Layer for Indian Finance &amp; Law.
           </motion.h1>
 
           {/* Visionary Subtext */}

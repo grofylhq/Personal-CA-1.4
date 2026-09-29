@@ -1,5 +1,5 @@
 import { UserProfile, NewsItem } from '../types';
-import { generateStatutoryAdvisory, generateComprehensiveCFOThought, generateComprehensiveCAThought } from './statutoryEngine';
+import { generateStatutoryAdvisory, generateComprehensiveCFOThought, generateComprehensiveCAThought, extractDraftFromText } from './statutoryEngine';
 import { supabase } from '../utils/supabase';
 
 export const getSystemInstruction = (profile?: UserProfile) => {
@@ -234,6 +234,13 @@ const callOpenRouterDirectly = async (
           if (onToolCall) onToolCall("tax_minimizer", {});
         }
 
+        // Automatic Draft extraction for direct OpenRouter mode
+        const extractedDraft = extractDraftFromText(answer, { prompt: message });
+        if (extractedDraft) {
+          functionCalls.push({ name: "draft_document", args: extractedDraft });
+          if (onDraftCall) onDraftCall(extractedDraft.title, extractedDraft.content, extractedDraft.type);
+        }
+
         if (onStream) {
           onStream(answer, []);
         }
@@ -261,7 +268,8 @@ export const sendMessageToAI = async (
   onStream?: (text: string, sources?: {uri: string, title: string}[], thought?: string) => void,
   attachments?: { data: string, mimeType: string, isText?: boolean, name?: string }[],
   mode?: 'lite' | 'thinking' | 'search' | 'standard',
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  draftMeta?: { title: string; type?: string; jurisdiction?: string; parties?: string; purpose?: string; keyTerms?: string }
 ): Promise<{text: string, sources: {uri: string, title: string}[], thought?: string, functionCalls?: any[], mode?: string}> => {
   
   const promptText = message || (attachments && attachments.length > 0 ? "Please analyze the attached document(s)." : "");
@@ -332,6 +340,7 @@ export const sendMessageToAI = async (
       onStream(finalResultText, sources, thought);
     }
 
+    let hasDraftCall = false;
     if (data.functionCalls && data.functionCalls.length > 0) {
       for (const fc of data.functionCalls) {
         if (fc.name === 'activate_tool') {
@@ -340,7 +349,22 @@ export const sendMessageToAI = async (
         } else if (fc.name === 'draft_document') {
           const args = fc.args || {};
           onDraftCall(args.title, args.content, args.type);
+          hasDraftCall = true;
         }
+      }
+    }
+
+    // Automatic Draft extraction fallback if model outputted markdown instead of tool JSON
+    if (!hasDraftCall) {
+      const extracted = extractDraftFromText(finalResultText, {
+        title: draftMeta?.title,
+        type: draftMeta?.type,
+        prompt: promptText
+      });
+      if (extracted) {
+        onDraftCall(extracted.title, extracted.content, extracted.type);
+        if (!data.functionCalls) data.functionCalls = [];
+        data.functionCalls.push({ name: 'draft_document', args: extracted });
       }
     }
 
