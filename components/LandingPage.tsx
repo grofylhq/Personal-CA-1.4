@@ -31,6 +31,7 @@ import { Logo } from './Logo';
 import { Scene } from './Scene';
 import { ShaderButtons } from "@designcodeio/threeui";
 import { BlurReveal } from "@/components/ui/blur-reveal";
+import { BorderBeam } from "@/components/ui/border-beam";
 
 export { Scene };
 
@@ -307,13 +308,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               <span>Read the Architectural Thesis</span>
               <span className="font-mono text-xs">↓</span>
             </button>
-            <button 
-              onClick={onGetStarted}
-              className="px-6 sm:px-7 py-3.5 rounded-2xl backdrop-blur-xl bg-white dark:bg-white/[0.05] border border-slate-300 dark:border-white/15 text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.1] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-sm font-sans shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] active:scale-98 min-h-[48px]"
-            >
-              <span>Interact with v0.1 Sandbox</span>
-              <ArrowUpRight size={15} className="text-cyan-600 dark:text-cyan-400" />
-            </button>
+            <BorderBeam size="md" colorVariant="colorful" duration={3.5} borderWidth={2} borderRadius={16} className="rounded-2xl shadow-lg">
+              <button 
+                onClick={onGetStarted}
+                className="w-full px-6 sm:px-7 py-3.5 rounded-2xl backdrop-blur-xl bg-white dark:bg-white/[0.05] border border-slate-300 dark:border-white/15 text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.1] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-sm font-sans shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] active:scale-98 min-h-[48px]"
+              >
+                <span>Interact with v0.1 Sandbox</span>
+                <ArrowUpRight size={15} className="text-cyan-600 dark:text-cyan-400" />
+              </button>
+            </BorderBeam>
           </motion.div>
 
           {/* Proof-of-Concept Disclaimer Pill */}

@@ -21,8 +21,8 @@ import DocumentCanvas from './components/DocumentCanvas';
 import { TextToSpeechButton } from './components/TextToSpeechButton';
 import { InlineVoiceAssistant } from './components/InlineVoiceAssistant';
 import { Logo } from './components/Logo';
+import { BorderBeam } from './components/ui/border-beam';
 import { FileThumbnail } from './components/FileThumbnail';
-import { BorderBeam } from './components/BorderBeam';
 import { SUGGESTIONS } from './constants';
 import { marked } from 'marked';
 import { 
@@ -1614,7 +1614,9 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                    </div>
                    <h2 className="text-3xl md:text-5xl font-display font-bold text-slate-900 dark:text-white mb-2 text-center tracking-tight">Personal CFO</h2>
                    <p className="text-slate-600 dark:text-slate-400 text-center max-w-md mb-10 text-base font-normal">Executive Financial Strategy & Statutory Advisory.</p>
-                   <button onClick={() => setHasStarted(true)} className="flex items-center gap-2 bg-slate-900 text-white dark:bg-slate-100 dark:text-black hover:bg-slate-800 dark:hover:bg-slate-200 px-7 py-3 rounded-2xl font-display font-bold shadow-lg uppercase tracking-widest text-xs transition-all active:scale-95">Start Consult <ChevronRight size={16} /></button>
+                   <BorderBeam size="sm" colorVariant="colorful" duration={2.8} borderRadius={16} className="rounded-2xl shadow-xl">
+                     <button onClick={() => setHasStarted(true)} className="flex items-center gap-2 bg-slate-900 text-white dark:bg-slate-100 dark:text-black hover:bg-slate-800 dark:hover:bg-slate-200 px-7 py-3 rounded-2xl font-display font-bold shadow-lg uppercase tracking-widest text-xs transition-all active:scale-95">Start Consult <ChevronRight size={16} /></button>
+                   </BorderBeam>
                 </div>
               ) : (
                 <div className="flex-1 flex flex-col overflow-hidden px-4 md:px-10 lg:px-6 relative">
@@ -2166,14 +2168,14 @@ Please format this beautifully, reference appropriate statutory provisions (like
                           profile={currentUser?.profile} 
                         />
                       ) : (
-                        <div className="bg-white dark:bg-[#121212] rounded-[28px] p-2 flex items-center gap-2 shadow-xl border border-slate-300 dark:border-white/10 transition-all focus-within:ring-2 focus-within:ring-brand-500/20 group relative overflow-hidden">
-                            <BorderBeam 
-                              size={280} 
-                              duration={isStreaming || isLoading ? 3.5 : 7} 
-                              colorFrom="#06b6d4" 
-                              colorTo="#6366f1" 
-                              borderWidth={1.75} 
-                            />
+                        <BorderBeam 
+                          size="md" 
+                          colorVariant="colorful" 
+                          duration={isStreaming || isLoading ? 3.5 : 6} 
+                          borderRadius={28} 
+                          className="w-full rounded-[28px] shadow-2xl"
+                        >
+                          <div className="bg-white dark:bg-[#121212] rounded-[28px] p-2 flex items-center gap-2 border border-slate-300 dark:border-white/10 transition-all focus-within:ring-2 focus-within:ring-brand-500/20 group relative overflow-hidden w-full">
                             <div className="flex items-center shrink-0 relative z-10">
                               <input type="file" ref={fileInputRef} className="hidden" multiple onChange={onFilesSelected} accept="*/*" />
                               <button onClick={() => fileInputRef.current?.click()} className="w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-all"> <Plus size={22}/> </button>
@@ -2221,7 +2223,8 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                 </button>
                               )}
                             </div>
-                        </div>
+                          </div>
+                        </BorderBeam>
                       )}
                    </div>
                   </motion.div>
