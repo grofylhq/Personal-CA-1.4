@@ -30,6 +30,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Logo } from './Logo';
 import { Scene } from './Scene';
 import { ShaderButtons } from "@designcodeio/threeui";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 
 export { Scene };
 
@@ -266,15 +267,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             </span>
           </motion.div>
 
-          {/* Main Headline (H1) */}
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-3xl xs:text-4xl sm:text-6xl md:text-7xl lg:text-[76px] font-display font-bold tracking-tight sm:tracking-[-0.03em] leading-[1.12] sm:leading-[1.04] max-w-5xl mx-auto text-slate-950 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-b dark:from-white dark:via-zinc-200 dark:to-zinc-500 break-words"
+          {/* Main Headline (H1) with BlurReveal */}
+          <BlurReveal
+            as="h1"
+            delay={0.1}
+            speedReveal={1.5}
+            speedSegment={0.5}
+            className="text-3xl xs:text-4xl sm:text-6xl md:text-7xl lg:text-[76px] font-display font-bold tracking-tight sm:tracking-[-0.03em] leading-[1.12] sm:leading-[1.04] max-w-5xl mx-auto text-slate-950 dark:text-white break-words"
           >
             Engineering the Sovereign Intelligence Layer for Indian Finance &amp; Law.
-          </motion.h1>
+          </BlurReveal>
 
           {/* Visionary Subtext */}
           <motion.div 
