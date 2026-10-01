@@ -181,19 +181,14 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => setIsExpandedWidth(!isExpandedWidth)}
-                className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-850 transition-colors border border-slate-200 dark:border-slate-800"
+                className="hidden md:flex items-center justify-center w-8 h-8 rounded-full text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-850 transition-all border border-slate-200 dark:border-slate-800"
                 title={isExpandedWidth ? "Compact view" : "Expand to 100% desktop view"}
+                aria-label={isExpandedWidth ? "Compact view" : "Expand to 100% desktop view"}
               >
                 {isExpandedWidth ? (
-                  <>
-                    <Minimize2 size={14} />
-                    <span>Compact</span>
-                  </>
+                  <Minimize2 size={16} />
                 ) : (
-                  <>
-                    <Maximize2 size={14} />
-                    <span>Expand</span>
-                  </>
+                  <Maximize2 size={16} />
                 )}
               </button>
               

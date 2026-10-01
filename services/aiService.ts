@@ -430,10 +430,22 @@ export const sendMessageToAI = async (
   }
 };
 
+export type PromptOptimizationPreset = 'cfo_executive' | 'statutory_audit' | 'financial_model' | 'action_plan';
+
+export interface PromptOptimizationResult {
+  optimizedPrompt: string;
+  preset: PromptOptimizationPreset;
+  enhancements?: string[];
+}
+
 /**
  * Optimizes an informal/rough user prompt into an executive CFO & Senior Finance Advisor prompt.
  */
-export const optimizeFinancialPrompt = async (promptText: string, profile?: UserProfile): Promise<string> => {
+export const optimizeFinancialPrompt = async (
+  promptText: string, 
+  profile?: UserProfile,
+  preset: PromptOptimizationPreset = 'cfo_executive'
+): Promise<string> => {
   const trimmed = (promptText || "").trim();
   if (!trimmed) return "";
 
@@ -442,7 +454,7 @@ export const optimizeFinancialPrompt = async (promptText: string, profile?: User
     const res = await fetch("/api/optimize-prompt", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: trimmed, profile })
+      body: JSON.stringify({ prompt: trimmed, profile, preset })
     });
     if (res.ok) {
       const data = await res.json();
@@ -456,23 +468,39 @@ export const optimizeFinancialPrompt = async (promptText: string, profile?: User
 
   // 2. High-precision CFO fallback optimizer
   const lower = trimmed.toLowerCase();
-  if (lower.includes("269ss") || lower.includes("269t") || lower.includes("cash loan") || lower.includes("cash deposit")) {
+  if (lower.includes("269ss") || lower.includes("269t") || lower.includes("cash loan") || lower.includes("cash deposit") || lower.includes("20,000") || lower.includes("20000")) {
     return `As my Chief Financial Officer and Senior Finance Advisor, provide a comprehensive analysis of the statutory restrictions under Section 269SS and Section 269T of the Income Tax Act, 1961 regarding cash loans, deposits, and specified advances exceeding ₹20,000. Detail the 100% penalty implications under Section 271D and Section 271E, adjudicating authority jurisdiction under Sec 271D(2), judicially recognized 'reasonable cause' grounds under Section 273B, and Clause 31(a) Tax Audit (Form 3CD) reporting disclosures.`;
   }
-  if (lower.includes("43b") || lower.includes("msme") || lower.includes("vendor") || lower.includes("15 days") || lower.includes("45 days")) {
+  if (lower.includes("43b") || lower.includes("msme") || lower.includes("vendor") || lower.includes("15 days") || lower.includes("45 days") || lower.includes("udyam")) {
     return `From an executive CFO perspective, evaluate the operational and balance sheet impact of Section 43B(h) of the Income Tax Act, 1961 in conjunction with Sections 15 and 16 of the MSMED Act, 2006. Detail the mandatory 15-day and 45-day payment timelines for micro and small enterprises, tax add-back mechanics on delayed settlements, compound penal interest liability at 3x RBI bank rate, and accounting disclosure requirements in Form 3CD Clause 22.`;
   }
-  if (lower.includes("gst") || lower.includes("itc") || lower.includes("gstr") || lower.includes("rcm")) {
+  if (lower.includes("gst") || lower.includes("itc") || lower.includes("gstr") || lower.includes("rcm") || lower.includes("input tax")) {
     return `As my Chief Financial Officer and Senior Finance Advisor, provide an executive advisory on our GST compliance: audit Input Tax Credit (ITC) eligibility under Section 16, verify non-eligibility under Section 17(5) blocked credits, evaluate Form GSTR-1A vs GSTR-3B reconciliation procedures, and outline Reverse Charge Mechanism (RCM) liabilities u/s 9(3) alongside Section 128A statutory amnesty relief.`;
   }
-  if (lower.includes("tax") || lower.includes("salary") || lower.includes("115bac") || lower.includes("slab") || lower.includes("regime")) {
+  if (lower.includes("tax") && (lower.includes("slab") || lower.includes("regime") || lower.includes("115bac") || lower.includes("salary") || lower.includes("old vs new") || lower.includes("87a"))) {
     return `Acting as my CFO and Senior Finance Advisor, model a comparative executive tax breakdown between the Default New Tax Regime (Section 115BAC) and Old Tax Regime for AY 2026-27 (FY 2025-26). Include the ₹75,000 standard deduction u/s 16(ia), Section 87A rebate mechanics up to ₹7 Lakhs net taxable income, employer NPS deductions u/s 80CCD(2), and recommend salary restructuring strategies to maximize net take-home liquidity.`;
   }
-  if (lower.includes("runway") || lower.includes("burn") || lower.includes("startup") || lower.includes("fundrais") || lower.includes("valuation")) {
+  if (lower.includes("runway") || lower.includes("burn") || lower.includes("startup") || lower.includes("fundrais") || lower.includes("dpiit") || lower.includes("80-iac")) {
     return `As Chief Financial Officer, evaluate our financial health, cash runway, and capital structure: model monthly net burn rate, identify working capital optimization levers across the Cash Conversion Cycle (DSO/DIO/DPO), assess equity dilution vs venture debt financing options, and verify tax holiday compliance under Section 80-IAC (DPIIT startup exemption).`;
   }
-  if (lower.includes("capital gain") || lower.includes("shares") || lower.includes("equity") || lower.includes("property") || lower.includes("mutual fund")) {
+  if (lower.includes("capital gain") || lower.includes("shares") || lower.includes("equity") || lower.includes("property") || lower.includes("mutual fund") || lower.includes("ltcg") || lower.includes("stcg")) {
     return `As my CFO and Senior Finance Advisor, analyze the capital gains tax implications under the prevailing Finance Act provisions: contrast 12.5% Long-Term Capital Gains (LTCG u/s 112A with ₹1.25L statutory exemption) against 20% Short-Term Capital Gains (STCG u/s 111A), explain the withdrawal of indexation on post-2024 real estate acquisitions, and structure tax-sheltering strategies under Sections 54, 54EC, and 54F.`;
+  }
+  if (lower.includes("notice") || lower.includes("scrutiny") || lower.includes("148") || lower.includes("143") || lower.includes("assessment")) {
+    return `As my Chief Financial Officer and Legal Counsel, outline an exhaustive response strategy for the Income Tax statutory notice received under Section 148 / 148A / 143(2) of the Income Tax Act, 1961. Analyze the jurisdictional time limits under Section 149, reconcile discrepancies reported in Annual Information Statement (AIS) and Tax Information Summary (TIS), formulate legal grounds for preliminary objections, and structure a compliant e-proceedings submission for the Faceless Assessment Officer.`;
+  }
+  if (lower.includes("tds") || lower.includes("tcs") || lower.includes("194q") || lower.includes("206c") || lower.includes("194c") || lower.includes("194j")) {
+    return `From an executive CFO and Tax Controller perspective, conduct an end-to-end statutory audit of our Withholding Tax (TDS/TCS) mechanisms under Chapter XVII-B. Reconcile Buyer TDS u/s 194Q vs Seller TCS u/s 206C(1H) on goods purchases exceeding ₹50 Lakhs, verify professional vs contractual rates u/s 194J/194C, evaluate 206AB higher rate compliances for non-filers, and detail quarterly Form 24Q/26Q filing milestones to avoid interest penalties u/s 201(1A).`;
+  }
+
+  if (preset === 'statutory_audit') {
+    return `As my Senior Statutory Auditor and CFO, evaluate the legal compliance and audit disclosures for: "${trimmed}". Cite the relevant Sections of the Income Tax Act 1961, Companies Act 2013, GST Acts, and ICAI Standards of Auditing. Detail specific Form 3CD tax audit clauses, reporting thresholds, penalties for default, and judicially established precedents.`;
+  }
+  if (preset === 'financial_model') {
+    return `Acting as Chief Financial Officer and Senior Financial Modeler, construct a structured mathematical and quantified financial breakdown for: "${trimmed}". Contrast comparative scenarios (Conservative, Base, Aggressive), detail statutory tax and cash-flow impacts with exact percentages and figures, and formulate sensitivity thresholds for executive review.`;
+  }
+  if (preset === 'action_plan') {
+    return `As Chief Financial Officer and Senior Corporate Advisor, deliver a prioritized, time-bound executive action plan for: "${trimmed}". Format as an operational roadmap featuring immediate 24-hour compliance tasks, 30-day structural milestones, required documentation & board approvals, and risk mitigation safeguards.`;
   }
 
   return `Acting as our Chief Financial Officer (CFO) and Senior Finance Advisor, provide an authoritative, highly structured strategic analysis and compliance roadmap for: "${trimmed}". Please cite prevailing Indian statutes (Income Tax Act 1961, Companies Act 2013, GST Acts, Finance Acts), calculate quantified financial impacts, outline potential balance sheet risks, and deliver concrete CFO action items.`;

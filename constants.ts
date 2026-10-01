@@ -113,13 +113,6 @@ export const TOOLS: ToolConfig[] = [
     description: 'Calculate cash runway and operational burn rate metrics.'
   },
   {
-    id: 'startup_opportunities',
-    name: 'Startup Opportunities',
-    category: 'business',
-    icon: 'Zap',
-    description: 'Discover real-time DPIIT grants, elite accelerators, and VC programs.'
-  },
-  {
     id: 'margin_calculator',
     name: 'Margin & Markup',
     category: 'business',

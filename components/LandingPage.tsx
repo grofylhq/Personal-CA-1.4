@@ -28,6 +28,9 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Logo } from './Logo';
+import { Scene } from './Scene';
+
+export { Scene };
 
 interface LandingPageProps {
   onGetStarted: () => void;
@@ -53,6 +56,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
   return (
     <div className="min-h-screen w-full bg-[#f8fafc] text-slate-900 dark:bg-[#030305] dark:text-[#F4F4F6] font-sans selection:bg-brand-500 selection:text-white relative overflow-x-clip transition-colors duration-200">
       
+      {/* 3D Portal Field Shader Background */}
+      <div 
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-55 dark:opacity-85 transition-opacity duration-700" 
+        aria-hidden="true"
+      >
+        <Scene />
+        {/* Atmospheric vignette ensuring optimal legibility of typography & cards */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#f8fafc]/40 via-transparent to-[#f8fafc]/80 dark:from-[#030305]/40 dark:via-transparent dark:to-[#030305]/80 pointer-events-none" />
+      </div>
+
       {/* Dynamic Subsurface Luminescent Plasma Orbs (Clamped to avoid mobile width distortion) */}
       <div 
         className="hero-gradient pointer-events-none max-w-[90vw]" 
@@ -210,7 +223,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
         </AnimatePresence>
       </header>
 
-      <main className="w-full relative">
+      <main className="w-full relative z-10">
         
         {/* 2. The Hero Manifesto: The Sovereign Intelligence North Star */}
         <section className="pt-28 sm:pt-40 md:pt-48 pb-16 sm:pb-24 md:pb-28 px-4 sm:px-6 max-w-6xl mx-auto relative text-center">

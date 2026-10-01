@@ -1701,7 +1701,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                 ) : (
                                   <div className="w-full flex gap-3">
                                     <div className="w-8 h-8 flex-shrink-0 flex items-center justify-center mt-1"> 
-                                      <Logo size={22} animate={idx === messages.length - 1 && isLoading && !msg.content} /> 
+                                      <Logo size={22} animate={idx === messages.length - 1 && (isLoading || isStreaming)} /> 
                                     </div>
                                     <div className="flex-1 max-w-[calc(100%-3rem)] sm:max-w-[90%] md:max-w-[85%]">
                                         <div className={`rounded-2xl rounded-tl-sm p-1 transition-colors relative group/bubble overflow-visible break-words ${msg.isError ? 'bg-rose-50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-900/20' : ''}`}>

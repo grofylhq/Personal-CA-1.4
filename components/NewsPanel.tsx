@@ -494,19 +494,14 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                 <div className="flex items-center gap-1.5 shrink-0 ml-2">
                   <button
                     onClick={() => setIsExpandedWidth(!isExpandedWidth)}
-                    className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-850 transition-colors border border-slate-200 dark:border-slate-800"
+                    className="hidden md:flex items-center justify-center w-9 h-9 rounded-full bg-slate-100/80 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer shadow-xs"
                     title={isExpandedWidth ? "Compact view" : "Expand to 100% desktop view"}
+                    aria-label={isExpandedWidth ? "Compact view" : "Expand to 100% desktop view"}
                   >
                     {isExpandedWidth ? (
-                      <>
-                        <Minimize2 size={14} />
-                        <span>Compact</span>
-                      </>
+                      <Minimize2 size={15} />
                     ) : (
-                      <>
-                        <Maximize2 size={14} />
-                        <span>Expand</span>
-                      </>
+                      <Maximize2 size={15} />
                     )}
                   </button>
 

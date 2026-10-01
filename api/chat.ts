@@ -2,17 +2,12 @@ import type { Request, Response } from "express";
 import { generateStatutoryAdvisory, extractDraftFromText } from "../services/statutoryEngine.ts";
 
 const OPENROUTER_MODELS = [
+  "meta-llama/llama-3.3-70b-instruct:free",
+  "qwen/qwen-2.5-72b-instruct:free",
+  "google/gemma-3-27b-it:free",
+  "mistralai/mistral-small-24b-instruct-2501:free",
   "inclusionai/ling-3.0-flash-fin:free",
-  "google/gemma-4-31b-it:free",
-  "google/gemma-4-26b-a4b-it:free",
-  "openrouter/free",
-  "nvidia/nemotron-3-super-120b-a12b:free",
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "nvidia/nemotron-3.5-lightning:free",
-  "liquid/lfm-2.5-2.6b:free",
-  "nex-agi/nex-n2.5-pro:free",
-  "nex-agi/nex-n2.5-mini:free",
-  "thinkingmachines/inkling-small:free"
+  "openrouter/free"
 ];
 
 export default async function handler(req: any, res: any) {
@@ -48,7 +43,7 @@ export default async function handler(req: any, res: any) {
     for (const model of OPENROUTER_MODELS) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 14000);
+        const timeoutId = setTimeout(() => controller.abort(), 35000);
 
         const messages: any[] = [
           {
@@ -58,6 +53,7 @@ export default async function handler(req: any, res: any) {
 Your advisory principles:
 1. First, provide your dynamic, question-specific CFO reasoning enclosed strictly inside <thought>...</thought> tags.
 2. Outside the <thought> tags, provide your executive-grade advisory with markdown headers, tables, and prioritized action steps.
+3. COMPLETION MANDATE: Always provide complete, fully finalized answers without truncating or leaving sections unfinished.
 User name: ${profile?.name || "Client"}.`
           }
         ];
@@ -86,7 +82,7 @@ User name: ${profile?.name || "Client"}.`
           body: JSON.stringify({
             model,
             messages,
-            max_tokens: 1500
+            max_tokens: 5000
           }),
           signal: controller.signal
         });
