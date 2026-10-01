@@ -29,6 +29,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { Logo } from './Logo';
 import { Scene } from './Scene';
+import { ShaderButtons } from "@designcodeio/threeui";
 
 export { Scene };
 
@@ -136,14 +137,38 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               </span>
             </div>
 
-            {/* Launch CTA */}
+            {/* Launch CTA with Plasma Button Shader Style */}
             <button
               onClick={onGetStarted}
-              className="text-xs px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-white/10 dark:hover:bg-white/20 dark:border dark:border-white/15 dark:text-white transition-all duration-200 font-mono flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 min-h-[36px]"
+              className="relative text-xs px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-mono flex items-center gap-1.5 cursor-pointer overflow-hidden transition-all duration-[220ms] ease-[cubic-bezier(0.34,1.4,0.5,1)] hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.98] min-h-[36px] bg-[#050b1a] text-white border border-cyan-400/40 shadow-[0_0_20px_rgba(0,210,255,0.25)] hover:shadow-[0_0_28px_rgba(0,210,255,0.45)] hover:border-cyan-300/70 group"
             >
-              <span className="hidden xs:inline">Launch Prototype</span>
-              <span className="xs:hidden">Prototype</span>
-              <ArrowUpRight size={13} className="text-cyan-400 dark:text-cyan-300" />
+              {/* Plasma Button Shader */}
+              <div 
+                className="shader-frame absolute inset-0 pointer-events-none rounded-full overflow-hidden opacity-90 transition-opacity duration-300 group-hover:opacity-100"
+                aria-hidden="true"
+              >
+                <ShaderButtons
+                  variant="plasma-button"
+                  mode="dark"
+                  hue={0}
+                  saturation={1.00}
+                  brightness={1.00}
+                />
+              </div>
+
+              {/* Quantum Aether Gradient Accent */}
+              <div 
+                className="absolute inset-0 pointer-events-none rounded-full opacity-35 group-hover:opacity-55 transition-opacity duration-300 bg-gradient-to-r from-cyan-500/20 via-blue-600/20 to-indigo-600/20" 
+                aria-hidden="true"
+              />
+
+              <span className="relative z-10 hidden xs:inline tracking-wider font-semibold text-[#e2f1ff] drop-shadow-[0_1px_8px_rgba(0,16,40,0.85)]">
+                Launch Prototype
+              </span>
+              <span className="relative z-10 xs:hidden tracking-wider font-semibold text-[#e2f1ff] drop-shadow-[0_1px_8px_rgba(0,16,40,0.85)]">
+                Prototype
+              </span>
+              <ArrowUpRight size={13} className="relative z-10 text-cyan-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
             </button>
 
             {/* Mobile Menu Hamburger Toggle */}

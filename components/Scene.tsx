@@ -1,5 +1,5 @@
 import React from 'react';
-import { PortalFieldCollection } from "@designcodeio/threeui";
+import { PortalFieldCollection, ShaderButtons } from "@designcodeio/threeui";
 import "@designcodeio/threeui/style.css";
 
 export function Scene() {
@@ -14,6 +14,20 @@ export function Scene() {
         hue={9}
         saturation={1.00}
         brightness={0.98}
+      />
+    </div>
+  );
+}
+
+export function PlasmaButtonScene() {
+  return (
+    <div className="shader-frame">
+      <ShaderButtons
+        variant="plasma-button"
+        mode="dark"
+        hue={0}
+        saturation={1.00}
+        brightness={1.00}
       />
     </div>
   );
