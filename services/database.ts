@@ -63,7 +63,8 @@ export function ensureProfileDefaults(profile: any): UserProfile {
       businessLoan: Number(profile.liabilities?.businessLoan) || 0,
       ...(profile.liabilities || {})
     },
-    subscription: profile.subscription || { tier: 'free', messageCount: 0 }
+    subscription: profile.subscription || { tier: 'free', messageCount: 0 },
+    preferredModel: profile.preferredModel || "inclusionai/ling-3.0-flash-fin:free"
   };
 }
 

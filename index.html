@@ -98,8 +98,19 @@
               'shimmer': 'shimmer 2s linear infinite',
               'float': 'float 6s ease-in-out infinite',
               'placeholder-slide': 'placeholderSlide 3s infinite ease-in-out',
+              'border-beam': 'border-beam calc(var(--duration)*1s) infinite linear',
+              'border-beam-svg': 'borderBeamSvg calc(var(--duration)*1s) infinite linear',
             },
             keyframes: {
+              'border-beam': {
+                '100%': {
+                  offsetDistance: '100%',
+                },
+              },
+              borderBeamSvg: {
+                '0%': { strokeDashoffset: '0' },
+                '100%': { strokeDashoffset: '-100' },
+              },
               fadeIn: {
                 '0%': { opacity: '0' },
                 '100%': { opacity: '1' },
@@ -191,6 +202,25 @@
         background: rgba(255, 255, 255, 0.06);
         border: 1px solid rgba(255, 255, 255, 0.2);
         box-shadow: inset 0 0.5px 1px rgba(255, 255, 255, 0.3);
+      }
+
+      @keyframes border-beam {
+        100% {
+          offset-distance: 100%;
+        }
+      }
+
+      @keyframes borderBeamSvg {
+        0% {
+          stroke-dashoffset: 0;
+        }
+        100% {
+          stroke-dashoffset: -100;
+        }
+      }
+
+      .animate-border-beam-svg {
+        animation: borderBeamSvg var(--duration, 7s) infinite linear;
       }
 
       .hero-gradient {

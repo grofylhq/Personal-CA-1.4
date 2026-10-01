@@ -20,6 +20,7 @@
     "@types/express": "^5.0.6",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
+    "border-beam": "^1.4.1",
     "dompurify": "^3.4.15",
     "esbuild": "^0.28.1",
     "express": "^5.2.1",

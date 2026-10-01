@@ -22,6 +22,7 @@ import { TextToSpeechButton } from './components/TextToSpeechButton';
 import { InlineVoiceAssistant } from './components/InlineVoiceAssistant';
 import { Logo } from './components/Logo';
 import { FileThumbnail } from './components/FileThumbnail';
+import { BorderBeam } from './components/BorderBeam';
 import { SUGGESTIONS } from './constants';
 import { marked } from 'marked';
 import { 
@@ -2165,12 +2166,19 @@ Please format this beautifully, reference appropriate statutory provisions (like
                           profile={currentUser?.profile} 
                         />
                       ) : (
-                        <div className="bg-white dark:bg-[#121212] rounded-[28px] p-2 flex items-center gap-2 shadow-xl border border-slate-300 dark:border-white/10 transition-all focus-within:ring-2 focus-within:ring-brand-500/20 group">
-                            <div className="flex items-center shrink-0">
+                        <div className="bg-white dark:bg-[#121212] rounded-[28px] p-2 flex items-center gap-2 shadow-xl border border-slate-300 dark:border-white/10 transition-all focus-within:ring-2 focus-within:ring-brand-500/20 group relative overflow-hidden">
+                            <BorderBeam 
+                              size={280} 
+                              duration={isStreaming || isLoading ? 3.5 : 7} 
+                              colorFrom="#06b6d4" 
+                              colorTo="#6366f1" 
+                              borderWidth={1.75} 
+                            />
+                            <div className="flex items-center shrink-0 relative z-10">
                               <input type="file" ref={fileInputRef} className="hidden" multiple onChange={onFilesSelected} accept="*/*" />
                               <button onClick={() => fileInputRef.current?.click()} className="w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-all"> <Plus size={22}/> </button>
                             </div>
-                            <div className="flex-1 relative min-h-[48px] flex items-center px-2 overflow-hidden">
+                            <div className="flex-1 relative min-h-[48px] flex items-center px-2 overflow-hidden z-10">
                                <textarea 
                                   ref={textareaRef} 
                                   rows={1} 
@@ -2184,7 +2192,7 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                />
                                {!input && <AnimatedPlaceholder />}
                             </div>
-                            <div className="flex items-center gap-1.5 px-1 shrink-0">
+                            <div className="flex items-center gap-1.5 px-1 shrink-0 relative z-10">
                               <button 
                                 onClick={() => setIsVoiceAssistantOpen(true)} 
                                 title="Start Voice Mode"
