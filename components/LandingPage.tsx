@@ -342,9 +342,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             <div className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] text-cyan-600 dark:text-cyan-400 font-bold">
               01 / PHILOSOPHY
             </div>
-            <h2 className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight">
+            <BlurReveal
+              as="h2"
+              inView={true}
+              speedReveal={1.5}
+              speedSegment={0.5}
+              className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight"
+            >
               The foundational axioms behind our engine.
-            </h2>
+            </BlurReveal>
             <p className="text-slate-600 dark:text-[#8F9098] text-sm sm:text-base md:text-lg max-w-2xl">
               Why incremental software wrappers fail, and why solving Indian statutory compliance requires a fresh architectural paradigm.
             </p>
@@ -448,9 +454,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             <div className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] text-cyan-600 dark:text-cyan-400 font-bold">
               02 / TECHNICAL ARCHITECTURE
             </div>
-            <h2 className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight">
+            <BlurReveal
+              as="h2"
+              inView={true}
+              speedReveal={1.5}
+              speedSegment={0.5}
+              className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight"
+            >
               A vertically integrated stack for Indian statutory execution.
-            </h2>
+            </BlurReveal>
             <p className="text-slate-600 dark:text-[#8F9098] text-sm sm:text-base md:text-lg max-w-3xl">
               Decoupling linguistic comprehension from mathematical and legal determinism.
             </p>
@@ -642,9 +654,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             <div className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] text-cyan-600 dark:text-cyan-400 font-bold">
               03 / MASTER PLAN
             </div>
-            <h2 className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight">
+            <BlurReveal
+              as="h2"
+              inView={true}
+              speedReveal={1.5}
+              speedSegment={0.5}
+              className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight"
+            >
               The Multi-Year Execution Sequence.
-            </h2>
+            </BlurReveal>
             <p className="text-slate-600 dark:text-[#8F9098] text-sm sm:text-base md:text-lg">
               A compounding engineering trajectory moving from public cognitive sandbox to sovereign national infrastructure.
             </p>
@@ -867,9 +885,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             viewport={{ once: true }}
             className="space-y-3 sm:space-y-4 mb-10 sm:mb-16"
           >
-            <h3 className="text-xl sm:text-3xl font-display font-bold text-slate-950 dark:text-white tracking-tight">
+            <BlurReveal
+              as="h3"
+              inView={true}
+              speedReveal={1.5}
+              speedSegment={0.5}
+              className="text-xl sm:text-3xl font-display font-bold text-slate-950 dark:text-white tracking-tight"
+            >
               Build the future of Indian capital infrastructure.
-            </h3>
+            </BlurReveal>
             <p className="text-slate-600 dark:text-[#8F9098] text-xs sm:text-sm max-w-xl mx-auto px-2">
               We collaborate with leading ML researchers, tax authorities, and forward-thinking chartered accountancy firms across India.
             </p>

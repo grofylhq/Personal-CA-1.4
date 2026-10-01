@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { UserAccount } from '../types';
 import { authAPI } from '../services/database';
+import { StructureFlowCollection } from "@designcodeio/threeui";
+import "@designcodeio/threeui/style.css";
 import { 
   Mail, Lock, ArrowRight, UserPlus, 
   Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, 
@@ -112,82 +114,24 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
     }
   };
 
-  const [mousePos, setMousePos] = useState({ x: 50, y: 40 });
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const { clientX, clientY } = e;
-    const { innerWidth, innerHeight } = window;
-    const x = Math.round((clientX / Math.max(innerWidth, 1)) * 100);
-    const y = Math.round((clientY / Math.max(innerHeight, 1)) * 100);
-    setMousePos({ x, y });
-  };
-
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (!e.touches[0]) return;
-    const { clientX, clientY } = e.touches[0];
-    const { innerWidth, innerHeight } = window;
-    const x = Math.round((clientX / Math.max(innerWidth, 1)) * 100);
-    const y = Math.round((clientY / Math.max(innerHeight, 1)) * 100);
-    setMousePos({ x, y });
-  };
-
   return (
     <div 
-      onMouseMove={handleMouseMove}
-      onTouchMove={handleTouchMove}
       className="relative min-h-screen w-full bg-slate-50 dark:bg-[#050505] text-slate-900 dark:text-slate-100 flex flex-col font-sans overflow-x-hidden overflow-y-auto selection:bg-brand-500/30 selection:text-slate-900 dark:selection:text-white transition-colors duration-300"
     >
-      {/* Interactive Gradient Background Canvas */}
+      {/* Background Canvas with StructureFlowCollection Fluid Field */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         {/* Base Ambient Mesh */}
         <div className="absolute inset-0 bg-slate-50 dark:bg-[#050505] transition-colors duration-300" />
 
-        {/* Dynamic Theme-Adapted Gradient Spotlight */}
-        <div 
-          className="absolute inset-0 transition-all duration-300 ease-out opacity-90 dark:opacity-80"
-          style={{
-            background: isDark
-              ? `
-                radial-gradient(850px circle at ${mousePos.x}% ${mousePos.y}%, rgba(20, 184, 166, 0.22), transparent 48%),
-                radial-gradient(750px circle at ${100 - mousePos.x * 0.8}% ${100 - mousePos.y * 0.8}%, rgba(99, 102, 241, 0.18), transparent 50%),
-                radial-gradient(650px circle at ${mousePos.x * 0.6 + 20}% ${100 - mousePos.y * 0.6}%, rgba(14, 165, 233, 0.14), transparent 45%),
-                radial-gradient(550px circle at 50% 50%, rgba(13, 148, 136, 0.12), transparent 50%)
-              `
-              : `
-                radial-gradient(850px circle at ${mousePos.x}% ${mousePos.y}%, rgba(20, 184, 166, 0.16), transparent 52%),
-                radial-gradient(750px circle at ${100 - mousePos.x * 0.8}% ${100 - mousePos.y * 0.8}%, rgba(99, 102, 241, 0.12), transparent 55%),
-                radial-gradient(650px circle at ${mousePos.x * 0.6 + 20}% ${100 - mousePos.y * 0.6}%, rgba(45, 212, 191, 0.14), transparent 50%),
-                radial-gradient(550px circle at 50% 50%, rgba(204, 251, 241, 0.6), transparent 60%)
-              `
-          }}
-        />
-
-        {/* Floating Glowing Gradient Orbs */}
-        <div 
-          className={`absolute w-[500px] h-[500px] rounded-full blur-[130px] pointer-events-none transition-transform duration-700 ease-out ${
-            isDark 
-              ? 'bg-gradient-to-tr from-brand-500/20 via-teal-400/15 to-transparent' 
-              : 'bg-gradient-to-tr from-brand-300/30 via-teal-200/25 to-transparent'
-          }`}
-          style={{
-            top: `${Math.max(15, Math.min(70, mousePos.y * 0.7))}%`,
-            left: `${Math.max(15, Math.min(70, mousePos.x * 0.7))}%`,
-            transform: 'translate(-50%, -50%)'
-          }}
-        />
-
-        <div 
-          className={`absolute w-[600px] h-[600px] rounded-full blur-[140px] pointer-events-none transition-transform duration-1000 ease-out ${
-            isDark 
-              ? 'bg-gradient-to-br from-indigo-600/18 via-sky-500/12 to-purple-600/15' 
-              : 'bg-gradient-to-br from-indigo-300/20 via-sky-200/20 to-purple-200/15'
-          }`}
-          style={{
-            top: `${Math.max(25, Math.min(75, 100 - mousePos.y * 0.6))}%`,
-            left: `${Math.max(25, Math.min(80, 100 - mousePos.x * 0.6))}%`,
-            transform: 'translate(-50%, -50%)'
-          }}
-        />
+        {/* StructureFlowCollection Fluid Field Shader Frame */}
+        <div className="shader-frame absolute inset-0 w-full h-full pointer-events-none opacity-85 dark:opacity-95">
+          <StructureFlowCollection
+            variant="fluid-field"
+            hue={0}
+            saturation={0.93}
+            brightness={1.04}
+          />
+        </div>
       </div>
 
       {/* Top App Theme Bar */}
@@ -211,31 +155,29 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
       {/* Main Authentication Card Container */}
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8 sm:px-6 w-full max-w-md mx-auto">
         {/* Soft Ambient Halo behind Form Card */}
-        <div 
-          className="absolute w-[360px] h-[360px] rounded-full blur-[90px] bg-brand-500/15 dark:bg-brand-500/15 pointer-events-none transition-transform duration-500"
-          style={{
-            transform: `translate(${(mousePos.x - 50) * 0.25}px, ${(mousePos.y - 50) * 0.25}px)`
-          }}
-        />
+        <div className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-gradient-to-tr from-cyan-500/15 via-indigo-500/10 to-transparent pointer-events-none" />
 
-        {/* Form Card */}
-        <div className="w-full bg-white dark:bg-[#0c0c0c] backdrop-blur-2xl rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.06)] dark:shadow-[0_25px_70px_rgba(0,0,0,0.6)] border border-slate-200 dark:border-white/10 relative overflow-hidden transition-all duration-300">
-          {/* Top Border Spotlight */}
+        {/* Form Card (Liquid Glass & Glassmorphism) */}
+        <div className="w-full backdrop-blur-2xl sm:backdrop-blur-3xl bg-white/75 dark:bg-white/[0.03] rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.2),inset_0_0_20px_0_rgba(255,255,255,0.02),0_30px_70px_rgba(0,0,0,0.7)] border border-white/60 dark:border-white/[0.12] hover:border-slate-300 dark:hover:border-white/20 relative overflow-hidden transition-all duration-300">
+          {/* Liquid Glass Internal Highlight Sheen */}
+          <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-white/10 to-transparent dark:from-white/[0.08] dark:via-white/[0.01] dark:to-transparent pointer-events-none rounded-[2rem]" />
+
+          {/* Top Border Subtle Highlight */}
           <div 
-            className="absolute top-0 left-0 right-0 h-[2px] opacity-70 transition-all duration-200 pointer-events-none"
+            className="absolute top-0 left-0 right-0 h-[2px] opacity-80 pointer-events-none"
             style={{
-              background: `radial-gradient(350px circle at ${mousePos.x}% 0%, rgba(20, 184, 166, 0.7), transparent 70%)`
+              background: `radial-gradient(350px circle at 50% 0%, rgba(6, 182, 212, 0.8), rgba(99, 102, 241, 0.4), transparent 70%)`
             }}
           />
 
           {/* Mode Switcher */}
-          <div className="grid grid-cols-2 p-1 bg-slate-100 dark:bg-white/5 rounded-2xl mb-6 border border-slate-200/80 dark:border-white/5 transition-colors">
+          <div className="relative z-10 grid grid-cols-2 p-1 bg-slate-900/[0.04] dark:bg-white/[0.04] backdrop-blur-xl rounded-2xl mb-6 border border-slate-200/60 dark:border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] transition-colors">
             <button 
               type="button"
               onClick={() => !isLoading && setAuthMode('signin')}
-              className={`py-2.5 text-[11px] font-bold uppercase tracking-wider rounded-xl transition-all ${
+              className={`py-2.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
                 authMode === 'signin' 
-                  ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm border border-slate-200/70 dark:border-white/10' 
+                  ? 'bg-white/95 dark:bg-white/15 text-slate-900 dark:text-white shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] border border-slate-200/80 dark:border-white/10 backdrop-blur-md' 
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -244,9 +186,9 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             <button 
               type="button"
               onClick={() => !isLoading && setAuthMode('signup')}
-              className={`py-2.5 text-[11px] font-bold uppercase tracking-wider rounded-xl transition-all ${
+              className={`py-2.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
                 authMode === 'signup' 
-                  ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm border border-slate-200/70 dark:border-white/10' 
+                  ? 'bg-white/95 dark:bg-white/15 text-slate-900 dark:text-white shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] border border-slate-200/80 dark:border-white/10 backdrop-blur-md' 
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -254,34 +196,37 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             </button>
           </div>
 
-          <div className="mb-6 text-center">
-            <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white tracking-tight">
+          <div className="relative z-10 mb-6 text-center">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 dark:bg-cyan-400/10 border border-cyan-500/20 text-[10px] font-mono font-bold text-cyan-700 dark:text-cyan-300 uppercase tracking-widest mb-2">
+              Statutory Substrate v0.1
+            </div>
+            <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-950 dark:text-white tracking-tight">
               {authMode === 'signin' && 'Welcome Back.'}
               {authMode === 'signup' && 'Create Account.'}
               {authMode === 'forgot_password' && 'Recover Key.'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
+            <p className="text-xs text-slate-600 dark:text-[#8F9098] mt-1 font-medium">
               {authMode === 'signin' && 'Sign in to access your statutory financial intelligence.'}
               {authMode === 'signup' && 'Deploy your personal CA cloud identity.'}
               {authMode === 'forgot_password' && 'Enter your email to receive key reset steps.'}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="relative z-10 space-y-4">
             {authMode === 'signup' && (
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest ml-1">
+                <label className="text-[10px] font-mono font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-widest ml-1">
                   Full / Legal Entity Name
                 </label>
                 <div className="relative group">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-brand-500 transition-colors z-10">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-cyan-600 dark:group-focus-within:text-cyan-400 transition-colors z-10">
                     <UserPlus size={16} />
                   </div>
                   <input 
                     type="text" 
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full h-12 bg-slate-50/90 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl pl-11 pr-4 text-sm font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className="w-full h-12 bg-white/70 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/80 dark:border-white/10 rounded-xl pl-11 pr-4 text-sm font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-white/[0.08] focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/60 dark:focus:border-cyan-400/60 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-zinc-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]"
                     placeholder="e.g. Tarun Suthar"
                     disabled={isLoading}
                     autoComplete="name"
@@ -292,18 +237,18 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             )}
 
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest ml-1">
+              <label className="text-[10px] font-mono font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-widest ml-1">
                 Email Address
               </label>
               <div className="relative group">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-brand-500 transition-colors z-10">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-cyan-600 dark:group-focus-within:text-cyan-400 transition-colors z-10">
                   <Mail size={16} />
                 </div>
                 <input 
                   type="email" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-12 bg-slate-50/90 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl pl-11 pr-4 text-sm font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full h-12 bg-white/70 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/80 dark:border-white/10 rounded-xl pl-11 pr-4 text-sm font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-white/[0.08] focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/60 dark:focus:border-cyan-400/60 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-zinc-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]"
                   placeholder="name@domain.com"
                   required
                   disabled={isLoading}
@@ -315,28 +260,28 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             {(authMode === 'signin' || authMode === 'signup') && (
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center ml-1">
-                  <label className="text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest">
+                  <label className="text-[10px] font-mono font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-widest">
                     Access Key (Password)
                   </label>
                   {authMode === 'signin' && (
                     <button
                       type="button"
                       onClick={() => setAuthMode('forgot_password')}
-                      className="text-[10px] font-bold text-brand-600 dark:text-brand-400 hover:underline transition-colors"
+                      className="text-[10px] font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline transition-colors"
                     >
                       Forgot Key?
                     </button>
                   )}
                 </div>
                 <div className="relative group">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-brand-500 transition-colors z-10">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-cyan-600 dark:group-focus-within:text-cyan-400 transition-colors z-10">
                     <Lock size={16} />
                   </div>
                   <input 
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full h-12 bg-slate-50/90 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl pl-11 pr-11 text-sm font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className="w-full h-12 bg-white/70 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/80 dark:border-white/10 rounded-xl pl-11 pr-11 text-sm font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-white/[0.08] focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/60 dark:focus:border-cyan-400/60 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-zinc-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]"
                     placeholder="••••••••"
                     required
                     disabled={isLoading}
@@ -355,15 +300,15 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             )}
 
             {error && (
-              <div className="flex items-start gap-3 p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-semibold animate-slide-up">
+              <div className="flex items-start gap-3 p-3.5 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-semibold backdrop-blur-md">
                 <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-500 dark:text-rose-400" />
                 <span>{error}</span>
               </div>
             )}
 
             {successMessage && (
-              <div className="flex items-start gap-3 p-3.5 bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800/50 rounded-xl text-brand-800 dark:text-brand-300 text-xs font-semibold animate-slide-up">
-                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-brand-600 dark:text-brand-400" />
+              <div className="flex items-start gap-3 p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-800 dark:text-emerald-300 text-xs font-semibold backdrop-blur-md">
+                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{successMessage}</span>
               </div>
             )}
@@ -371,7 +316,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             <button 
               type="submit"
               disabled={isLoading}
-              className="w-full h-12 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-brand-500 dark:hover:bg-brand-400 dark:text-slate-950 font-display font-bold text-xs uppercase tracking-[0.2em] shadow-lg shadow-slate-900/10 dark:shadow-brand-500/20 hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 flex items-center justify-center gap-2.5 disabled:opacity-80 disabled:cursor-wait group relative overflow-hidden mt-4 cursor-pointer"
+              className="w-full h-12 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-gradient-to-r dark:from-cyan-500/20 dark:to-indigo-500/20 dark:hover:from-cyan-500/30 dark:hover:to-indigo-500/30 border border-slate-900 dark:border-cyan-400/40 dark:text-cyan-200 font-mono text-xs font-bold uppercase tracking-[0.2em] shadow-lg dark:shadow-[0_0_20px_rgba(6,182,212,0.2)] hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 flex items-center justify-center gap-2.5 disabled:opacity-80 disabled:cursor-wait group relative overflow-hidden mt-4 cursor-pointer"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
               {isLoading ? (
@@ -391,20 +336,20 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
           </form>
 
           {authMode === 'forgot_password' && (
-            <div className="mt-4 text-center">
+            <div className="relative z-10 mt-4 text-center">
               <button
                 type="button"
                 onClick={() => setAuthMode('signin')}
-                className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+                className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline"
               >
                 ← Return to Sign In
               </button>
             </div>
           )}
 
-          <div className="mt-7 pt-5 border-t border-slate-200 dark:border-white/10 flex items-center justify-center gap-2 text-slate-500 dark:text-slate-400 text-[11px] font-medium">
-            <Zap size={13} className="text-brand-500 shrink-0" />
-            <span>Supabase Cloud Auth & Row Level Security</span>
+          <div className="relative z-10 mt-7 pt-5 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-center gap-2 text-slate-600 dark:text-zinc-400 text-[11px] font-mono">
+            <Zap size={13} className="text-cyan-600 dark:text-cyan-400 shrink-0" />
+            <span>Supabase Cloud Auth &amp; Row Level Security</span>
           </div>
         </div>
 

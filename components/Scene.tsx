@@ -1,5 +1,5 @@
 import React from 'react';
-import { PortalFieldCollection, ShaderButtons } from "@designcodeio/threeui";
+import { PortalFieldCollection, StructureFlowCollection, ShaderButtons } from "@designcodeio/threeui";
 import "@designcodeio/threeui/style.css";
 
 export function Scene() {
@@ -14,6 +14,32 @@ export function Scene() {
         hue={9}
         saturation={1.00}
         brightness={0.98}
+      />
+    </div>
+  );
+}
+
+export function NebulaScene() {
+  return (
+    <div className="shader-frame">
+      <StructureFlowCollection
+        variant="nebula"
+        hue={-1}
+        saturation={2.00}
+        brightness={1.05}
+      />
+    </div>
+  );
+}
+
+export function FluidFieldScene() {
+  return (
+    <div className="shader-frame">
+      <StructureFlowCollection
+        variant="fluid-field"
+        hue={0}
+        saturation={0.93}
+        brightness={1.04}
       />
     </div>
   );
