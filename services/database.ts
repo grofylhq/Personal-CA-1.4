@@ -383,6 +383,108 @@ export const authAPI = {
     };
   },
 
+  resetPasswordAndLogin: async (email: string, newPassword: string): Promise<UserAccount> => {
+    const cleanEmail = email.toLowerCase().trim();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      throw new Error('Please enter a valid email address.');
+    }
+    if (!newPassword || newPassword.length < 6) {
+      throw new Error('New access key must be at least 6 characters.');
+    }
+
+    // 1. Try server-side reset
+    let serverResponded = false;
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, newPassword })
+      });
+      serverResponded = true;
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Failed to reset access key.');
+      }
+
+      if (data.user) {
+        try {
+          await supabase.auth.signInWithPassword({ email: cleanEmail, password: newPassword });
+        } catch (_) {}
+
+        const userAccount: UserAccount = {
+          id: data.user.id,
+          email: data.user.email || cleanEmail,
+          name: data.user.name || 'CA Client',
+          passwordHash: 'secured_session',
+          profile: ensureProfileDefaults(data.user.profile)
+        };
+
+        localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
+        return deepHydrate(userAccount);
+      }
+    } catch (err: any) {
+      if (serverResponded || (err.message && !err.message.includes('Failed to fetch'))) {
+        throw err;
+      }
+      console.warn('[Auth Client] Server reset offline, trying direct Supabase:', err);
+    }
+
+    // 2. Direct client fallback ONLY if backend is offline
+    const hashedPassword = await hashPassword(newPassword);
+    const { data: dbUser, error: queryErr } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', cleanEmail)
+      .maybeSingle();
+
+    if (!dbUser || queryErr) {
+      throw new Error('No account found with this email. Please register first.');
+    }
+
+    await supabase.from('users').update({
+      password_hash: hashedPassword,
+      updated_at: new Date().toISOString()
+    }).eq('id', dbUser.id);
+
+    const userProfile = ensureProfileDefaults({
+      ...(dbUser.profile || {}),
+      email: cleanEmail,
+      name: dbUser.name || 'CA Client'
+    });
+
+    const userAccount: UserAccount = {
+      id: dbUser.id,
+      email: cleanEmail,
+      passwordHash: 'secured_session',
+      name: dbUser.name || 'CA Client',
+      profile: userProfile
+    };
+
+    localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
+    return deepHydrate(userAccount);
+  },
+
+  verifyOtp: async (email: string, token: string): Promise<UserAccount> => {
+    const cleanEmail = email.toLowerCase().trim();
+    const cleanToken = token.trim();
+    if (!cleanEmail || !cleanToken) {
+      throw new Error('Email and 6-digit confirmation code are required.');
+    }
+    const { data, error } = await supabase.auth.verifyOtp({
+      email: cleanEmail,
+      token: cleanToken,
+      type: 'email'
+    });
+    if (error) {
+      throw new Error(error.message || 'Invalid or expired authentication code.');
+    }
+    const userAccount = await authAPI.getAccountByEmailOrId(cleanEmail, data?.user?.id);
+    if (!userAccount) {
+      throw new Error('User profile not found in Supabase.');
+    }
+    return userAccount;
+  },
+
   getAccountByEmailOrId: async (email: string, id?: string): Promise<UserAccount | null> => {
     try {
       const cleanEmail = email.toLowerCase().trim();

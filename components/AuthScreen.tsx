@@ -4,9 +4,9 @@ import { authAPI } from '../services/database';
 import { StructureFlowCollection } from "@designcodeio/threeui";
 import "@designcodeio/threeui/style.css";
 import { 
-  Mail, Lock, ArrowRight, UserPlus, 
+  Mail, Lock, ArrowRight, UserPlus, KeyRound,
   Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, 
-  ShieldCheck, Zap, ChevronLeft, Sun, Moon
+  ShieldCheck, Zap, ChevronLeft, Sun, Moon, Sparkles
 } from 'lucide-react';
 
 interface AuthScreenProps {
@@ -16,13 +16,15 @@ interface AuthScreenProps {
   onToggleTheme?: () => void;
 }
 
-type AuthMode = 'signin' | 'signup' | 'forgot_password';
+type AuthMode = 'signin' | 'signup' | 'forgot_password' | 'otp';
 
 const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggleTheme }) => {
   const [authMode, setAuthMode] = useState<AuthMode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [isOtpSent, setIsOtpSent] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -38,34 +40,38 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
   });
 
   const activeTheme = theme || internalTheme;
-  const isDark = activeTheme === 'dark';
-
-  const handleToggleTheme = () => {
-    if (onToggleTheme) {
-      onToggleTheme();
-    } else {
-      const nextTheme = activeTheme === 'dark' ? 'light' : 'dark';
-      setInternalTheme(nextTheme);
-      if (nextTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-      localStorage.setItem('theme', nextTheme);
-    }
-  };
 
   useEffect(() => {
     setError('');
     setSuccessMessage('');
   }, [authMode]);
 
+  const handleSendOtp = async () => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Please provide a valid email address to receive authentication code.');
+      return;
+    }
+    setIsLoading(true);
+    setError('');
+    setSuccessMessage('');
+    try {
+      const res = await authAPI.sendMagicLink(cleanEmail);
+      setIsOtpSent(true);
+      setSuccessMessage(res.message || `Authentication code sent to ${cleanEmail}. Enter code below to sign in.`);
+    } catch (err: any) {
+      setError(err.message || 'Failed to dispatch email code. Please check your email address.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setSuccessMessage('');
     
-    const cleanEmail = email.trim();
+    const cleanEmail = email.trim().toLowerCase();
     const cleanName = name.trim();
     
     if (!cleanEmail) {
@@ -78,13 +84,34 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
       return;
     }
 
-    if (authMode === 'signin' || authMode === 'signup') {
-      if (!password) {
-        setError('Access key (password) is required.');
+    if (authMode === 'otp') {
+      if (!isOtpSent) {
+        await handleSendOtp();
         return;
       }
-      if (authMode === 'signup' && password.length < 8) {
-        setError('Password must be at least 8 characters for security.');
+      if (!otpCode || otpCode.trim().length < 6) {
+        setError('Please enter the 6-digit confirmation code from your email.');
+        return;
+      }
+      setIsLoading(true);
+      try {
+        const user = await authAPI.verifyOtp(cleanEmail, otpCode.trim());
+        onLogin(user);
+      } catch (err: any) {
+        setError(err.message || 'Invalid or expired authentication code.');
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
+
+    if (authMode === 'signin' || authMode === 'signup' || authMode === 'forgot_password') {
+      if (!password) {
+        setError(authMode === 'forgot_password' ? 'Please enter a new access key.' : 'Access key (password) is required.');
+        return;
+      }
+      if (password.length < 6) {
+        setError('Access key must be at least 6 characters.');
         return;
       }
     }
@@ -104,11 +131,15 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
         const user = await authAPI.register(cleanEmail, password, cleanName);
         onLogin(user);
       } else if (authMode === 'forgot_password') {
-        const res = await authAPI.resetPassword(cleanEmail);
-        setSuccessMessage(res.message);
+        // Direct seamless access key reset & immediate login
+        const user = await authAPI.resetPasswordAndLogin(cleanEmail, password);
+        setSuccessMessage('Access key successfully updated. Signing you in...');
+        setTimeout(() => {
+          onLogin(user);
+        }, 500);
       }
     } catch (err: any) {
-      setError(err.message || 'Supabase authentication failed. Please check your credentials.');
+      setError(err.message || 'Authentication error. Please verify credentials.');
     } finally {
       setIsLoading(false);
     }
@@ -171,13 +202,13 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
           />
 
           {/* Mode Switcher */}
-          <div className="relative z-10 grid grid-cols-2 p-1 bg-slate-900/[0.04] dark:bg-white/[0.04] backdrop-blur-xl rounded-2xl mb-6 border border-slate-200/60 dark:border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] transition-colors">
+          <div className="relative z-10 grid grid-cols-3 p-1 bg-slate-900/[0.04] dark:bg-white/[0.04] backdrop-blur-xl rounded-2xl mb-6 border border-slate-200/60 dark:border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] transition-colors">
             <button 
               type="button"
-              onClick={() => !isLoading && setAuthMode('signin')}
-              className={`py-2.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
+              onClick={() => { if (!isLoading) { setAuthMode('signin'); setError(''); } }}
+              className={`py-2 text-[10px] font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
                 authMode === 'signin' 
-                  ? 'bg-white/95 dark:bg-white/15 text-slate-900 dark:text-white shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] border border-slate-200/80 dark:border-white/10 backdrop-blur-md' 
+                  ? 'bg-white/95 dark:bg-white/15 text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-white/10 backdrop-blur-md' 
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -185,14 +216,25 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             </button>
             <button 
               type="button"
-              onClick={() => !isLoading && setAuthMode('signup')}
-              className={`py-2.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
+              onClick={() => { if (!isLoading) { setAuthMode('signup'); setError(''); } }}
+              className={`py-2 text-[10px] font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
                 authMode === 'signup' 
-                  ? 'bg-white/95 dark:bg-white/15 text-slate-900 dark:text-white shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] border border-slate-200/80 dark:border-white/10 backdrop-blur-md' 
+                  ? 'bg-white/95 dark:bg-white/15 text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-white/10 backdrop-blur-md' 
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Register
+            </button>
+            <button 
+              type="button"
+              onClick={() => { if (!isLoading) { setAuthMode('forgot_password'); setError(''); } }}
+              className={`py-2 text-[10px] font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
+                authMode === 'forgot_password' 
+                  ? 'bg-white/95 dark:bg-white/15 text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-white/10 backdrop-blur-md' 
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Reset Key
             </button>
           </div>
 
@@ -203,12 +245,12 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             <h3 className="text-xl sm:text-2xl font-display font-bold text-slate-950 dark:text-white tracking-tight">
               {authMode === 'signin' && 'Welcome Back.'}
               {authMode === 'signup' && 'Create Account.'}
-              {authMode === 'forgot_password' && 'Recover Key.'}
+              {authMode === 'forgot_password' && 'Reset Access Key.'}
             </h3>
             <p className="text-xs text-slate-600 dark:text-[#8F9098] mt-1 font-medium">
               {authMode === 'signin' && 'Sign in to access your statutory financial intelligence.'}
               {authMode === 'signup' && 'Deploy your personal CA cloud identity.'}
-              {authMode === 'forgot_password' && 'Enter your email to receive key reset steps.'}
+              {authMode === 'forgot_password' && 'Enter your registered email and choose a new access key to sign in immediately.'}
             </p>
           </div>
 
@@ -257,52 +299,82 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
               </div>
             </div>
 
-            {(authMode === 'signin' || authMode === 'signup') && (
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center ml-1">
-                  <label className="text-[10px] font-mono font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-widest">
-                    Access Key (Password)
-                  </label>
-                  {authMode === 'signin' && (
-                    <button
-                      type="button"
-                      onClick={() => setAuthMode('forgot_password')}
-                      className="text-[10px] font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline transition-colors"
-                    >
-                      Forgot Key?
-                    </button>
-                  )}
-                </div>
-                <div className="relative group">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-cyan-600 dark:group-focus-within:text-cyan-400 transition-colors z-10">
-                    <Lock size={16} />
-                  </div>
-                  <input 
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full h-12 bg-white/70 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/80 dark:border-white/10 rounded-xl pl-11 pr-11 text-sm font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-white/[0.08] focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/60 dark:focus:border-cyan-400/60 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-zinc-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]"
-                    placeholder="••••••••"
-                    required
-                    disabled={isLoading}
-                    autoComplete={authMode === 'signin' ? "current-password" : "new-password"}
-                  />
-                  <button 
-                    type="button" 
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors"
-                    disabled={isLoading}
+            <div className="space-y-1.5">
+              <div className="flex justify-between items-center ml-1">
+                <label className="text-[10px] font-mono font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-widest">
+                  {authMode === 'forgot_password' ? 'New Access Key (Password)' : 'Access Key (Password)'}
+                </label>
+                {authMode === 'signin' && (
+                  <button
+                    type="button"
+                    onClick={() => { setAuthMode('forgot_password'); setError(''); }}
+                    className="text-[10px] font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline transition-colors cursor-pointer"
                   >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    Forgot Key?
                   </button>
-                </div>
+                )}
               </div>
-            )}
+              <div className="relative group">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-cyan-600 dark:group-focus-within:text-cyan-400 transition-colors z-10">
+                  <Lock size={16} />
+                </div>
+                <input 
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full h-12 bg-white/70 dark:bg-white/[0.04] backdrop-blur-xl border border-slate-200/80 dark:border-white/10 rounded-xl pl-11 pr-11 text-sm font-semibold text-slate-900 dark:text-white focus:bg-white dark:focus:bg-white/[0.08] focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/60 dark:focus:border-cyan-400/60 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-zinc-500 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]"
+                  placeholder="••••••••"
+                  required
+                  disabled={isLoading}
+                  autoComplete={authMode === 'signin' ? "current-password" : "new-password"}
+                />
+                <button 
+                  type="button" 
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
+                  disabled={isLoading}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
 
             {error && (
-              <div className="flex items-start gap-3 p-3.5 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-semibold backdrop-blur-md">
-                <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-500 dark:text-rose-400" />
-                <span>{error}</span>
+              <div className="p-3.5 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-semibold backdrop-blur-md space-y-2">
+                <div className="flex items-start gap-2.5">
+                  <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-500 dark:text-rose-400" />
+                  <span>{error}</span>
+                </div>
+                {error.includes('already exists') && (
+                  <div className="flex items-center gap-2 pt-1 border-t border-rose-500/20 text-[11px] font-mono">
+                    <button
+                      type="button"
+                      onClick={() => { setAuthMode('signin'); setError(''); }}
+                      className="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-800 dark:text-rose-200 font-bold underline transition-colors cursor-pointer"
+                    >
+                      Sign In with this email →
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setAuthMode('forgot_password'); setError(''); }}
+                      className="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-800 dark:text-rose-200 font-bold underline transition-colors cursor-pointer"
+                    >
+                      Reset Key →
+                    </button>
+                  </div>
+                )}
+                {error.includes('Incorrect access key') && (
+                  <div className="flex items-center gap-2 pt-1 border-t border-rose-500/20 text-[11px] font-mono">
+                    <span>Forgot your key?</span>
+                    <button
+                      type="button"
+                      onClick={() => { setAuthMode('forgot_password'); setError(''); }}
+                      className="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-800 dark:text-rose-200 font-bold underline transition-colors cursor-pointer"
+                    >
+                      Reset Access Key Now →
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -328,7 +400,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
                 <span className="flex items-center gap-2.5 relative z-10">
                   {authMode === 'signin' && 'Sign In to Core'}
                   {authMode === 'signup' && 'Deploy Cloud Account'}
-                  {authMode === 'forgot_password' && 'Send Reset Key'}
+                  {authMode === 'forgot_password' && 'Update Key & Sign In'}
                   <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                 </span>
               )}
@@ -339,8 +411,8 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             <div className="relative z-10 mt-4 text-center">
               <button
                 type="button"
-                onClick={() => setAuthMode('signin')}
-                className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline"
+                onClick={() => { setAuthMode('signin'); setError(''); }}
+                className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline cursor-pointer"
               >
                 ← Return to Sign In
               </button>

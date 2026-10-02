@@ -602,6 +602,76 @@ export async function authenticateUserWithSupabase(email: string, password: stri
 }
 
 /**
+ * Resets user access key (password) in Supabase and returns full user profile
+ */
+export async function resetUserPasswordInSupabase(email: string, newPassword: string) {
+  const cleanEmail = (email || '').toLowerCase().trim();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return { success: false, error: 'Please enter a valid email address.' };
+  }
+  if (!newPassword || newPassword.length < 6) {
+    return { success: false, error: 'Access key must be at least 6 characters for security.' };
+  }
+
+  // 1. Query public.users table in Supabase
+  let dbUser: any = null;
+  try {
+    const { data, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', cleanEmail)
+      .maybeSingle();
+    if (!error && data) {
+      dbUser = data;
+    }
+  } catch (err) {
+    console.warn('[Supabase DB] Reset password query error:', err);
+  }
+
+  if (!dbUser) {
+    return {
+      success: false,
+      error: 'No account found with this email. Please register first.'
+    };
+  }
+
+  // 2. Hash new password with application salt
+  const newHashedPassword = hashPasswordServer(newPassword);
+
+  // 3. Update password_hash in public.users
+  try {
+    const { error: updateError } = await supabase
+      .from('users')
+      .update({
+        password_hash: newHashedPassword,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', dbUser.id);
+
+    if (updateError) {
+      return { success: false, error: 'Failed to update access key in Supabase database.' };
+    }
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Database update error' };
+  }
+
+  // 4. Retrieve full user with all chat sessions and history merged
+  const fullUser = await getUserFromSupabase(dbUser.id);
+  if (!fullUser) {
+    return {
+      success: false,
+      error: 'Failed to retrieve user profile after key reset.'
+    };
+  }
+
+  return {
+    success: true,
+    message: 'Access key updated successfully. Welcome back!',
+    user: fullUser
+  };
+}
+
+/**
  * Registers new user in Supabase GoTrue Auth & public.users table
  */
 export async function registerUserWithSupabase(email: string, password: string, name: string) {

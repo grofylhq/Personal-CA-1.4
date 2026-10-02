@@ -21,6 +21,7 @@ import {
   getUserFromSupabase,
   authenticateUserWithSupabase,
   registerUserWithSupabase,
+  resetUserPasswordInSupabase,
   saveSingleChatSession,
   deleteChatSessionFromDb,
   saveSingleDraftDocument
@@ -2591,6 +2592,28 @@ app.post("/api/auth/register", generalLimiter, async (req, res) => {
     res.json(result);
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || "Internal registration error" });
+  }
+});
+
+// Secure Authentication - Reset Access Key / Password
+app.post("/api/auth/reset-password", generalLimiter, async (req, res) => {
+  try {
+    const { email, newPassword } = req.body || {};
+    if (!email || !newPassword) {
+      return res.status(400).json({ success: false, error: "Email and new access key are required." });
+    }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ success: false, error: "Access key must be at least 6 characters." });
+    }
+
+    const result = await resetUserPasswordInSupabase(String(email), String(newPassword));
+    if (!result.success) {
+      return res.status(400).json(result);
+    }
+
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Internal password reset error" });
   }
 });
 
