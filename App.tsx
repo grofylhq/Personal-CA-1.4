@@ -679,7 +679,7 @@ const App: React.FC = () => {
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
         if (session?.user?.email) {
-          const userAccount = await authAPI.getAccountByEmailOrId(session.user.email, session.user.id, session.user.user_metadata);
+          const userAccount = await authAPI.getAccountByEmailOrId(session.user.email, session.user.id);
           if (userAccount) {
             handleLogin(userAccount);
           }
@@ -906,7 +906,7 @@ const App: React.FC = () => {
     // Ensure session is removed from Supabase Cloud table as well
     fetch(`/api/user/chat-session/${encodeURIComponent(sessionId)}`, { method: 'DELETE' }).catch(() => {});
     try {
-      supabase.from('chat_sessions').delete().eq('id', sessionId).then(() => {}).catch(() => {});
+      Promise.resolve(supabase.from('chat_sessions').delete().eq('id', sessionId)).catch(() => {});
     } catch (_) {}
 
     if (currentUser.profile.currentSessionId === sessionId) {
@@ -926,7 +926,7 @@ const App: React.FC = () => {
     const updatedDrafts = existingDrafts.filter(d => d.id !== draftId);
     updateProfile({ ...currentUser.profile, drafts: updatedDrafts });
     try {
-      supabase.from('draft_documents').delete().eq('id', draftId).then(() => {}).catch(() => {});
+      Promise.resolve(supabase.from('draft_documents').delete().eq('id', draftId)).catch(() => {});
     } catch (_) {}
     if (activeDraft?.id === draftId) {
       setActiveDraft(null);

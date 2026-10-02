@@ -121,34 +121,39 @@ export const authAPI = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: cleanEmail, password })
       });
-      serverResponded = true;
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.success) {
-        throw new Error(data?.error || 'Authentication failed. Please check your credentials.');
-      }
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json().catch(() => null);
+        if (data && typeof data === 'object') {
+          serverResponded = true;
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Authentication failed. Please check your credentials.');
+          }
 
-      if (data.user) {
-        try {
-          await supabase.auth.signInWithPassword({ email: cleanEmail, password });
-        } catch (_) {}
+          if (data.user) {
+            try {
+              await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+            } catch (_) {}
 
-        const userAccount: UserAccount = {
-          id: data.user.id,
-          email: data.user.email || cleanEmail,
-          name: data.user.name || 'CA Client',
-          passwordHash: 'secured_session',
-          profile: ensureProfileDefaults(data.user.profile)
-        };
+            const userAccount: UserAccount = {
+              id: data.user.id,
+              email: data.user.email || cleanEmail,
+              name: data.user.name || 'CA Client',
+              passwordHash: 'secured_session',
+              profile: ensureProfileDefaults(data.user.profile)
+            };
 
-        localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
-        return deepHydrate(userAccount);
+            localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
+            return deepHydrate(userAccount);
+          }
+        }
       }
     } catch (err: any) {
       // If server responded with an error or standard validation message, rethrow immediately!
       if (serverResponded || (err.message && !err.message.includes('Failed to fetch'))) {
         throw err;
       }
-      console.warn('[Auth Client] Network offline, attempting direct Supabase query:', err);
+      console.warn('[Auth Client] Server endpoint unavailable, falling back to direct Supabase SDK:', err);
     }
 
     // 2. Direct client fallback ONLY if backend route was completely unreachable (network offline)
@@ -260,27 +265,32 @@ export const authAPI = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: cleanEmail, password, name: cleanName })
       });
-      serverResponded = true;
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.success) {
-        throw new Error(data?.error || 'Registration failed.');
-      }
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json().catch(() => null);
+        if (data && typeof data === 'object') {
+          serverResponded = true;
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Registration failed.');
+          }
 
-      if (data.user) {
-        try {
-          await supabase.auth.signInWithPassword({ email: cleanEmail, password });
-        } catch (_) {}
+          if (data.user) {
+            try {
+              await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+            } catch (_) {}
 
-        const userAccount: UserAccount = {
-          id: data.user.id,
-          email: data.user.email || cleanEmail,
-          name: data.user.name || cleanName,
-          passwordHash: 'secured_session',
-          profile: ensureProfileDefaults(data.user.profile)
-        };
+            const userAccount: UserAccount = {
+              id: data.user.id,
+              email: data.user.email || cleanEmail,
+              name: data.user.name || cleanName,
+              passwordHash: 'secured_session',
+              profile: ensureProfileDefaults(data.user.profile)
+            };
 
-        localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
-        return deepHydrate(userAccount);
+            localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
+            return deepHydrate(userAccount);
+          }
+        }
       }
     } catch (err: any) {
       if (serverResponded || (err.message && !err.message.includes('Failed to fetch'))) {
@@ -400,27 +410,32 @@ export const authAPI = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: cleanEmail, newPassword })
       });
-      serverResponded = true;
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.success) {
-        throw new Error(data?.error || 'Failed to reset access key.');
-      }
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json().catch(() => null);
+        if (data && typeof data === 'object') {
+          serverResponded = true;
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Failed to reset access key.');
+          }
 
-      if (data.user) {
-        try {
-          await supabase.auth.signInWithPassword({ email: cleanEmail, password: newPassword });
-        } catch (_) {}
+          if (data.user) {
+            try {
+              await supabase.auth.signInWithPassword({ email: cleanEmail, password: newPassword });
+            } catch (_) {}
 
-        const userAccount: UserAccount = {
-          id: data.user.id,
-          email: data.user.email || cleanEmail,
-          name: data.user.name || 'CA Client',
-          passwordHash: 'secured_session',
-          profile: ensureProfileDefaults(data.user.profile)
-        };
+            const userAccount: UserAccount = {
+              id: data.user.id,
+              email: data.user.email || cleanEmail,
+              name: data.user.name || 'CA Client',
+              passwordHash: 'secured_session',
+              profile: ensureProfileDefaults(data.user.profile)
+            };
 
-        localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
-        return deepHydrate(userAccount);
+            localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
+            return deepHydrate(userAccount);
+          }
+        }
       }
     } catch (err: any) {
       if (serverResponded || (err.message && !err.message.includes('Failed to fetch'))) {
@@ -446,8 +461,40 @@ export const authAPI = {
       updated_at: new Date().toISOString()
     }).eq('id', dbUser.id);
 
+    // Fetch user's chat sessions from chat_sessions table to ensure zero data loss
+    let sessions = Array.isArray(dbUser.profile?.chatSessions) ? dbUser.profile.chatSessions : [];
+    try {
+      const { data: tableSessions } = await supabase
+        .from('chat_sessions')
+        .select('*')
+        .or(`user_id.eq.${dbUser.id},user_email.eq.${cleanEmail}`)
+        .order('updated_at', { ascending: false });
+
+      if (tableSessions && tableSessions.length > 0) {
+        const sessionMap = new Map();
+        sessions.forEach((s: any) => sessionMap.set(String(s.id), s));
+        tableSessions.forEach((ts: any) => {
+          const sid = String(ts.id);
+          const cur = sessionMap.get(sid);
+          if (!cur || (ts.messages?.length || 0) >= (cur.messages?.length || 0)) {
+            sessionMap.set(sid, {
+              id: sid,
+              title: ts.title,
+              category: ts.category,
+              messages: ts.messages || [],
+              folderId: ts.folder_id,
+              createdAt: ts.created_at,
+              lastUpdated: ts.updated_at
+            });
+          }
+        });
+        sessions = Array.from(sessionMap.values());
+      }
+    } catch (_) {}
+
     const userProfile = ensureProfileDefaults({
       ...(dbUser.profile || {}),
+      chatSessions: sessions,
       email: cleanEmail,
       name: dbUser.name || 'CA Client'
     });
