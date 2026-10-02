@@ -27,7 +27,6 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   // Local theme state fallback if not passed directly
   const [internalTheme, setInternalTheme] = useState<'light' | 'dark'>(() => {
@@ -60,66 +59,6 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
     setError('');
     setSuccessMessage('');
   }, [authMode]);
-
-  // Ensure Google Identity Services script is available
-  useEffect(() => {
-    if (typeof window !== 'undefined' && !(window as any).google?.accounts) {
-      const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-    }
-  }, []);
-
-  const handleGoogleSignIn = async () => {
-    setError('');
-    setSuccessMessage('');
-    setIsGoogleLoading(true);
-
-    try {
-      const googleClientId = "274217074714-64m8up8rh6br39upq91i1n2bmjifikhn.apps.googleusercontent.com";
-      const g = (window as any).google;
-
-      if (g?.accounts?.oauth2) {
-        const client = g.accounts.oauth2.initCodeClient({
-          client_id: googleClientId,
-          scope: 'openid email profile',
-          ux_mode: 'popup',
-          callback: async (response: any) => {
-            if (response.code) {
-              try {
-                const user = await authAPI.loginWithGoogle({ code: response.code });
-                onLogin(user);
-              } catch (err: any) {
-                setError(err.message || 'Google authentication failed.');
-              } finally {
-                setIsGoogleLoading(false);
-              }
-            } else if (response.error) {
-              setIsGoogleLoading(false);
-              if (response.error !== 'popup_closed_by_user') {
-                setError('Google sign-in popup closed or failed.');
-              }
-            }
-          },
-          error_callback: (err: any) => {
-            console.warn('[GIS] Popup error:', err);
-            setIsGoogleLoading(false);
-            authAPI.loginWithGoogle().catch(e => setError(e.message));
-          }
-        });
-        client.requestCode();
-        return;
-      }
-
-      // Direct Supabase OAuth redirect fallback
-      await authAPI.loginWithGoogle();
-    } catch (err: any) {
-      setError(err.message || 'Failed to authenticate with Google.');
-      setIsGoogleLoading(false);
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -272,49 +211,6 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
               {authMode === 'forgot_password' && 'Enter your email to receive key reset steps.'}
             </p>
           </div>
-
-          {/* Google Sign-In Primary Action */}
-          {authMode !== 'forgot_password' && (
-            <div className="relative z-10 space-y-4 mb-5">
-              <button
-                type="button"
-                onClick={handleGoogleSignIn}
-                disabled={isLoading || isGoogleLoading}
-                className="w-full h-12 rounded-xl bg-white dark:bg-white/[0.06] hover:bg-slate-50 dark:hover:bg-white/[0.1] text-slate-800 dark:text-white border border-slate-300 dark:border-white/15 font-sans text-xs font-semibold shadow-xs hover:shadow-md transition-all duration-200 flex items-center justify-center gap-3 cursor-pointer group active:scale-[0.99] disabled:opacity-70 disabled:cursor-wait"
-              >
-                {isGoogleLoading ? (
-                  <Loader2 size={16} className="animate-spin text-cyan-600 dark:text-cyan-400" />
-                ) : (
-                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                    <path
-                      fill="#4285F4"
-                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.15z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.26v3.15C3.29 21.43 7.37 24 12 24z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.26C.46 8.17 0 9.99 0 12s.46 3.83 1.26 5.42l4.02-3.15z"
-                    />
-                    <path
-                      fill="#EA4335"
-                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.37 0 3.29 2.57 1.26 6.58l4.02 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-                    />
-                  </svg>
-                )}
-                <span>{isGoogleLoading ? 'Connecting with Google...' : 'Continue with Google'}</span>
-              </button>
-
-              <div className="relative flex items-center justify-center">
-                <div className="w-full border-t border-slate-200/80 dark:border-white/10" />
-                <span className="absolute px-3 bg-white/90 dark:bg-[#121214] text-[9px] font-mono font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-widest backdrop-blur-md rounded-full">
-                  or continue with credentials
-                </span>
-              </div>
-            </div>
-          )}
 
           <form onSubmit={handleSubmit} className="relative z-10 space-y-4">
             {authMode === 'signup' && (

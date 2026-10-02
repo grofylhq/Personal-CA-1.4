@@ -679,7 +679,7 @@ const App: React.FC = () => {
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
         if (session?.user?.email) {
-          const userAccount = await authAPI.getAccountByEmailOrId(session.user.email, session.user.id, session.user.user_metadata);
+          const userAccount = await authAPI.getAccountByEmailOrId(session.user.email, session.user.id);
           if (userAccount) {
             handleLogin(userAccount);
           }

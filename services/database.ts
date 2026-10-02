@@ -383,54 +383,7 @@ export const authAPI = {
     };
   },
 
-  loginWithGoogle: async (params?: { idToken?: string; code?: string; redirectUri?: string }): Promise<UserAccount> => {
-    // 1. If ID token or Auth code is provided, verify via backend /api/auth/google
-    if (params?.idToken || params?.code) {
-      const res = await fetch('/api/auth/google', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(params)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data?.success) {
-        throw new Error(data?.error || 'Google authentication failed.');
-      }
-      if (data.user) {
-        const userAccount: UserAccount = {
-          id: data.user.id,
-          email: data.user.email,
-          name: data.user.name || 'CA Client',
-          passwordHash: 'google_oauth_session',
-          profile: ensureProfileDefaults(data.user.profile)
-        };
-        localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
-        return deepHydrate(userAccount);
-      }
-    }
-
-    // 2. Client-side Supabase OAuth flow
-    const redirectUrl = typeof window !== 'undefined' ? window.location.origin : 'https://personalca.vercel.app';
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: redirectUrl,
-        queryParams: {
-          access_type: 'offline',
-          prompt: 'consent'
-        }
-      }
-    });
-
-    if (error) {
-      throw new Error(error.message || 'Failed to initiate Google OAuth with Supabase.');
-    }
-
-    return new Promise((resolve) => {
-      // Browser redirecting to Google OAuth screen
-    });
-  },
-
-  getAccountByEmailOrId: async (email: string, id?: string, extraMetadata?: any): Promise<UserAccount | null> => {
+  getAccountByEmailOrId: async (email: string, id?: string): Promise<UserAccount | null> => {
     try {
       const cleanEmail = email.toLowerCase().trim();
       let query = supabase.from('users').select('*');
@@ -446,43 +399,11 @@ export const authAPI = {
           id: data.id || id || crypto.randomUUID(),
           email: data.email || cleanEmail,
           name: data.name || 'CA Client',
-          passwordHash: data.password_hash || data.passwordHash || 'secured_session',
+          passwordHash: data.password_hash || data.passwordHash || '',
           profile: ensureProfileDefaults(data.profile || { name: data.name, email: cleanEmail })
         };
         localStorage.setItem(DB_KEY_SESSION, JSON.stringify(account));
         return deepHydrate(account);
-      }
-
-      // If user authenticated via Google/Supabase OAuth but record not yet created in public.users:
-      if (cleanEmail) {
-        const fallbackName = extraMetadata?.full_name || extraMetadata?.name || cleanEmail.split('@')[0];
-        const avatarUrl = extraMetadata?.avatar_url || extraMetadata?.picture || '';
-        const newUserId = id || crypto.randomUUID();
-        const initialProfile = ensureProfileDefaults({
-          id: newUserId,
-          email: cleanEmail,
-          name: fallbackName,
-          avatarUrl
-        });
-
-        await supabase.from('users').upsert({
-          id: newUserId,
-          email: cleanEmail,
-          name: fallbackName,
-          password_hash: 'google_oauth_session',
-          profile: initialProfile,
-          updated_at: new Date().toISOString()
-        });
-
-        const createdAccount: UserAccount = {
-          id: newUserId,
-          email: cleanEmail,
-          name: fallbackName,
-          passwordHash: 'google_oauth_session',
-          profile: initialProfile
-        };
-        localStorage.setItem(DB_KEY_SESSION, JSON.stringify(createdAccount));
-        return deepHydrate(createdAccount);
       }
     } catch (err) {
       console.warn('[Supabase Auth] getAccountByEmailOrId error:', err);
