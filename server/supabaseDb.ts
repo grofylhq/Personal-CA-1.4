@@ -1,6 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
+
+const SALT = "pca_v2_core_salt_738491";
+
+export function hashPasswordServer(password: string): string {
+  return crypto.createHash('sha256').update(password + SALT).digest('hex');
+}
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://hogwuxhdarcezbiwkklv.supabase.co';
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_rBhMrVgXUtwq1xiCyI38pQ_HLfP_1Db';
@@ -365,53 +372,134 @@ export async function getUserFromSupabase(identifier: string) {
 
     const profile = user.profile || {};
 
-    // Attempt to pull latest chat sessions if table exists
+    // Pull and merge all chat sessions from chat_sessions table & profile
     try {
       const { data: sessions } = await supabase
         .from('chat_sessions')
         .select('*')
-        .eq('user_id', user.id)
+        .or(`user_id.eq.${user.id},user_email.eq.${user.email || clean}`)
         .order('updated_at', { ascending: false });
 
-      if (sessions && sessions.length > 0) {
-        profile.chatSessions = sessions.map((s: any) => ({
-          id: s.id,
-          title: s.title,
-          category: s.category,
-          messages: s.messages || [],
-          folderId: s.folder_id,
-          createdAt: s.created_at,
-          lastUpdated: s.updated_at
-        }));
-      }
-    } catch {}
+      const sessionMap = new Map<string, any>();
 
-    // Attempt to pull latest drafts if table exists
+      // 1. Ingest profile chatSessions
+      if (Array.isArray(profile.chatSessions)) {
+        for (const s of profile.chatSessions) {
+          if (s && s.id) {
+            sessionMap.set(String(s.id), {
+              ...s,
+              id: String(s.id),
+              messages: Array.isArray(s.messages) ? s.messages : []
+            });
+          }
+        }
+      }
+
+      // 2. Merge chat_sessions table records
+      if (sessions && Array.isArray(sessions)) {
+        for (const s of sessions) {
+          if (s && s.id) {
+            const sid = String(s.id);
+            const existing = sessionMap.get(sid);
+            const existingMsgCount = existing?.messages?.length || 0;
+            const newMsgCount = Array.isArray(s.messages) ? s.messages.length : 0;
+
+            if (!existing || newMsgCount >= existingMsgCount) {
+              sessionMap.set(sid, {
+                id: sid,
+                title: s.title || existing?.title || 'Consultation',
+                category: s.category || existing?.category || 'General',
+                messages: Array.isArray(s.messages) ? s.messages : (existing?.messages || []),
+                folderId: s.folder_id || existing?.folderId,
+                createdAt: s.created_at || existing?.createdAt,
+                lastUpdated: s.updated_at || existing?.lastUpdated
+              });
+            }
+          }
+        }
+      }
+
+      profile.chatSessions = Array.from(sessionMap.values()).sort(
+        (a, b) => new Date(b.lastUpdated || b.createdAt || 0).getTime() - new Date(a.lastUpdated || a.createdAt || 0).getTime()
+      );
+
+      // Auto-assign active session if unassigned or invalid
+      if (!profile.currentSessionId || !sessionMap.has(String(profile.currentSessionId))) {
+        if (profile.chatSessions.length > 0) {
+          profile.currentSessionId = profile.chatSessions[0].id;
+        }
+      }
+    } catch (sessErr) {
+      console.warn('[Supabase DB] Error merging chat sessions:', sessErr);
+    }
+
+    // Pull and merge latest drafts
     try {
       const { data: drafts } = await supabase
         .from('draft_documents')
         .select('*')
-        .eq('user_id', user.id)
+        .or(`user_id.eq.${user.id},user_email.eq.${user.email || clean}`)
         .order('updated_at', { ascending: false });
 
-      if (drafts && drafts.length > 0) {
-        profile.drafts = drafts.map((d: any) => ({
-          id: d.id,
-          title: d.title,
-          type: d.type,
-          content: d.content,
-          history: d.history || [],
-          status: d.status,
-          createdAt: d.created_at,
-          lastUpdated: d.updated_at
-        }));
+      const draftMap = new Map<string, any>();
+      if (Array.isArray(profile.drafts)) {
+        for (const d of profile.drafts) {
+          if (d && d.id) draftMap.set(String(d.id), d);
+        }
       }
+      if (drafts && Array.isArray(drafts)) {
+        for (const d of drafts) {
+          if (d && d.id) {
+            draftMap.set(String(d.id), {
+              id: String(d.id),
+              title: d.title,
+              type: d.type,
+              content: d.content,
+              history: d.history || [],
+              status: d.status,
+              createdAt: d.created_at,
+              lastUpdated: d.updated_at
+            });
+          }
+        }
+      }
+      profile.drafts = Array.from(draftMap.values());
     } catch {}
 
+    // Pull chat folders
+    try {
+      const { data: folders } = await supabase
+        .from('chat_folders')
+        .select('*')
+        .or(`user_id.eq.${user.id},user_email.eq.${user.email || clean}`)
+        .order('created_at', { ascending: true });
+
+      const folderMap = new Map<string, any>();
+      if (Array.isArray(profile.chatFolders)) {
+        for (const f of profile.chatFolders) {
+          if (f && f.id) folderMap.set(String(f.id), f);
+        }
+      }
+      if (folders && Array.isArray(folders)) {
+        for (const f of folders) {
+          if (f && f.id) {
+            folderMap.set(String(f.id), {
+              id: String(f.id),
+              name: f.name,
+              color: f.color,
+              createdAt: f.created_at
+            });
+          }
+        }
+      }
+      profile.chatFolders = Array.from(folderMap.values());
+    } catch {}
+
+    // Never return the raw password hash to caller
     return {
       id: user.id,
       email: user.email,
-      name: user.name,
+      name: user.name || profile.name || 'CA Client',
       profile,
       created_at: user.created_at,
       updated_at: user.updated_at
@@ -420,6 +508,208 @@ export async function getUserFromSupabase(identifier: string) {
     console.warn('[Supabase DB] Error in getUserFromSupabase:', err);
     return null;
   }
+}
+
+/**
+ * Validates login credentials against Supabase and returns full user data
+ */
+export async function authenticateUserWithSupabase(email: string, password: string) {
+  const cleanEmail = (email || '').toLowerCase().trim();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return { success: false, error: 'Please enter a valid email address.' };
+  }
+  if (!password) {
+    return { success: false, error: 'Access key (password) is required.' };
+  }
+
+  const hashedPassword = hashPasswordServer(password);
+
+  let authUserId: string | null = null;
+  // 1. Authenticate with Supabase GoTrue Auth
+  try {
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
+      password
+    });
+    if (!authError && authData?.user) {
+      authUserId = authData.user.id;
+    }
+  } catch {}
+
+  // 2. Query public.users table in Supabase
+  let dbUser: any = null;
+  try {
+    let query = supabase.from('users').select('*');
+    if (authUserId) {
+      query = query.or(`id.eq.${authUserId},email.eq.${cleanEmail}`);
+    } else {
+      query = query.eq('email', cleanEmail);
+    }
+    const { data, error } = await query.maybeSingle();
+    if (!error && data) {
+      dbUser = data;
+    }
+  } catch (err) {
+    console.warn('[Supabase DB] Auth user query error:', err);
+  }
+
+  // 3. User does NOT exist in Supabase at all
+  if (!dbUser && !authUserId) {
+    return {
+      success: false,
+      error: 'No account found with this email. Please register first.'
+    };
+  }
+
+  // 4. Verify password hash
+  if (dbUser) {
+    const isPasswordMatch = 
+      authUserId !== null || 
+      (Boolean(dbUser.password_hash) && dbUser.password_hash === hashedPassword) ||
+      (Boolean(dbUser.passwordHash) && dbUser.passwordHash === hashedPassword);
+
+    if (!isPasswordMatch) {
+      return {
+        success: false,
+        error: 'Incorrect access key. Please verify your credentials or reset your key.'
+      };
+    }
+
+    // If password_hash was missing in row, save it now
+    if (!dbUser.password_hash) {
+      try {
+        await supabase.from('users').update({ 
+          password_hash: hashedPassword, 
+          updated_at: new Date().toISOString() 
+        }).eq('id', dbUser.id);
+      } catch {}
+    }
+  }
+
+  // 5. Retrieve full user with all chat sessions and history merged
+  const fullUser = await getUserFromSupabase(dbUser ? dbUser.id : authUserId!);
+  if (!fullUser) {
+    return {
+      success: false,
+      error: 'Failed to retrieve user profile from Supabase.'
+    };
+  }
+
+  return {
+    success: true,
+    user: fullUser
+  };
+}
+
+/**
+ * Registers new user in Supabase GoTrue Auth & public.users table
+ */
+export async function registerUserWithSupabase(email: string, password: string, name: string) {
+  const cleanEmail = (email || '').toLowerCase().trim();
+  const cleanName = (name || '').trim() || 'CA Client';
+
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return { success: false, error: 'Please enter a valid email address.' };
+  }
+  if (!password || password.length < 6) {
+    return { success: false, error: 'Password must be at least 6 characters for security.' };
+  }
+
+  const hashedPassword = hashPasswordServer(password);
+
+  // Check if email is already registered in public.users table
+  try {
+    const { data: existingUser } = await supabase.from('users').select('id, email').eq('email', cleanEmail).maybeSingle();
+    if (existingUser) {
+      return {
+        success: false,
+        error: 'An account with this email already exists in Supabase. Please switch to Sign In.'
+      };
+    }
+  } catch {}
+
+  let authUserId: string = crypto.randomUUID();
+
+  // 1. Register with Supabase GoTrue Auth
+  try {
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email: cleanEmail,
+      password,
+      options: { data: { name: cleanName } }
+    });
+
+    if (authError && authError.message.toLowerCase().includes('already registered')) {
+      return {
+        success: false,
+        error: 'An account with this email already exists in Supabase. Please switch to Sign In.'
+      };
+    }
+    if (authData?.user?.id) {
+      authUserId = authData.user.id;
+    }
+  } catch (err: any) {
+    console.warn('[Supabase DB] GoTrue signup notice:', err?.message);
+  }
+
+  // 2. Initialize default profile
+  const now = new Date().toISOString();
+  const initialProfile = {
+    id: authUserId,
+    email: cleanEmail,
+    name: cleanName,
+    phoneNumber: '',
+    designation: 'Strategic Assessee',
+    companyName: '',
+    businessAddress: '',
+    industryType: '',
+    avatarUrl: '',
+    monthlyIncome: 0,
+    monthlyExpenses: 0,
+    assets: { cash: 0, equity: 0, realEstate: 0, emergencyFund: 0, gold: 0, mutualFunds: 0, bonds: 0, crypto: 0, epf_ppf: 0 },
+    liabilities: { homeLoan: 0, personalLoan: 0, creditCard: 0, autoLoan: 0, educationLoan: 0, businessLoan: 0 },
+    transactions: [],
+    riskAppetite: 'Moderate',
+    goals: [],
+    investmentPreferences: [],
+    complianceTracks: ['Income Tax', 'GST'],
+    documents: [],
+    drafts: [],
+    linkedAccounts: [],
+    chatFolders: [],
+    chatSessions: [],
+    currentSessionId: null,
+    memoryBank: [],
+    vault: [],
+    subscription: { tier: 'free', messageCount: 0 }
+  };
+
+  // 3. Upsert to public.users table
+  const { error: insertError } = await supabase.from('users').upsert({
+    id: authUserId,
+    email: cleanEmail,
+    name: cleanName,
+    password_hash: hashedPassword,
+    profile: initialProfile,
+    created_at: now,
+    updated_at: now
+  });
+
+  if (insertError) {
+    console.error('[Supabase DB] User upsert error:', insertError);
+    return { success: false, error: insertError.message };
+  }
+
+  return {
+    success: true,
+    user: {
+      id: authUserId,
+      email: cleanEmail,
+      name: cleanName,
+      profile: initialProfile,
+      created_at: now,
+      updated_at: now
+    }
+  };
 }
 
 /**
@@ -771,3 +1061,114 @@ export async function getUserBookmarks(userEmail: string): Promise<string[]> {
   const localDb = readLocalDb();
   return localDb.bookmarks[email] || [];
 }
+
+/**
+ * Authenticates or registers a user via Google OAuth with full profile and session hydration
+ */
+export async function authenticateOrRegisterGoogleUser(googleData: {
+  email: string;
+  name?: string;
+  avatarUrl?: string;
+  googleSub?: string;
+}) {
+  const cleanEmail = (googleData.email || '').toLowerCase().trim();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return { success: false, error: 'Invalid Google account email.' };
+  }
+  const cleanName = (googleData.name || '').trim() || cleanEmail.split('@')[0];
+  const avatarUrl = googleData.avatarUrl || '';
+  const now = new Date().toISOString();
+
+  // 1. Check if user already exists in public.users
+  try {
+    const { data: existingUser } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', cleanEmail)
+      .maybeSingle();
+
+    if (existingUser) {
+      // Update avatar or linked accounts if not set
+      const profile = existingUser.profile || {};
+      let needsUpdate = false;
+      if (avatarUrl && !profile.avatarUrl) {
+        profile.avatarUrl = avatarUrl;
+        needsUpdate = true;
+      }
+      if (!Array.isArray(profile.linkedAccounts)) {
+        profile.linkedAccounts = [];
+      }
+      if (!profile.linkedAccounts.some((a: any) => a.provider === 'google')) {
+        profile.linkedAccounts.push({ provider: 'google', email: cleanEmail, connectedAt: now });
+        needsUpdate = true;
+      }
+      if (needsUpdate) {
+        await supabase.from('users').update({ profile, updated_at: now }).eq('id', existingUser.id);
+      }
+      const fullUser = await getUserFromSupabase(existingUser.id);
+      return { success: true, user: fullUser, isNew: false };
+    }
+  } catch (err: any) {
+    console.warn('[Supabase DB] Error checking Google user existence:', err);
+  }
+
+  // 2. Register brand new Google user
+  const newUserId = crypto.randomUUID();
+  const initialProfile = {
+    id: newUserId,
+    email: cleanEmail,
+    name: cleanName,
+    phoneNumber: '',
+    designation: 'Strategic Assessee',
+    companyName: '',
+    businessAddress: '',
+    industryType: '',
+    avatarUrl,
+    monthlyIncome: 0,
+    monthlyExpenses: 0,
+    assets: { cash: 0, equity: 0, realEstate: 0, emergencyFund: 0, gold: 0, mutualFunds: 0, bonds: 0, crypto: 0, epf_ppf: 0 },
+    liabilities: { homeLoan: 0, personalLoan: 0, creditCard: 0, autoLoan: 0, educationLoan: 0, businessLoan: 0 },
+    transactions: [],
+    riskAppetite: 'Moderate',
+    goals: [],
+    investmentPreferences: [],
+    complianceTracks: ['Income Tax', 'GST'],
+    documents: [],
+    drafts: [],
+    linkedAccounts: [{ provider: 'google', email: cleanEmail, connectedAt: now }],
+    chatFolders: [],
+    chatSessions: [],
+    currentSessionId: null,
+    memoryBank: [],
+    vault: [],
+    subscription: { tier: 'free', messageCount: 0 }
+  };
+
+  const { error: insertError } = await supabase.from('users').upsert({
+    id: newUserId,
+    email: cleanEmail,
+    name: cleanName,
+    password_hash: 'google_oauth_verified',
+    profile: initialProfile,
+    created_at: now,
+    updated_at: now
+  });
+
+  if (insertError) {
+    return { success: false, error: insertError.message };
+  }
+
+  return {
+    success: true,
+    user: {
+      id: newUserId,
+      email: cleanEmail,
+      name: cleanName,
+      profile: initialProfile,
+      created_at: now,
+      updated_at: now
+    },
+    isNew: true
+  };
+}
+

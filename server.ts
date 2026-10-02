@@ -19,9 +19,12 @@ import {
   getDatabaseStatus,
   syncUserToSupabase,
   getUserFromSupabase,
+  authenticateUserWithSupabase,
+  registerUserWithSupabase,
   saveSingleChatSession,
   deleteChatSessionFromDb,
-  saveSingleDraftDocument
+  saveSingleDraftDocument,
+  authenticateOrRegisterGoogleUser
 } from "./server/supabaseDb.ts";
 import { getKnowledgeRAGContext, STRUCTURED_KNOWLEDGE_BASE } from "./server/knowledgeRAG.ts";
 import { generateStatutoryAdvisory, generateComprehensiveCFOThought, generateComprehensiveCAThought, extractDraftFromText, cleanDraftMarkdown } from "./services/statutoryEngine.ts";
@@ -2551,6 +2554,130 @@ app.get(["/api/intel/db-status", "/api/supabase/status"], async (req, res) => {
     res.json({ success: true, ...status });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || "Failed to fetch database status" });
+  }
+});
+
+// Secure Authentication - Login
+app.post("/api/auth/login", generalLimiter, async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+    if (!email || !password) {
+      return res.status(400).json({ success: false, error: "Email and access key are required." });
+    }
+
+    const result = await authenticateUserWithSupabase(String(email), String(password));
+    if (!result.success) {
+      return res.status(401).json(result);
+    }
+
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Internal authentication error" });
+  }
+});
+
+// Secure Authentication - Register
+app.post("/api/auth/register", generalLimiter, async (req, res) => {
+  try {
+    const { email, password, name } = req.body || {};
+    if (!email || !password) {
+      return res.status(400).json({ success: false, error: "Email and access key are required." });
+    }
+
+    const result = await registerUserWithSupabase(String(email), String(password), String(name || ''));
+    if (!result.success) {
+      return res.status(400).json(result);
+    }
+
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Internal registration error" });
+  }
+});
+
+// Google Authentication Client Config
+app.get("/api/auth/google/config", (req, res) => {
+  const clientId = (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || "274217074714-64m8up8rh6br39upq91i1n2bmjifikhn.apps.googleusercontent.com").trim();
+  res.json({ success: true, clientId });
+});
+
+// Google Authentication - Login / Register with Google OAuth
+app.post("/api/auth/google", generalLimiter, async (req, res) => {
+  try {
+    const { idToken, code, redirectUri } = req.body || {};
+    let email = '';
+    let name = '';
+    let avatarUrl = '';
+    let googleSub = '';
+
+    if (code) {
+      const clientId = (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || "274217074714-64m8up8rh6br39upq91i1n2bmjifikhn.apps.googleusercontent.com").trim();
+      const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || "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").trim();
+      const effectiveRedirect = redirectUri || (typeof req.headers.origin === 'string' ? req.headers.origin : 'https://personalca.vercel.app');
+
+      const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code: String(code),
+          client_id: clientId,
+          client_secret: clientSecret,
+          redirect_uri: effectiveRedirect,
+          grant_type: "authorization_code"
+        })
+      });
+
+      const tokenData = await tokenRes.json().catch(() => ({}));
+      if (!tokenRes.ok || !tokenData.access_token) {
+        return res.status(400).json({ 
+          success: false, 
+          error: tokenData.error_description || tokenData.error || "Google authorization code exchange failed." 
+        });
+      }
+
+      // Fetch user profile from Google userinfo endpoint
+      const userinfoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` }
+      });
+      const userinfo = await userinfoRes.json().catch(() => ({}));
+      if (userinfo.email) {
+        email = userinfo.email;
+        name = userinfo.name || userinfo.given_name || email.split('@')[0];
+        avatarUrl = userinfo.picture || "";
+        googleSub = userinfo.sub || "";
+      }
+    } else if (idToken) {
+      // Validate Google ID token via Google tokeninfo
+      const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(String(idToken))}`);
+      const tokenInfo = await verifyRes.json().catch(() => ({}));
+      if (!verifyRes.ok || !tokenInfo.email) {
+        return res.status(401).json({ 
+          success: false, 
+          error: tokenInfo.error_description || "Invalid Google authorization token." 
+        });
+      }
+      email = tokenInfo.email;
+      name = tokenInfo.name || tokenInfo.given_name || email.split('@')[0];
+      avatarUrl = tokenInfo.picture || "";
+      googleSub = tokenInfo.sub || "";
+    } else {
+      return res.status(400).json({ success: false, error: "Google authorization token or code is required." });
+    }
+
+    const result = await authenticateOrRegisterGoogleUser({
+      email,
+      name,
+      avatarUrl,
+      googleSub
+    });
+
+    if (!result.success) {
+      return res.status(400).json(result);
+    }
+
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Google authentication service error" });
   }
 });
 

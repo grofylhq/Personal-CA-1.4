@@ -679,7 +679,7 @@ const App: React.FC = () => {
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
         if (session?.user?.email) {
-          const userAccount = await authAPI.getAccountByEmailOrId(session.user.email, session.user.id);
+          const userAccount = await authAPI.getAccountByEmailOrId(session.user.email, session.user.id, session.user.user_metadata);
           if (userAccount) {
             handleLogin(userAccount);
           }
@@ -694,23 +694,99 @@ const App: React.FC = () => {
     };
   }, []);
 
+  // Cross-device automatic data refresh from Supabase
+  useEffect(() => {
+    if (!currentUser?.id && !currentUser?.email) return;
+    let isCancelled = false;
+
+    const syncCrossDeviceState = async () => {
+      try {
+        const identifier = currentUser.id || currentUser.email;
+        const res = await fetch(`/api/user/data?id=${encodeURIComponent(identifier)}&email=${encodeURIComponent(currentUser.email || '')}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.success && data.user && !isCancelled) {
+          const freshAccount: UserAccount = {
+            id: data.user.id || currentUser.id,
+            email: data.user.email || currentUser.email,
+            name: data.user.name || currentUser.name,
+            passwordHash: 'secured_session',
+            profile: ensureProfileDefaults(data.user.profile)
+          };
+          localStorage.setItem('pca_current_user', JSON.stringify(freshAccount));
+          setCurrentUser(freshAccount);
+
+          const freshSessions = freshAccount.profile.chatSessions || [];
+          if (freshSessions.length > 0) {
+            setMessages(prev => {
+              if (prev.length === 0) {
+                const activeId = freshAccount.profile.currentSessionId;
+                const target = (activeId ? freshSessions.find(s => s.id === activeId) : null) || freshSessions[0];
+                if (target && target.messages && target.messages.length > 0) {
+                  setHasStarted(true);
+                  return target.messages;
+                }
+              }
+              return prev;
+            });
+          }
+        }
+      } catch (err) {
+        console.warn('[Supabase Sync] Cross-device sync notice:', err);
+      }
+    };
+
+    syncCrossDeviceState();
+    return () => { isCancelled = true; };
+  }, [currentUser?.id, currentUser?.email]);
+
   const handleLogin = (account: UserAccount) => {
     const safeAccount = ensureUserDefaults(account);
     if (!safeAccount) return;
     setCurrentUser(safeAccount);
+
+    const sessions = Array.isArray(safeAccount.profile?.chatSessions) ? safeAccount.profile.chatSessions : [];
     const sessionId = safeAccount.profile?.currentSessionId;
-    if (sessionId) {
-       const sessions = Array.isArray(safeAccount.profile?.chatSessions) ? safeAccount.profile.chatSessions : [];
-       const session = sessions.find(s => s.id === sessionId);
-       if (session) {
-          setMessages(session.messages || []);
-          setHasStarted((session.messages || []).length > 0);
-          resetChatSession(safeAccount.profile);
-          return;
-       }
+    const targetSession = (sessionId ? sessions.find(s => s.id === sessionId) : null) || (sessions.length > 0 ? sessions[0] : null);
+
+    if (targetSession && Array.isArray(targetSession.messages) && targetSession.messages.length > 0) {
+      setMessages(targetSession.messages);
+      setHasStarted(true);
+      safeAccount.profile.currentSessionId = targetSession.id;
+      resetChatSession(safeAccount.profile);
+    } else {
+      setMessages([]);
+      setHasStarted(false);
     }
-    setMessages([]);
-    setHasStarted(false);
+
+    // Immediately fetch latest from Supabase in background to ensure zero lag across devices
+    if (safeAccount.id || safeAccount.email) {
+      const identifier = safeAccount.id || safeAccount.email;
+      fetch(`/api/user/data?id=${encodeURIComponent(identifier)}&email=${encodeURIComponent(safeAccount.email || '')}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && data.user) {
+            const freshAccount: UserAccount = {
+              id: data.user.id || safeAccount.id,
+              email: data.user.email || safeAccount.email,
+              name: data.user.name || safeAccount.name,
+              passwordHash: 'secured_session',
+              profile: ensureProfileDefaults(data.user.profile)
+            };
+            localStorage.setItem('pca_current_user', JSON.stringify(freshAccount));
+            setCurrentUser(freshAccount);
+            const freshSessions = freshAccount.profile.chatSessions || [];
+            if (freshSessions.length > 0) {
+              const activeTarget = (freshAccount.profile.currentSessionId ? freshSessions.find(s => s.id === freshAccount.profile.currentSessionId) : null) || freshSessions[0];
+              if (activeTarget && activeTarget.messages?.length > 0) {
+                setMessages(activeTarget.messages);
+                setHasStarted(true);
+              }
+            }
+          }
+        })
+        .catch(() => {});
+    }
   };
 
   const handleLogout = async () => {
@@ -826,6 +902,13 @@ const App: React.FC = () => {
       : currentUser.profile.currentSessionId;
     
     updateProfile({ ...currentUser.profile, chatSessions: newSessions, currentSessionId: newCurrentSessionId });
+
+    // Ensure session is removed from Supabase Cloud table as well
+    fetch(`/api/user/chat-session/${encodeURIComponent(sessionId)}`, { method: 'DELETE' }).catch(() => {});
+    try {
+      supabase.from('chat_sessions').delete().eq('id', sessionId).then(() => {}).catch(() => {});
+    } catch (_) {}
+
     if (currentUser.profile.currentSessionId === sessionId) {
       if (newSessions.length > 0) {
         switchSession(newSessions[0].id);
@@ -842,6 +925,9 @@ const App: React.FC = () => {
     const existingDrafts = currentUser.profile.drafts || [];
     const updatedDrafts = existingDrafts.filter(d => d.id !== draftId);
     updateProfile({ ...currentUser.profile, drafts: updatedDrafts });
+    try {
+      supabase.from('draft_documents').delete().eq('id', draftId).then(() => {}).catch(() => {});
+    } catch (_) {}
     if (activeDraft?.id === draftId) {
       setActiveDraft(null);
       setIsDraftFullscreen(false);
@@ -1222,12 +1308,30 @@ const App: React.FC = () => {
       const updatedHistorySessions = (nextProfile.chatSessions || []).map(s => {
         if (s.id === sessionId) {
           const updatedMessages = [...(s.messages || []), userMsg, finalModelMsg];
-          return { ...s, messages: updatedMessages, title: s.title === 'New Consultation' ? userMsg.content.slice(0, 30) : s.title, lastUpdated: new Date() };
+          const newTitle = (!s.title || s.title === 'New Consultation' || s.title === 'Consultation') 
+            ? userMsg.content.slice(0, 30) 
+            : s.title;
+          return { ...s, messages: updatedMessages, title: newTitle, lastUpdated: new Date() };
         }
         return s;
       });
       nextProfile.chatSessions = updatedHistorySessions;
       await updateProfile(nextProfile); 
+
+      // Save individual chat session record to Supabase table
+      const activeSavedSession = updatedHistorySessions.find(s => s.id === sessionId);
+      if (activeSavedSession) {
+        fetch('/api/user/chat-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: currentUser.id,
+            email: currentUser.email,
+            session: activeSavedSession
+          })
+        }).catch(() => {});
+      }
+
       return finalModelMsg.content;
     } catch (error: any) {
       if (error?.name === 'AbortError' || error?.message?.includes('aborted')) {
