@@ -2884,10 +2884,21 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
           <p style="margin: 0; font-size: 13px; color: #94a3b8;">Connecting to your Personal CA session. Closing window...</p>
           <script>
             (function() {
+              var userObj = ${safeUserJson};
               if (window.opener) {
-                window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: ${safeUserJson} }, '*');
+                window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: userObj }, '*');
                 setTimeout(function() { window.close(); }, 500);
               } else {
+                try {
+                  var sessionAccount = {
+                    id: userObj.id || "auth0-" + Date.now(),
+                    email: userObj.email || "",
+                    name: userObj.name || "CA Client",
+                    passwordHash: "auth0_session",
+                    profile: userObj.profile || { email: userObj.email, name: userObj.name }
+                  };
+                  localStorage.setItem('pca_current_user', JSON.stringify(sessionAccount));
+                } catch (e) {}
                 window.location.href = '/';
               }
             })();

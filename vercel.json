@@ -12,16 +12,36 @@
       "destination": "/api/auth?action=callback"
     },
     {
-      "source": "/api/auth/:action",
-      "destination": "/api/auth?action=:action"
+      "source": "/api/auth/auth0/url",
+      "destination": "/api/auth?action=auth0/url"
+    },
+    {
+      "source": "/api/auth/auth0",
+      "destination": "/api/auth?action=auth0"
+    },
+    {
+      "source": "/api/auth/google/config",
+      "destination": "/api/auth?action=google-config"
+    },
+    {
+      "source": "/api/auth/google",
+      "destination": "/api/auth?action=google"
+    },
+    {
+      "source": "/api/auth/:path*",
+      "destination": "/api/auth?action=:path*"
     },
     {
       "source": "/api/auth",
       "destination": "/api/auth"
     },
     {
-      "source": "/api/user/:action",
-      "destination": "/api/user?action=:action"
+      "source": "/api/user/chat-session/:id",
+      "destination": "/api/user?action=chat-session&id=:id"
+    },
+    {
+      "source": "/api/user/:path*",
+      "destination": "/api/user?action=:path*"
     },
     {
       "source": "/api/user",
@@ -40,12 +60,36 @@
       "destination": "/api/db-status"
     },
     {
-      "source": "/api/chat",
-      "destination": "/api/chat"
+      "source": "/api/intel/circulars/:id",
+      "destination": "/api/intel?action=circulars&id=:id"
+    },
+    {
+      "source": "/api/intel/circulars",
+      "destination": "/api/intel?action=circulars"
+    },
+    {
+      "source": "/api/intel/bookmarks",
+      "destination": "/api/intel?action=bookmarks"
+    },
+    {
+      "source": "/api/intel/:path*",
+      "destination": "/api/intel?action=:path*"
     },
     {
       "source": "/api/intel",
       "destination": "/api/intel"
+    },
+    {
+      "source": "/api/chat",
+      "destination": "/api/chat"
+    },
+    {
+      "source": "/api/startup-opportunities/:id",
+      "destination": "/api/startup-opportunities?id=:id"
+    },
+    {
+      "source": "/api/startup-opportunities",
+      "destination": "/api/startup-opportunities"
     },
     {
       "source": "/((?!api/).*)",

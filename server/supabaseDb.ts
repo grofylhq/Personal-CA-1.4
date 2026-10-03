@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
 import crypto from 'crypto';
 
 const SALT = "pca_v2_core_salt_738491";
@@ -14,8 +15,9 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// Local file fallback cache if offline / table warming
-const DATA_DIR = path.join(process.cwd(), 'data');
+// Local file fallback cache if offline / table warming (serverless-safe with os.tmpdir fallback)
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NOW_REGION);
+const DATA_DIR = isServerless ? path.join(os.tmpdir(), 'pca_data') : path.join(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'intel_hub_db.json');
 const OPP_DB_FILE = path.join(DATA_DIR, 'startup_opportunities_db.json');
 
@@ -31,56 +33,66 @@ interface LocalOppSchema {
 }
 
 function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(DB_FILE)) {
-    const initial: LocalDbSchema = {
-      circulars: {},
-      bookmarks: {},
-      lastSync: new Date().toISOString()
-    };
-    fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
-  }
-  if (!fs.existsSync(OPP_DB_FILE)) {
-    const initial: LocalOppSchema = {
-      opportunities: {},
-      lastSync: new Date().toISOString()
-    };
-    fs.writeFileSync(OPP_DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(DB_FILE)) {
+      const initial: LocalDbSchema = {
+        circulars: {},
+        bookmarks: {},
+        lastSync: new Date().toISOString()
+      };
+      fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
+    }
+    if (!fs.existsSync(OPP_DB_FILE)) {
+      const initial: LocalOppSchema = {
+        opportunities: {},
+        lastSync: new Date().toISOString()
+      };
+      fs.writeFileSync(OPP_DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
+    }
+  } catch (_) {
+    // Read-only serverless environment safe
   }
 }
 
 function readLocalDb(): LocalDbSchema {
   ensureDataDir();
   try {
-    const content = fs.readFileSync(DB_FILE, 'utf-8');
-    return JSON.parse(content);
-  } catch {
-    return { circulars: {}, bookmarks: {}, lastSync: new Date().toISOString() };
-  }
+    if (fs.existsSync(DB_FILE)) {
+      const content = fs.readFileSync(DB_FILE, 'utf-8');
+      return JSON.parse(content);
+    }
+  } catch (_) {}
+  return { circulars: {}, bookmarks: {}, lastSync: new Date().toISOString() };
 }
 
 function writeLocalDb(localDb: LocalDbSchema) {
-  ensureDataDir();
-  localDb.lastSync = new Date().toISOString();
-  fs.writeFileSync(DB_FILE, JSON.stringify(localDb, null, 2), 'utf-8');
+  try {
+    ensureDataDir();
+    localDb.lastSync = new Date().toISOString();
+    fs.writeFileSync(DB_FILE, JSON.stringify(localDb, null, 2), 'utf-8');
+  } catch (_) {}
 }
 
 function readLocalOppDb(): LocalOppSchema {
   ensureDataDir();
   try {
-    const content = fs.readFileSync(OPP_DB_FILE, 'utf-8');
-    return JSON.parse(content);
-  } catch {
-    return { opportunities: {}, lastSync: new Date().toISOString() };
-  }
+    if (fs.existsSync(OPP_DB_FILE)) {
+      const content = fs.readFileSync(OPP_DB_FILE, 'utf-8');
+      return JSON.parse(content);
+    }
+  } catch (_) {}
+  return { opportunities: {}, lastSync: new Date().toISOString() };
 }
 
 function writeLocalOppDb(localDb: LocalOppSchema) {
-  ensureDataDir();
-  localDb.lastSync = new Date().toISOString();
-  fs.writeFileSync(OPP_DB_FILE, JSON.stringify(localDb, null, 2), 'utf-8');
+  try {
+    ensureDataDir();
+    localDb.lastSync = new Date().toISOString();
+    fs.writeFileSync(OPP_DB_FILE, JSON.stringify(localDb, null, 2), 'utf-8');
+  } catch (_) {}
 }
 
 const ALL_TABLES = [

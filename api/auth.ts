@@ -2,7 +2,8 @@ import {
   authenticateUserWithSupabase, 
   registerUserWithSupabase, 
   resetUserPasswordInSupabase,
-  authenticateOrRegisterAuth0User
+  authenticateOrRegisterAuth0User,
+  authenticateOrRegisterGoogleUser
 } from "../server/supabaseDb.ts";
 
 const getAuth0Config = () => {
@@ -31,20 +32,102 @@ export default async function handler(req: any, res: any) {
   }
 
   const url = req.url || "";
-  const action = req.query?.action || (
-    url.includes("register") ? "register" :
-    url.includes("reset") ? "reset-password" :
-    url.includes("callback") ? "callback" :
-    url.includes("auth0/url") ? "auth0/url" :
-    url.includes("auth0") ? "auth0" : "login"
-  );
+  const queryAction = typeof req.query?.action === "string" ? req.query.action : "";
+  
+  const isGoogleConfig = queryAction.includes("google-config") || queryAction.includes("google/config") || url.includes("google/config");
+  const isGoogle = !isGoogleConfig && (queryAction.includes("google") || url.includes("google"));
+  const isAuth0Url = queryAction.includes("auth0/url") || queryAction.includes("auth0-url") || url.includes("auth0/url");
+  const isAuth0Callback = queryAction.includes("callback") || url.includes("callback");
+  const isAuth0Post = !isAuth0Url && !isAuth0Callback && (queryAction.includes("auth0") || url.includes("auth0"));
+  const isRegister = queryAction.includes("register") || url.includes("register");
+  const isReset = queryAction.includes("reset") || url.includes("reset");
 
-  // Handle Auth0 URL discovery (GET)
-  if (action === "auth0/url" || (action === "auth0" && req.method === "GET")) {
+  // 1. Google OAuth Config Discovery (GET)
+  if (isGoogleConfig || (url.includes("google") && req.method === "GET")) {
+    const clientId = (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || "274217074714-64m8up8rh6br39upq91i1n2bmjifikhn.apps.googleusercontent.com").trim();
+    return res.json({ success: true, clientId });
+  }
+
+  // 2. Google OAuth Authentication (POST)
+  if (isGoogle && req.method === "POST") {
+    try {
+      const { idToken, code, redirectUri } = req.body || {};
+      let email = '';
+      let name = '';
+      let avatarUrl = '';
+      let googleSub = '';
+
+      if (code) {
+        const clientId = (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || "274217074714-64m8up8rh6br39upq91i1n2bmjifikhn.apps.googleusercontent.com").trim();
+        const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || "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").trim();
+        const effectiveRedirect = redirectUri || (typeof req.headers.origin === 'string' ? req.headers.origin : 'https://personalca.vercel.app');
+
+        const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            code: String(code),
+            client_id: clientId,
+            client_secret: clientSecret,
+            redirect_uri: effectiveRedirect,
+            grant_type: "authorization_code"
+          })
+        });
+
+        const tokenData = await tokenRes.json().catch(() => ({}));
+        if (!tokenRes.ok || !tokenData.access_token) {
+          return res.status(400).json({ 
+            success: false, 
+            error: tokenData.error_description || tokenData.error || "Google authorization code exchange failed." 
+          });
+        }
+
+        const userinfoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+          headers: { Authorization: `Bearer ${tokenData.access_token}` }
+        });
+        const userinfo = await userinfoRes.json().catch(() => ({}));
+        if (userinfo.email) {
+          email = userinfo.email;
+          name = userinfo.name || userinfo.given_name || email.split('@')[0];
+          avatarUrl = userinfo.picture || "";
+          googleSub = userinfo.sub || "";
+        }
+      } else if (idToken) {
+        const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(String(idToken))}`);
+        const tokenInfo = await verifyRes.json().catch(() => ({}));
+        if (!verifyRes.ok || !tokenInfo.email) {
+          return res.status(401).json({ 
+            success: false, 
+            error: tokenInfo.error_description || "Invalid Google authorization token." 
+          });
+        }
+        email = tokenInfo.email;
+        name = tokenInfo.name || tokenInfo.given_name || email.split('@')[0];
+        avatarUrl = tokenInfo.picture || "";
+        googleSub = tokenInfo.sub || "";
+      } else {
+        return res.status(400).json({ success: false, error: "Google authorization token or code is required." });
+      }
+
+      const result = await authenticateOrRegisterGoogleUser({
+        email,
+        name,
+        avatarUrl,
+        googleSub
+      });
+
+      return res.status(result.success ? 200 : 400).json(result);
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: err?.message || "Google authentication service error" });
+    }
+  }
+
+  // 3. Handle Auth0 URL discovery (GET)
+  if (isAuth0Url || (isAuth0Post && req.method === "GET")) {
     const config = getAuth0Config();
     const host = typeof req.headers.host === 'string' ? req.headers.host : 'localhost:3000';
     const protocol = req.headers['x-forwarded-proto'] || 'https';
-    const redirectUri = (req.query.redirect_uri as string) || `${protocol}://${host}/auth/callback`;
+    const redirectUri = (req.query?.redirect_uri as string) || `${protocol}://${host}/auth/callback`;
 
     const params = new URLSearchParams({
       client_id: config.clientId,
@@ -53,8 +136,6 @@ export default async function handler(req: any, res: any) {
       scope: "openid profile email",
       state: redirectUri
     });
-    if (req.query?.screen_hint) params.set("screen_hint", String(req.query.screen_hint));
-    if (req.query?.prompt) params.set("prompt", String(req.query.prompt));
     if (config.audience) params.set("audience", config.audience);
 
     return res.json({
@@ -67,8 +148,8 @@ export default async function handler(req: any, res: any) {
     });
   }
 
-  // Handle Auth0 Callback (GET)
-  if (action === "callback") {
+  // 4. Handle Auth0 Callback (GET)
+  if (isAuth0Callback) {
     const { code, state, error, error_description } = req.query || {};
     if (error) {
       const errMsg = String(error_description || error || "Authentication declined");
@@ -174,10 +255,21 @@ export default async function handler(req: any, res: any) {
             <p style="color: #94a3b8; font-size: 13px;">Connecting session... Closing window.</p>
             <script>
               (function() {
+                var userObj = ${safeUserJson};
                 if (window.opener) {
-                  window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: ${safeUserJson} }, '*');
+                  window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: userObj }, '*');
                   setTimeout(function() { window.close(); }, 500);
                 } else {
+                  try {
+                    var sessionAccount = {
+                      id: userObj.id || "auth0-" + Date.now(),
+                      email: userObj.email || "",
+                      name: userObj.name || "CA Client",
+                      passwordHash: "auth0_session",
+                      profile: userObj.profile || { email: userObj.email, name: userObj.name }
+                    };
+                    localStorage.setItem('pca_current_user', JSON.stringify(sessionAccount));
+                  } catch (e) {}
                   window.location.href = '/';
                 }
               })();
@@ -199,8 +291,8 @@ export default async function handler(req: any, res: any) {
     }
   }
 
-  // Handle direct Auth0 token/user verification (POST)
-  if (action === "auth0" && req.method === "POST") {
+  // 5. Handle direct Auth0 token/user verification (POST)
+  if (isAuth0Post && req.method === "POST") {
     const { email, name, avatarUrl, sub, accessToken } = req.body || {};
     const config = getAuth0Config();
     let targetEmail = email;
@@ -213,11 +305,13 @@ export default async function handler(req: any, res: any) {
         headers: { Authorization: `Bearer ${accessToken}` }
       });
       if (userinfoRes.ok) {
-        const userinfo = await userinfoRes.json();
-        targetEmail = userinfo.email || targetEmail;
-        targetName = userinfo.name || userinfo.nickname || targetName;
-        targetAvatar = userinfo.picture || targetAvatar;
-        targetSub = userinfo.sub || targetSub;
+        const userinfo = await userinfoRes.json().catch(() => null);
+        if (userinfo) {
+          targetEmail = userinfo.email || targetEmail;
+          targetName = userinfo.name || userinfo.nickname || targetName;
+          targetAvatar = userinfo.picture || targetAvatar;
+          targetSub = userinfo.sub || targetSub;
+        }
       }
     }
 
@@ -234,6 +328,7 @@ export default async function handler(req: any, res: any) {
     return res.json(result);
   }
 
+  // 6. Email / Password Actions (POST)
   if (req.method !== "POST") {
     return res.status(405).json({ success: false, error: "Method not allowed" });
   }
@@ -241,7 +336,7 @@ export default async function handler(req: any, res: any) {
   const { email, password, newPassword, name } = req.body || {};
 
   try {
-    if (action === "register") {
+    if (isRegister) {
       if (!email || !password) {
         return res.status(400).json({ success: false, error: "Email and access key are required." });
       }
@@ -249,7 +344,7 @@ export default async function handler(req: any, res: any) {
       return res.status(result.success ? 200 : 400).json(result);
     } 
     
-    if (action === "reset-password") {
+    if (isReset) {
       const targetPass = newPassword || password;
       if (!email || !targetPass) {
         return res.status(400).json({ success: false, error: "Email and new access key are required." });
