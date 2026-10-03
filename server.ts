@@ -527,7 +527,8 @@ const sendWithOpenRouterFallback = async (params: {
 };
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+// The dev server must always run on port 3000 (nginx listens on 8080 and proxies to 3000)
+const PORT = 3000;
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '20mb' }));
@@ -3481,6 +3482,14 @@ app.use("/api", (err: any, req: express.Request, res: express.Response, next: ex
   res.status(500).json({
     success: false,
     error: "An unexpected error occurred while processing your request."
+  });
+});
+
+// Centralized JSON 404 fallback for any unmatched /api requests (guarantees valid JSON instead of HTML in Express 5)
+app.use("/api", (req: express.Request, res: express.Response) => {
+  res.status(404).json({
+    success: false,
+    error: `API endpoint not found: ${req.method} ${req.originalUrl || req.url}`
   });
 });
 

@@ -97,8 +97,10 @@ export const transcribeAudio = async (base64Audio: string, mimeType: string, pro
       body: JSON.stringify({ base64Audio, mimeType })
     });
     
-    if (!response.ok) {
-      throw new Error("Failed to transcribe via server proxy");
+    const contentType = response.headers.get("content-type") || "";
+    if (!response.ok || !contentType.includes("application/json")) {
+      const errText = await response.text().catch(() => "");
+      throw new Error(`Failed to transcribe via server proxy: ${errText.slice(0, 100)}`);
     }
 
     const data = await response.json();
@@ -112,7 +114,8 @@ export const transcribeAudio = async (base64Audio: string, mimeType: string, pro
 export const fetchLiveVoiceConfig = async () => {
   try {
     const res = await fetch("/api/live-config");
-    if (!res.ok) throw new Error("Failed to fetch live config");
+    const contentType = res.headers.get("content-type") || "";
+    if (!res.ok || !contentType.includes("application/json")) throw new Error("Failed to fetch live config");
     return await res.json();
   } catch (err) {
     console.warn("Error fetching live voice config:", err);
@@ -192,11 +195,13 @@ const callOpenRouterDirectly = async (
       });
       clearTimeout(timeoutId);
 
-      if (!res.ok) {
+      const contentType = res.headers.get("content-type") || "";
+      if (!res.ok || !contentType.includes("application/json")) {
         continue;
       }
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!data) continue;
       const choice = data.choices?.[0];
       const msg = choice?.message;
       let answer = msg?.content || "";
@@ -322,14 +327,16 @@ export const sendMessageToAI = async (
       signal
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Server Error: ${errorText}`);
+    const contentType = response.headers.get("content-type") || "";
+    if (!response.ok || !contentType.includes("application/json")) {
+      const errorText = await response.text().catch(() => "");
+      const cleanError = errorText.length > 0 ? errorText.slice(0, 200) : `Server responded with status ${response.status}`;
+      throw new Error(`Server Error: ${cleanError}`);
     }
 
-    const data = await response.json();
-    if (!data.success) {
-      throw new Error(data.error || "Failed to communicate with the statutory model.");
+    const data = await response.json().catch(() => null);
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Failed to communicate with the statutory model.");
     }
 
     const finalResultText = data.text;

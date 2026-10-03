@@ -703,9 +703,10 @@ const App: React.FC = () => {
       try {
         const identifier = currentUser.id || currentUser.email;
         const res = await fetch(`/api/user/data?id=${encodeURIComponent(identifier)}&email=${encodeURIComponent(currentUser.email || '')}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.success && data.user && !isCancelled) {
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) return;
+        const data = await res.json().catch(() => null);
+        if (data && data.success && data.user && !isCancelled) {
           const freshAccount: UserAccount = {
             id: data.user.id || currentUser.id,
             email: data.user.email || currentUser.email,
@@ -763,9 +764,15 @@ const App: React.FC = () => {
     if (safeAccount.id || safeAccount.email) {
       const identifier = safeAccount.id || safeAccount.email;
       fetch(`/api/user/data?id=${encodeURIComponent(identifier)}&email=${encodeURIComponent(safeAccount.email || '')}`)
-        .then(res => res.json())
+        .then(async res => {
+          const contentType = res.headers.get('content-type') || '';
+          if (res.ok && contentType.includes('application/json')) {
+            return await res.json().catch(() => null);
+          }
+          return null;
+        })
         .then(data => {
-          if (data.success && data.user) {
+          if (data && data.success && data.user) {
             const freshAccount: UserAccount = {
               id: data.user.id || safeAccount.id,
               email: data.user.email || safeAccount.email,

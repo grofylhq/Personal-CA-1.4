@@ -110,9 +110,10 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
         })
       });
 
-      if (!res.ok) throw new Error("Connection failed");
-      const data = await res.json();
-      if (data.success && data.recommendations) {
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) throw new Error("Connection failed");
+      const data = await res.json().catch(() => null);
+      if (data && data.success && data.recommendations) {
         if (data.recommendations.length === 0) {
           setScanSuccessMessage("AI scanned your chat and found no new persistent context facts (all are already stored!).");
         } else {

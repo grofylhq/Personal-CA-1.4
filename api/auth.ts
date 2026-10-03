@@ -53,6 +53,8 @@ export default async function handler(req: any, res: any) {
       scope: "openid profile email",
       state: redirectUri
     });
+    if (req.query?.screen_hint) params.set("screen_hint", String(req.query.screen_hint));
+    if (req.query?.prompt) params.set("prompt", String(req.query.prompt));
     if (config.audience) params.set("audience", config.audience);
 
     return res.json({

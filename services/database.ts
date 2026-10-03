@@ -747,8 +747,10 @@ export const userAPI = {
 export async function checkSupabaseHealth() {
   try {
     const res = await fetch('/api/supabase/status');
-    if (res.ok) {
-      return await res.json();
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
+      const data = await res.json().catch(() => null);
+      if (data) return data;
     }
   } catch {}
   return { isSupabaseActive: false, message: 'Backend unreachable' };
@@ -785,7 +787,8 @@ export async function forceSyncAllDataToSupabase(): Promise<{ success: boolean; 
       })
     });
 
-    const data = await res.json();
+    const contentType = res.headers.get('content-type') || '';
+    const data = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
     return {
       success: true,
       message: 'All application data successfully synchronized to Supabase Cloud.',

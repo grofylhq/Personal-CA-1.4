@@ -224,6 +224,11 @@ export const DocumentAuditor: React.FC<DocumentAuditorProps> = ({ onConsultPathw
       });
 
       clearInterval(stepInterval);
+      const contentType = response.headers.get('content-type') || '';
+      if (!response.ok || !contentType.includes('application/json')) {
+        const text = await response.text().catch(() => '');
+        throw new Error(text.length > 0 ? text.slice(0, 150) : `Statutory auditing service error (status ${response.status})`);
+      }
       const data = await response.json();
       if (!response.ok || !data.success) {
         throw new Error(data.error || 'Statutory auditing failed. Please check your credentials or document size.');

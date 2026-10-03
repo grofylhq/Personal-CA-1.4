@@ -205,6 +205,12 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
         body: JSON.stringify({ base64Image, mimeType })
       });
 
+      const contentType = response.headers.get('content-type') || '';
+      if (!response.ok || !contentType.includes('application/json')) {
+        const text = await response.text().catch(() => '');
+        throw new Error(text.length > 0 ? text.slice(0, 150) : 'Invoice scanning returned invalid response format.');
+      }
+
       const resData = await response.json();
       if (resData.success && resData.data) {
         const parsed = resData.data;

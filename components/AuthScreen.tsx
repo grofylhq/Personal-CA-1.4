@@ -79,6 +79,11 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
     try {
       const redirectUri = `${window.location.origin}/auth/callback`;
       const res = await fetch(`/api/auth/auth0/url?redirect_uri=${encodeURIComponent(redirectUri)}`);
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const text = await res.text().catch(() => '');
+        throw new Error(text && text.length < 120 ? text : 'Auth0 service returned an invalid response format.');
+      }
       const data = await res.json();
 
       if (!data.configured || !data.url) {
