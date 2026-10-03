@@ -13,7 +13,6 @@ import NewsPanel from './components/NewsPanel';
 import ProfilePanel from './components/ProfilePanel';
 import FinancialDashboard from './components/FinancialDashboard';
 import { KnowledgeBaseHub } from './components/KnowledgeBaseHub';
-import AuthScreen from './components/AuthScreen';
 import { LandingPage } from './components/LandingPage';
 import SubscriptionModal from './components/SubscriptionModal';
 import GuidedLearningOverlay from './components/GuidedLearningOverlay';
@@ -426,7 +425,8 @@ const MAX_TOTAL_SIZE_MB = 20;
 const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(() => ensureUserDefaults(authAPI.getSession()));
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [showAuth, setShowAuth] = useState(false);
+  const [auth0Loading, setAuth0Loading] = useState(false);
+  const [auth0Error, setAuth0Error] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -793,6 +793,80 @@ const App: React.FC = () => {
           }
         })
         .catch(() => {});
+    }
+  };
+
+  // Listen for Auth0 OAuth popup authentication responses
+  useEffect(() => {
+    const handleAuthMessage = async (event: MessageEvent) => {
+      // Validate trusted origins
+      if (
+        event.origin !== window.location.origin &&
+        !event.origin.includes('personalca') &&
+        !event.origin.includes('vercel.app') &&
+        !event.origin.includes('localhost') &&
+        !event.origin.includes('run.app')
+      ) {
+        return;
+      }
+
+      if (event.data?.type === 'OAUTH_AUTH_SUCCESS' && event.data?.user) {
+        setAuth0Loading(true);
+        setAuth0Error('');
+        try {
+          const userAccount = await authAPI.loginWithAuth0(event.data.user);
+          handleLogin(userAccount);
+        } catch (err: any) {
+          setAuth0Error(err?.message || 'Failed to complete Auth0 session login.');
+        } finally {
+          setAuth0Loading(false);
+        }
+      } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
+        setAuth0Error(event.data.message || 'Auth0 authentication was declined.');
+        setAuth0Loading(false);
+      }
+    };
+
+    window.addEventListener('message', handleAuthMessage);
+    return () => window.removeEventListener('message', handleAuthMessage);
+  }, []);
+
+  // Directly launches the Auth0 login popup window
+  const handleLaunchPrototype = async () => {
+    setAuth0Error('');
+    setAuth0Loading(true);
+    try {
+      const redirectUri = `${window.location.origin}/auth/callback`;
+      const res = await fetch(`/api/auth/auth0/url?redirect_uri=${encodeURIComponent(redirectUri)}`);
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const text = await res.text().catch(() => '');
+        throw new Error(text && text.length < 120 ? text : 'Auth0 service returned an invalid response format.');
+      }
+      const data = await res.json().catch(() => null);
+
+      if (!data || !data.configured || !data.url) {
+        throw new Error('Auth0 gateway is not yet configured. Please verify your Auth0 credentials.');
+      }
+
+      const width = 500;
+      const height = 650;
+      const left = window.screenX + (window.outerWidth - width) / 2;
+      const top = window.screenY + (window.outerHeight - height) / 2;
+
+      const popup = window.open(
+        data.url,
+        'auth0_login_popup',
+        `width=${width},height=${height},left=${left},top=${top},status=0,toolbar=0,menubar=0`
+      );
+
+      if (!popup) {
+        // Fallback: direct window redirect if popup was blocked by browser
+        window.location.href = data.url;
+      }
+    } catch (err: any) {
+      setAuth0Error(err.message || 'Failed to open Auth0 login form.');
+      setAuth0Loading(false);
     }
   };
 
@@ -1488,17 +1562,68 @@ Our premium shared statutory AI engine is currently experiencing high query volu
   );
 
   if (!currentUser) {
-    if (showAuth) {
-      return (
-        <AuthScreen 
-          onLogin={handleLogin} 
-          onBack={() => setShowAuth(false)}
-          theme={theme}
-          onToggleTheme={toggleTheme}
+    return (
+      <>
+        <LandingPage 
+          onGetStarted={handleLaunchPrototype} 
+          theme={theme} 
+          onToggleTheme={toggleTheme} 
         />
-      );
-    }
-    return <LandingPage onGetStarted={() => setShowAuth(true)} theme={theme} onToggleTheme={toggleTheme} />;
+        {(auth0Loading || auth0Error) && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
+            <div className="relative w-full max-w-sm p-6 rounded-3xl bg-white dark:bg-[#0c0d12] border border-slate-200 dark:border-white/10 shadow-2xl text-center">
+              {auth0Loading ? (
+                <div className="flex flex-col items-center py-2">
+                  <div className="w-12 h-12 rounded-full border-3 border-cyan-500/20 border-t-cyan-500 animate-spin mb-4" />
+                  <h3 className="text-base font-display font-bold text-slate-900 dark:text-white">Connecting with Auth0</h3>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-2 max-w-xs leading-relaxed">
+                    Opening the secure Auth0 login popup. Please complete authentication in the popup window.
+                  </p>
+                  <div className="mt-5 flex items-center justify-center gap-2 w-full">
+                    <button
+                      onClick={handleLaunchPrototype}
+                      className="flex-1 py-2.5 px-3 text-xs font-mono font-bold rounded-xl bg-cyan-500 hover:bg-cyan-600 text-white transition-colors cursor-pointer shadow-sm"
+                    >
+                      Re-open Form
+                    </button>
+                    <button
+                      onClick={() => setAuth0Loading(false)}
+                      className="py-2.5 px-4 text-xs font-mono rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center py-2">
+                  <div className="w-10 h-10 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mb-3">
+                    <AlertTriangle size={20} />
+                  </div>
+                  <h3 className="text-sm font-display font-bold text-slate-900 dark:text-white">Auth0 Notice</h3>
+                  <p className="text-xs text-rose-500 dark:text-rose-400 mt-2 max-w-xs leading-relaxed">
+                    {auth0Error}
+                  </p>
+                  <div className="mt-5 flex items-center justify-center gap-2 w-full">
+                    <button
+                      onClick={handleLaunchPrototype}
+                      className="flex-1 py-2.5 px-3 text-xs font-mono font-bold rounded-xl bg-slate-900 text-white dark:bg-white dark:text-black hover:opacity-90 transition-opacity cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                    <button
+                      onClick={() => setAuth0Error('')}
+                      className="py-2.5 px-4 text-xs font-mono rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 text-slate-600 dark:text-zinc-400 transition-colors cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </>
+    );
   }
 
   const isCanvasActive = !!activeDraft;
