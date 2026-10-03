@@ -2,7 +2,6 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import os from "os";
-import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
 import { OpenRouter } from "@openrouter/sdk";
 import { WebSocketServer } from "ws";
@@ -21,16 +20,17 @@ import {
   getUserFromSupabase,
   authenticateUserWithSupabase,
   registerUserWithSupabase,
-  resetUserPasswordInSupabase,
   saveSingleChatSession,
   deleteChatSessionFromDb,
-  saveSingleDraftDocument
+  saveSingleDraftDocument,
+  authenticateOrRegisterGoogleUser,
+  authenticateOrRegisterAuth0User,
+  resetUserPasswordInSupabase
 } from "./server/supabaseDb.ts";
 import { getKnowledgeRAGContext, STRUCTURED_KNOWLEDGE_BASE } from "./server/knowledgeRAG.ts";
 import { generateStatutoryAdvisory, generateComprehensiveCFOThought, generateComprehensiveCAThought, extractDraftFromText, cleanDraftMarkdown } from "./services/statutoryEngine.ts";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const currentDirname = typeof __dirname !== "undefined" ? __dirname : process.cwd();
 
 // Auto-load .env and .env.local if present
 try {
@@ -527,7 +527,7 @@ const sendWithOpenRouterFallback = async (params: {
 };
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '20mb' }));
@@ -1602,7 +1602,7 @@ Requirements:
     return res.status(500).json({ success: false, error: err.message || "Failed to optimize prompt" });
   }
 };
-app.post("/api/optimize-prompt", handleOptimizePrompt);
+app.post("/api/optimize-prompt", sensitiveAiLimiter, handleOptimizePrompt);
 
 // 2b. Voice transcription endpoint
 const handleTranscribeRequest = async (req: express.Request, res: express.Response) => {
@@ -1612,7 +1612,7 @@ const handleTranscribeRequest = async (req: express.Request, res: express.Respon
     warning: "Transcription is operating in high-precision Web Speech mode."
   });
 };
-app.post("/api/transcribe", handleTranscribeRequest);
+app.post("/api/transcribe", sensitiveAiLimiter, handleTranscribeRequest);
 
 // 2bc. Live Voice API Configuration Endpoint
 const handleLiveConfigRequest = (req: express.Request, res: express.Response) => {
@@ -1632,8 +1632,8 @@ app.get("/api/live-config", handleLiveConfigRequest);
 const resolvePdfjsAssets = () => {
   const possiblePaths = [
     path.join(process.cwd(), "node_modules/pdfjs-dist"),
-    path.resolve(__dirname, "../node_modules/pdfjs-dist"),
-    path.resolve(__dirname, "node_modules/pdfjs-dist")
+    path.resolve(currentDirname, "../node_modules/pdfjs-dist"),
+    path.resolve(currentDirname, "node_modules/pdfjs-dist")
   ];
   for (const base of possiblePaths) {
     const fontPath = path.join(base, "standard_fonts") + "/";
@@ -2548,14 +2548,16 @@ app.get("/api/intel-hub/daily", async (req, res) => {
 });
 
 // Database Status & SQL Migration Endpoint for Supabase
-app.get(["/api/intel/db-status", "/api/supabase/status"], async (req, res) => {
+const handleDbStatus = async (req: express.Request, res: express.Response) => {
   try {
     const status = await getDatabaseStatus();
     res.json({ success: true, ...status });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || "Failed to fetch database status" });
   }
-});
+};
+app.get("/api/intel/db-status", handleDbStatus);
+app.get("/api/supabase/status", handleDbStatus);
 
 // Secure Authentication - Login
 app.post("/api/auth/login", generalLimiter, async (req, res) => {
@@ -2595,18 +2597,16 @@ app.post("/api/auth/register", generalLimiter, async (req, res) => {
   }
 });
 
-// Secure Authentication - Reset Access Key / Password
+// Secure Authentication - Reset Password
 app.post("/api/auth/reset-password", generalLimiter, async (req, res) => {
   try {
-    const { email, newPassword } = req.body || {};
-    if (!email || !newPassword) {
+    const { email, password, newPassword } = req.body || {};
+    const targetPassword = newPassword || password;
+    if (!email || !targetPassword) {
       return res.status(400).json({ success: false, error: "Email and new access key are required." });
     }
-    if (String(newPassword).length < 6) {
-      return res.status(400).json({ success: false, error: "Access key must be at least 6 characters." });
-    }
 
-    const result = await resetUserPasswordInSupabase(String(email), String(newPassword));
+    const result = await resetUserPasswordInSupabase(String(email), String(targetPassword));
     if (!result.success) {
       return res.status(400).json(result);
     }
@@ -2614,6 +2614,341 @@ app.post("/api/auth/reset-password", generalLimiter, async (req, res) => {
     res.json(result);
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || "Internal password reset error" });
+  }
+});
+
+// Google Authentication Client Config
+app.get("/api/auth/google/config", (req, res) => {
+  const clientId = (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || "274217074714-64m8up8rh6br39upq91i1n2bmjifikhn.apps.googleusercontent.com").trim();
+  res.json({ success: true, clientId });
+});
+
+// Google Authentication - Login / Register with Google OAuth
+app.post("/api/auth/google", generalLimiter, async (req, res) => {
+  try {
+    const { idToken, code, redirectUri } = req.body || {};
+    let email = '';
+    let name = '';
+    let avatarUrl = '';
+    let googleSub = '';
+
+    if (code) {
+      const clientId = (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || "274217074714-64m8up8rh6br39upq91i1n2bmjifikhn.apps.googleusercontent.com").trim();
+      const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || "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").trim();
+      const effectiveRedirect = redirectUri || (typeof req.headers.origin === 'string' ? req.headers.origin : 'https://personalca.vercel.app');
+
+      const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code: String(code),
+          client_id: clientId,
+          client_secret: clientSecret,
+          redirect_uri: effectiveRedirect,
+          grant_type: "authorization_code"
+        })
+      });
+
+      const tokenData = await tokenRes.json().catch(() => ({}));
+      if (!tokenRes.ok || !tokenData.access_token) {
+        return res.status(400).json({ 
+          success: false, 
+          error: tokenData.error_description || tokenData.error || "Google authorization code exchange failed." 
+        });
+      }
+
+      // Fetch user profile from Google userinfo endpoint
+      const userinfoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` }
+      });
+      const userinfo = await userinfoRes.json().catch(() => ({}));
+      if (userinfo.email) {
+        email = userinfo.email;
+        name = userinfo.name || userinfo.given_name || email.split('@')[0];
+        avatarUrl = userinfo.picture || "";
+        googleSub = userinfo.sub || "";
+      }
+    } else if (idToken) {
+      // Validate Google ID token via Google tokeninfo
+      const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(String(idToken))}`);
+      const tokenInfo = await verifyRes.json().catch(() => ({}));
+      if (!verifyRes.ok || !tokenInfo.email) {
+        return res.status(401).json({ 
+          success: false, 
+          error: tokenInfo.error_description || "Invalid Google authorization token." 
+        });
+      }
+      email = tokenInfo.email;
+      name = tokenInfo.name || tokenInfo.given_name || email.split('@')[0];
+      avatarUrl = tokenInfo.picture || "";
+      googleSub = tokenInfo.sub || "";
+    } else {
+      return res.status(400).json({ success: false, error: "Google authorization token or code is required." });
+    }
+
+    const result = await authenticateOrRegisterGoogleUser({
+      email,
+      name,
+      avatarUrl,
+      googleSub
+    });
+
+    if (!result.success) {
+      return res.status(400).json(result);
+    }
+
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Google authentication service error" });
+  }
+});
+
+// ==============================================================================
+// Auth0 Authentication Integration (OIDC / OAuth 2.0)
+// ==============================================================================
+const getAuth0Config = () => {
+  const domain = (process.env.AUTH0_DOMAIN || process.env.VITE_AUTH0_DOMAIN || process.env.AUTH0_ISSUER_BASE_URL || "personalca.us.auth0.com").trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const clientId = (process.env.AUTH0_CLIENT_ID || process.env.VITE_AUTH0_CLIENT_ID || "g37VNN8COisGhHkby3loAPmkNYUOTUGU").trim();
+  const clientSecret = (process.env.AUTH0_CLIENT_SECRET || process.env.AUTH0_SECRET || "X72mKCAINvdJcn79ubByu5Ym-bqOWGEr3h0fNU8AcfwxpCTYfx5utUqSmzZ13w_2").trim();
+  const audience = (process.env.AUTH0_AUDIENCE || "").trim();
+  return {
+    domain,
+    clientId,
+    clientSecret,
+    audience,
+    configured: Boolean(domain && clientId)
+  };
+};
+
+// Auth0 Configuration & Authorization URL Endpoint
+app.get("/api/auth/auth0/url", (req, res) => {
+  const config = getAuth0Config();
+  const appUrl = (process.env.APP_URL || '').replace(/\/$/, '');
+  const host = typeof req.headers.host === 'string' ? req.headers.host : 'localhost:3000';
+  const protocol = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http');
+  const defaultRedirect = appUrl ? `${appUrl}/auth/callback` : `${protocol}://${host}/auth/callback`;
+  const redirectUri = (req.query.redirect_uri as string) || defaultRedirect;
+
+  if (!config.configured) {
+    return res.json({
+      success: true,
+      configured: false,
+      url: "",
+      domain: config.domain,
+      clientId: config.clientId,
+      redirectUri,
+      message: "Auth0 domain and client ID not yet configured."
+    });
+  }
+
+  const params = new URLSearchParams({
+    client_id: config.clientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: "openid profile email",
+    state: redirectUri
+  });
+
+  if (config.audience) {
+    params.set("audience", config.audience);
+  }
+
+  const authUrl = `https://${config.domain}/authorize?${params.toString()}`;
+  res.json({
+    success: true,
+    configured: true,
+    url: authUrl,
+    domain: config.domain,
+    clientId: config.clientId,
+    redirectUri
+  });
+});
+
+// Auth0 OAuth Callback Handlers (Popup flow with postMessage communication)
+const handleAuth0Callback = async (req: express.Request, res: express.Response) => {
+  const { code, state, error, error_description } = req.query;
+
+  if (error) {
+    const errMsg = String(error_description || error || "Authentication declined");
+    return res.send(`
+      <!DOCTYPE html>
+      <html>
+        <head><title>Authentication Declined</title></head>
+        <body style="font-family: system-ui, sans-serif; text-align: center; padding: 40px; background: #030305; color: #ef4444;">
+          <h3>Authentication Declined</h3>
+          <p>${errMsg.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+          <script>
+            if (window.opener) {
+              window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(errMsg)} }, '*');
+              setTimeout(function() { window.close(); }, 2000);
+            }
+          </script>
+        </body>
+      </html>
+    `);
+  }
+
+  if (!code) {
+    return res.redirect('/');
+  }
+
+  const config = getAuth0Config();
+  const appUrl = (process.env.APP_URL || '').replace(/\/$/, '');
+  const host = typeof req.headers.host === 'string' ? req.headers.host : 'localhost:3000';
+  const protocol = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http');
+  const defaultRedirect = appUrl ? `${appUrl}/auth/callback` : `${protocol}://${host}${req.path.replace(/\/$/, '')}`;
+  const redirectUri = (typeof state === 'string' && state.startsWith('http')) ? state : defaultRedirect;
+
+  try {
+    let email = '';
+    let name = '';
+    let avatarUrl = '';
+    let auth0Sub = '';
+    let tokenExchangeError = '';
+
+    if (config.configured && config.clientSecret) {
+      const tokenRes = await fetch(`https://${config.domain}/oauth/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          grant_type: 'authorization_code',
+          client_id: config.clientId,
+          client_secret: config.clientSecret,
+          code: String(code),
+          redirect_uri: redirectUri
+        })
+      });
+
+      const tokenData = await tokenRes.json().catch(() => ({}));
+      if (tokenRes.ok && tokenData.access_token) {
+        const userinfoRes = await fetch(`https://${config.domain}/userinfo`, {
+          headers: { Authorization: `Bearer ${tokenData.access_token}` }
+        });
+        const userinfo = await userinfoRes.json().catch(() => ({}));
+        if (userinfo.email) {
+          email = userinfo.email;
+          name = userinfo.name || userinfo.nickname || email.split('@')[0];
+          avatarUrl = userinfo.picture || '';
+          auth0Sub = userinfo.sub || '';
+        }
+      } else {
+        tokenExchangeError = tokenData.error_description || tokenData.error || 'Token exchange failed';
+        console.error('[Auth0] Token exchange failure:', tokenData);
+      }
+    }
+
+    if (!email) {
+      const failureNotice = tokenExchangeError || 'Please configure AUTH0_CLIENT_SECRET in your environment to complete code exchange.';
+      return res.send(`
+        <!DOCTYPE html>
+        <html>
+          <head><title>Auth0 Authentication Notice</title></head>
+          <body style="font-family: system-ui, sans-serif; text-align: center; padding: 40px; background: #030305; color: #f59e0b;">
+            <h3>Auth0 Exchange Error</h3>
+            <p>${failureNotice.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+            <script>
+              if (window.opener) {
+                window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(failureNotice)} }, '*');
+                setTimeout(function() { window.close(); }, 3000);
+              }
+            </script>
+          </body>
+        </html>
+      `);
+    }
+
+    const userResult = await authenticateOrRegisterAuth0User({
+      email,
+      name,
+      avatarUrl,
+      auth0Sub
+    });
+
+    const safeUserJson = JSON.stringify(userResult.user || { email, name });
+
+    res.send(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Authentication Successful</title>
+          <style>
+            body { font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background-color: #030305; color: #ffffff; }
+            .spinner { border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid #06b6d4; border-radius: 50%; width: 36px; height: 36px; animation: spin 1s linear infinite; margin-bottom: 20px; }
+            @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+          </style>
+        </head>
+        <body>
+          <div class="spinner"></div>
+          <h3 style="margin: 0 0 8px 0; font-size: 18px;">Authentication Successful</h3>
+          <p style="margin: 0; font-size: 13px; color: #94a3b8;">Connecting to your Personal CA session. Closing window...</p>
+          <script>
+            (function() {
+              if (window.opener) {
+                window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: ${safeUserJson} }, '*');
+                setTimeout(function() { window.close(); }, 500);
+              } else {
+                window.location.href = '/';
+              }
+            })();
+          </script>
+        </body>
+      </html>
+    `);
+  } catch (err: any) {
+    const errText = String(err?.message || 'Failed to authenticate via Auth0');
+    res.status(500).send(`
+      <!DOCTYPE html>
+      <html>
+        <body style="font-family: system-ui, sans-serif; text-align: center; padding: 40px; background: #030305; color: #ef4444;">
+          <h3>Authentication Error</h3>
+          <p>${errText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+        </body>
+      </html>
+    `);
+  }
+};
+
+app.get('/auth/callback', handleAuth0Callback);
+app.get('/auth/callback/', handleAuth0Callback);
+
+// Auth0 direct token verification endpoint
+app.post("/api/auth/auth0", generalLimiter, async (req, res) => {
+  try {
+    const { email, name, avatarUrl, sub, accessToken } = req.body || {};
+    const config = getAuth0Config();
+
+    let targetEmail = email;
+    let targetName = name;
+    let targetAvatar = avatarUrl;
+    let targetSub = sub;
+
+    if (accessToken && config.domain) {
+      const userinfoRes = await fetch(`https://${config.domain}/userinfo`, {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (userinfoRes.ok) {
+        const userinfo = await userinfoRes.json();
+        targetEmail = userinfo.email || targetEmail;
+        targetName = userinfo.name || userinfo.nickname || targetName;
+        targetAvatar = userinfo.picture || targetAvatar;
+        targetSub = userinfo.sub || targetSub;
+      }
+    }
+
+    if (!targetEmail) {
+      return res.status(400).json({ success: false, error: "Valid email is required from Auth0 profile." });
+    }
+
+    const result = await authenticateOrRegisterAuth0User({
+      email: targetEmail,
+      name: targetName,
+      avatarUrl: targetAvatar,
+      auth0Sub: targetSub
+    });
+
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err?.message || "Auth0 authentication service error" });
   }
 });
 
@@ -2845,7 +3180,7 @@ Be extremely specific, professional, and detailed. Do not use generic placeholde
   }
 };
 
-app.post("/api/draft-advisory", handleDraftAdvisory);
+app.post("/api/draft-advisory", sensitiveAiLimiter, handleDraftAdvisory);
 
 // Helper to provide realistic fallback Indian startup opportunities
 const getFallbackStartupOpportunities = () => {
@@ -3099,7 +3434,7 @@ Schema:
   }
 };
 
-app.post("/api/scan-memory", handleScanMemory);
+app.post("/api/scan-memory", sensitiveAiLimiter, handleScanMemory);
 
 // 3. Real-time Backend Synchronization Endpoint
 app.post("/api/sync/realtime", (req, res) => {
@@ -3155,16 +3490,45 @@ async function setupViteServing() {
   if (process.env.NODE_ENV !== "production") {
     console.log("Setting up Vite dev server middleware...");
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false },
       appType: "spa",
     });
     app.use(vite.middlewares);
+
+    // Serve transformed index.html for client-side routing
+    app.use(async (req, res, next) => {
+      const url = req.originalUrl;
+      if (url.startsWith('/api') || url.startsWith('/ws')) {
+        return next();
+      }
+      try {
+        const indexPath = path.resolve(process.cwd(), 'index.html');
+        if (fs.existsSync(indexPath)) {
+          let template = fs.readFileSync(indexPath, 'utf-8');
+          template = await vite.transformIndexHtml(url, template);
+          res.status(200).set({ 'Content-Type': 'text/html' }).end(template);
+          return;
+        }
+        next();
+      } catch (e) {
+        vite.ssrFixStacktrace(e as Error);
+        next(e);
+      }
+    });
   } else {
     console.log("Serving static production assets...");
-    const distPath = path.join(process.cwd(), "dist");
+    const distPath = path.resolve(process.cwd(), "dist");
     app.use(express.static(distPath));
-    app.get("*all", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
+    app.use((req, res, next) => {
+      if (req.originalUrl.startsWith('/api') || req.originalUrl.startsWith('/ws')) {
+        return next();
+      }
+      const indexPath = path.join(distPath, "index.html");
+      if (fs.existsSync(indexPath)) {
+        res.sendFile(indexPath);
+      } else {
+        next();
+      }
     });
   }
 

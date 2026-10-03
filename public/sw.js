@@ -2,7 +2,6 @@ const CACHE_NAME = 'pca-cache-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/index.tsx',
   'https://cdn.tailwindcss.com',
   'https://cdn.tailwindcss.com?plugins=typography'
 ];

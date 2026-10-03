@@ -42,6 +42,75 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
   const activeTheme = theme || internalTheme;
 
   useEffect(() => {
+    const handleAuthMessage = async (event: MessageEvent) => {
+      const origin = event.origin;
+      if (origin && !origin.endsWith('.run.app') && !origin.includes('localhost') && !origin.includes('vercel.app')) {
+        return;
+      }
+
+      if (event.data?.type === 'OAUTH_AUTH_SUCCESS' && event.data?.user) {
+        setIsLoading(true);
+        setError('');
+        try {
+          const userAccount = await authAPI.loginWithAuth0(event.data.user);
+          setSuccessMessage('Auth0 authentication verified! Loading session...');
+          setTimeout(() => {
+            onLogin(userAccount);
+          }, 400);
+        } catch (err: any) {
+          setError(err.message || 'Failed to complete Auth0 session login.');
+        } finally {
+          setIsLoading(false);
+        }
+      } else if (event.data?.type === 'OAUTH_AUTH_ERROR') {
+        setError(event.data.message || 'Auth0 authentication was declined.');
+        setIsLoading(false);
+      }
+    };
+
+    window.addEventListener('message', handleAuthMessage);
+    return () => window.removeEventListener('message', handleAuthMessage);
+  }, [onLogin]);
+
+  const handleAuth0Login = async () => {
+    setError('');
+    setSuccessMessage('');
+    setIsLoading(true);
+    try {
+      const redirectUri = `${window.location.origin}/auth/callback`;
+      const res = await fetch(`/api/auth/auth0/url?redirect_uri=${encodeURIComponent(redirectUri)}`);
+      const data = await res.json();
+
+      if (!data.configured || !data.url) {
+        setError('Auth0 is not yet configured. Please set AUTH0_DOMAIN and AUTH0_CLIENT_ID in your environment variables.');
+        setIsLoading(false);
+        return;
+      }
+
+      const width = 500;
+      const height = 650;
+      const left = window.screenX + (window.outerWidth - width) / 2;
+      const top = window.screenY + (window.outerHeight - height) / 2;
+
+      const popup = window.open(
+        data.url,
+        'auth0_login_popup',
+        `width=${width},height=${height},left=${left},top=${top},status=0,toolbar=0,menubar=0`
+      );
+
+      if (!popup) {
+        setError('Popup was blocked by your browser. Please allow popups for this site to sign in with Auth0.');
+        setIsLoading(false);
+      } else {
+        setSuccessMessage('Auth0 login window opened. Please complete authentication in the popup.');
+      }
+    } catch (err: any) {
+      setError(err.message || 'Failed to initiate Auth0 authentication.');
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
     setError('');
     setSuccessMessage('');
   }, [authMode]);
@@ -202,7 +271,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
           />
 
           {/* Mode Switcher */}
-          <div className="relative z-10 grid grid-cols-3 p-1 bg-slate-900/[0.04] dark:bg-white/[0.04] backdrop-blur-xl rounded-2xl mb-6 border border-slate-200/60 dark:border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] transition-colors">
+          <div className="relative z-10 grid grid-cols-3 p-1 bg-slate-900/[0.04] dark:bg-white/[0.04] backdrop-blur-xl rounded-2xl mb-4 border border-slate-200/60 dark:border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] transition-colors">
             <button 
               type="button"
               onClick={() => { if (!isLoading) { setAuthMode('signin'); setError(''); } }}
@@ -236,6 +305,28 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             >
               Reset Key
             </button>
+          </div>
+
+          {/* Quick SSO with Auth0 */}
+          <div className="relative z-10 mb-5">
+            <button
+              type="button"
+              onClick={handleAuth0Login}
+              disabled={isLoading}
+              className="w-full h-11 rounded-xl bg-white/90 dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-800 dark:text-white border border-slate-200 dark:border-white/15 text-xs font-semibold flex items-center justify-center gap-2.5 transition-all shadow-xs hover:shadow active:scale-[0.99] disabled:opacity-60 cursor-pointer group"
+            >
+              <svg className="w-4 h-4 shrink-0 text-[#EB5424] group-hover:scale-105 transition-transform" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21.98 12c0-2.35-.87-4.5-2.31-6.14l-3.1 3.55c.78.89 1.25 2.05 1.25 3.32 0 2.82-2.29 5.11-5.11 5.11s-5.11-2.29-5.11-5.11c0-1.27.47-2.43 1.25-3.32l-3.1-3.55C4.41 7.5 3.54 9.65 3.54 12c0 4.81 3.73 8.74 8.46 8.98V12h9.98zm-9.98-9C7.27 3 3.54 6.93 3.54 11.74l3.1 3.55C7.42 13.02 8.89 11.5 10.71 11.5c1.47 0 2.76.62 3.66 1.62l3.1-3.55C15.93 7.82 14.07 3 12 3z"/>
+              </svg>
+              <span>Continue with Auth0</span>
+            </button>
+
+            <div className="relative flex items-center justify-center my-3.5">
+              <div className="border-t border-slate-200 dark:border-white/10 w-full"></div>
+              <span className="bg-white/80 dark:bg-[#0c0c0e] px-2 text-[9px] font-mono text-slate-400 dark:text-slate-500 uppercase tracking-widest relative z-10 shrink-0">
+                Or with access key
+              </span>
+            </div>
           </div>
 
           <div className="relative z-10 mb-6 text-center">

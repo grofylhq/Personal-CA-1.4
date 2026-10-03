@@ -532,7 +532,7 @@ export const authAPI = {
     return userAccount;
   },
 
-  getAccountByEmailOrId: async (email: string, id?: string): Promise<UserAccount | null> => {
+  getAccountByEmailOrId: async (email: string, id?: string, metadata?: any): Promise<UserAccount | null> => {
     try {
       const cleanEmail = email.toLowerCase().trim();
       let query = supabase.from('users').select('*');
@@ -547,12 +547,32 @@ export const authAPI = {
         const account: UserAccount = {
           id: data.id || id || crypto.randomUUID(),
           email: data.email || cleanEmail,
-          name: data.name || 'CA Client',
+          name: data.name || (metadata && (metadata.full_name || metadata.name)) || 'CA Client',
           passwordHash: data.password_hash || data.passwordHash || '',
-          profile: ensureProfileDefaults(data.profile || { name: data.name, email: cleanEmail })
+          profile: ensureProfileDefaults({
+            ...(data.profile || {}),
+            name: data.name || (metadata && (metadata.full_name || metadata.name)) || data.profile?.name,
+            avatarUrl: (metadata && (metadata.avatar_url || metadata.picture)) || data.profile?.avatarUrl,
+            email: cleanEmail
+          })
         };
         localStorage.setItem(DB_KEY_SESSION, JSON.stringify(account));
         return deepHydrate(account);
+      } else if (metadata) {
+        // If user logged in with OAuth (e.g. Google) but row was not queried yet
+        const newAccount: UserAccount = {
+          id: id || crypto.randomUUID(),
+          email: cleanEmail,
+          name: metadata.full_name || metadata.name || 'CA Client',
+          passwordHash: 'oauth_session',
+          profile: ensureProfileDefaults({
+            name: metadata.full_name || metadata.name || 'CA Client',
+            avatarUrl: metadata.avatar_url || metadata.picture || '',
+            email: cleanEmail
+          })
+        };
+        localStorage.setItem(DB_KEY_SESSION, JSON.stringify(newAccount));
+        return deepHydrate(newAccount);
       }
     } catch (err) {
       console.warn('[Supabase Auth] getAccountByEmailOrId error:', err);
@@ -564,6 +584,53 @@ export const authAPI = {
     localStorage.removeItem(DB_KEY_SESSION);
     await supabaseLogOut();
     await delay(100);
+  },
+
+  loginWithAuth0: async (auth0User: { id?: string; email: string; name?: string; avatarUrl?: string; picture?: string; sub?: string; profile?: any }): Promise<UserAccount> => {
+    const cleanEmail = (auth0User.email || '').toLowerCase().trim();
+    const cleanName = (auth0User.name || '').trim() || cleanEmail.split('@')[0] || 'CA Client';
+    const avatarUrl = auth0User.avatarUrl || auth0User.picture || '';
+
+    // If backend or Auth0 returned a user with profile
+    if (auth0User.profile) {
+      const fullAccount: UserAccount = {
+        id: auth0User.id || crypto.randomUUID(),
+        email: cleanEmail,
+        name: auth0User.name || cleanName,
+        passwordHash: 'auth0_session',
+        profile: ensureProfileDefaults({
+          ...auth0User.profile,
+          name: auth0User.profile.name || cleanName,
+          avatarUrl: auth0User.profile.avatarUrl || avatarUrl,
+          email: cleanEmail
+        })
+      };
+      localStorage.setItem(DB_KEY_SESSION, JSON.stringify(fullAccount));
+      return deepHydrate(fullAccount);
+    }
+
+    // Query or create in Supabase
+    const existing = await authAPI.getAccountByEmailOrId(cleanEmail, auth0User.id, {
+      full_name: cleanName,
+      avatar_url: avatarUrl
+    });
+    if (existing) {
+      return existing;
+    }
+
+    const fallbackAccount: UserAccount = {
+      id: auth0User.id || crypto.randomUUID(),
+      email: cleanEmail,
+      name: cleanName,
+      passwordHash: 'auth0_session',
+      profile: ensureProfileDefaults({
+        name: cleanName,
+        avatarUrl,
+        email: cleanEmail
+      })
+    };
+    localStorage.setItem(DB_KEY_SESSION, JSON.stringify(fallbackAccount));
+    return deepHydrate(fallbackAccount);
   },
 
   getSession: (): UserAccount | null => {

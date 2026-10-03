@@ -1,8 +1,29 @@
+import { getIntelCirculars } from "../server/supabaseDb.ts";
+
 export default async function handler(req: any, res: any) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method === "OPTIONS") return res.status(200).end();
+
+  try {
+    const query = (req.query?.q || req.query?.query || req.body?.query || "") as string;
+    const category = (req.query?.category || req.body?.category) as string | undefined;
+    const authority = (req.query?.authority || req.body?.authority) as string | undefined;
+
+    const circulars = await getIntelCirculars({ category, authority, query });
+    if (circulars && circulars.length > 0) {
+      return res.status(200).json({
+        success: true,
+        news: circulars,
+        totalBulletins: circulars.length,
+        source: "supabase_cloud_table"
+      });
+    }
+  } catch (err) {
+    console.warn("Serverless intel fetch notice:", err);
+  }
 
   const mockIntel = [
     {

@@ -783,6 +783,230 @@ export async function registerUserWithSupabase(email: string, password: string, 
 }
 
 /**
+ * Authenticates or registers a user via Google OAuth in Supabase
+ */
+export async function authenticateOrRegisterGoogleUser(params: {
+  email: string;
+  name?: string;
+  avatarUrl?: string;
+  googleSub?: string;
+}) {
+  const cleanEmail = (params.email || '').toLowerCase().trim();
+  const cleanName = (params.name || '').trim() || cleanEmail.split('@')[0] || 'CA Client';
+  const avatarUrl = params.avatarUrl || '';
+
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return { success: false, error: 'Valid Google email is required.' };
+  }
+
+  try {
+    // 1. Check if user exists in public.users
+    const { data: existingUser } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', cleanEmail)
+      .maybeSingle();
+
+    if (existingUser) {
+      const existingProfile = existingUser.profile || {};
+      const updatedProfile = {
+        ...existingProfile,
+        name: existingProfile.name || cleanName,
+        avatarUrl: existingProfile.avatarUrl || avatarUrl,
+        email: cleanEmail
+      };
+
+      await supabase
+        .from('users')
+        .update({
+          name: existingUser.name || cleanName,
+          profile: updatedProfile,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', existingUser.id);
+
+      const fullUser = await getUserFromSupabase(existingUser.id);
+      return { success: true, user: fullUser };
+    }
+
+    // 2. New Google user -> generate UUID and register
+    const newUserId = crypto.randomUUID();
+    const now = new Date().toISOString();
+    const initialProfile = {
+      id: newUserId,
+      email: cleanEmail,
+      name: cleanName,
+      phoneNumber: '',
+      designation: 'Strategic Assessee',
+      companyName: '',
+      businessAddress: '',
+      industryType: '',
+      avatarUrl,
+      monthlyIncome: 0,
+      monthlyExpenses: 0,
+      assets: { cash: 0, equity: 0, realEstate: 0, emergencyFund: 0, gold: 0, mutualFunds: 0, bonds: 0, crypto: 0, epf_ppf: 0 },
+      liabilities: { homeLoan: 0, personalLoan: 0, creditCard: 0, autoLoan: 0, educationLoan: 0, businessLoan: 0 },
+      transactions: [],
+      riskAppetite: 'Moderate',
+      goals: [],
+      investmentPreferences: [],
+      complianceTracks: ['Income Tax', 'GST'],
+      documents: [],
+      drafts: [],
+      linkedAccounts: [],
+      chatFolders: [],
+      chatSessions: [],
+      currentSessionId: null,
+      memoryBank: [],
+      vault: [],
+      subscription: { tier: 'free', messageCount: 0 }
+    };
+
+    const { error: insertError } = await supabase.from('users').upsert({
+      id: newUserId,
+      email: cleanEmail,
+      name: cleanName,
+      password_hash: hashPasswordServer(params.googleSub || 'google_oauth_user'),
+      profile: initialProfile,
+      created_at: now,
+      updated_at: now
+    });
+
+    if (insertError) {
+      console.warn('[Supabase DB] Google user insert fallback:', insertError);
+    }
+
+    const fullUser = await getUserFromSupabase(newUserId);
+    return {
+      success: true,
+      user: fullUser || {
+        id: newUserId,
+        email: cleanEmail,
+        name: cleanName,
+        profile: initialProfile,
+        created_at: now,
+        updated_at: now
+      }
+    };
+  } catch (err: any) {
+    console.error('[Supabase DB] authenticateOrRegisterGoogleUser error:', err);
+    return { success: false, error: err?.message || 'Google authentication failed' };
+  }
+}
+
+/**
+ * Authenticates or registers a user via Auth0 in Supabase
+ */
+export async function authenticateOrRegisterAuth0User(params: {
+  email: string;
+  name?: string;
+  avatarUrl?: string;
+  auth0Sub?: string;
+}) {
+  const cleanEmail = (params.email || '').toLowerCase().trim();
+  const cleanName = (params.name || '').trim() || cleanEmail.split('@')[0] || 'CA Client';
+  const avatarUrl = params.avatarUrl || '';
+
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    return { success: false, error: 'Valid email address is required.' };
+  }
+
+  try {
+    // 1. Check if user already exists in public.users
+    const { data: existingUser } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', cleanEmail)
+      .maybeSingle();
+
+    if (existingUser) {
+      const existingProfile = existingUser.profile || {};
+      const updatedProfile = {
+        ...existingProfile,
+        name: existingProfile.name || cleanName,
+        avatarUrl: existingProfile.avatarUrl || avatarUrl,
+        email: cleanEmail
+      };
+
+      await supabase
+        .from('users')
+        .update({
+          name: existingUser.name || cleanName,
+          profile: updatedProfile,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', existingUser.id);
+
+      const fullUser = await getUserFromSupabase(existingUser.id);
+      return { success: true, user: fullUser };
+    }
+
+    // 2. New Auth0 user -> generate UUID and register
+    const newUserId = crypto.randomUUID();
+    const now = new Date().toISOString();
+    const initialProfile = {
+      id: newUserId,
+      email: cleanEmail,
+      name: cleanName,
+      phoneNumber: '',
+      designation: 'Strategic Assessee',
+      companyName: '',
+      businessAddress: '',
+      industryType: '',
+      avatarUrl,
+      monthlyIncome: 0,
+      monthlyExpenses: 0,
+      assets: { cash: 0, equity: 0, realEstate: 0, emergencyFund: 0, gold: 0, mutualFunds: 0, bonds: 0, crypto: 0, epf_ppf: 0 },
+      liabilities: { homeLoan: 0, personalLoan: 0, creditCard: 0, autoLoan: 0, educationLoan: 0, businessLoan: 0 },
+      transactions: [],
+      riskAppetite: 'Moderate',
+      goals: [],
+      investmentPreferences: [],
+      complianceTracks: ['Income Tax', 'GST'],
+      documents: [],
+      drafts: [],
+      linkedAccounts: [],
+      chatFolders: [],
+      chatSessions: [],
+      currentSessionId: null,
+      memoryBank: [],
+      vault: [],
+      subscription: { tier: 'free', messageCount: 0 }
+    };
+
+    const { error: insertError } = await supabase.from('users').upsert({
+      id: newUserId,
+      email: cleanEmail,
+      name: cleanName,
+      password_hash: hashPasswordServer(params.auth0Sub || 'auth0_user_session'),
+      profile: initialProfile,
+      created_at: now,
+      updated_at: now
+    });
+
+    if (insertError) {
+      console.warn('[Supabase DB] Auth0 user insert notice:', insertError);
+    }
+
+    const fullUser = await getUserFromSupabase(newUserId);
+    return {
+      success: true,
+      user: fullUser || {
+        id: newUserId,
+        email: cleanEmail,
+        name: cleanName,
+        profile: initialProfile,
+        created_at: now,
+        updated_at: now
+      }
+    };
+  } catch (err: any) {
+    console.error('[Supabase DB] authenticateOrRegisterAuth0User error:', err);
+    return { success: false, error: err?.message || 'Auth0 authentication failed' };
+  }
+}
+
+/**
  * Save a single chat session directly to Supabase
  */
 export async function saveSingleChatSession(userId: string, email: string, session: any) {

@@ -19,9 +19,30 @@ export default defineConfig(({ mode }) => {
       // Explicitly define process.env.API_KEY to ensure it gets replaced during build
       'process.env.API_KEY': JSON.stringify(env.API_KEY)
     },
+    esbuild: {
+      target: 'esnext'
+    },
+    optimizeDeps: {
+      esbuildOptions: {
+        target: 'esnext'
+      }
+    },
     build: {
+      target: 'esnext',
       outDir: 'dist',
-      sourcemap: false
+      sourcemap: false,
+      rollupOptions: {
+        onwarn(warning, defaultHandler) {
+          if (
+            warning.message?.includes('sRGBEncoding') ||
+            warning.message?.includes('LinearEncoding') ||
+            (warning.code === 'NON_EXISTENT_EXPORT' && warning.id?.includes('@designcodeio/threeui'))
+          ) {
+            return;
+          }
+          defaultHandler(warning);
+        }
+      }
     }
   };
 });
