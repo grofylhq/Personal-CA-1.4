@@ -1,8 +1,9 @@
-import { 
-  getStartupOpportunities, 
-  saveStartupOpportunity, 
-  deleteStartupOpportunity 
-} from "../server/supabaseDb.ts";
+import { createClient } from '@supabase/supabase-js';
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://hogwuxhdarcezbiwkklv.supabase.co';
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_rBhMrVgXUtwq1xiCyI38pQ_HLfP_1Db';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 export default async function handler(req: any, res: any) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -17,13 +18,21 @@ export default async function handler(req: any, res: any) {
   try {
     if (req.method === "GET") {
       const category = (req.query?.category as string) || undefined;
-      const query = (req.query?.search as string) || (req.query?.q as string) || undefined;
+      const search = (req.query?.search as string) || (req.query?.q as string) || undefined;
 
-      const opportunities = await getStartupOpportunities({ category, query });
+      let query = supabase.from('startup_opportunities').select('*').order('updated_at', { ascending: false });
+      if (category && category !== 'All' && category !== 'all') {
+        query = query.eq('category', category);
+      }
+      if (search) {
+        query = query.or(`title.ilike.%${search}%,description.ilike.%${search}%,sector.ilike.%${search}%`);
+      }
+
+      const { data, error } = await query;
       return res.status(200).json({
         success: true,
-        opportunities: opportunities || [],
-        count: opportunities?.length || 0,
+        opportunities: (error || !data) ? [] : data,
+        count: (error || !data) ? 0 : data.length,
         source: "supabase_cloud_database"
       });
     }
@@ -33,16 +42,21 @@ export default async function handler(req: any, res: any) {
       if (!opp || !opp.title) {
         return res.status(400).json({ success: false, error: "Opportunity title is required." });
       }
-      const result = await saveStartupOpportunity(opp);
-      return res.json({ success: true, opportunity: result.opportunity });
+      const record = {
+        ...opp,
+        id: opp.id || `opp-${Date.now()}`,
+        updated_at: new Date().toISOString()
+      };
+      await supabase.from('startup_opportunities').upsert(record);
+      return res.status(200).json({ success: true, opportunity: record });
     }
 
     if (req.method === "PUT") {
       const id = req.query?.id || req.body?.id;
       const data = req.body?.opportunity || req.body;
-      const opp = { ...data, id };
-      const result = await saveStartupOpportunity(opp);
-      return res.json({ success: true, opportunity: result.opportunity });
+      const record = { ...data, id, updated_at: new Date().toISOString() };
+      await supabase.from('startup_opportunities').upsert(record);
+      return res.status(200).json({ success: true, opportunity: record });
     }
 
     if (req.method === "DELETE") {
@@ -50,8 +64,8 @@ export default async function handler(req: any, res: any) {
       if (!id) {
         return res.status(400).json({ success: false, error: "Opportunity ID is required." });
       }
-      const result = await deleteStartupOpportunity(String(id));
-      return res.json(result);
+      await supabase.from('startup_opportunities').delete().eq('id', String(id));
+      return res.status(200).json({ success: true, message: "Deleted" });
     }
 
     return res.status(405).json({ success: false, error: "Method not allowed" });

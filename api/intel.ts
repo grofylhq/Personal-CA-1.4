@@ -1,4 +1,9 @@
-import { getIntelCirculars } from "../server/supabaseDb.ts";
+import { createClient } from '@supabase/supabase-js';
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://hogwuxhdarcezbiwkklv.supabase.co';
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_rBhMrVgXUtwq1xiCyI38pQ_HLfP_1Db';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 export default async function handler(req: any, res: any) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -8,16 +13,23 @@ export default async function handler(req: any, res: any) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   try {
-    const query = (req.query?.q || req.query?.query || req.body?.query || "") as string;
+    const query = ((req.query?.q || req.query?.query || req.body?.query || "") as string).trim();
     const category = (req.query?.category || req.body?.category) as string | undefined;
-    const authority = (req.query?.authority || req.body?.authority) as string | undefined;
 
-    const circulars = await getIntelCirculars({ category, authority, query });
-    if (circulars && circulars.length > 0) {
+    let queryBuilder = supabase.from('intel_circulars').select('*').order('date', { ascending: false });
+    if (category && category !== 'All' && category !== 'all') {
+      queryBuilder = queryBuilder.eq('category', category);
+    }
+    if (query) {
+      queryBuilder = queryBuilder.or(`title.ilike.%${query}%,summary.ilike.%${query}%,caTake.ilike.%${query}%`);
+    }
+
+    const { data, error } = await queryBuilder;
+    if (!error && Array.isArray(data) && data.length > 0) {
       return res.status(200).json({
         success: true,
-        news: circulars,
-        totalBulletins: circulars.length,
+        news: data,
+        totalBulletins: data.length,
         source: "supabase_cloud_table"
       });
     }
