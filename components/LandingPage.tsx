@@ -29,7 +29,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { Logo } from './Logo';
 import { Scene } from './Scene';
-import { ShaderButtons } from "@designcodeio/threeui";
+import { PlasmaButtonShader } from './PlasmaButtonShader';
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { BorderBeam } from "@/components/ui/border-beam";
 
@@ -139,28 +139,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               </span>
             </div>
 
-            {/* Launch CTA with Plasma Button Shader Style */}
+            {/* Launch CTA with 3D WebGL Canvas Shader */}
             <button
               onClick={onGetStarted}
               className="relative text-xs px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-mono flex items-center gap-1.5 cursor-pointer overflow-hidden transition-all duration-[220ms] ease-[cubic-bezier(0.34,1.4,0.5,1)] hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.98] min-h-[36px] bg-[#050b1a] text-white border border-cyan-400/40 shadow-[0_0_20px_rgba(0,210,255,0.25)] hover:shadow-[0_0_28px_rgba(0,210,255,0.45)] hover:border-cyan-300/70 group"
             >
-              {/* Plasma Button Shader */}
+              {/* Native 3D WebGL Canvas Shader (Without 3P "AETHER DRIVE" text) */}
               <div 
                 className="shader-frame absolute inset-0 pointer-events-none rounded-full overflow-hidden opacity-90 transition-opacity duration-300 group-hover:opacity-100"
                 aria-hidden="true"
               >
-                <ShaderButtons
-                  variant="plasma-button"
-                  mode="dark"
-                  hue={0}
-                  saturation={1.00}
-                  brightness={1.00}
-                />
+                <PlasmaButtonShader />
               </div>
 
-              {/* Quantum Aether Gradient Accent */}
+              {/* Quantum Cyan Shimmer Accent */}
               <div 
-                className="absolute inset-0 pointer-events-none rounded-full opacity-35 group-hover:opacity-55 transition-opacity duration-300 bg-gradient-to-r from-cyan-500/20 via-blue-600/20 to-indigo-600/20" 
+                className="absolute inset-0 pointer-events-none rounded-full opacity-40 group-hover:opacity-65 transition-opacity duration-300 bg-gradient-to-r from-cyan-500/25 via-blue-500/20 to-indigo-500/25" 
                 aria-hidden="true"
               />
 
