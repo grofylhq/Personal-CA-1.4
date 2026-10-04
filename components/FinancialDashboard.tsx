@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { 
   PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip as RechartsTooltip,
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, LineChart, Line, BarChart, Bar, ReferenceLine
+  AreaChart, Area, XAxis, YAxis, CartesianGrid
 } from 'recharts';
 import { UserProfile, FinancialGoal } from '../types';
 import { HistoricalTrendsChart } from './HistoricalTrendsChart';
@@ -10,22 +10,8 @@ import {
   TrendingUp, Wallet, ShieldCheck, 
   PlusCircle, Plus, Calculator, BarChart3, Zap,
   Target, Home, GraduationCap, Plane, Heart, Briefcase,
-  Sliders, Edit3, X, Sparkles, Flame, Activity, Layers, 
-  ArrowUpRight, Percent, Check
+  Sliders, Edit3, X, Sparkles
 } from 'lucide-react';
-
-const formatINR = (val: number): string => {
-  if (Math.abs(val) >= 10000000) {
-    return `₹${(val / 10000000).toFixed(2)} Cr`;
-  }
-  if (Math.abs(val) >= 100000) {
-    return `₹${(val / 100000).toFixed(1)} L`;
-  }
-  if (Math.abs(val) >= 1000) {
-    return `₹${(val / 1000).toFixed(0)}k`;
-  }
-  return `₹${Math.round(val).toLocaleString('en-IN')}`;
-};
 
 interface ProfileInsight {
   id: string;
@@ -43,14 +29,7 @@ interface Props {
 }
 
 const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdateProfile }) => {
-  const currentYear = useMemo(() => new Date().getFullYear(), []);
-  const [projectionHorizon, setProjectionHorizon] = useState<number>(10);
-  const [selectedProjectionYear, setSelectedProjectionYear] = useState<number>(new Date().getFullYear() + 10);
-  const [customGrowthRate, setCustomGrowthRate] = useState<number>(() => {
-    return profile.riskAppetite === 'Aggressive' ? 14 : profile.riskAppetite === 'Moderate' ? 11 : 8;
-  });
-  const [adjustForInflation, setAdjustForInflation] = useState<boolean>(false);
-  const [projectionViewMode, setProjectionViewMode] = useState<'breakdown' | 'scenarios' | 'cashflow'>('breakdown');
+  const [selectedProjectionYear, setSelectedProjectionYear] = useState<number>(new Date().getFullYear() + 5);
 
   // Safe defaults
   const monthlyIncome = typeof profile?.monthlyIncome === 'number' ? profile.monthlyIncome : (Number(profile?.monthlyIncome) || 0);
@@ -169,73 +148,22 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
     return progressMap;
   }, [profile.goals]);
 
-  // Advanced Projections Engine
-  const projectionData = useMemo(() => {
-    const data = [];
+  // Projections
+  const projectionData = useMemo(() => Array.from({ length: 11 }, (_, i) => {
+    const year = new Date().getFullYear() + i;
+    const growthRate = profile.riskAppetite === 'Aggressive' ? 0.12 : profile.riskAppetite === 'Moderate' ? 0.09 : 0.06;
     const p = Math.max(0, netWorth);
-    const annualSavings = Math.max(0, savings * 12);
-    const r = customGrowthRate / 100;
-    const rCons = 0.08;
-    const rAggr = 0.15;
-    const inf = 0.06; // 6% baseline CPI inflation rate
-
-    for (let i = 0; i <= projectionHorizon; i++) {
-      const year = currentYear + i;
-      const t = i;
-      
-      const invested = Math.round(p + annualSavings * t);
-      
-      let fv = p * Math.pow(1 + r, t);
-      if (t > 0 && r > 0) fv += annualSavings * ((Math.pow(1 + r, t) - 1) / r);
-      else if (t > 0 && r === 0) fv += annualSavings * t;
-      const nominalWealth = Math.round(fv);
-
-      const realWealth = Math.round(nominalWealth / Math.pow(1 + inf, t));
-      const wealth = adjustForInflation ? realWealth : nominalWealth;
-      const investedDisplay = adjustForInflation ? Math.round(invested / Math.pow(1 + inf, t)) : invested;
-      const returnsEarned = Math.max(0, wealth - investedDisplay);
-
-      let fvCons = p * Math.pow(1 + rCons, t);
-      if (t > 0 && rCons > 0) fvCons += annualSavings * ((Math.pow(1 + rCons, t) - 1) / rCons);
-      const conservativeWealth = Math.round(adjustForInflation ? fvCons / Math.pow(1 + inf, t) : fvCons);
-
-      let fvAggr = p * Math.pow(1 + rAggr, t);
-      if (t > 0 && rAggr > 0) fvAggr += annualSavings * ((Math.pow(1 + rAggr, t) - 1) / rAggr);
-      const aggressiveWealth = Math.round(adjustForInflation ? fvAggr / Math.pow(1 + inf, t) : fvAggr);
-
-      const prevNominalWealth = i === 0 ? p : (data[i - 1]?.nominalWealth ?? p);
-      const annualCompoundYield = i === 0 ? 0 : Math.round((prevNominalWealth + annualSavings) * r);
-      const monthlyPassiveIncome = Math.round((nominalWealth * 0.04) / 12);
-
-      data.push({
-        year: year.toString(),
-        yearIndex: t,
-        invested: investedDisplay,
-        returns: returnsEarned,
-        wealth,
-        nominalWealth,
-        realWealth,
-        conservativeWealth,
-        aggressiveWealth,
-        annualSavings: Math.round(annualSavings),
-        annualCompoundYield: adjustForInflation ? Math.round(annualCompoundYield / Math.pow(1 + inf, t)) : annualCompoundYield,
-        monthlyPassiveIncome
-      });
-    }
-    return data;
-  }, [netWorth, savings, customGrowthRate, projectionHorizon, adjustForInflation, currentYear]);
+    const pmt = Math.max(0, savings * 12);
+    const r = growthRate;
+    const t = i;
+    let futureValue = p * Math.pow(1 + r, t);
+    if (t > 0 && r > 0) futureValue += pmt * ((Math.pow(1 + r, t) - 1) / r);
+    return { year: year.toString(), wealth: Math.round(futureValue) };
+  }), [profile.riskAppetite, netWorth, savings]);
 
   const selectedYearData = useMemo(() => {
-    return projectionData.find(d => d.year === selectedProjectionYear.toString()) || projectionData[projectionData.length - 1];
+    return projectionData.find(d => d.year === selectedProjectionYear.toString()) || projectionData[5];
   }, [projectionData, selectedProjectionYear]);
-
-  const crorepatiMilestone = useMemo(() => {
-    return projectionData.find(d => d.nominalWealth >= 10000000);
-  }, [projectionData]);
-
-  const fireCrossoverMilestone = useMemo(() => {
-    return projectionData.find(d => d.monthlyPassiveIncome >= monthlyExpenses && monthlyExpenses > 0);
-  }, [projectionData, monthlyExpenses]);
 
   // Profile Insights
   const insights = useMemo<ProfileInsight[]>(() => {
@@ -677,414 +605,57 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
           </div>
         </div>
 
-        {/* ADVANCED ROADMAP PROJECTIONS & COMPOUND SIMULATION ENGINE */}
-        <div className="bg-white dark:bg-[#0c0c0c] p-5 sm:p-7 md:p-8 rounded-3xl shadow-sm dark:shadow-2xl relative overflow-hidden border border-slate-200 dark:border-white/10 transition-colors space-y-6">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-brand-500/5 dark:bg-brand-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-
-          {/* Top Bar Header & Live Milestone Tags */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-slate-200 dark:border-white/10 relative z-10">
-            <div className="space-y-1.5 min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1.5 bg-brand-500/10 px-2.5 py-0.5 rounded-full text-[10px] font-black text-brand-600 dark:text-brand-400 uppercase tracking-widest border border-brand-500/20">
-                  <Sparkles size={11} /> Wealth Engine
-                </span>
-                {crorepatiMilestone && (
-                  <span className="inline-flex items-center gap-1 bg-amber-500/10 px-2 py-0.5 rounded-full text-[10px] font-black text-amber-700 dark:text-amber-400 border border-amber-500/30">
-                    <Check size={11} className="text-amber-500" /> ₹1 Cr by {crorepatiMilestone.year}
-                  </span>
-                )}
-                {fireCrossoverMilestone && (
-                  <span className="inline-flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded-full text-[10px] font-black text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
-                    <Flame size={11} className="text-emerald-500" /> FIRE Freedom: {fireCrossoverMilestone.year}
-                  </span>
-                )}
+        {/* ROADMAP PROJECTIONS CHART */}
+        <div className="bg-white dark:bg-black p-6 sm:p-8 rounded-3xl shadow-sm dark:shadow-2xl relative overflow-hidden border border-slate-200 dark:border-white/10 transition-colors">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6">
+            <div>
+              <div className="inline-flex items-center gap-2 bg-brand-500/10 px-3 py-1 rounded-full text-[10px] font-black text-brand-600 dark:text-brand-400 uppercase tracking-widest border border-brand-500/20 mb-2">
+                <Sparkles size={12} /> Wealth Projection Engine
               </div>
-              <h4 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight truncate">
-                Financial Freedom Trajectory
-              </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed max-w-xl">
-                Interactive multi-trajectory compound simulation with statutory 4% Safe Withdrawal Rate (SWR) modeling.
-              </p>
+              <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Financial Freedom Trajectory</h4>
             </div>
-
-            {/* Target Value Card */}
-            <div className="bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 p-4 rounded-2xl backdrop-blur-md shrink-0 flex flex-col justify-between w-full sm:w-auto min-w-[220px]">
-              <div className="flex items-center justify-between gap-3 text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-0.5">
-                <span>Inspecting Year {selectedProjectionYear}</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-mono">+{selectedYearData.yearIndex} Yrs</span>
-              </div>
-              <div className="text-2xl sm:text-3xl font-mono font-black text-brand-600 dark:text-brand-400">
-                {formatINR(selectedYearData.wealth)}
-              </div>
-              <div className="flex items-center justify-between text-[10px] font-mono font-bold text-slate-600 dark:text-slate-400 mt-2 pt-2 border-t border-slate-200 dark:border-white/10">
-                <span>4% SWR Cashflow:</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">{formatINR(selectedYearData.monthlyPassiveIncome)}/mo</span>
-              </div>
+            <div className="bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 p-4 rounded-2xl backdrop-blur-md">
+              <p className="text-[8px] text-slate-500 dark:text-slate-400 font-black uppercase tracking-widest">Maturity Target ({selectedProjectionYear})</p>
+              <p className="text-2xl font-mono font-black text-brand-600 dark:text-brand-400">₹{(selectedYearData.wealth / 100000).toFixed(2)}L</p>
             </div>
           </div>
 
-          {/* Interactive Graph Control Toolbar - Fully Responsive without Clashing */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-white/[0.02] p-2.5 sm:p-3 rounded-2xl border border-slate-200/80 dark:border-white/5 relative z-10">
-            
-            {/* View Mode Segmented Controls */}
-            <div className="flex items-center bg-slate-200/70 dark:bg-white/5 p-1 rounded-xl w-full sm:w-auto">
-              <button
-                onClick={() => setProjectionViewMode('breakdown')}
-                className={`flex-1 sm:flex-initial py-1.5 px-3 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all ${
-                  projectionViewMode === 'breakdown'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                title="Invested capital stacked with compounded gains"
-              >
-                <Layers size={13} className="text-teal-500" />
-                <span>Breakdown</span>
-              </button>
-              <button
-                onClick={() => setProjectionViewMode('scenarios')}
-                className={`flex-1 sm:flex-initial py-1.5 px-3 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all ${
-                  projectionViewMode === 'scenarios'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                title="Conservative vs Target vs Alpha scenarios"
-              >
-                <Activity size={13} className="text-brand-500" />
-                <span>Scenarios</span>
-              </button>
-              <button
-                onClick={() => setProjectionViewMode('cashflow')}
-                className={`flex-1 sm:flex-initial py-1.5 px-3 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all ${
-                  projectionViewMode === 'cashflow'
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-                title="Annual Inflow vs Compounding Velocity"
-              >
-                <BarChart3 size={13} className="text-indigo-500" />
-                <span>Velocity</span>
-              </button>
+          <div className="space-y-2 mb-4">
+            <div className="flex justify-between items-center text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest">
+              <span>Horizon Year:</span>
+              <span className="text-brand-600 dark:text-brand-400 font-mono font-black">{selectedProjectionYear}</span>
             </div>
-
-            {/* Horizon Selector Pills */}
-            <div className="flex items-center gap-1 sm:gap-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 mr-1 hidden md:inline">Horizon:</span>
-              {[5, 10, 15, 20].map((horizon) => (
-                <button
-                  key={horizon}
-                  onClick={() => {
-                    setProjectionHorizon(horizon);
-                    setSelectedProjectionYear(currentYear + horizon);
-                  }}
-                  className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[10px] font-mono font-bold transition-all ${
-                    projectionHorizon === horizon
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-black shadow-xs'
-                      : 'bg-white dark:bg-white/5 border border-slate-200 dark:border-white/5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10'
-                  }`}
-                >
-                  {horizon}Y
-                </button>
-              ))}
-            </div>
-
-            {/* Inflation Toggle */}
-            <div className="flex items-center w-full sm:w-auto justify-end">
-              <button
-                onClick={() => setAdjustForInflation(!adjustForInflation)}
-                className={`w-full sm:w-auto px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 border ${
-                  adjustForInflation 
-                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300 shadow-xs' 
-                    : 'bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10'
-                }`}
-                title="Toggle between Nominal Value and Real Purchasing Power (-6% CPI)"
-              >
-                <Flame size={12} className={adjustForInflation ? "text-amber-500 animate-pulse" : "text-slate-400"} />
-                <span>{adjustForInflation ? 'Real Value (6% CPI)' : 'Nominal Value'}</span>
-              </button>
-            </div>
+            <input 
+              type="range" 
+              min={new Date().getFullYear()} 
+              max={new Date().getFullYear() + 10} 
+              step={1} 
+              value={selectedProjectionYear} 
+              onChange={(e) => setSelectedProjectionYear(parseInt(e.target.value))}
+              className="w-full h-1.5 bg-slate-200 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-brand-500"
+            />
           </div>
 
-          {/* Interactive CAGR Rate Controller Slider & Presets */}
-          <div className="bg-slate-50/60 dark:bg-white/[0.015] p-3.5 sm:p-4 rounded-2xl border border-slate-200/60 dark:border-white/5 space-y-3 relative z-10">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2">
-                <Sliders size={14} className="text-brand-500 shrink-0" />
-                <span className="text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest">
-                  Compounding Yield Rate (CAGR):
-                </span>
-                <span className="text-xs sm:text-sm font-mono font-black text-brand-600 dark:text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded-lg border border-brand-500/20">
-                  {customGrowthRate}% p.a.
-                </span>
-              </div>
-
-              {/* Quick Strategy Presets */}
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <button
-                  onClick={() => setCustomGrowthRate(8)}
-                  className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all ${
-                    customGrowthRate === 8
-                      ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/10'
-                  }`}
-                >
-                  8% Fixed/FD
-                </button>
-                <button
-                  onClick={() => setCustomGrowthRate(12)}
-                  className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all ${
-                    customGrowthRate === 12
-                      ? 'bg-teal-600 text-white shadow-xs'
-                      : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/10'
-                  }`}
-                >
-                  12% Nifty Index
-                </button>
-                <button
-                  onClick={() => setCustomGrowthRate(15)}
-                  className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all ${
-                    customGrowthRate === 15
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-white/10'
-                  }`}
-                >
-                  15% Alpha Equity
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-[10px] font-mono text-slate-400 shrink-0">4%</span>
-              <input 
-                type="range" 
-                min={4} 
-                max={22} 
-                step={0.5} 
-                value={customGrowthRate} 
-                onChange={(e) => setCustomGrowthRate(parseFloat(e.target.value))}
-                className="flex-1 h-2 bg-slate-200 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-brand-500"
-              />
-              <span className="text-[10px] font-mono text-slate-400 shrink-0">22%</span>
-            </div>
-          </div>
-
-          {/* MAIN ADVANCED RECHARTS CANVAS - Fully Interactive with Click-to-Select */}
-          <div className="h-72 sm:h-80 md:h-96 w-full relative z-10">
+          <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              {projectionViewMode === 'breakdown' ? (
-                <AreaChart 
-                  data={projectionData} 
-                  margin={{ top: 15, right: 8, left: -10, bottom: 0 }}
-                  onClick={(e: any) => {
-                    if (e && e.activeLabel) setSelectedProjectionYear(parseInt(e.activeLabel));
-                  }}
-                  className="cursor-pointer"
-                >
-                  <defs>
-                    <linearGradient id="wealthTealGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.65}/>
-                      <stop offset="95%" stopColor="#14b8a6" stopOpacity={0.05}/>
-                    </linearGradient>
-                    <linearGradient id="investedSlateGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6366f1" stopOpacity={0.55}/>
-                      <stop offset="95%" stopColor="#6366f1" stopOpacity={0.05}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.15)" />
-                  <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }} />
-                  <YAxis 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fill: '#64748b', fontSize: 10, fontWeight: 500 }}
-                    tickFormatter={(v) => formatINR(v)}
-                    width={52}
-                  />
-                  <ReferenceLine 
-                    x={selectedProjectionYear.toString()} 
-                    stroke="#0ea5e9" 
-                    strokeWidth={2} 
-                    strokeDasharray="3 3" 
-                  />
-                  {projectionData.some(d => d.wealth >= 10000000) && (
-                    <ReferenceLine 
-                      y={10000000} 
-                      stroke="#f59e0b" 
-                      strokeDasharray="4 4" 
-                      label={{ value: '₹1 Cr Club', position: 'top', fill: '#f59e0b', fontSize: 10, fontWeight: 700 }} 
-                    />
-                  )}
-                  <RechartsTooltip 
-                    contentStyle={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '16px', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)' }} 
-                    formatter={(val: number, name: string) => [
-                      formatINR(val),
-                      name === 'invested' ? 'Invested Capital' : name === 'returns' ? 'Compounded Gains' : 'Total Net Worth'
-                    ]}
-                  />
-                  <Legend 
-                    verticalAlign="top" 
-                    height={36} 
-                    wrapperStyle={{ fontSize: '11px', fontWeight: 600, paddingBottom: '10px' }} 
-                  />
-                  <Area type="monotone" stackId="1" dataKey="invested" name="Invested Capital" stroke="#6366f1" strokeWidth={2} fill="url(#investedSlateGrad)" />
-                  <Area type="monotone" stackId="1" dataKey="returns" name="Compounded Gains" stroke="#14b8a6" strokeWidth={2.5} fill="url(#wealthTealGrad)" />
-                </AreaChart>
-              ) : projectionViewMode === 'scenarios' ? (
-                <LineChart 
-                  data={projectionData} 
-                  margin={{ top: 15, right: 8, left: -10, bottom: 0 }}
-                  onClick={(e: any) => {
-                    if (e && e.activeLabel) setSelectedProjectionYear(parseInt(e.activeLabel));
-                  }}
-                  className="cursor-pointer"
-                >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.15)" />
-                  <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }} />
-                  <YAxis 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fill: '#64748b', fontSize: 10, fontWeight: 500 }}
-                    tickFormatter={(v) => formatINR(v)}
-                    width={52}
-                  />
-                  <ReferenceLine 
-                    x={selectedProjectionYear.toString()} 
-                    stroke="#0ea5e9" 
-                    strokeWidth={2} 
-                    strokeDasharray="3 3" 
-                  />
-                  {projectionData.some(d => d.wealth >= 10000000) && (
-                    <ReferenceLine 
-                      y={10000000} 
-                      stroke="#f59e0b" 
-                      strokeDasharray="4 4" 
-                      label={{ value: '₹1 Cr Club', position: 'top', fill: '#f59e0b', fontSize: 10, fontWeight: 700 }} 
-                    />
-                  )}
-                  <RechartsTooltip 
-                    contentStyle={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '16px' }} 
-                    formatter={(val: number, name: string) => [
-                      formatINR(val),
-                      name === 'conservativeWealth' ? 'Conservative (8%)' : name === 'aggressiveWealth' ? 'Aggressive Alpha (15%)' : `Target (${customGrowthRate}%)`
-                    ]}
-                  />
-                  <Legend 
-                    verticalAlign="top" 
-                    height={36} 
-                    wrapperStyle={{ fontSize: '11px', fontWeight: 600, paddingBottom: '10px' }} 
-                  />
-                  <Line type="monotone" dataKey="conservativeWealth" name="Conservative (8%)" stroke="#94a3b8" strokeWidth={2} strokeDasharray="3 3" dot={{ r: 2 }} />
-                  <Line type="monotone" dataKey="wealth" name={`Target (${customGrowthRate}%)`} stroke="#10b981" strokeWidth={3} dot={{ r: 4, fill: '#10b981' }} activeDot={{ r: 6 }} />
-                  <Line type="monotone" dataKey="aggressiveWealth" name="Aggressive Alpha (15%)" stroke="#8b5cf6" strokeWidth={2} dot={{ r: 2 }} />
-                </LineChart>
-              ) : (
-                <BarChart 
-                  data={projectionData} 
-                  margin={{ top: 15, right: 8, left: -10, bottom: 0 }}
-                  onClick={(e: any) => {
-                    if (e && e.activeLabel) setSelectedProjectionYear(parseInt(e.activeLabel));
-                  }}
-                  className="cursor-pointer"
-                >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.15)" />
-                  <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }} />
-                  <YAxis 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fill: '#64748b', fontSize: 10, fontWeight: 500 }}
-                    tickFormatter={(v) => formatINR(v)}
-                    width={52}
-                  />
-                  <ReferenceLine 
-                    x={selectedProjectionYear.toString()} 
-                    stroke="#0ea5e9" 
-                    strokeWidth={2} 
-                    strokeDasharray="3 3" 
-                  />
-                  <RechartsTooltip 
-                    contentStyle={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '16px' }} 
-                    formatter={(val: number, name: string) => [
-                      formatINR(val),
-                      name === 'annualSavings' ? 'Annual Inflow (Savings)' : 'Annual Compound Interest'
-                    ]}
-                  />
-                  <Legend 
-                    verticalAlign="top" 
-                    height={36} 
-                    wrapperStyle={{ fontSize: '11px', fontWeight: 600, paddingBottom: '10px' }} 
-                  />
-                  <Bar dataKey="annualSavings" name="Annual Inflow (Savings)" fill="#6366f1" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="annualCompoundYield" name="Annual Compound Interest" fill="#14b8a6" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              )}
+              <AreaChart data={projectionData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="tealGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.4}/>
+                    <stop offset="95%" stopColor="#14b8a6" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+                <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 10 }} />
+                <YAxis hide />
+                <RechartsTooltip 
+                  contentStyle={{ backgroundColor: '#050505', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }} 
+                  formatter={(val: number) => [`₹${(val / 100000).toFixed(1)}L`, 'Projected Wealth']}
+                />
+                <Area type="monotone" dataKey="wealth" stroke="#14b8a6" strokeWidth={3} fill="url(#tealGrad)" />
+              </AreaChart>
             </ResponsiveContainer>
           </div>
-
-          <div className="flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400 font-medium px-1">
-            <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping" />
-              Click any year column on the graph to inspect that horizon
-            </span>
-            <span className="font-mono text-slate-600 dark:text-slate-400">
-              Active: Year {selectedProjectionYear}
-            </span>
-          </div>
-
-          {/* 4 STRATEGIC INTELLIGENCE KPI CARDS - Responsive 2x2 on mobile, 4x1 on desktop */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 pt-1 relative z-10">
-            
-            <div className="bg-slate-50 dark:bg-white/[0.02] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <span className="truncate">Compounding Share</span>
-                <Percent size={13} className="text-teal-500 shrink-0" />
-              </div>
-              <div className="text-lg sm:text-xl font-mono font-black text-slate-900 dark:text-white">
-                {((selectedYearData.returns / (selectedYearData.wealth || 1)) * 100).toFixed(0)}%
-              </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium line-clamp-1">
-                {formatINR(selectedYearData.returns)} pure interest yield.
-              </p>
-            </div>
-
-            <div className="bg-slate-50 dark:bg-white/[0.02] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <span className="truncate">Wealth Multiplier</span>
-                <TrendingUp size={13} className="text-brand-500 shrink-0" />
-              </div>
-              <div className="text-lg sm:text-xl font-mono font-black text-slate-900 dark:text-white">
-                {(selectedYearData.wealth / (selectedYearData.invested || 1)).toFixed(1)}x
-              </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium line-clamp-1">
-                Multiple on every ₹1 invested.
-              </p>
-            </div>
-
-            <div className="bg-slate-50 dark:bg-white/[0.02] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <span className="truncate">Rule of 72 Doubling</span>
-                <Zap size={13} className="text-amber-500 shrink-0" />
-              </div>
-              <div className="text-lg sm:text-xl font-mono font-black text-slate-900 dark:text-white">
-                {(72 / (customGrowthRate || 1)).toFixed(1)} Yrs
-              </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium line-clamp-1">
-                Speed for net worth to double.
-              </p>
-            </div>
-
-            <div className="bg-slate-50 dark:bg-white/[0.02] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <span className="truncate">FIRE Runway Status</span>
-                <Flame size={13} className="text-emerald-500 shrink-0" />
-              </div>
-              <div className="text-lg sm:text-xl font-mono font-black text-slate-900 dark:text-white">
-                {fireCrossoverMilestone ? `Year ${fireCrossoverMilestone.year}` : `> ${currentYear + projectionHorizon}`}
-              </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium line-clamp-1">
-                {fireCrossoverMilestone ? 'Passive income covers living' : 'Requires higher yield'}
-              </p>
-            </div>
-
-          </div>
-
         </div>
       </motion.div>
 
