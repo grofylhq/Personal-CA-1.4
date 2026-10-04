@@ -2,6 +2,7 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import os from "os";
+import crypto from "crypto";
 import { createServer as createViteServer } from "vite";
 import { OpenRouter } from "@openrouter/sdk";
 import { WebSocketServer } from "ws";
@@ -580,12 +581,28 @@ const sensitiveAiLimiter = createRateLimiter(60000, 60, 'AI Advisory Service');
 const uploadLimiter = createRateLimiter(60000, 30, 'Document Forensic Service');
 const generalLimiter = createRateLimiter(60000, 180, 'API Service');
 
-// Standard HTTP Security Headers
+// Standard HTTP Security Headers & Cross-Origin Resource Policy
 app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  } else {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, apikey');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), geolocation=()');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
+  res.setHeader('X-DNS-Prefetch-Control', 'off');
+  res.setHeader('Content-Security-Policy', "default-src 'self' 'unsafe-inline' 'unsafe-eval' https: http: data: blob: ws: wss:; frame-ancestors *;");
   next();
 });
 
@@ -2635,7 +2652,13 @@ app.post("/api/auth/google", generalLimiter, async (req, res) => {
 
     if (code) {
       const clientId = (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || "274217074714-64m8up8rh6br39upq91i1n2bmjifikhn.apps.googleusercontent.com").trim();
-      const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || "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").trim();
+      const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || "").trim();
+      if (!clientSecret) {
+        return res.status(400).json({
+          success: false,
+          error: "Google client secret is not configured on the server. Please sign in using Google ID Token."
+        });
+      }
       const effectiveRedirect = redirectUri || (typeof req.headers.origin === 'string' ? req.headers.origin : 'https://personalca.vercel.app');
 
       const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
@@ -2704,14 +2727,33 @@ app.post("/api/auth/google", generalLimiter, async (req, res) => {
   }
 });
 
+// Helper to dynamically read fresh environment keys from process.env or .env files without requiring restart
+function readEnvKey(key: string): string {
+  if (process.env[key]) return process.env[key]!.trim();
+  try {
+    for (const f of ['.env.local', '.env']) {
+      const p = path.resolve(process.cwd(), f);
+      if (fs.existsSync(p)) {
+        const content = fs.readFileSync(p, 'utf-8');
+        const match = content.match(new RegExp(`^${key}=(.*)$`, 'm'));
+        if (match && match[1]) {
+          const val = match[1].trim().replace(/^['"](.*)['"]$/, '$1');
+          if (val) return val;
+        }
+      }
+    }
+  } catch (_) {}
+  return '';
+}
+
 // ==============================================================================
 // Auth0 Authentication Integration (OIDC / OAuth 2.0)
 // ==============================================================================
 const getAuth0Config = () => {
-  const domain = (process.env.AUTH0_DOMAIN || process.env.VITE_AUTH0_DOMAIN || process.env.AUTH0_ISSUER_BASE_URL || "personalca.us.auth0.com").trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
-  const clientId = (process.env.AUTH0_CLIENT_ID || process.env.VITE_AUTH0_CLIENT_ID || "g37VNN8COisGhHkby3loAPmkNYUOTUGU").trim();
-  const clientSecret = (process.env.AUTH0_CLIENT_SECRET || process.env.AUTH0_SECRET || "X72mKCAINvdJcn79ubByu5Ym-bqOWGEr3h0fNU8AcfwxpCTYfx5utUqSmzZ13w_2").trim();
-  const audience = (process.env.AUTH0_AUDIENCE || "").trim();
+  const domain = (process.env.AUTH0_DOMAIN || process.env.VITE_AUTH0_DOMAIN || process.env.AUTH0_ISSUER_BASE_URL || readEnvKey('AUTH0_DOMAIN') || "personalca.us.auth0.com").trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const clientId = (process.env.AUTH0_CLIENT_ID || process.env.VITE_AUTH0_CLIENT_ID || readEnvKey('AUTH0_CLIENT_ID') || "g37VNN8COisGhHkby3loAPmkNYUOTUGU").trim();
+  const clientSecret = (process.env.AUTH0_CLIENT_SECRET || process.env.AUTH0_SECRET || readEnvKey('AUTH0_CLIENT_SECRET') || readEnvKey('AUTH0_SECRET')).trim();
+  const audience = (process.env.AUTH0_AUDIENCE || readEnvKey('AUTH0_AUDIENCE')).trim();
   return {
     domain,
     clientId,
@@ -2721,48 +2763,87 @@ const getAuth0Config = () => {
   };
 };
 
+// In-memory PKCE session store for secure Auth0 code exchange
+const pkceSessions = new Map<string, { verifier: string; redirectUri: string; createdAt: number }>();
+
 // Auth0 Configuration & Authorization URL Endpoint
 app.get("/api/auth/auth0/url", (req, res) => {
-  const config = getAuth0Config();
-  const appUrl = (process.env.APP_URL || '').replace(/\/$/, '');
-  const host = typeof req.headers.host === 'string' ? req.headers.host : 'localhost:3000';
-  const protocol = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http');
-  const defaultRedirect = appUrl ? `${appUrl}/auth/callback` : `${protocol}://${host}/auth/callback`;
-  const redirectUri = (req.query.redirect_uri as string) || defaultRedirect;
+  try {
+    const config = getAuth0Config();
+    const appUrl = (process.env.APP_URL || '').replace(/\/$/, '');
+    const host = typeof req.headers.host === 'string' ? req.headers.host : 'localhost:3000';
+    const protocol = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http');
+    const defaultRedirect = appUrl ? `${appUrl}/auth/callback` : `${protocol}://${host}/auth/callback`;
+    const redirectUri = (req.query.redirect_uri as string) || defaultRedirect;
 
-  if (!config.configured) {
+    if (!config.configured) {
+      return res.json({
+        success: true,
+        configured: false,
+        url: "",
+        domain: config.domain,
+        clientId: config.clientId,
+        redirectUri,
+        message: "Auth0 domain and client ID not yet configured."
+      });
+    }
+
+    // Purge expired PKCE sessions older than 15 minutes
+    const now = Date.now();
+    for (const [k, v] of pkceSessions.entries()) {
+      if (now - v.createdAt > 15 * 60 * 1000) {
+        pkceSessions.delete(k);
+      }
+    }
+
+    // Generate PKCE code verifier and code challenge (S256)
+    const stateId = crypto.randomBytes(16).toString('hex');
+    const verifier = crypto.randomBytes(32).toString('base64url');
+    const codeChallenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+
+    pkceSessions.set(stateId, {
+      verifier,
+      redirectUri,
+      createdAt: now
+    });
+
+    // If a client secret is configured, use standard authorization code flow with PKCE
+    // If no client secret is configured (pure SPA mode), use OIDC token id_token flow to eliminate need for client secret
+    const hasSecret = Boolean(config.clientSecret);
+    const responseType = hasSecret ? "code" : "token id_token";
+    const nonce = crypto.randomBytes(16).toString('hex');
+
+    const params = new URLSearchParams({
+      client_id: config.clientId,
+      redirect_uri: redirectUri,
+      response_type: responseType,
+      scope: "openid profile email",
+      state: stateId,
+      nonce: nonce
+    });
+
+    if (hasSecret) {
+      params.set("code_challenge", codeChallenge);
+      params.set("code_challenge_method", "S256");
+    }
+
+    if (config.audience) {
+      params.set("audience", config.audience);
+    }
+
+    const authUrl = `https://${config.domain}/authorize?${params.toString()}`;
     return res.json({
       success: true,
-      configured: false,
-      url: "",
+      configured: true,
+      url: authUrl,
       domain: config.domain,
       clientId: config.clientId,
-      redirectUri,
-      message: "Auth0 domain and client ID not yet configured."
+      redirectUri
     });
+  } catch (err: any) {
+    console.error('[Auth0 URL Error]', err);
+    return res.status(500).json({ success: false, error: err?.message || 'Failed to generate Auth0 URL' });
   }
-
-  const params = new URLSearchParams({
-    client_id: config.clientId,
-    redirect_uri: redirectUri,
-    response_type: "code",
-    scope: "openid profile email",
-    state: redirectUri
-  });
-
-  if (config.audience) {
-    params.set("audience", config.audience);
-  }
-
-  const authUrl = `https://${config.domain}/authorize?${params.toString()}`;
-  res.json({
-    success: true,
-    configured: true,
-    url: authUrl,
-    domain: config.domain,
-    clientId: config.clientId,
-    redirectUri
-  });
 });
 
 // Auth0 OAuth Callback Handlers (Popup flow with postMessage communication)
@@ -2789,8 +2870,91 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
     `);
   }
 
+  // If no authorization code in query, Auth0 may have redirected with hash fragment (#access_token=...&id_token=...)
+  // We serve a client-side receiver page that parses the hash fragment and completes authentication
   if (!code) {
-    return res.redirect('/');
+    return res.send(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Authenticating with Auth0...</title>
+          <style>
+            body { font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background-color: #030305; color: #ffffff; }
+            .spinner { border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid #06b6d4; border-radius: 50%; width: 36px; height: 36px; animation: spin 1s linear infinite; margin-bottom: 20px; }
+            @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+          </style>
+        </head>
+        <body>
+          <div class="spinner"></div>
+          <div id="status" style="font-size: 14px; color: #94a3b8;">Completing secure Auth0 authentication...</div>
+          <script>
+            (async function() {
+              const statusEl = document.getElementById('status');
+              try {
+                const hash = window.location.hash.substring(1);
+                const params = new URLSearchParams(hash);
+                const idToken = params.get('id_token');
+                const accessToken = params.get('access_token');
+                const err = params.get('error') || params.get('error_description');
+
+                if (err) {
+                  throw new Error(err);
+                }
+
+                if (idToken || accessToken) {
+                  let email = '';
+                  let name = '';
+                  let avatarUrl = '';
+                  let sub = '';
+
+                  if (idToken) {
+                    try {
+                      const base64Url = idToken.split('.')[1];
+                      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                      }).join(''));
+                      const payload = JSON.parse(jsonPayload);
+                      email = payload.email || '';
+                      name = payload.name || payload.nickname || (email ? email.split('@')[0] : '');
+                      avatarUrl = payload.picture || '';
+                      sub = payload.sub || '';
+                    } catch (_) {}
+                  }
+
+                  // Synchronize Auth0 user profile with Supabase backend
+                  const syncRes = await fetch('/api/auth/auth0', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, name, avatarUrl, sub, accessToken })
+                  });
+                  const syncData = await syncRes.json();
+                  const user = syncData.user || { id: sub || ('auth0-' + Date.now()), email, name, avatarUrl };
+
+                  if (window.opener) {
+                    window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', user: user }, '*');
+                    statusEl.innerText = 'Authentication verified! Closing window...';
+                    setTimeout(function() { window.close(); }, 600);
+                  } else {
+                    window.location.href = '/';
+                  }
+                  return;
+                }
+
+                // If neither code nor hash tokens exist, navigate to root
+                window.location.href = '/';
+              } catch (err) {
+                if (window.opener) {
+                  window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: err.message }, '*');
+                }
+                statusEl.innerText = 'Authentication error: ' + err.message;
+                setTimeout(function() { window.close(); }, 3000);
+              }
+            })();
+          </script>
+        </body>
+      </html>
+    `);
   }
 
   const config = getAuth0Config();
@@ -2798,7 +2962,15 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
   const host = typeof req.headers.host === 'string' ? req.headers.host : 'localhost:3000';
   const protocol = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http');
   const defaultRedirect = appUrl ? `${appUrl}/auth/callback` : `${protocol}://${host}${req.path.replace(/\/$/, '')}`;
-  const redirectUri = (typeof state === 'string' && state.startsWith('http')) ? state : defaultRedirect;
+
+  const stateStr = typeof state === 'string' ? state : '';
+  const pkceSession = pkceSessions.get(stateStr);
+  if (pkceSession) {
+    pkceSessions.delete(stateStr);
+  }
+
+  const redirectUri = pkceSession?.redirectUri || (stateStr.startsWith('http') ? stateStr : defaultRedirect);
+  const verifier = pkceSession?.verifier;
 
   try {
     let email = '';
@@ -2807,17 +2979,26 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
     let auth0Sub = '';
     let tokenExchangeError = '';
 
-    if (config.configured && config.clientSecret) {
+    if (config.configured) {
+      const tokenRequestBody: Record<string, any> = {
+        grant_type: 'authorization_code',
+        client_id: config.clientId,
+        code: String(code),
+        redirect_uri: redirectUri
+      };
+
+      if (verifier) {
+        tokenRequestBody.code_verifier = verifier;
+      }
+
+      if (config.clientSecret) {
+        tokenRequestBody.client_secret = config.clientSecret;
+      }
+
       const tokenRes = await fetch(`https://${config.domain}/oauth/token`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          grant_type: 'authorization_code',
-          client_id: config.clientId,
-          client_secret: config.clientSecret,
-          code: String(code),
-          redirect_uri: redirectUri
-        })
+        body: JSON.stringify(tokenRequestBody)
       });
 
       const tokenData = await tokenRes.json().catch(() => ({}));
@@ -2839,18 +3020,30 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
     }
 
     if (!email) {
-      const failureNotice = tokenExchangeError || 'Please configure AUTH0_CLIENT_SECRET in your environment to complete code exchange.';
+      const failureNotice = tokenExchangeError || 'Auth0 token exchange failed. Please verify your Auth0 application settings or AUTH0_CLIENT_SECRET.';
       return res.send(`
         <!DOCTYPE html>
         <html>
           <head><title>Auth0 Authentication Notice</title></head>
-          <body style="font-family: system-ui, sans-serif; text-align: center; padding: 40px; background: #030305; color: #f59e0b;">
-            <h3>Auth0 Exchange Error</h3>
-            <p>${failureNotice.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+          <body style="font-family: system-ui, -apple-system, sans-serif; text-align: center; padding: 40px; background: #030305; color: #f59e0b; max-width: 600px; margin: 0 auto;">
+            <div style="font-size: 36px; margin-bottom: 12px;">🔒</div>
+            <h3 style="color: #ffffff; margin-bottom: 8px;">Auth0 Exchange Incomplete</h3>
+            <p style="color: #fbbf24; font-size: 14px; margin-bottom: 24px;">${failureNotice.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+            <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; text-align: left; font-size: 13px; color: #cbd5e1; line-height: 1.6;">
+              <strong style="color: #38bdf8;">How to resolve this in Auth0:</strong><br/>
+              1. Open your Auth0 Application Settings:<br/>
+              &nbsp;&nbsp;&bull; <a href="https://manage.auth0.com/#/applications/${config.clientId}/settings" target="_blank" style="color: #60a5fa; text-decoration: underline;">https://manage.auth0.com/#/applications/${config.clientId}/settings</a><br/>
+              2. <strong>Option A (SPA / No Secret Needed):</strong><br/>
+              &nbsp;&nbsp;&bull; Set <em>Application Type</em> to <strong>Single Page Application</strong>.<br/>
+              3. <strong>Option B (Regular Web Application):</strong><br/>
+              &nbsp;&nbsp;&bull; Copy the <em>Client Secret</em> from your Auth0 Dashboard and set <code>AUTH0_CLIENT_SECRET</code>.<br/>
+              4. Ensure <strong>Allowed Callback URLs</strong> includes:<br/>
+              &nbsp;&nbsp;&bull; <code>${redirectUri}</code>
+            </div>
             <script>
               if (window.opener) {
                 window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(failureNotice)} }, '*');
-                setTimeout(function() { window.close(); }, 3000);
+                setTimeout(function() { window.close(); }, 8000);
               }
             </script>
           </body>

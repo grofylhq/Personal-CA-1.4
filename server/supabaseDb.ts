@@ -6,6 +6,33 @@ import crypto from 'crypto';
 
 const SALT = "pca_v2_core_salt_738491";
 
+const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+
+export function isValidEmail(email: string): boolean {
+  if (!email || typeof email !== 'string') return false;
+  const clean = email.trim();
+  return clean.length <= 254 && EMAIL_REGEX.test(clean);
+}
+
+export function safeFilterValue(val: any): string {
+  return String(val || '').replace(/[^a-zA-Z0-9@._-]/g, '').slice(0, 100);
+}
+
+export function sanitizeObject(obj: any): any {
+  if (!obj || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) {
+    return obj.map(sanitizeObject);
+  }
+  const clean: any = Object.create(null);
+  for (const [key, value] of Object.entries(obj)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+      continue;
+    }
+    clean[key] = (typeof value === 'object' && value !== null) ? sanitizeObject(value) : value;
+  }
+  return { ...clean };
+}
+
 export function hashPasswordServer(password: string): string {
   return crypto.createHash('sha256').update(password + SALT).digest('hex');
 }
@@ -179,11 +206,12 @@ export async function syncUserToSupabase(userData: {
 
   // 1. Primary Upsert to public.users table (guarantees zero data loss via JSONB)
   try {
+    const cleanProfile = sanitizeObject(profile || {});
     const { error: userError } = await supabase.from('users').upsert({
       id,
       email: cleanEmail,
       name: cleanName,
-      profile,
+      profile: cleanProfile,
       updated_at: now
     });
 
@@ -386,11 +414,17 @@ export async function getUserFromSupabase(identifier: string) {
 
     // Pull and merge all chat sessions from chat_sessions table & profile
     try {
-      const { data: sessions } = await supabase
-        .from('chat_sessions')
-        .select('*')
-        .or(`user_id.eq.${user.id},user_email.eq.${user.email || clean}`)
-        .order('updated_at', { ascending: false });
+      const safeUid = safeFilterValue(user.id);
+      const safeUemail = safeFilterValue(user.email || clean);
+      let sessionQuery = supabase.from('chat_sessions').select('*');
+      if (safeUid && safeUemail) {
+        sessionQuery = sessionQuery.or(`user_id.eq.${safeUid},user_email.eq.${safeUemail}`);
+      } else if (safeUid) {
+        sessionQuery = sessionQuery.eq('user_id', safeUid);
+      } else if (safeUemail) {
+        sessionQuery = sessionQuery.eq('user_email', safeUemail);
+      }
+      const { data: sessions } = await sessionQuery.order('updated_at', { ascending: false });
 
       const sessionMap = new Map<string, any>();
 
@@ -447,11 +481,17 @@ export async function getUserFromSupabase(identifier: string) {
 
     // Pull and merge latest drafts
     try {
-      const { data: drafts } = await supabase
-        .from('draft_documents')
-        .select('*')
-        .or(`user_id.eq.${user.id},user_email.eq.${user.email || clean}`)
-        .order('updated_at', { ascending: false });
+      const safeUid = safeFilterValue(user.id);
+      const safeUemail = safeFilterValue(user.email || clean);
+      let draftQuery = supabase.from('draft_documents').select('*');
+      if (safeUid && safeUemail) {
+        draftQuery = draftQuery.or(`user_id.eq.${safeUid},user_email.eq.${safeUemail}`);
+      } else if (safeUid) {
+        draftQuery = draftQuery.eq('user_id', safeUid);
+      } else if (safeUemail) {
+        draftQuery = draftQuery.eq('user_email', safeUemail);
+      }
+      const { data: drafts } = await draftQuery.order('updated_at', { ascending: false });
 
       const draftMap = new Map<string, any>();
       if (Array.isArray(profile.drafts)) {
@@ -480,11 +520,17 @@ export async function getUserFromSupabase(identifier: string) {
 
     // Pull chat folders
     try {
-      const { data: folders } = await supabase
-        .from('chat_folders')
-        .select('*')
-        .or(`user_id.eq.${user.id},user_email.eq.${user.email || clean}`)
-        .order('created_at', { ascending: true });
+      const safeUid = safeFilterValue(user.id);
+      const safeUemail = safeFilterValue(user.email || clean);
+      let folderQuery = supabase.from('chat_folders').select('*');
+      if (safeUid && safeUemail) {
+        folderQuery = folderQuery.or(`user_id.eq.${safeUid},user_email.eq.${safeUemail}`);
+      } else if (safeUid) {
+        folderQuery = folderQuery.eq('user_id', safeUid);
+      } else if (safeUemail) {
+        folderQuery = folderQuery.eq('user_email', safeUemail);
+      }
+      const { data: folders } = await folderQuery.order('created_at', { ascending: true });
 
       const folderMap = new Map<string, any>();
       if (Array.isArray(profile.chatFolders)) {
@@ -527,7 +573,7 @@ export async function getUserFromSupabase(identifier: string) {
  */
 export async function authenticateUserWithSupabase(email: string, password: string) {
   const cleanEmail = (email || '').toLowerCase().trim();
-  if (!cleanEmail || !cleanEmail.includes('@')) {
+  if (!isValidEmail(cleanEmail)) {
     return { success: false, error: 'Please enter a valid email address.' };
   }
   if (!password) {
@@ -551,11 +597,15 @@ export async function authenticateUserWithSupabase(email: string, password: stri
   // 2. Query public.users table in Supabase
   let dbUser: any = null;
   try {
+    const safeAid = safeFilterValue(authUserId);
+    const safeEm = safeFilterValue(cleanEmail);
     let query = supabase.from('users').select('*');
-    if (authUserId) {
-      query = query.or(`id.eq.${authUserId},email.eq.${cleanEmail}`);
+    if (safeAid && safeEm) {
+      query = query.or(`id.eq.${safeAid},email.eq.${safeEm}`);
+    } else if (safeAid) {
+      query = query.eq('id', safeAid);
     } else {
-      query = query.eq('email', cleanEmail);
+      query = query.eq('email', safeEm);
     }
     const { data, error } = await query.maybeSingle();
     if (!error && data) {
@@ -618,7 +668,7 @@ export async function authenticateUserWithSupabase(email: string, password: stri
  */
 export async function resetUserPasswordInSupabase(email: string, newPassword: string) {
   const cleanEmail = (email || '').toLowerCase().trim();
-  if (!cleanEmail || !cleanEmail.includes('@')) {
+  if (!isValidEmail(cleanEmail)) {
     return { success: false, error: 'Please enter a valid email address.' };
   }
   if (!newPassword || newPassword.length < 6) {
@@ -690,7 +740,7 @@ export async function registerUserWithSupabase(email: string, password: string, 
   const cleanEmail = (email || '').toLowerCase().trim();
   const cleanName = (name || '').trim() || 'CA Client';
 
-  if (!cleanEmail || !cleanEmail.includes('@')) {
+  if (!isValidEmail(cleanEmail)) {
     return { success: false, error: 'Please enter a valid email address.' };
   }
   if (!password || password.length < 6) {
@@ -807,7 +857,7 @@ export async function authenticateOrRegisterGoogleUser(params: {
   const cleanName = (params.name || '').trim() || cleanEmail.split('@')[0] || 'CA Client';
   const avatarUrl = params.avatarUrl || '';
 
-  if (!cleanEmail || !cleanEmail.includes('@')) {
+  if (!isValidEmail(cleanEmail)) {
     return { success: false, error: 'Valid Google email is required.' };
   }
 
@@ -919,7 +969,7 @@ export async function authenticateOrRegisterAuth0User(params: {
   const cleanName = (params.name || '').trim() || cleanEmail.split('@')[0] || 'CA Client';
   const avatarUrl = params.avatarUrl || '';
 
-  if (!cleanEmail || !cleanEmail.includes('@')) {
+  if (!isValidEmail(cleanEmail)) {
     return { success: false, error: 'Valid email address is required.' };
   }
 

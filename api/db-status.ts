@@ -1,6 +1,9 @@
 export default async function handler(req: any, res: any) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
   if (req.method === "OPTIONS") return res.status(200).end();
 
   const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://hogwuxhdarcezbiwkklv.supabase.co';
@@ -33,7 +36,7 @@ export default async function handler(req: any, res: any) {
       success: true,
       isSupabaseActive: false,
       storageMode: "LOCAL_CACHE",
-      error: err.message
+      error: "Remote database unreachable; fell back to secure local cache."
     });
   }
 }

@@ -20,12 +20,15 @@ export default async function handler(req: any, res: any) {
       const category = (req.query?.category as string) || undefined;
       const search = (req.query?.search as string) || (req.query?.q as string) || undefined;
 
+      const safeCategory = category ? String(category).replace(/[^a-zA-Z0-9\s&_-]/g, '').trim().slice(0, 50) : '';
+      const safeSearch = search ? String(search).replace(/[^a-zA-Z0-9\s._-]/g, '').trim().slice(0, 80) : '';
+
       let query = supabase.from('startup_opportunities').select('*').order('updated_at', { ascending: false });
-      if (category && category !== 'All' && category !== 'all') {
-        query = query.eq('category', category);
+      if (safeCategory && safeCategory !== 'All' && safeCategory !== 'all') {
+        query = query.eq('category', safeCategory);
       }
-      if (search) {
-        query = query.or(`title.ilike.%${search}%,description.ilike.%${search}%,sector.ilike.%${search}%`);
+      if (safeSearch) {
+        query = query.or(`title.ilike.%${safeSearch}%,description.ilike.%${safeSearch}%,sector.ilike.%${safeSearch}%`);
       }
 
       const { data, error } = await query;
@@ -70,6 +73,6 @@ export default async function handler(req: any, res: any) {
 
     return res.status(405).json({ success: false, error: "Method not allowed" });
   } catch (err: any) {
-    return res.status(500).json({ success: false, error: err?.message || "Internal serverless error" });
+    return res.status(500).json({ success: false, error: "Internal server error processing opportunities request" });
   }
 }

@@ -88,11 +88,28 @@ export const isValidUUID = (id: string): boolean => {
 };
 
 /**
+ * Recursively sanitizes JSON objects to protect against Prototype Pollution attacks
+ */
+export const sanitizeObject = <T>(obj: T): T => {
+  if (!obj || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) {
+    return obj.map(sanitizeObject) as any;
+  }
+  const clean: any = Object.create(null);
+  for (const [key, value] of Object.entries(obj)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+      continue;
+    }
+    clean[key] = (typeof value === 'object' && value !== null) ? sanitizeObject(value) : value;
+  }
+  return { ...clean };
+};
+
+/**
  * Sanitizes filename to prevent directory traversal attacks (e.g., ../ or %2e%2e/)
  */
 export const sanitizeFilename = (filename: string): string => {
   if (!filename || typeof filename !== 'string') return 'document';
-  // Strip null bytes, path traversal sequences, and illegal file characters
   return filename
     .replace(/\0/g, '')
     .replace(/(\.\.[\/\\])+/g, '')
@@ -101,3 +118,5 @@ export const sanitizeFilename = (filename: string): string => {
     .trim()
     .slice(0, 100) || 'document';
 };
+
+

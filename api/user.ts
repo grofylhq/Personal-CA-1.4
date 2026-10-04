@@ -5,15 +5,34 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+function safeFilterValue(val: any): string {
+  return String(val || '').replace(/[^a-zA-Z0-9@._-]/g, '').slice(0, 100);
+}
+
+function sanitizeObject(obj: any): any {
+  if (!obj || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) {
+    return obj.map(sanitizeObject);
+  }
+  const clean: any = Object.create(null);
+  for (const [key, value] of Object.entries(obj)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+      continue;
+    }
+    clean[key] = (typeof value === 'object' && value !== null) ? sanitizeObject(value) : value;
+  }
+  return { ...clean };
+}
+
 async function getUserDirect(identifier: string) {
   if (!identifier) return null;
   const clean = identifier.toLowerCase().trim();
   try {
     let query = supabase.from('users').select('*');
     if (clean.includes('@')) {
-      query = query.eq('email', clean);
+      query = query.eq('email', safeFilterValue(clean));
     } else {
-      query = query.eq('id', identifier.trim());
+      query = query.eq('id', safeFilterValue(identifier.trim()));
     }
 
     const { data: user, error } = await query.maybeSingle();
@@ -22,11 +41,17 @@ async function getUserDirect(identifier: string) {
     const profile = user.profile || {};
 
     try {
-      const { data: sessions } = await supabase
-        .from('chat_sessions')
-        .select('*')
-        .or(`user_id.eq.${user.id},user_email.eq.${user.email || clean}`)
-        .order('updated_at', { ascending: false });
+      const safeUid = safeFilterValue(user.id);
+      const safeUemail = safeFilterValue(user.email || clean);
+      let sessionQuery = supabase.from('chat_sessions').select('*');
+      if (safeUid && safeUemail) {
+        sessionQuery = sessionQuery.or(`user_id.eq.${safeUid},user_email.eq.${safeUemail}`);
+      } else if (safeUid) {
+        sessionQuery = sessionQuery.eq('user_id', safeUid);
+      } else if (safeUemail) {
+        sessionQuery = sessionQuery.eq('user_email', safeUemail);
+      }
+      const { data: sessions } = await sessionQuery.order('updated_at', { ascending: false });
 
       const sessionMap = new Map<string, any>();
 
@@ -73,7 +98,7 @@ async function getUserDirect(identifier: string) {
       id: user.id,
       email: user.email || clean,
       name: user.name || profile.name || 'CA Client',
-      passwordHash: user.password_hash || 'secured_session',
+      passwordHash: 'secured_session',
       profile
     };
   } catch (err) {
@@ -122,7 +147,7 @@ export default async function handler(req: any, res: any) {
       const safeUserId = typeof id === "string" ? id.slice(0, 128) : `user-${Date.now()}`;
       const safeEmail = typeof email === "string" ? email.trim().slice(0, 255) : (profile?.email || "");
       const safeName = typeof name === "string" ? name.trim().slice(0, 120) : (profile?.name || "CA Client");
-      const safeProfile = profile && typeof profile === "object" ? profile : {};
+      const safeProfile = sanitizeObject(profile && typeof profile === "object" ? profile : {});
       const now = new Date().toISOString();
 
       // Upsert to users table

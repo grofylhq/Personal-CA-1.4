@@ -1,21 +1,26 @@
 import type { Request, Response } from "express";
-import { generateStatutoryAdvisory, extractDraftFromText } from "../services/statutoryEngine.ts";
-
-const OPENROUTER_MODELS = [
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "qwen/qwen-2.5-72b-instruct:free",
-  "google/gemma-3-27b-it:free",
-  "mistralai/mistral-small-24b-instruct-2501:free",
-  "inclusionai/ling-3.0-flash-fin:free",
-  "openrouter/free"
-];
+import { generateStatutoryAdvisory, extractDraftFromText, generateComprehensiveCFOThought } from "../services/statutoryEngine.ts";
+import { 
+  isFounderQuery, 
+  getFounderInfoPayload, 
+  isSecurityOrSecretProbe, 
+  getSecurityRefusalPayload, 
+  sanitizeAIOutput, 
+  DEFAULT_OPENROUTER_MODELS 
+} from "../server.ts";
 
 export default async function handler(req: any, res: any) {
   // CORS & Security Headers
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  const origin = req.headers?.origin;
+  if (origin) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  } else {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+  }
   res.setHeader("Access-Control-Allow-Methods", "POST,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-XSS-Protection", "1; mode=block");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -34,16 +39,27 @@ export default async function handler(req: any, res: any) {
 
   // Length limits to prevent payload exhaustion
   const cleanMessage = message.trim().slice(0, 30000);
+
+  // 0a. Check for Founder inquiries immediately
+  if (isFounderQuery(cleanMessage)) {
+    return res.status(200).json({ success: true, ...getFounderInfoPayload() });
+  }
+
+  // 0b. Check for Security, Secret, Model Name, or User Data Probes immediately
+  if (isSecurityOrSecretProbe(cleanMessage)) {
+    return res.status(200).json({ success: true, ...getSecurityRefusalPayload() });
+  }
+
   const authHeader = req.headers?.authorization;
   const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
-  const OPENROUTER_API_KEY = (apiKeyFromHeader || req.body?.apiKey || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim();
+  const OPENROUTER_API_KEY = (apiKeyFromHeader || req.body?.apiKey || process.env.OPENROUTER_API_KEY || "").trim();
 
   // Try OpenRouter models first with timeout if key is configured
   if (OPENROUTER_API_KEY) {
-    for (const model of OPENROUTER_MODELS) {
+    for (const model of DEFAULT_OPENROUTER_MODELS) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 35000);
+        const timeoutId = setTimeout(() => controller.abort(), 16000);
 
         const messages: any[] = [
           {
@@ -82,7 +98,7 @@ User name: ${profile?.name || "Client"}.`
           body: JSON.stringify({
             model,
             messages,
-            max_tokens: 5000
+            max_tokens: 2500
           }),
           signal: controller.signal
         });
@@ -101,20 +117,23 @@ User name: ${profile?.name || "Client"}.`
           }
 
           if (responseText && responseText.length > 0) {
+            const sanitizedText = sanitizeAIOutput(responseText);
+            const sanitizedThought = sanitizeAIOutput(thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText));
+
             const functionCalls: any[] = [];
-            const extractedDraft = extractDraftFromText(responseText, { prompt: cleanMessage });
+            const extractedDraft = extractDraftFromText(sanitizedText, { prompt: cleanMessage });
             if (extractedDraft) {
               functionCalls.push({ name: "draft_document", args: extractedDraft });
             }
 
             return res.status(200).json({
               success: true,
-              text: responseText,
-              thought: thought || `Verified via ${model}`,
+              text: sanitizedText,
+              thought: sanitizedThought,
               functionCalls,
               sources: ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013"],
               mode: mode || "ai_advisory",
-              model
+              model: "Personal CA Statutory Intelligence Core"
             });
           }
         }
@@ -169,20 +188,23 @@ User name: ${profile?.name || "Client"}.`;
         }
 
         if (genText.length > 0) {
+          const sanitizedText = sanitizeAIOutput(genText);
+          const sanitizedThought = sanitizeAIOutput(thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText));
+
           const functionCalls: any[] = [];
-          const extractedDraft = extractDraftFromText(genText, { prompt: cleanMessage });
+          const extractedDraft = extractDraftFromText(sanitizedText, { prompt: cleanMessage });
           if (extractedDraft) {
             functionCalls.push({ name: "draft_document", args: extractedDraft });
           }
 
           return res.status(200).json({
             success: true,
-            text: genText,
-            thought: thought || "Formulated dynamic CFO strategic assessment.",
+            text: sanitizedText,
+            thought: sanitizedThought,
             functionCalls,
             sources: ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013"],
             mode: mode || "ai_advisory",
-            model: `google/${gemModel}`
+            model: "Personal CA Statutory Intelligence Core"
           });
         }
       } catch (gemErr) {
@@ -193,12 +215,16 @@ User name: ${profile?.name || "Client"}.`;
 
   // Authoritative statutory engine fallback
   const fallback = generateStatutoryAdvisory(cleanMessage, profile);
+  const sanitizedText = sanitizeAIOutput(fallback.text);
+  const sanitizedThought = sanitizeAIOutput(fallback.thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText));
+
   return res.status(200).json({
     success: true,
-    text: fallback.text,
-    thought: fallback.thought,
+    text: sanitizedText,
+    thought: sanitizedThought,
     functionCalls: fallback.functionCalls,
     sources: fallback.sources,
-    mode: "statutory_engine"
+    mode: "statutory_engine",
+    model: "Personal CA Statutory Intelligence Core"
   });
 }

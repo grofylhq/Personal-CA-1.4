@@ -13,15 +13,18 @@ export default async function handler(req: any, res: any) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   try {
-    const query = ((req.query?.q || req.query?.query || req.body?.query || "") as string).trim();
-    const category = (req.query?.category || req.body?.category) as string | undefined;
+    const rawQuery = ((req.query?.q || req.query?.query || req.body?.query || "") as string).trim();
+    const rawCategory = (req.query?.category || req.body?.category) as string | undefined;
+
+    const safeCategory = rawCategory ? String(rawCategory).replace(/[^a-zA-Z0-9\s&_-]/g, '').trim().slice(0, 50) : '';
+    const safeQuery = rawQuery ? String(rawQuery).replace(/[^a-zA-Z0-9\s._-]/g, '').trim().slice(0, 80) : '';
 
     let queryBuilder = supabase.from('intel_circulars').select('*').order('date', { ascending: false });
-    if (category && category !== 'All' && category !== 'all') {
-      queryBuilder = queryBuilder.eq('category', category);
+    if (safeCategory && safeCategory !== 'All' && safeCategory !== 'all') {
+      queryBuilder = queryBuilder.eq('category', safeCategory);
     }
-    if (query) {
-      queryBuilder = queryBuilder.or(`title.ilike.%${query}%,summary.ilike.%${query}%,caTake.ilike.%${query}%`);
+    if (safeQuery) {
+      queryBuilder = queryBuilder.or(`title.ilike.%${safeQuery}%,summary.ilike.%${safeQuery}%,caTake.ilike.%${safeQuery}%`);
     }
 
     const { data, error } = await queryBuilder;

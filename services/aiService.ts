@@ -125,146 +125,6 @@ export const fetchLiveVoiceConfig = async () => {
 
 export const DEFAULT_MODEL = "inclusionai/ling-3.0-flash-fin:free";
 
-const callOpenRouterDirectly = async (
-  message: string,
-  history: any[],
-  profile?: UserProfile,
-  onStream?: (text: string, sources?: { uri: string; title: string }[]) => void,
-  onToolCall?: (toolId: string, data: any) => void,
-  onDraftCall?: (title: string, content: string, type: string) => void
-): Promise<{ text: string; sources: { uri: string; title: string }[]; thought?: string; functionCalls?: any[]; mode?: string } | null> => {
-  const customKey = (typeof window !== 'undefined' && localStorage.getItem('openrouter_key')) || '';
-  const apiKey = customKey.trim() || ((import.meta as any).env?.VITE_OPENROUTER_API_KEY || '').trim();
-
-  if (!apiKey) {
-    return null;
-  }
-
-  const models = [
-    "inclusionai/ling-3.0-flash-fin:free",
-    "google/gemma-4-31b-it:free",
-    "google/gemma-4-26b-a4b-it:free",
-    "openrouter/free",
-    "nvidia/nemotron-3-super-120b-a12b:free",
-    "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "nvidia/nemotron-3.5-lightning:free",
-    "liquid/lfm-2.5-2.6b:free",
-    "nex-agi/nex-n2.5-pro:free",
-    "nex-agi/nex-n2.5-mini:free",
-    "thinkingmachines/inkling-small:free"
-  ];
-
-  const systemInstruction = getSystemInstruction(profile);
-  const openRouterMessages: any[] = [
-    { role: "system", content: systemInstruction }
-  ];
-
-  if (Array.isArray(history)) {
-    for (const item of history.slice(-6)) {
-      if (item.content) {
-        openRouterMessages.push({
-          role: item.role === 'model' || item.role === 'assistant' ? 'assistant' : 'user',
-          content: typeof item.content === 'string' ? item.content : JSON.stringify(item.content)
-        });
-      }
-    }
-  }
-
-  openRouterMessages.push({ role: "user", content: message });
-
-  for (const model of models) {
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
-
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": typeof window !== 'undefined' ? window.location.origin : "https://personal-ca-app.vercel.app",
-          "X-Title": "Personal CA Platform"
-        },
-        body: JSON.stringify({
-          model,
-          messages: openRouterMessages,
-          max_tokens: 2500,
-          temperature: 0.3
-        }),
-        signal: controller.signal
-      });
-      clearTimeout(timeoutId);
-
-      const contentType = res.headers.get("content-type") || "";
-      if (!res.ok || !contentType.includes("application/json")) {
-        continue;
-      }
-
-      const data = await res.json().catch(() => null);
-      if (!data) continue;
-      const choice = data.choices?.[0];
-      const msg = choice?.message;
-      let answer = msg?.content || "";
-      let thought = msg?.reasoning || msg?.reasoning_content || msg?.thought || "";
-
-      // Extract reasoning embedded in <think> or <thought> tags
-      if (!thought && answer) {
-        const thinkMatch = answer.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
-        if (thinkMatch) {
-          thought = thinkMatch[1].trim();
-          answer = answer.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, '').trim();
-        }
-      }
-
-      // If no native reasoning, synthesize authoritative CFO thought process
-      if (!thought || thought.trim().length === 0) {
-        thought = generateComprehensiveCFOThought(message, profile, answer);
-      }
-
-      if (answer && answer.trim().length > 0) {
-        const queryLower = message.toLowerCase();
-        const functionCalls: any[] = [];
-        
-        if (queryLower.includes("calculator") || queryLower.includes("estimate") || queryLower.includes("calculate tax")) {
-          functionCalls.push({ name: "activate_tool", args: { toolId: "income_tax_estimator" } });
-          if (onToolCall) onToolCall("income_tax_estimator", {});
-        } else if (queryLower.includes("gst")) {
-          functionCalls.push({ name: "activate_tool", args: { toolId: "gst_calculator" } });
-          if (onToolCall) onToolCall("gst_calculator", {});
-        } else if (queryLower.includes("capital gain") || queryLower.includes("ltcg") || queryLower.includes("stcg")) {
-          functionCalls.push({ name: "activate_tool", args: { toolId: "capital_gains_calculator" } });
-          if (onToolCall) onToolCall("capital_gains_calculator", {});
-        } else if (queryLower.includes("minimizer") || queryLower.includes("save tax")) {
-          functionCalls.push({ name: "activate_tool", args: { toolId: "tax_minimizer" } });
-          if (onToolCall) onToolCall("tax_minimizer", {});
-        }
-
-        // Automatic Draft extraction for direct OpenRouter mode
-        const extractedDraft = extractDraftFromText(answer, { prompt: message });
-        if (extractedDraft) {
-          functionCalls.push({ name: "draft_document", args: extractedDraft });
-          if (onDraftCall) onDraftCall(extractedDraft.title, extractedDraft.content, extractedDraft.type);
-        }
-
-        if (onStream) {
-          onStream(answer, []);
-        }
-
-        return {
-          text: answer,
-          sources: [],
-          thought,
-          functionCalls,
-          mode: "openrouter_direct"
-        };
-      }
-    } catch (err) {
-      console.warn(`[Client AI] Model ${model} unavailable, trying fallback:`, err);
-    }
-  }
-  return null;
-};
-
 export const sendMessageToAI = async (
   message: string, 
   onToolCall: (toolId: string, data: any) => void,
@@ -305,13 +165,9 @@ export const sendMessageToAI = async (
   const userMessage = { role: "user", content: currentContent };
 
   try {
-    const customKey = (typeof window !== 'undefined' && localStorage.getItem('openrouter_key')) || '';
     const headers: Record<string, string> = {
       "Content-Type": "application/json"
     };
-    if (customKey.trim()) {
-      headers["Authorization"] = `Bearer ${customKey.trim()}`;
-    }
 
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -383,26 +239,9 @@ export const sendMessageToAI = async (
     if (error?.name === 'AbortError' || signal?.aborted) {
       throw error;
     }
-    console.warn("Server /api/chat unreachable, attempting direct OpenRouter connection:", error.message || error);
-    
-    // Priority 2: Direct browser client call to OpenRouter
-    const directResult = await callOpenRouterDirectly(
-      message, 
-      chatHistory, 
-      profile, 
-      onStream, 
-      onToolCall, 
-      onDraftCall
-    );
+    console.warn("Server /api/chat unavailable, activating local Statutory Knowledge Engine:", error.message || error);
 
-    if (directResult && directResult.text) {
-      chatHistory.push(userMessage);
-      chatHistory.push({ role: 'assistant', content: directResult.text });
-      return directResult;
-    }
-
-    // Priority 3: Offline Statutory Engine
-    console.warn("External models unreachable, falling back to local Statutory Knowledge Engine.");
+    // Secure fallback: Offline Statutory Engine
     const fallback = generateStatutoryAdvisory(message, profile);
     const fallbackText = fallback.text;
 
