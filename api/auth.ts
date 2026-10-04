@@ -596,25 +596,20 @@ export default async function handler(req: any, res: any) {
         createdAt: now
       });
 
-      // If a client secret is configured, use standard authorization code flow with PKCE
-      // If no client secret is configured (pure SPA mode), use OIDC token id_token flow to eliminate need for client secret
-      const hasSecret = Boolean(config.clientSecret);
-      const responseType = hasSecret ? "code" : "token id_token";
+      // Always use Authorization Code Flow with PKCE (S256) for modern Auth0 New Universal Login experience
       const nonce = crypto.randomBytes(16).toString('hex');
-
+      const prompt = (req.query?.prompt as string) || "login";
       const params = new URLSearchParams({
         client_id: config.clientId,
         redirect_uri: redirectUri,
-        response_type: responseType,
+        response_type: "code",
         scope: "openid profile email",
         state: stateId,
-        nonce: nonce
+        nonce: nonce,
+        prompt: prompt,
+        code_challenge: codeChallenge,
+        code_challenge_method: "S256"
       });
-
-      if (hasSecret) {
-        params.set("code_challenge", codeChallenge);
-        params.set("code_challenge_method", "S256");
-      }
       if (config.audience) params.set("audience", config.audience);
 
       return res.status(200).json({
