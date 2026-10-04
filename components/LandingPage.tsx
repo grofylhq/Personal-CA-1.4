@@ -269,11 +269,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-sm sm:text-lg md:text-xl text-slate-600 dark:text-[#8F9098] max-w-3xl mx-auto mt-6 sm:mt-10 font-normal leading-relaxed text-center space-y-3 sm:space-y-4 px-2"
           >
-            <p>
-              Human society runs on legal code and financial contracts. In India, that code is trapped inside decades of disconnected gazettes, ambiguous circulars, and manual friction. Generalist AI cannot solve this—probabilistic language models hallucinate where deterministic accuracy is mandatory.
+            <p className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-zinc-300 font-normal leading-relaxed tracking-normal antialiased">
+              India’s financial and legal systems are governed by decades of statutes, judgments, and regulations scattered across disconnected sources - creating immense complexity and manual friction. General-purpose AI can reason over language, but high-stakes finance and law require verified knowledge and deterministic computation.
             </p>
-            <p className="text-slate-900 dark:text-zinc-300 font-semibold">
-              We are building a vertical intelligence engine: a sovereign, domain-specialized language model paired with deterministic execution rails to permanently automate financial and compliance friction across the Indian economy.
+            <p className="text-base sm:text-lg md:text-xl text-slate-950 dark:text-white font-semibold leading-relaxed tracking-tight antialiased">
+              We are building the sovereign intelligence layer for Indian finance and law - combining domain-specialized AI, verified statutory knowledge, and deterministic execution to automate complex financial and compliance workflows.
             </p>
           </motion.div>
 
@@ -302,16 +302,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             </BorderBeam>
           </motion.div>
 
-          {/* Proof-of-Concept Disclaimer Pill */}
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="mt-6 sm:mt-8 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-mono text-slate-600 dark:text-zinc-500 max-w-2xl mx-auto px-4 text-center"
-          >
-            <span className="text-emerald-500 dark:text-emerald-400 shrink-0">●</span>
-            <span>Status: Domain data ingestion active · Symbolic math core in benchmark validation · v0.1 sandbox open</span>
-          </motion.div>
+
 
         </section>
 
@@ -333,12 +324,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               inView={true}
               speedReveal={1.5}
               speedSegment={0.5}
-              className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight"
+              className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight leading-[1.15] antialiased"
             >
-              The foundational axioms behind our engine.
+              The Foundational Principles behind our Engine
             </BlurReveal>
-            <p className="text-slate-600 dark:text-[#8F9098] text-sm sm:text-base md:text-lg max-w-2xl">
-              Why incremental software wrappers fail, and why solving Indian statutory compliance requires a fresh architectural paradigm.
+            <p className="text-slate-600 dark:text-zinc-400 text-sm sm:text-base md:text-lg max-w-2xl font-normal leading-relaxed tracking-normal antialiased">
+              Why AI software wrappers are not enough and why Indian statutory compliance requires a new architectural paradigm.
             </p>
           </motion.div>
 

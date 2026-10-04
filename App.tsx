@@ -57,7 +57,8 @@ import {
   CloudOff,
   WifiOff,
   RotateCcw,
-  Printer
+  Printer,
+  ArrowUp
 } from 'lucide-react';
 
 const ThinkingDots: React.FC = () => {
@@ -411,8 +412,8 @@ const AnimatedPlaceholder: React.FC = () => {
   }, []);
 
   return (
-    <div className="absolute inset-y-0 left-2 right-14 pointer-events-none overflow-hidden flex items-center">
-      <span key={index} className="text-slate-500 dark:text-slate-400 text-[11px] md:text-sm italic animate-placeholder-slide whitespace-nowrap block truncate w-full">
+    <div className="absolute top-3.5 left-4 right-12 pointer-events-none overflow-hidden flex items-center">
+      <span key={index} className="text-slate-500 dark:text-zinc-500 text-[15px] italic animate-placeholder-slide whitespace-nowrap block truncate w-full">
         {phrases[index]}
       </span>
     </div>
@@ -458,6 +459,8 @@ const App: React.FC = () => {
   } | null>(null);
   const [currentView, setCurrentView] = useState<AppView>('chat');
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [isInputExpanded, setIsInputExpanded] = useState(false);
+  const [isDeepThinking, setIsDeepThinking] = useState(true);
   const [fileError, setFileError] = useState<string | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -649,9 +652,11 @@ const App: React.FC = () => {
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 150)}px`;
+      const minH = isInputExpanded ? 180 : 48;
+      const maxH = isInputExpanded ? 400 : 200;
+      textareaRef.current.style.height = `${Math.min(Math.max(textareaRef.current.scrollHeight, minH), maxH)}px`;
     }
-  }, [input]);
+  }, [input, isInputExpanded]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -2352,50 +2357,6 @@ Please format this beautifully, reference appropriate statutory provisions (like
                         </div>
                       )}
 
-                      <div className="flex items-center gap-2">
-                        <div ref={quickActionsRef} className="relative shrink-0">
-                          {/* Strategic Options - Refined small size */}
-                          <button 
-                            onClick={() => setShowQuickActions(!showQuickActions)} 
-                            style={{ height: '34.2014px' }}
-                            className={`h-[34.2014px] flex items-center justify-center px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all border shadow-lg ${showQuickActions ? 'bg-slate-900 text-white dark:bg-white dark:text-black scale-105' : 'bg-white dark:bg-[#1a1a1a] text-slate-900 dark:text-white border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}`}
-                          >
-                            <Plus size={12} className={`mr-1.5 transition-transform duration-300 ${showQuickActions ? 'rotate-45' : ''}`} /> 
-                            <span className="whitespace-nowrap">Strategic Options</span>
-                          </button>
-                          {showQuickActions && (
-                            <div className="absolute bottom-full left-0 mb-3 w-64 bg-white dark:bg-[#1a1a1a] border border-slate-200 dark:border-white/10 rounded-[1.75rem] shadow-2xl p-2 z-50 animate-scale-in">
-                              <button onClick={() => { setShowGuidedLearning(true); setShowQuickActions(false); }} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group">
-                                <div className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center group-hover:scale-110 transition-transform"><HelpCircle size={16}/></div>
-                                <div><p className="text-xs font-bold text-slate-900 dark:text-white">Pathways</p><p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Guided intelligence</p></div>
-                              </button>
-                              <button onClick={handleInitiateDraftFlow} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group">
-                                <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform"><FilePlus size={16}/></div>
-                                <div><p className="text-xs font-bold text-slate-900 dark:text-white">Statutory Draft</p><p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Legal precision</p></div>
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                        
-                        {/* Prompt Optimizer */}
-                        <button 
-                          type="button"
-                          onClick={optimizePrompt}
-                          disabled={!input.trim() || isOptimizing}
-                          style={{ height: '37px', width: '37px' }}
-                          className={`h-[37px] w-[37px] flex items-center justify-center rounded-full transition-all border shrink-0 text-xs font-semibold shadow-sm ${
-                            isOptimizing 
-                              ? 'bg-amber-500 text-white animate-pulse border-transparent' 
-                              : input.trim()
-                                ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-300/60 dark:border-amber-500/30 hover:bg-amber-100 hover:border-amber-400 cursor-pointer'
-                                : 'bg-white dark:bg-[#1a1a1a] text-slate-400 dark:text-slate-500 border-slate-200 dark:border-white/10 opacity-60 cursor-not-allowed'
-                          }`}
-                          title="Improve prompt with CFO & statutory precision"
-                        >
-                          {isOptimizing ? <Loader2 size={13} className="animate-spin text-white" /> : <Wand2 size={13} className={input.trim() ? "text-amber-600 dark:text-amber-400" : "text-slate-400"} />}
-                        </button>
-                      </div>
-
                       {isVoiceAssistantOpen ? (
                         <InlineVoiceAssistant 
                           isActive={isVoiceAssistantOpen} 
@@ -2408,56 +2369,151 @@ Please format this beautifully, reference appropriate statutory provisions (like
                           size="md" 
                           colorVariant="colorful" 
                           duration={isStreaming || isLoading ? 3.5 : 6} 
-                          borderRadius={28} 
-                          className="w-full rounded-[28px] shadow-2xl"
+                          borderRadius={24} 
+                          className="w-full rounded-[24px] shadow-2xl"
                         >
-                          <div className="bg-white dark:bg-[#121212] rounded-[28px] p-2 flex items-center gap-2 border border-slate-300 dark:border-white/10 transition-all focus-within:ring-2 focus-within:ring-brand-500/20 group relative overflow-hidden w-full">
-                            <div className="flex items-center shrink-0 relative z-10">
-                              <input type="file" ref={fileInputRef} className="hidden" multiple onChange={onFilesSelected} accept="*/*" />
-                              <button onClick={() => fileInputRef.current?.click()} className="w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-all"> <Plus size={22}/> </button>
-                            </div>
-                            <div className="flex-1 relative min-h-[48px] flex items-center px-2 overflow-hidden z-10">
-                               <textarea 
-                                  ref={textareaRef} 
-                                  rows={1} 
-                                  value={input} 
-                                  onChange={(e) => setInput(e.target.value)} 
-                                  onKeyDown={handleKeyDown} 
-                                  disabled={isStreaming || isTranscribing} 
-                                  placeholder=""
-                                  style={{ height: '29.2014px' }}
-                                  className="h-[29.2014px] w-full bg-transparent border-none focus:ring-0 resize-none py-1 max-h-[150px] text-sm custom-scrollbar text-slate-900 dark:text-slate-100 z-10 font-medium placeholder:text-slate-400 dark:placeholder:text-slate-600 leading-normal" 
-                               />
-                               {!input && <AnimatedPlaceholder />}
-                            </div>
-                            <div className="flex items-center gap-1.5 px-1 shrink-0 relative z-10">
-                              <button 
-                                onClick={() => setIsVoiceAssistantOpen(true)} 
-                                title="Start Voice Mode"
-                                className="w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 active:scale-95 transition-all relative group"
-                              > 
-                                <Mic size={22}/> 
-                                <span className="absolute -top-8 bg-slate-900 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-md">
-                                  Voice Mode
-                                </span>
+                          <div className="bg-white dark:bg-[#18181b] rounded-[24px] border border-slate-200 dark:border-white/10 transition-all focus-within:ring-2 focus-within:ring-brand-500/20 group relative overflow-hidden w-full flex flex-col">
+                            {/* Full-width Top Textarea Area */}
+                            <div className="relative w-full">
+                              <textarea 
+                                ref={textareaRef} 
+                                rows={isInputExpanded ? 8 : (input.includes('\n') || input.length > 80 ? 3 : 1)} 
+                                value={input} 
+                                onChange={(e) => setInput(e.target.value)} 
+                                onKeyDown={handleKeyDown} 
+                                disabled={isStreaming || isTranscribing} 
+                                placeholder=""
+                                className={`w-full bg-transparent border-none focus:ring-0 resize-none px-4 pt-3.5 pb-2 text-[15px] sm:text-base custom-scrollbar text-slate-900 dark:text-zinc-100 font-normal placeholder:text-slate-400 dark:placeholder:text-zinc-500 leading-relaxed transition-all pr-12 ${
+                                  isInputExpanded ? 'min-h-[180px] max-h-[400px]' : 'min-h-[48px] max-h-[200px]'
+                                }`} 
+                              />
+                              {!input && <AnimatedPlaceholder />}
+                              <button
+                                type="button"
+                                onClick={() => setIsInputExpanded(!isInputExpanded)}
+                                className="absolute top-2.5 right-3 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                                title={isInputExpanded ? "Collapse text area" : "Expand text area"}
+                              >
+                                {isInputExpanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
                               </button>
-                              {isStreaming || isLoading ? (
+                            </div>
+
+                            {/* Bottom Toolbar Row */}
+                            <div className="flex items-center justify-between px-3 pb-2.5 pt-1 border-t border-slate-100/60 dark:border-white/5">
+                              {/* Left Controls */}
+                              <div className="flex items-center gap-1.5">
+                                <input type="file" ref={fileInputRef} className="hidden" multiple onChange={onFilesSelected} accept="*/*" />
                                 <button 
-                                  onClick={handleStopGeneration} 
-                                  title="Stop response generation"
-                                  className="w-11 h-11 rounded-full flex items-center justify-center bg-rose-500 hover:bg-rose-600 text-white shadow-lg active:scale-95 transition-all animate-pulse shrink-0"
-                                >
-                                  <Square size={14} fill="currentColor" />
+                                  type="button"
+                                  onClick={() => fileInputRef.current?.click()} 
+                                  title="Attach documents or data files"
+                                  className="w-8 h-8 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+                                > 
+                                  <Plus size={20}/> 
                                 </button>
-                              ) : (
+
+                                <div ref={quickActionsRef} className="relative">
+                                  <button 
+                                    type="button"
+                                    onClick={() => setShowQuickActions(!showQuickActions)} 
+                                    className={`h-7 px-2.5 flex items-center gap-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                                      showQuickActions 
+                                        ? 'bg-slate-900 text-white dark:bg-white dark:text-black shadow-sm' 
+                                        : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-white/5'
+                                    }`}
+                                    title="Strategic options & workflows"
+                                  >
+                                    <Sparkles size={12} className="text-amber-500" />
+                                    <span className="hidden sm:inline">Options</span>
+                                  </button>
+                                  {showQuickActions && (
+                                    <div className="absolute bottom-full left-0 mb-3 w-64 bg-white dark:bg-[#1a1a1a] border border-slate-200 dark:border-white/10 rounded-[1.75rem] shadow-2xl p-2 z-50 animate-scale-in">
+                                      <button onClick={() => { setShowGuidedLearning(true); setShowQuickActions(false); }} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer">
+                                        <div className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center group-hover:scale-110 transition-transform"><HelpCircle size={16}/></div>
+                                        <div><p className="text-xs font-bold text-slate-900 dark:text-white">Pathways</p><p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Guided intelligence</p></div>
+                                      </button>
+                                      <button onClick={handleInitiateDraftFlow} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer">
+                                        <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform"><FilePlus size={16}/></div>
+                                        <div><p className="text-xs font-bold text-slate-900 dark:text-white">Statutory Draft</p><p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Legal precision</p></div>
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+
                                 <button 
-                                  onClick={() => handleSend()} 
-                                  disabled={(!input.trim() && selectedFiles.length === 0) || isTranscribing} 
-                                  className={`w-11 h-11 rounded-full flex items-center justify-center transition-all shrink-0 ${((input.trim() || selectedFiles.length > 0) && !isTranscribing) ? 'bg-slate-900 dark:bg-white text-white dark:text-black shadow-lg scale-105 active:scale-95' : 'bg-slate-200 dark:bg-white/5 text-slate-300 dark:text-slate-700 cursor-not-allowed'}`}
+                                  type="button"
+                                  onClick={optimizePrompt}
+                                  disabled={!input.trim() || isOptimizing}
+                                  className={`h-7 px-2 flex items-center gap-1 rounded-full text-[11px] font-medium transition-all ${
+                                    isOptimizing 
+                                      ? 'bg-amber-500 text-white animate-pulse' 
+                                      : input.trim()
+                                        ? 'text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 cursor-pointer'
+                                        : 'text-slate-400 dark:text-zinc-600 opacity-40 cursor-not-allowed'
+                                  }`}
+                                  title="Enhance prompt with CFO precision"
                                 >
-                                  <Send size={20} />
+                                  {isOptimizing ? <Loader2 size={12} className="animate-spin text-white" /> : <Wand2 size={12} />}
+                                  <span className="hidden sm:inline">Enhance</span>
                                 </button>
-                              )}
+                              </div>
+
+                              {/* Right Controls: Think, Mic, Send */}
+                              <div className="flex items-center gap-2">
+                                {/* Think Toggle Pill */}
+                                <button
+                                  type="button"
+                                  onClick={() => setIsDeepThinking(!isDeepThinking)}
+                                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                                    isDeepThinking 
+                                      ? 'bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 font-semibold border border-slate-200/80 dark:border-white/10 shadow-xs' 
+                                      : 'text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/40 border border-transparent'
+                                  }`}
+                                  title="Toggle sovereign reasoning depth"
+                                >
+                                  <Brain size={14} className={isDeepThinking ? "text-cyan-600 dark:text-cyan-400" : "text-slate-400 dark:text-zinc-500"} />
+                                  <span>Think</span>
+                                </button>
+
+                                {/* Voice Mode Button */}
+                                <button 
+                                  type="button"
+                                  onClick={() => setIsVoiceAssistantOpen(true)} 
+                                  title="Start Voice Mode"
+                                  className="w-8 h-8 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 active:scale-95 transition-all relative group cursor-pointer"
+                                > 
+                                  <Mic size={18}/> 
+                                  <span className="absolute -top-8 bg-slate-900 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-md">
+                                    Voice Mode
+                                  </span>
+                                </button>
+
+                                {/* Send Button */}
+                                {isStreaming || isLoading ? (
+                                  <button 
+                                    type="button"
+                                    onClick={handleStopGeneration} 
+                                    title="Stop response generation"
+                                    className="w-8 h-8 rounded-full flex items-center justify-center bg-rose-500 hover:bg-rose-600 text-white shadow-md active:scale-95 transition-all animate-pulse shrink-0 cursor-pointer"
+                                  >
+                                    <Square size={12} fill="currentColor" />
+                                  </button>
+                                ) : (
+                                  <button 
+                                    type="button"
+                                    onClick={() => handleSend()} 
+                                    disabled={(!input.trim() && selectedFiles.length === 0) || isTranscribing} 
+                                    title="Send message"
+                                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer ${
+                                      ((input.trim() || selectedFiles.length > 0) && !isTranscribing) 
+                                        ? 'bg-[#0a84ff] hover:bg-[#0071e3] text-white shadow-md active:scale-95' 
+                                        : 'bg-slate-200 dark:bg-white/10 text-slate-400 dark:text-zinc-600 cursor-not-allowed'
+                                    }`}
+                                  >
+                                    <ArrowUp size={18} strokeWidth={2.6} />
+                                  </button>
+                                )}
+                              </div>
                             </div>
                           </div>
                         </BorderBeam>
