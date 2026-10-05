@@ -217,7 +217,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                  </div>
                  <div className="relative">
                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                   <input type="number" value={basic} onChange={(e) => setBasic(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                   <input type="number" value={basic === 0 ? '' : basic} placeholder="0" onChange={(e) => setBasic(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
                  </div>
               </div>
 
@@ -228,7 +228,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                  </div>
                  <div className="relative">
                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                   <input type="number" value={da} onChange={(e) => setDa(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                   <input type="number" value={da === 0 ? '' : da} placeholder="0" onChange={(e) => setDa(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
                  </div>
               </div>
 
@@ -239,7 +239,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                  </div>
                  <div className="relative">
                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                   <input type="number" value={commission} onChange={(e) => setCommission(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                   <input type="number" value={commission === 0 ? '' : commission} placeholder="0" onChange={(e) => setCommission(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
                  </div>
               </div>
             </div>
@@ -257,7 +257,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                </div>
                <div className="relative">
                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                 <input type="number" value={hra} onChange={(e) => setHra(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                 <input type="number" value={hra === 0 ? '' : hra} placeholder="0" onChange={(e) => setHra(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
                </div>
             </div>
 
@@ -268,7 +268,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                </div>
                <div className="relative">
                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                 <input type="number" value={rent} onChange={(e) => setRent(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                 <input type="number" value={rent === 0 ? '' : rent} placeholder="0" onChange={(e) => setRent(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
                </div>
             </div>
           </div>

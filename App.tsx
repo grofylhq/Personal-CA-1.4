@@ -22,6 +22,8 @@ import { InlineVoiceAssistant } from './components/InlineVoiceAssistant';
 import { Logo } from './components/Logo';
 import { BorderBeam } from './components/ui/border-beam';
 import { FileThumbnail } from './components/FileThumbnail';
+import PromptBar from './components/PromptBar';
+import { Attachment01Icon, Globe02Icon, ChartLineData01Icon, File02Icon, Mail01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
 import { SUGGESTIONS } from './constants';
 import { marked } from 'marked';
 import { 
@@ -486,6 +488,7 @@ const App: React.FC = () => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const quickActionsRef = useRef<HTMLDivElement>(null);
+  const strategicBtnRef = useRef<HTMLButtonElement>(null);
 
   const currentModelMsgIdRef = useRef<string | null>(null);
   const latestDraftRef = useRef<DraftDocument | null>(null);
@@ -655,7 +658,12 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (quickActionsRef.current && !quickActionsRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (
+        quickActionsRef.current && 
+        !quickActionsRef.current.contains(target) &&
+        !strategicBtnRef.current?.contains(target)
+      ) {
         setShowQuickActions(false);
       }
     };
@@ -2352,116 +2360,143 @@ Please format this beautifully, reference appropriate statutory provisions (like
                         </div>
                       )}
 
-                      <div className="flex items-center gap-2">
-                        <div ref={quickActionsRef} className="relative shrink-0">
-                          {/* Strategic Options - Refined small size */}
-                          <button 
-                            onClick={() => setShowQuickActions(!showQuickActions)} 
-                            style={{ height: '34.2014px' }}
-                            className={`h-[34.2014px] flex items-center justify-center px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all border shadow-lg ${showQuickActions ? 'bg-slate-900 text-white dark:bg-white dark:text-black scale-105' : 'bg-white dark:bg-[#1a1a1a] text-slate-900 dark:text-white border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}`}
+                      <div className="relative w-full">
+                        {/* Strategic Options Popup - Positioned Cleanly Above Prompt Bar with Merged Upload Files */}
+                        {showQuickActions && (
+                          <div 
+                            ref={quickActionsRef}
+                            className="absolute bottom-[calc(100%+14px)] left-2 w-72 bg-white dark:bg-[#1a1a1a] border border-slate-200/90 dark:border-white/10 rounded-2xl shadow-2xl p-2 z-50 animate-scale-in backdrop-blur-xl space-y-1"
                           >
-                            <Plus size={12} className={`mr-1.5 transition-transform duration-300 ${showQuickActions ? 'rotate-45' : ''}`} /> 
-                            <span className="whitespace-nowrap">Strategic Options</span>
-                          </button>
-                          {showQuickActions && (
-                            <div className="absolute bottom-full left-0 mb-3 w-64 bg-white dark:bg-[#1a1a1a] border border-slate-200 dark:border-white/10 rounded-[1.75rem] shadow-2xl p-2 z-50 animate-scale-in">
-                              <button onClick={() => { setShowGuidedLearning(true); setShowQuickActions(false); }} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group">
-                                <div className="w-8 h-8 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center group-hover:scale-110 transition-transform"><HelpCircle size={16}/></div>
-                                <div><p className="text-xs font-bold text-slate-900 dark:text-white">Pathways</p><p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Guided intelligence</p></div>
-                              </button>
-                              <button onClick={handleInitiateDraftFlow} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group">
-                                <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform"><FilePlus size={16}/></div>
-                                <div><p className="text-xs font-bold text-slate-900 dark:text-white">Statutory Draft</p><p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Legal precision</p></div>
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                        
-                        {/* Prompt Optimizer */}
-                        <button 
-                          type="button"
-                          onClick={optimizePrompt}
-                          disabled={!input.trim() || isOptimizing}
-                          style={{ height: '37px', width: '37px' }}
-                          className={`h-[37px] w-[37px] flex items-center justify-center rounded-full transition-all border shrink-0 text-xs font-semibold shadow-sm ${
-                            isOptimizing 
-                              ? 'bg-amber-500 text-white animate-pulse border-transparent' 
-                              : input.trim()
-                                ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-300/60 dark:border-amber-500/30 hover:bg-amber-100 hover:border-amber-400 cursor-pointer'
-                                : 'bg-white dark:bg-[#1a1a1a] text-slate-400 dark:text-slate-500 border-slate-200 dark:border-white/10 opacity-60 cursor-not-allowed'
-                          }`}
-                          title="Improve prompt with CFO & statutory precision"
-                        >
-                          {isOptimizing ? <Loader2 size={13} className="animate-spin text-white" /> : <Wand2 size={13} className={input.trim() ? "text-amber-600 dark:text-amber-400" : "text-slate-400"} />}
-                        </button>
-                      </div>
+                            <button 
+                              onClick={() => { fileInputRef.current?.click(); setShowQuickActions(false); }} 
+                              className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer"
+                            >
+                              <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <Paperclip size={15}/>
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-slate-900 dark:text-white">Upload Files</p>
+                                <p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Financial sheets, notices, PDFs & images</p>
+                              </div>
+                            </button>
 
-                      {isVoiceAssistantOpen ? (
-                        <InlineVoiceAssistant 
-                          isActive={isVoiceAssistantOpen} 
-                          onClose={() => setIsVoiceAssistantOpen(false)} 
-                          onSendQuery={handleSend} 
-                          profile={currentUser?.profile} 
-                        />
-                      ) : (
+                            <button 
+                              onClick={() => { setShowGuidedLearning(true); setShowQuickActions(false); }} 
+                              className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer"
+                            >
+                              <div className="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <HelpCircle size={15}/>
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-slate-900 dark:text-white">Pathways</p>
+                                <p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Guided financial intelligence</p>
+                              </div>
+                            </button>
+
+                            <button 
+                              onClick={() => { handleInitiateDraftFlow(); setShowQuickActions(false); }} 
+                              className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer"
+                            >
+                              <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <FilePlus size={15}/>
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-slate-900 dark:text-white">Statutory Draft</p>
+                                <p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Legal contracts & notice responses</p>
+                              </div>
+                            </button>
+                          </div>
+                        )}
+
+                        <input type="file" ref={fileInputRef} className="hidden" multiple onChange={onFilesSelected} accept="*/*" />
                         <BorderBeam 
                           size="md" 
                           colorVariant="colorful" 
-                          duration={isStreaming || isLoading ? 3.5 : 6} 
-                          borderRadius={28} 
-                          className="w-full rounded-[28px] shadow-2xl"
+                          duration={isStreaming || isLoading ? 3.5 : 7} 
+                          borderRadius={24} 
+                          className="w-full rounded-[24px] shadow-2xl overflow-visible"
                         >
-                          <div className="bg-white dark:bg-[#121212] rounded-[28px] p-2 flex items-center gap-2 border border-slate-300 dark:border-white/10 transition-all focus-within:ring-2 focus-within:ring-brand-500/20 group relative overflow-hidden w-full">
-                            <div className="flex items-center shrink-0 relative z-10">
-                              <input type="file" ref={fileInputRef} className="hidden" multiple onChange={onFilesSelected} accept="*/*" />
-                              <button onClick={() => fileInputRef.current?.click()} className="w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-all"> <Plus size={22}/> </button>
-                            </div>
-                            <div className="flex-1 relative min-h-[48px] flex items-center px-2 overflow-hidden z-10">
-                               <textarea 
-                                  ref={textareaRef} 
-                                  rows={1} 
-                                  value={input} 
-                                  onChange={(e) => setInput(e.target.value)} 
-                                  onKeyDown={handleKeyDown} 
-                                  disabled={isStreaming || isTranscribing} 
-                                  placeholder=""
-                                  style={{ height: '29.2014px' }}
-                                  className="h-[29.2014px] w-full bg-transparent border-none focus:ring-0 resize-none py-1 max-h-[150px] text-sm custom-scrollbar text-slate-900 dark:text-slate-100 z-10 font-medium placeholder:text-slate-400 dark:placeholder:text-slate-600 leading-normal" 
-                               />
-                               {!input && <AnimatedPlaceholder />}
-                            </div>
-                            <div className="flex items-center gap-1.5 px-1 shrink-0 relative z-10">
-                              <button 
-                                onClick={() => setIsVoiceAssistantOpen(true)} 
-                                title="Start Voice Mode"
-                                className="w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 active:scale-95 transition-all relative group"
-                              > 
-                                <Mic size={22}/> 
-                                <span className="absolute -top-8 bg-slate-900 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-md">
-                                  Voice Mode
-                                </span>
-                              </button>
-                              {isStreaming || isLoading ? (
+                          <PromptBar
+                            value={input}
+                            onChange={setInput}
+                            placeholder="Ask financial, GST, or statutory questions..."
+                            suggestions={[
+                              "Ask about Budget 2025 & 2026...",
+                              "Draft a Partnership Deed...",
+                              "Calculate GST for exports...",
+                              "NPS vs ELSS comparison...",
+                              "Review Section 80C & 80D deductions...",
+                              "Capital gains tax on equity sale..."
+                            ]}
+                            leadingControls={
+                              <div className="flex items-center gap-1.5">
+                                {/* Strategic Options */}
+                                <div className="relative shrink-0">
+                                  <button 
+                                    ref={strategicBtnRef}
+                                    type="button"
+                                    onClick={() => setShowQuickActions(prev => !prev)} 
+                                    title="Strategic Options & Uploads"
+                                    aria-label="Strategic Options & Uploads"
+                                    className={`h-[28px] w-[28px] flex items-center justify-center rounded-full transition-all border shadow-xs cursor-pointer ${
+                                      showQuickActions 
+                                        ? 'bg-slate-900 text-white dark:bg-white dark:text-black scale-105' 
+                                        : 'bg-slate-100 dark:bg-white/5 text-slate-800 dark:text-slate-200 border-slate-300/70 dark:border-white/10 hover:bg-slate-200/70 dark:hover:bg-white/10'
+                                    }`}
+                                  >
+                                    <Plus size={13} className={`transition-transform duration-300 ${showQuickActions ? 'rotate-45' : ''}`} /> 
+                                  </button>
+                                </div>
+
+                                {/* Improve Prompt */}
                                 <button 
-                                  onClick={handleStopGeneration} 
-                                  title="Stop response generation"
-                                  className="w-11 h-11 rounded-full flex items-center justify-center bg-rose-500 hover:bg-rose-600 text-white shadow-lg active:scale-95 transition-all animate-pulse shrink-0"
+                                  type="button"
+                                  onClick={optimizePrompt}
+                                  disabled={!input.trim() || isOptimizing}
+                                  className={`h-[28px] flex items-center gap-1.5 px-3 py-1 rounded-full transition-all border shrink-0 text-[10px] font-bold shadow-xs ${
+                                    isOptimizing 
+                                      ? 'bg-amber-500 text-white animate-pulse border-transparent' 
+                                      : input.trim()
+                                        ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-300/70 dark:border-amber-500/30 hover:bg-amber-100 dark:hover:bg-amber-500/20 cursor-pointer'
+                                        : 'bg-transparent text-slate-400 dark:text-slate-500 border-slate-200/60 dark:border-white/5 opacity-50 cursor-not-allowed'
+                                  }`}
+                                  title="Improve prompt with CFO & statutory precision"
                                 >
-                                  <Square size={14} fill="currentColor" />
+                                  {isOptimizing ? <Loader2 size={11} className="animate-spin text-white" /> : <Wand2 size={11} className={input.trim() ? "text-amber-600 dark:text-amber-400" : "text-slate-400"} />}
+                                  <span className="whitespace-nowrap">Improve Prompt</span>
                                 </button>
-                              ) : (
-                                <button 
-                                  onClick={() => handleSend()} 
-                                  disabled={(!input.trim() && selectedFiles.length === 0) || isTranscribing} 
-                                  className={`w-11 h-11 rounded-full flex items-center justify-center transition-all shrink-0 ${((input.trim() || selectedFiles.length > 0) && !isTranscribing) ? 'bg-slate-900 dark:bg-white text-white dark:text-black shadow-lg scale-105 active:scale-95' : 'bg-slate-200 dark:bg-white/5 text-slate-300 dark:text-slate-700 cursor-not-allowed'}`}
-                                >
-                                  <Send size={20} />
-                                </button>
-                              )}
-                            </div>
-                          </div>
+                              </div>
+                            }
+                            enableTokenMenu={false}
+                            sources={[]}
+                            commands={[]}
+                            models={[]}
+                            efforts={[]}
+                            busy={isStreaming || isLoading}
+                            onSend={(text) => {
+                              handleSend(text);
+                            }}
+                            onStop={handleStopGeneration}
+                            onAttach={() => {
+                              fileInputRef.current?.click();
+                              return [];
+                            }}
+                            background={theme === 'dark' ? '#141417' : '#ffffff'}
+                            color={theme === 'dark' ? '#f5f5f5' : '#0f172a'}
+                            menuBackground={theme === 'dark' ? '#1e1e24' : '#ffffff'}
+                            sparkColor="#a78bfa"
+                            sparkBoost={1.2}
+                            width="100%"
+                            radius={24}
+                            maxRows={6}
+                            morphDuration={240}
+                            squash={0.12}
+                            tilt={8}
+                            pressScale={0.96}
+                            className="w-full"
+                          />
                         </BorderBeam>
-                      )}
+                      </div>
                    </div>
                   </motion.div>
                 )}

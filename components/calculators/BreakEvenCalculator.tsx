@@ -50,16 +50,16 @@ const BreakEvenCalculator: React.FC<Props> = ({ initialData }) => {
       <div className="space-y-4">
          <div>
             <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Fixed Costs (Monthly)</label>
-            <input type="number" value={fixed} onChange={(e) => setFixed(Number(e.target.value))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
+            <input type="number" value={fixed === 0 ? '' : fixed} placeholder="0" onChange={(e) => setFixed(e.target.value === '' ? 0 : Number(e.target.value) || 0)} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
          </div>
          <div className="grid grid-cols-2 gap-4">
             <div>
                <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Variable Cost / Unit</label>
-               <input type="number" value={variable} onChange={(e) => setVariable(Number(e.target.value))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
+               <input type="number" value={variable === 0 ? '' : variable} placeholder="0" onChange={(e) => setVariable(e.target.value === '' ? 0 : Number(e.target.value) || 0)} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
             </div>
             <div>
                <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Price / Unit</label>
-               <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
+               <input type="number" value={price === 0 ? '' : price} placeholder="0" onChange={(e) => setPrice(e.target.value === '' ? 0 : Number(e.target.value) || 0)} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
             </div>
          </div>
       </div>

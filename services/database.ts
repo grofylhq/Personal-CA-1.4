@@ -20,9 +20,9 @@ export function ensureProfileDefaults(profile: any): UserProfile {
   if (!profile) profile = {};
   return {
     ...profile,
-    name: profile.name || 'CA Client',
+    name: profile.name !== undefined && profile.name !== null ? profile.name : 'CA Client',
     email: profile.email || '',
-    designation: profile.designation || 'Strategic Assessee',
+    designation: profile.designation !== undefined && profile.designation !== null ? profile.designation : 'Strategic Assessee',
     companyName: profile.companyName || '',
     businessAddress: profile.businessAddress || '',
     industryType: profile.industryType || '',

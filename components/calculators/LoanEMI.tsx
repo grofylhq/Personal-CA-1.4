@@ -273,16 +273,22 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
            <div>
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1">Interest Rate (% p.a.)</label>
               <input 
-                type="number" step="0.05" value={rate} 
-                onChange={(e) => setRate(Math.max(1, parseFloat(e.target.value) || 0))} 
+                type="number" step="0.05" 
+                value={rate === 0 ? '' : rate} 
+                placeholder="8.5"
+                onChange={(e) => setRate(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)} 
+                onBlur={() => setRate(Math.max(1, rate || 8.5))}
                 className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
               />
            </div>
            <div>
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1">Tenure (Years)</label>
               <input 
-                type="number" value={tenure} 
-                onChange={(e) => setTenure(Math.max(1, parseInt(e.target.value) || 0))} 
+                type="number" 
+                value={tenure === 0 ? '' : tenure} 
+                placeholder="20"
+                onChange={(e) => setTenure(e.target.value === '' ? 0 : parseInt(e.target.value) || 0)} 
+                onBlur={() => setTenure(Math.max(1, tenure || 1))}
                 className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
               />
            </div>

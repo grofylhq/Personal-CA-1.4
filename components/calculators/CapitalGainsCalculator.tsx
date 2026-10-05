@@ -330,8 +330,9 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
             </div>
             <input 
               type="number" 
-              value={purchasePrice} 
-              onChange={(e) => setPurchasePrice(Math.max(0, Number(e.target.value)))} 
+              value={purchasePrice === 0 ? '' : purchasePrice} 
+              placeholder="0"
+              onChange={(e) => setPurchasePrice(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
             />
           </div>
@@ -342,8 +343,9 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
             </div>
             <input 
               type="number" 
-              value={salePrice} 
-              onChange={(e) => setSalePrice(Math.max(0, Number(e.target.value)))} 
+              value={salePrice === 0 ? '' : salePrice} 
+              placeholder="0"
+              onChange={(e) => setSalePrice(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
             />
           </div>
@@ -354,8 +356,9 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
             </div>
             <input 
               type="number" 
-              value={transferExpenses} 
-              onChange={(e) => setTransferExpenses(Math.max(0, Number(e.target.value)))} 
+              value={transferExpenses === 0 ? '' : transferExpenses} 
+              placeholder="0"
+              onChange={(e) => setTransferExpenses(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
             />
           </div>
@@ -456,8 +459,8 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
                 </div>
                 <input 
                   type="number" 
-                  value={sec54Reinvestment} 
-                  onChange={(e) => setSec54Reinvestment(Math.max(0, Number(e.target.value)))} 
+                  value={sec54Reinvestment === 0 ? '' : sec54Reinvestment} 
+                  onChange={(e) => setSec54Reinvestment(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
                   placeholder="e.g. Price of new property bought"
                   className="w-full p-2 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-xl font-semibold text-xs outline-none dark:text-white" 
                 />
@@ -471,8 +474,8 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
                 </div>
                 <input 
                   type="number" 
-                  value={sec54ECBonds} 
-                  onChange={(e) => setSec54ECBonds(Math.max(0, Number(e.target.value)))} 
+                  value={sec54ECBonds === 0 ? '' : sec54ECBonds} 
+                  onChange={(e) => setSec54ECBonds(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
                   placeholder="Max ₹50 Lakhs (NHAI / REC)"
                   className="w-full p-2 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-xl font-semibold text-xs outline-none dark:text-white" 
                 />

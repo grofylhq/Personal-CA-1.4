@@ -13,6 +13,51 @@ interface Props {
   profile?: UserProfile;
 }
 
+const InputGroup: React.FC<{
+  label: string;
+  value: number;
+  onChange: (val: number) => void;
+  desc?: string;
+}> = ({ label, value, onChange, desc }) => {
+  const [localVal, setLocalVal] = useState<string>(value !== 0 ? String(value) : '');
+
+  React.useEffect(() => {
+    const num = localVal === '' ? 0 : Number(localVal);
+    const propNum = value || 0;
+    if (num !== propNum) {
+      setLocalVal(propNum === 0 ? '' : String(propNum));
+    }
+  }, [value]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    setLocalVal(raw);
+    const n = parseFloat(raw);
+    onChange(isNaN(n) ? 0 : Math.max(0, n));
+  };
+
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between items-center">
+        <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          <FinancialTooltip term={label} iconOnly={true}>{label}</FinancialTooltip>
+        </span>
+        {desc && <span className="text-[9px] text-slate-400 dark:text-slate-500 italic">{desc}</span>}
+      </div>
+      <div className="relative">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
+        <input 
+          type="number" 
+          value={localVal} 
+          placeholder="0"
+          onChange={handleChange}
+          className="w-full pl-7 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all dark:text-white"
+        />
+      </div>
+    </div>
+  );
+};
+
 const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
   const [selectedYear, setSelectedYear] = useState<'2025-26' | '2026-27'>('2026-27');
   const [ageGroup, setAgeGroup] = useState<'non-senior' | 'senior' | 'super-senior'>('non-senior');
@@ -411,27 +456,6 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
   // Active regime's slab details for progress rendering
   const activeSlabs = recommended === 'New' ? computation.new.slabCalculated.breakdown : computation.old.slabCalculated.breakdown;
   const activeTaxableNormal = recommended === 'New' ? computation.new.normalTaxable : computation.old.normalTaxable;
-
-  const InputGroup = ({ label, value, onChange, desc }: any) => (
-    <div className="space-y-1">
-      <div className="flex justify-between items-center">
-        <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-          <FinancialTooltip term={label} iconOnly={true}>{label}</FinancialTooltip>
-        </span>
-        {desc && <span className="text-[9px] text-slate-400 dark:text-slate-500 italic">{desc}</span>}
-      </div>
-      <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-        <input 
-          type="number" 
-          value={value === 0 ? '' : value} 
-          placeholder="0"
-          onChange={(e) => onChange && onChange(Math.max(0, Number(e.target.value) || 0))}
-          className="w-full pl-7 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all dark:text-white"
-        />
-      </div>
-    </div>
-  );
 
   return (
     <div className="space-y-6 animate-slide-up pb-10">

@@ -617,8 +617,9 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
                   <input 
                     type="number" 
-                    value={income}
-                    onChange={(e) => setIncome(Math.max(0, Number(e.target.value) || 0))}
+                    value={income === 0 ? '' : income}
+                    placeholder="0"
+                    onChange={(e) => setIncome(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))}
                     className="w-full pl-6 pr-3 py-1.5 bg-white dark:bg-[#121214] border border-slate-200/60 dark:border-slate-800 rounded-lg text-xs font-bold text-slate-850 dark:text-slate-200 outline-none"
                   />
                 </div>
@@ -853,8 +854,9 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
                           <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Basic Salary (Annual)</label>
                           <input 
                             type="number"
-                            value={basicSalary}
-                            onChange={(e) => setBasicSalary(Math.max(0, Number(e.target.value) || 0))}
+                            value={basicSalary === 0 ? '' : basicSalary}
+                            placeholder="0"
+                            onChange={(e) => setBasicSalary(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))}
                             className="w-full px-2 py-1 bg-white dark:bg-[#121214] border border-slate-200 dark:border-slate-800 rounded text-xs font-semibold text-slate-850 dark:text-slate-200"
                           />
                         </div>
@@ -862,8 +864,9 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
                           <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">HRA Allowance (Annual)</label>
                           <input 
                             type="number"
-                            value={hraReceived}
-                            onChange={(e) => setHraReceived(Math.max(0, Number(e.target.value) || 0))}
+                            value={hraReceived === 0 ? '' : hraReceived}
+                            placeholder="0"
+                            onChange={(e) => setHraReceived(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))}
                             className="w-full px-2 py-1 bg-white dark:bg-[#121214] border border-slate-200 dark:border-slate-800 rounded text-xs font-semibold text-slate-850 dark:text-slate-200"
                           />
                         </div>

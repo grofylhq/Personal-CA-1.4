@@ -91,11 +91,11 @@ const FDCalculator: React.FC<Props> = ({ initialData }) => {
         <div className="grid grid-cols-2 gap-4">
            <div>
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1">Interest Rate (% p.a.)</label>
-              <input type="number" step="0.1" value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
+              <input type="number" step="0.1" value={rate === 0 ? '' : rate} placeholder="7.0" onChange={(e) => setRate(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
            </div>
            <div>
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1">Period (Years)</label>
-              <input type="number" value={years} onChange={(e) => setYears(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
+              <input type="number" value={years === 0 ? '' : years} placeholder="5" onChange={(e) => setYears(e.target.value === '' ? 0 : parseInt(e.target.value) || 0)} onBlur={() => setYears(Math.max(1, years || 1))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
            </div>
         </div>
 

@@ -89,8 +89,9 @@ const GratuityCalculator: React.FC<Props> = ({ initialData }) => {
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
               <input 
                 type="number" 
-                value={salary} 
-                onChange={(e) => setSalary(Number(e.target.value))} 
+                value={salary === 0 ? '' : salary} 
+                placeholder="0"
+                onChange={(e) => setSalary(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
                 className="w-full pl-10 pr-4 py-3 bg-transparent border-none text-slate-900 dark:text-white font-bold text-sm outline-none" 
               />
            </div>

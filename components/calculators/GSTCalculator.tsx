@@ -532,8 +532,9 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
                 <input 
                   type="number" 
-                  value={amount} 
-                  onChange={(e) => setAmount(Math.max(0, parseFloat(e.target.value) || 0))}
+                  value={amount === 0 ? '' : amount} 
+                  placeholder="0"
+                  onChange={(e) => setAmount(e.target.value === '' ? 0 : Math.max(0, parseFloat(e.target.value) || 0))}
                   className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white"
                 />
               </div>
@@ -825,8 +826,10 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                   <label className="text-[9px] font-bold text-slate-400 uppercase px-1">Quantity</label>
                   <input 
                     type="number" 
-                    value={newItemQty}
-                    onChange={(e) => setNewItemQty(Math.max(1, parseInt(e.target.value) || 1))}
+                    value={newItemQty === 0 ? '' : newItemQty}
+                    placeholder="1"
+                    onChange={(e) => setNewItemQty(e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value) || 0))}
+                    onBlur={() => setNewItemQty(Math.max(1, newItemQty || 1))}
                     className="w-full px-3 py-2.5 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-bold"
                   />
                 </div>

@@ -152,7 +152,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Asset Value / Purchase Price (₹)</label>
              <input 
-               type="number" step="10000" value={cost} 
+               type="number" step="10000" value={cost === 0 ? '' : cost} placeholder="0" 
                onChange={(e) => {
                  const val = Number(e.target.value);
                  setCost(val);
@@ -165,7 +165,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Annual Lease Rental (₹)</label>
              <input 
-               type="number" step="5000" value={leaseRent} 
+               type="number" step="5000" value={leaseRent === 0 ? '' : leaseRent} placeholder="0" 
                onChange={(e) => setLeaseRent(Number(e.target.value))} 
                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
@@ -176,7 +176,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Loan Rate (% p.a.)</label>
              <input 
-               type="number" step="0.1" value={loanRate} 
+               type="number" step="0.1" value={loanRate === 0 ? '' : loanRate} placeholder="0" 
                onChange={(e) => setLoanRate(Number(e.target.value))} 
                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
@@ -184,7 +184,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Tenure (Years)</label>
              <input 
-               type="number" min="1" max="15" value={tenure} 
+               type="number" min="1" max="15" value={tenure === 0 ? '' : tenure} placeholder="5" 
                onChange={(e) => setTenure(Number(e.target.value))} 
                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
@@ -192,7 +192,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Salvage Value (₹)</label>
              <input 
-               type="number" step="1000" value={salvageValue} 
+               type="number" step="1000" value={salvageValue === 0 ? '' : salvageValue} placeholder="0" 
                onChange={(e) => setSalvageValue(Number(e.target.value))} 
                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
@@ -203,7 +203,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Tax Shield Rate (%)</label>
              <input 
-               type="number" step="0.1" value={taxRate} 
+               type="number" step="0.1" value={taxRate === 0 ? '' : taxRate} placeholder="0" 
                onChange={(e) => setTaxRate(Number(e.target.value))} 
                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
@@ -211,7 +211,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Discount Rate (%)</label>
              <input 
-               type="number" step="0.5" value={discountRate} 
+               type="number" step="0.5" value={discountRate === 0 ? '' : discountRate} placeholder="0" 
                onChange={(e) => setDiscountRate(Number(e.target.value))} 
                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
@@ -219,7 +219,7 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Maintenance (₹/yr)</label>
              <input 
-               type="number" step="1000" value={maintenance} 
+               type="number" step="1000" value={maintenance === 0 ? '' : maintenance} placeholder="0" 
                onChange={(e) => setMaintenance(Number(e.target.value))} 
                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />

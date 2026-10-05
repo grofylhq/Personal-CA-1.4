@@ -58,9 +58,24 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
   const [newVaultData, setNewVaultData] = useState('');
 
   const [saveToastMsg, setSaveToastMsg] = useState<string | null>(null);
+  const [localProfile, setLocalProfile] = useState<UserProfile>(profile);
+
+  useEffect(() => {
+    setLocalProfile(profile);
+  }, [profile, isOpen]);
+
+  // Debounced auto-sync to parent in background so user changes are saved with zero typing lag
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (JSON.stringify(localProfile) !== JSON.stringify(profile)) {
+        onUpdate(localProfile);
+      }
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [localProfile, profile, onUpdate]);
 
   const handleSaveProfile = () => {
-    onUpdate(profile);
+    onUpdate(localProfile);
     setSaveToastMsg("Profile & Settings saved successfully!");
     setTimeout(() => {
       setSaveToastMsg(null);
@@ -68,21 +83,28 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
     }, 1000);
   };
 
+  const handleClose = () => {
+    onUpdate(localProfile);
+    onClose();
+  };
+
   const handleChange = (path: string, value: any) => {
     const forbiddenKeys = ['__proto__', 'constructor', 'prototype'];
     if (forbiddenKeys.some(key => path.includes(key))) return;
 
-    const newProfile: UserProfile = JSON.parse(JSON.stringify(profile));
-    const keys = path.split('.');
-    let current: any = newProfile;
-    
-    for (let i = 0; i < keys.length - 1; i++) {
-      if (!current[keys[i]]) current[keys[i]] = {};
-      current = current[keys[i]];
-    }
-    
-    current[keys[keys.length - 1]] = value;
-    onUpdate(newProfile);
+    setLocalProfile(prev => {
+      const newProfile: UserProfile = JSON.parse(JSON.stringify(prev));
+      const keys = path.split('.');
+      let current: any = newProfile;
+      
+      for (let i = 0; i < keys.length - 1; i++) {
+        if (!current[keys[i]]) current[keys[i]] = {};
+        current = current[keys[i]];
+      }
+      
+      current[keys[keys.length - 1]] = value;
+      return newProfile;
+    });
   };
 
   const handleScanChatMemory = async () => {
@@ -91,7 +113,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
     setScanSuccessMessage(null);
     setSuggestedMemories([]);
 
-    const activeSession = profile.chatSessions?.find(s => s.id === profile.currentSessionId);
+    const activeSession = localProfile.chatSessions?.find(s => s.id === localProfile.currentSessionId);
     const messages = activeSession ? activeSession.messages : [];
 
     if (messages.length === 0) {
@@ -106,7 +128,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           messages: messages.map(m => ({ role: m.role, content: m.content })),
-          currentMemory: profile.memoryBank || []
+          currentMemory: localProfile.memoryBank || []
         })
       });
 
@@ -145,7 +167,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
       timestamp: new Date()
     }));
 
-    handleChange('memoryBank', [...newItems, ...(profile.memoryBank || [])]);
+    handleChange('memoryBank', [...newItems, ...(localProfile.memoryBank || [])]);
     setSuggestedMemories([]);
     setScanSuccessMessage(`Successfully synchronized ${newItems.length} facts into your Memory Core!`);
     setTimeout(() => setScanSuccessMessage(null), 4000);
@@ -172,7 +194,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
       };
     });
 
-    handleChange('documents', [...profile.documents, ...newDocs]);
+    handleChange('documents', [...(localProfile.documents || []), ...newDocs]);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -188,14 +210,14 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
   };
 
   const removeDocument = (id: string) => {
-    handleChange('documents', (profile.documents || []).filter(d => d.id !== id));
+    handleChange('documents', (localProfile.documents || []).filter(d => d.id !== id));
   };
 
-  const totalAssets = (Object.values(profile.assets || {}) as (number | undefined)[]).reduce<number>((a, b) => (a || 0) + (Number(b) || 0), 0);
-  const totalLiabilities = (Object.values(profile.liabilities || {}) as (number | undefined)[]).reduce<number>((a, b) => (a || 0) + (Number(b) || 0), 0);
+  const totalAssets = (Object.values(localProfile.assets || {}) as (number | undefined)[]).reduce<number>((a, b) => (a || 0) + (Number(b) || 0), 0);
+  const totalLiabilities = (Object.values(localProfile.liabilities || {}) as (number | undefined)[]).reduce<number>((a, b) => (a || 0) + (Number(b) || 0), 0);
   const netWorth = totalAssets - totalLiabilities;
-  const monthlyInc = Number(profile.monthlyIncome) || 0;
-  const monthlyExp = Number(profile.monthlyExpenses) || 0;
+  const monthlyInc = Number(localProfile.monthlyIncome) || 0;
+  const monthlyExp = Number(localProfile.monthlyExpenses) || 0;
   const savings = monthlyInc - monthlyExp;
   const savingsRate = monthlyInc > 0 ? Math.round((savings / monthlyInc) * 100) : 0;
 
@@ -287,31 +309,31 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                            <div className="relative group cursor-pointer" onClick={() => avatarInputRef.current?.click()}>
                               <div className="absolute -inset-1 bg-gradient-to-tr from-brand-500 to-indigo-500 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-500"></div>
                               <div className="relative w-32 h-32 rounded-full overflow-hidden border-2 border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
-                                 {profile.avatarUrl ? (
-                                    <img src={profile.avatarUrl} className="w-full h-full object-cover" alt="Profile" />
-                                 ) : (
-                                    <div className="w-full h-full flex items-center justify-center bg-slate-100 dark:bg-slate-850 p-6">
-                                      <Logo size={64} className="opacity-80" />
-                                    </div>
-                                 )}
-                                 <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <Camera size={24} className="text-white mb-1" />
-                                    <span className="text-[8px] text-white font-bold uppercase tracking-widest">Update</span>
-                                 </div>
+                                  {localProfile.avatarUrl ? (
+                                     <img src={localProfile.avatarUrl} className="w-full h-full object-cover" alt="Profile" />
+                                  ) : (
+                                     <div className="w-full h-full flex items-center justify-center bg-slate-100 dark:bg-slate-850 p-6">
+                                       <Logo size={64} className="opacity-80" />
+                                     </div>
+                                  )}
+                                  <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                     <Camera size={24} className="text-white mb-1" />
+                                     <span className="text-[8px] text-white font-bold uppercase tracking-widest">Update</span>
+                                  </div>
                               </div>
                               <input type="file" ref={avatarInputRef} className="hidden" accept="image/*" onChange={handleAvatarUpload} />
                            </div>
                            
                            <div className="flex-1 space-y-2 text-center md:text-left">
-                              <h3 className="text-3xl font-display font-bold text-slate-900 dark:text-white tracking-tight">{profile.name}</h3>
-                              <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">{profile.designation || 'Strategic Investor'}</p>
+                              <h3 className="text-3xl font-display font-bold text-slate-900 dark:text-white tracking-tight">{localProfile.name}</h3>
+                              <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">{localProfile.designation || 'Strategic Investor'}</p>
                               <div className="flex flex-wrap justify-center md:justify-start gap-2 pt-2">
                                  <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-white/5 text-[9px] font-bold text-slate-500 uppercase tracking-widest border border-slate-200/50 dark:border-white/5 flex items-center gap-1.5">
-                                    <Mail size={10}/> {profile.email}
+                                    <Mail size={10}/> {localProfile.email}
                                  </span>
-                                 {profile.phoneNumber && (
+                                 {localProfile.phoneNumber && (
                                     <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-white/5 text-[9px] font-bold text-slate-500 uppercase tracking-widest border border-slate-200/50 dark:border-white/5 flex items-center gap-1.5">
-                                       <Phone size={10}/> {profile.phoneNumber}
+                                       <Phone size={10}/> {localProfile.phoneNumber}
                                     </span>
                                  )}
                               </div>
@@ -324,21 +346,21 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                               <div className="space-y-3">
                                  <IdentityInput 
                                     label="Legal Name" 
-                                    value={profile.name} 
+                                    value={localProfile.name} 
                                     onChange={(v: string) => handleChange('name', v)} 
                                     icon={<User size={16}/>} 
                                     placeholder="Enter your name"
                                  />
                                  <IdentityInput 
                                     label="Professional Role" 
-                                    value={profile.designation || ''} 
+                                    value={localProfile.designation || ''} 
                                     onChange={(v: string) => handleChange('designation', v)} 
                                     icon={<Briefcase size={16}/>} 
                                     placeholder="e.g. Managing Director"
                                  />
                                  <IdentityInput 
                                     label="Company Name" 
-                                    value={profile.companyName || ''} 
+                                    value={localProfile.companyName || ''} 
                                     onChange={(v: string) => handleChange('companyName', v)} 
                                     icon={<Building2 size={16}/>} 
                                     placeholder="Legal Entity Name"
@@ -350,7 +372,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                               <div className="space-y-3">
                                  <IdentityInput 
                                     label="Verified Email" 
-                                    value={profile.email} 
+                                    value={localProfile.email} 
                                     onChange={(v: string) => handleChange('email', v)} 
                                     icon={<Mail size={16}/>} 
                                     placeholder="email@domain.com"
@@ -358,14 +380,14 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                  />
                                  <IdentityInput 
                                     label="Contact Number" 
-                                    value={profile.phoneNumber || ''} 
+                                    value={localProfile.phoneNumber || ''} 
                                     onChange={(v: string) => handleChange('phoneNumber', v)} 
                                     icon={<Phone size={16}/>} 
                                     placeholder="+91 XXXXX XXXXX"
                                  />
                                  <IdentityInput 
                                     label="Industry Type" 
-                                    value={profile.industryType || ''} 
+                                    value={localProfile.industryType || ''} 
                                     onChange={(v: string) => handleChange('industryType', v)} 
                                     icon={<Factory size={16}/>} 
                                     placeholder="e.g. Technology, Manufacturing"
@@ -378,24 +400,24 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                            <div className="flex items-center justify-between ml-1">
                               <label className="text-[10px] font-bold text-slate-500 dark:text-slate-300 uppercase tracking-widest">Statutory Identity & Domicile</label>
                               <div className="flex items-center gap-2">
-                                 {profile.panNumber && (
+                                 {localProfile.panNumber && (
                                     <span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider flex items-center gap-1 ${
-                                       /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i.test(profile.panNumber)
+                                       /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i.test(localProfile.panNumber)
                                           ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                                           : 'bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                                     }`}>
-                                       {/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i.test(profile.panNumber) ? <CheckCircle2 size={10} /> : <AlertCircle size={10} />}
-                                       {/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i.test(profile.panNumber) ? 'Valid PAN Format' : 'PAN Format Check'}
+                                       {/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i.test(localProfile.panNumber) ? <CheckCircle2 size={10} /> : <AlertCircle size={10} />}
+                                       {/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i.test(localProfile.panNumber) ? 'Valid PAN Format' : 'PAN Format Check'}
                                     </span>
                                  )}
-                                 {profile.gstinNumber && (
+                                 {localProfile.gstinNumber && (
                                     <span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider flex items-center gap-1 ${
-                                       /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i.test(profile.gstinNumber)
+                                       /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i.test(localProfile.gstinNumber)
                                           ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                                           : 'bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                                     }`}>
-                                       {/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i.test(profile.gstinNumber) ? <CheckCircle2 size={10} /> : <AlertCircle size={10} />}
-                                       {/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i.test(profile.gstinNumber) ? 'Valid GSTIN' : 'GSTIN Check'}
+                                       {/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i.test(localProfile.gstinNumber) ? <CheckCircle2 size={10} /> : <AlertCircle size={10} />}
+                                       {/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i.test(localProfile.gstinNumber) ? 'Valid GSTIN' : 'GSTIN Check'}
                                     </span>
                                  )}
                               </div>
@@ -403,14 +425,14 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                               <IdentityInput 
                                  label="PAN Card Number" 
-                                 value={profile.panNumber || ''} 
+                                 value={localProfile.panNumber || ''} 
                                  onChange={(v: string) => handleChange('panNumber', v.toUpperCase())} 
                                  icon={<CreditCard size={16}/>} 
                                  placeholder="e.g. ABCDE1234F"
                               />
                               <IdentityInput 
                                  label="GSTIN Registration No." 
-                                 value={profile.gstinNumber || ''} 
+                                 value={localProfile.gstinNumber || ''} 
                                  onChange={(v: string) => handleChange('gstinNumber', v.toUpperCase())} 
                                  icon={<Building2 size={16}/>} 
                                  placeholder="e.g. 27ABCDE1234F1Z5"
@@ -418,7 +440,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                            </div>
                            <IdentityInput 
                               label="Business Address" 
-                              value={profile.businessAddress || ''} 
+                              value={localProfile.businessAddress || ''} 
                               onChange={(v: string) => handleChange('businessAddress', v)} 
                               icon={<MapPin size={16}/>} 
                               placeholder="Registered Office / Corporate Address"
@@ -466,40 +488,40 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                           <CompactInput label="Monthly Income" value={profile.monthlyIncome} onChange={(v: number) => handleChange('monthlyIncome', v)} icon={<Smartphone size={18}/>} />
-                           <CompactInput label="Monthly Burn" value={profile.monthlyExpenses} onChange={(v: number) => handleChange('monthlyExpenses', v)} icon={<Activity size={18}/>} />
+                           <CompactInput label="Monthly Income" value={localProfile.monthlyIncome} onChange={(v: number) => handleChange('monthlyIncome', v)} icon={<Smartphone size={18}/>} />
+                           <CompactInput label="Monthly Burn" value={localProfile.monthlyExpenses} onChange={(v: number) => handleChange('monthlyExpenses', v)} icon={<Activity size={18}/>} />
                         </div>
 
                         <div className="space-y-4">
                            <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest px-2">Asset Allocation</h4>
                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                              <CompactInput label="Cash" value={profile.assets.cash} onChange={(v: number) => handleChange('assets.cash', v)} icon={<Building2 size={16}/>} />
-                              <CompactInput label="Equity" value={profile.assets.equity} onChange={(v: number) => handleChange('assets.equity', v)} icon={<TrendingUp size={16}/>} />
-                              <CompactInput label="Gold" value={profile.assets.gold} onChange={(v: number) => handleChange('assets.gold', v)} icon={<Sparkles size={16}/>} />
-                              <CompactInput label="Mutual Funds" value={profile.assets.mutualFunds || 0} onChange={(v: number) => handleChange('assets.mutualFunds', v)} icon={<TrendingUp size={16}/>} />
-                              <CompactInput label="Bonds" value={profile.assets.bonds || 0} onChange={(v: number) => handleChange('assets.bonds', v)} icon={<Building2 size={16}/>} />
-                              <CompactInput label="Crypto" value={profile.assets.crypto || 0} onChange={(v: number) => handleChange('assets.crypto', v)} icon={<Sparkles size={16}/>} />
-                              <CompactInput label="EPF/PPF" value={profile.assets.epf_ppf || 0} onChange={(v: number) => handleChange('assets.epf_ppf', v)} icon={<Shield size={16}/>} />
-                              <CompactInput label="Real Estate" value={profile.assets.realEstate || 0} onChange={(v: number) => handleChange('assets.realEstate', v)} icon={<MapPin size={16}/>} />
+                              <CompactInput label="Cash" value={localProfile.assets?.cash} onChange={(v: number) => handleChange('assets.cash', v)} icon={<Building2 size={16}/>} />
+                              <CompactInput label="Equity" value={localProfile.assets?.equity} onChange={(v: number) => handleChange('assets.equity', v)} icon={<TrendingUp size={16}/>} />
+                              <CompactInput label="Gold" value={localProfile.assets?.gold} onChange={(v: number) => handleChange('assets.gold', v)} icon={<Sparkles size={16}/>} />
+                              <CompactInput label="Mutual Funds" value={localProfile.assets?.mutualFunds || 0} onChange={(v: number) => handleChange('assets.mutualFunds', v)} icon={<TrendingUp size={16}/>} />
+                              <CompactInput label="Bonds" value={localProfile.assets?.bonds || 0} onChange={(v: number) => handleChange('assets.bonds', v)} icon={<Building2 size={16}/>} />
+                              <CompactInput label="Crypto" value={localProfile.assets?.crypto || 0} onChange={(v: number) => handleChange('assets.crypto', v)} icon={<Sparkles size={16}/>} />
+                              <CompactInput label="EPF/PPF" value={localProfile.assets?.epf_ppf || 0} onChange={(v: number) => handleChange('assets.epf_ppf', v)} icon={<Shield size={16}/>} />
+                              <CompactInput label="Real Estate" value={localProfile.assets?.realEstate || 0} onChange={(v: number) => handleChange('assets.realEstate', v)} icon={<MapPin size={16}/>} />
                            </div>
                         </div>
 
                         <div className="space-y-4">
                            <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest px-2">Liabilities</h4>
                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                              <CompactInput label="Home Loan" value={profile.liabilities.homeLoan || 0} onChange={(v: number) => handleChange('liabilities.homeLoan', v)} icon={<Building2 size={16}/>} />
-                              <CompactInput label="Personal Loan" value={profile.liabilities.personalLoan || 0} onChange={(v: number) => handleChange('liabilities.personalLoan', v)} icon={<User size={16}/>} />
-                              <CompactInput label="Credit Card" value={profile.liabilities.creditCard || 0} onChange={(v: number) => handleChange('liabilities.creditCard', v)} icon={<Activity size={16}/>} />
-                              <CompactInput label="Auto Loan" value={profile.liabilities.autoLoan || 0} onChange={(v: number) => handleChange('liabilities.autoLoan', v)} icon={<Activity size={16}/>} />
-                              <CompactInput label="Education Loan" value={profile.liabilities.educationLoan || 0} onChange={(v: number) => handleChange('liabilities.educationLoan', v)} icon={<Briefcase size={16}/>} />
-                              <CompactInput label="Business Loan" value={profile.liabilities.businessLoan || 0} onChange={(v: number) => handleChange('liabilities.businessLoan', v)} icon={<Briefcase size={16}/>} />
+                              <CompactInput label="Home Loan" value={localProfile.liabilities?.homeLoan || 0} onChange={(v: number) => handleChange('liabilities.homeLoan', v)} icon={<Building2 size={16}/>} />
+                              <CompactInput label="Personal Loan" value={localProfile.liabilities?.personalLoan || 0} onChange={(v: number) => handleChange('liabilities.personalLoan', v)} icon={<User size={16}/>} />
+                              <CompactInput label="Credit Card" value={localProfile.liabilities?.creditCard || 0} onChange={(v: number) => handleChange('liabilities.creditCard', v)} icon={<Activity size={16}/>} />
+                              <CompactInput label="Auto Loan" value={localProfile.liabilities?.autoLoan || 0} onChange={(v: number) => handleChange('liabilities.autoLoan', v)} icon={<Activity size={16}/>} />
+                              <CompactInput label="Education Loan" value={localProfile.liabilities?.educationLoan || 0} onChange={(v: number) => handleChange('liabilities.educationLoan', v)} icon={<Briefcase size={16}/>} />
+                              <CompactInput label="Business Loan" value={localProfile.liabilities?.businessLoan || 0} onChange={(v: number) => handleChange('liabilities.businessLoan', v)} icon={<Briefcase size={16}/>} />
                            </div>
                         </div>
                      </div>
                    )}
 
                    {activeTab === 'intelligence' && (() => {
-                      const filteredMemory = (profile.memoryBank || []).filter(mem => {
+                      const filteredMemory = (localProfile.memoryBank || []).filter(mem => {
                         const matchesSearch = mem.fact.toLowerCase().includes(searchMemory.toLowerCase()) || 
                                               mem.category.toLowerCase().includes(searchMemory.toLowerCase());
                         const matchesCategory = filterMemoryCategory === 'All' || mem.category === filterMemoryCategory;
@@ -674,7 +696,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                               fact: newFactText.trim(),
                                               timestamp: new Date()
                                             };
-                                            handleChange('memoryBank', [newFact, ...(profile.memoryBank || [])]);
+                                            handleChange('memoryBank', [newFact, ...(localProfile.memoryBank || [])]);
                                             setNewFactText('');
                                             setIsAddingFact(false);
                                           }}
@@ -712,7 +734,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                               <button
                                                 onClick={() => {
                                                   if (!newFactText.trim()) return;
-                                                  const updated = (profile.memoryBank || []).map(m => 
+                                                  const updated = (localProfile.memoryBank || []).map(m => 
                                                     m.id === mem.id ? { ...m, fact: newFactText.trim() } : m
                                                   );
                                                   handleChange('memoryBank', updated);
@@ -757,7 +779,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                             <Pencil size={11}/>
                                           </button>
                                           <button 
-                                            onClick={() => handleChange('memoryBank', (profile.memoryBank || []).filter(m => m.id !== mem.id))} 
+                                            onClick={() => handleChange('memoryBank', (localProfile.memoryBank || []).filter(m => m.id !== mem.id))} 
                                             className="p-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 rounded-lg transition-all"
                                             title="Delete Fact"
                                           >
@@ -780,7 +802,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                     })()}
 
                     {activeTab === 'vault' && (() => {
-                      const filteredVault = (profile.vault || []).filter(v => {
+                      const filteredVault = (localProfile.vault || []).filter(v => {
                         const matchesSearch = v.name.toLowerCase().includes(searchVault.toLowerCase()) || 
                                               v.data.toLowerCase().includes(searchVault.toLowerCase());
                         const matchesType = filterVaultType === 'All' || v.type === filterVaultType;
@@ -896,7 +918,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                         data: newVaultData.trim(),
                                         uploadDate: new Date()
                                       };
-                                      handleChange('vault', [newDoc, ...(profile.vault || [])]);
+                                      handleChange('vault', [newDoc, ...(localProfile.vault || [])]);
                                       setIsAddingVault(false);
                                     }}
                                     className="px-3.5 py-1.5 bg-indigo-600 dark:bg-indigo-500 text-white dark:text-black font-bold rounded-lg text-xs hover:opacity-90 transition-all"
@@ -939,7 +961,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                         <button
                                           onClick={() => {
                                             if (!newVaultName.trim() || !newVaultData.trim()) return;
-                                            const updated = (profile.vault || []).map(item =>
+                                            const updated = (localProfile.vault || []).map(item =>
                                               item.id === v.id ? { ...item, name: newVaultName.trim(), data: newVaultData.trim() } : item
                                             );
                                             handleChange('vault', updated);
@@ -971,7 +993,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                             <Pencil size={11} />
                                           </button>
                                           <button 
-                                            onClick={() => handleChange('vault', (profile.vault || []).filter(i => i.id !== v.id))} 
+                                            onClick={() => handleChange('vault', (localProfile.vault || []).filter(i => i.id !== v.id))} 
                                             className="p-1.5 hover:bg-rose-500/10 text-slate-400 hover:text-rose-500 rounded-lg transition-all"
                                             title="Delete Document"
                                           >
@@ -1019,7 +1041,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                              const amt = parseFloat(prompt("Enter amount:") || "0");
                              if (desc && amt > 0) {
                                const type = confirm("Is this a credit?") ? 'Credit' : 'Debit';
-                               handleChange('transactions', [{ id: Date.now().toString(), date: new Date().toISOString().split('T')[0], description: desc, amount: amt, type, category: 'General' }, ...(profile.transactions || [])]);
+                               handleChange('transactions', [{ id: Date.now().toString(), date: new Date().toISOString().split('T')[0], description: desc, amount: amt, type, category: 'General' }, ...(localProfile.transactions || [])]);
                              }
                            }} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold uppercase tracking-widest hover:bg-brand-700 transition-all shadow-lg shrink-0">
                               <Upload size={14}/> Add Transaction
@@ -1027,7 +1049,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                         </div>
                         <div className="space-y-3">
                            <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest px-2 mb-2">Recent Transactions</h4>
-                           {(profile.transactions || []).length > 0 ? profile.transactions.map((txn) => (
+                           {(localProfile.transactions || []).length > 0 ? localProfile.transactions.map((txn) => (
                               <div key={txn.id} className="flex items-center justify-between p-4 bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 rounded-2xl shadow-sm">
                                  <div className="flex flex-col">
                                     <h5 className="font-bold text-slate-900 dark:text-white text-sm">{txn.description}</h5>
@@ -1132,25 +1154,47 @@ const SettingToggle = ({ title, desc, active = false, onToggle }: any) => (
   </div>
 );
 
-const CompactInput = ({ label, value, onChange, icon }: any) => (
-  <div className="group relative bg-slate-50/50 dark:bg-white/[0.03] p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500 transition-all">
-     <div className="flex justify-between items-center mb-1">
-        <label className="text-[10px] font-bold text-slate-500 dark:text-slate-300 uppercase tracking-widest">
-          <FinancialTooltip term={label} iconOnly={true}>{label}</FinancialTooltip>
-        </label>
-        <div className="text-slate-400 dark:text-slate-400 group-focus-within:text-brand-500 transition-colors scale-75 origin-right">{icon}</div>
-     </div>
-     <div className="flex items-baseline gap-1">
-        <span className="text-lg text-slate-400 dark:text-slate-500 font-bold select-none">₹</span>
-        <input 
-          type="number" 
-          value={value} 
-          onChange={(e) => onChange(Number(e.target.value) || 0)} 
-          className="w-full bg-transparent border-none p-0 text-2xl font-display font-bold text-slate-900 dark:text-slate-100 focus:ring-0 placeholder-slate-300 dark:placeholder-slate-600" 
-        />
-     </div>
-  </div>
-);
+const CompactInput = ({ label, value, onChange, icon }: any) => {
+  const [localVal, setLocalVal] = useState<string>(
+    value !== undefined && value !== null && value !== 0 ? String(value) : ''
+  );
+
+  useEffect(() => {
+    const num = localVal === '' ? 0 : Number(localVal);
+    const propNum = value || 0;
+    if (num !== propNum) {
+      setLocalVal(propNum === 0 ? '' : String(propNum));
+    }
+  }, [value]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    setLocalVal(raw);
+    const n = parseFloat(raw);
+    onChange(isNaN(n) ? 0 : n);
+  };
+
+  return (
+    <div className="group relative bg-slate-50/50 dark:bg-white/[0.03] p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500 transition-all">
+       <div className="flex justify-between items-center mb-1">
+          <label className="text-[10px] font-bold text-slate-500 dark:text-slate-300 uppercase tracking-widest">
+            <FinancialTooltip term={label} iconOnly={true}>{label}</FinancialTooltip>
+          </label>
+          <div className="text-slate-400 dark:text-slate-400 group-focus-within:text-brand-500 transition-colors scale-75 origin-right">{icon}</div>
+       </div>
+       <div className="flex items-baseline gap-1">
+          <span className="text-lg text-slate-400 dark:text-slate-500 font-bold select-none">₹</span>
+          <input 
+            type="number" 
+            value={localVal} 
+            placeholder="0"
+            onChange={handleInputChange} 
+            className="w-full bg-transparent border-none p-0 text-2xl font-display font-bold text-slate-900 dark:text-slate-100 focus:ring-0 placeholder-slate-300 dark:placeholder-slate-600" 
+          />
+       </div>
+    </div>
+  );
+};
 
 const IdentityInput = ({ label, value, onChange, icon, placeholder, disabled = false }: any) => (
   <div className={`group bg-slate-50/50 dark:bg-white/[0.03] p-4 rounded-2xl border border-slate-200 dark:border-white/10 transition-all ${disabled ? 'opacity-80' : 'hover:border-slate-300 dark:hover:border-slate-700 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500'}`}>
@@ -1160,7 +1204,7 @@ const IdentityInput = ({ label, value, onChange, icon, placeholder, disabled = f
      </div>
      <input 
         type="text" 
-        value={value} 
+        value={value ?? ''} 
         onChange={(e) => onChange(e.target.value)} 
         placeholder={placeholder}
         disabled={disabled}

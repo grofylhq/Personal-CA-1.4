@@ -152,7 +152,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Original Cost (₹)</label>
              <input 
-               type="number" step="1000" value={cost} 
+               type="number" step="1000" value={cost === 0 ? '' : cost} placeholder="0" 
                onChange={(e) => {
                  const v = Number(e.target.value);
                  setCost(v);
@@ -164,7 +164,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Residual/Scrap Value (₹)</label>
              <input 
-               type="number" step="500" value={scrapValue} 
+               type="number" step="500" value={scrapValue === 0 ? '' : scrapValue} placeholder="0" 
                onChange={(e) => setScrapValue(Number(e.target.value))} 
                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
@@ -175,7 +175,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Useful Life (Years)</label>
              <input 
-               type="number" min="1" max="50" value={usefulLife} 
+               type="number" min="1" max="50" value={usefulLife === 0 ? '' : usefulLife} placeholder="10" 
                onChange={(e) => setUsefulLife(Number(e.target.value))} 
                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />
@@ -183,7 +183,7 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
           <div className="space-y-1">
              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">WDV Tax Rate (% p.a.)</label>
              <input 
-               type="number" step="0.5" min="1" max="100" value={wdvRate} 
+               type="number" step="0.5" min="1" max="100" value={wdvRate === 0 ? '' : wdvRate} placeholder="15" 
                onChange={(e) => setWdvRate(Number(e.target.value))} 
                className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
              />

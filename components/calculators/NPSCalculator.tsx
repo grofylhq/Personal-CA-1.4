@@ -90,11 +90,11 @@ const NPSCalculator: React.FC<Props> = ({ initialData }) => {
         <div className="grid grid-cols-2 gap-4">
            <div className="space-y-1">
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">Current Age</label>
-              <input type="number" min="18" max="59" value={age} onChange={(e) => setAge(Math.min(59, Math.max(18, Number(e.target.value))))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
+              <input type="number" min="18" max="59" value={age === 0 ? '' : age} placeholder="30" onChange={(e) => setAge(e.target.value === '' ? 0 : parseInt(e.target.value) || 0)} onBlur={() => setAge(Math.min(59, Math.max(18, age || 18)))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
            </div>
            <div className="space-y-1">
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">Equity/Debt Return (% p.a.)</label>
-              <input type="number" step="0.5" min="5" max="18" value={rate} onChange={(e) => setRate(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
+              <input type="number" step="0.5" min="5" max="18" value={rate === 0 ? '' : rate} placeholder="10" onChange={(e) => setRate(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)} onBlur={() => setRate(Math.min(18, Math.max(5, rate || 10)))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
            </div>
         </div>
 
@@ -110,7 +110,7 @@ const NPSCalculator: React.FC<Props> = ({ initialData }) => {
            
            <div className="space-y-1">
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">Expected Annuity Return (%)</label>
-              <input type="number" step="0.1" value={annuityYield} onChange={(e) => setAnnuityYield(Number(e.target.value))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
+              <input type="number" step="0.1" value={annuityYield === 0 ? '' : annuityYield} placeholder="6" onChange={(e) => setAnnuityYield(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
            </div>
         </div>
 

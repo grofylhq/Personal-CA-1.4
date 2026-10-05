@@ -387,8 +387,9 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
             </div>
             <input 
               type="number" step="0.5" min="1" max="30"
-              value={rate}
-              onChange={(e) => setRate(parseFloat(e.target.value) || 0)}
+              value={rate === 0 ? '' : rate}
+              placeholder="12.5"
+              onChange={(e) => setRate(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)}
               className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-brand-500/20 dark:text-white"
             />
           </div>
@@ -400,8 +401,10 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
             </div>
             <input 
               type="number" min="1" max="40"
-              value={years}
-              onChange={(e) => setYears(parseInt(e.target.value) || 1)}
+              value={years === 0 ? '' : years}
+              placeholder="15"
+              onChange={(e) => setYears(e.target.value === '' ? 0 : parseInt(e.target.value) || 0)}
+              onBlur={() => setYears(Math.max(1, years || 1))}
               className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-brand-500/20 dark:text-white"
             />
           </div>

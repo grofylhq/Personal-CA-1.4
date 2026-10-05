@@ -1624,11 +1624,54 @@ app.post("/api/optimize-prompt", sensitiveAiLimiter, handleOptimizePrompt);
 
 // 2b. Voice transcription endpoint
 const handleTranscribeRequest = async (req: express.Request, res: express.Response) => {
-  res.json({
-    success: true,
-    text: "",
-    warning: "Transcription is operating in high-precision Web Speech mode."
-  });
+  try {
+    const { base64Audio, mimeType } = req.body || {};
+    if (!base64Audio) {
+      return res.status(400).json({ success: false, error: "Audio data is required" });
+    }
+
+    const geminiApiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+    if (!geminiApiKey) {
+      return res.status(500).json({ success: false, error: "GEMINI_API_KEY not configured" });
+    }
+
+    const { GoogleGenAI } = await import("@google/genai");
+    const ai = new GoogleGenAI({ apiKey: geminiApiKey });
+
+    const cleanBase64 = base64Audio.replace(/^data:[^;]+;base64,/, "");
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              inlineData: {
+                mimeType: mimeType || "audio/webm",
+                data: cleanBase64
+              }
+            },
+            {
+              text: "Please transcribe the following speech audio into plain text. Return ONLY the transcribed words with natural punctuation. Do not add quotes, markdown formatting, greetings, or extra explanations."
+            }
+          ]
+        }
+      ]
+    });
+
+    const transcribedText = response.text?.trim() || "";
+    return res.json({
+      success: true,
+      text: transcribedText
+    });
+  } catch (err: any) {
+    console.error("Transcribe error:", err);
+    return res.status(500).json({
+      success: false,
+      error: err.message || "Failed to transcribe audio"
+    });
+  }
 };
 app.post("/api/transcribe", sensitiveAiLimiter, handleTranscribeRequest);
 
