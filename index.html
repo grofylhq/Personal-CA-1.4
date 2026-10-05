@@ -478,6 +478,22 @@
       .prose :where(h3):not(:where([class~="not-prose"], [class~="not-prose"] *)) { font-size: 1.1em; margin-top: 1em; margin-bottom: 0.3em; }
       .prose :where(blockquote):not(:where([class~="not-prose"], [class~="not-prose"] *)) { border-left-color: #14b8a6; font-style: italic; color: #64748b; background: rgba(20, 184, 166, 0.05); padding: 0.5em 1em; border-radius: 0 0.5rem 0.5rem 0; }
       .dark .prose :where(blockquote):not(:where([class~="not-prose"], [class~="not-prose"] *)) { color: #94a3b8; background: rgba(20, 184, 166, 0.1); }
+
+      /* Mobile Viewport Locking & Zero-Bounce */
+      html, body {
+        height: 100%;
+        height: 100dvh;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      #root {
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+      }
     </style>
 </head>
   <body class="bg-[#f8fafc] text-slate-900 dark:bg-[#030305] dark:text-[#f4f4f6] selection:bg-brand-500 selection:text-white">

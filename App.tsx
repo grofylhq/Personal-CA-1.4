@@ -1906,7 +1906,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                               handleFileDrop(e.dataTransfer.files);
                             }
                           }}
-                          className="flex-1 overflow-y-auto space-y-10 py-4 pb-48 custom-scrollbar scroll-smooth relative"
+                          className={`flex-1 ${messages.length === 0 ? 'overflow-hidden flex flex-col justify-center' : 'overflow-y-auto space-y-10 py-4 pb-48'} custom-scrollbar scroll-smooth relative`}
                         >
                         {isDraggingFile && (
                           <div className="sticky top-4 z-40 bg-brand-500/10 dark:bg-brand-500/15 backdrop-blur-md border-2 border-dashed border-brand-500 rounded-2xl p-6 flex flex-col items-center justify-center text-center animate-scale-in">
@@ -1916,7 +1916,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                           </div>
                         )}
                         {messages.length === 0 ? (
-                          <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center animate-fade-in space-y-4 sm:space-y-6 px-4">
+                          <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center animate-fade-in space-y-4 sm:space-y-6 px-4 pb-20 sm:pb-24">
                             <div className="space-y-2">
                               <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
                                 {greeting.headline}
@@ -2357,9 +2357,15 @@ Please format this beautifully, reference appropriate statutory provisions (like
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: 80, opacity: 0 }}
                     transition={{ type: "spring", stiffness: 320, damping: 35, mass: 0.8 }}
-                    className="absolute bottom-0 left-0 right-0 z-20 px-4 pb-8 pt-2 bg-gradient-to-t from-white via-white to-transparent dark:from-black dark:via-black dark:to-transparent"
+                    className={`fixed bottom-0 left-0 right-0 z-20 px-3 sm:px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 pt-2 bg-gradient-to-t from-white via-white/95 to-transparent dark:from-black dark:via-black/95 dark:to-transparent transition-all duration-500 pointer-events-none ${
+                      showHistory ? 'lg:left-72' : 'lg:left-0'
+                    } ${
+                      isCanvasActive 
+                        ? (isDraftFullscreen ? 'md:right-[calc(100%-320px)] lg:right-[calc(100%-380px)]' : 'md:right-1/2') 
+                        : 'right-0'
+                    }`}
                   >
-                   <div className="w-full max-w-2xl mx-auto space-y-4 relative">
+                   <div className="w-full max-w-2xl mx-auto space-y-4 relative pointer-events-auto">
                       {/* Active File Previews */}
                       {selectedFiles.length > 0 && (
                         <div className="flex flex-wrap gap-2 px-2 pb-2 animate-fade-in">
