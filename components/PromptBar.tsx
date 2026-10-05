@@ -256,7 +256,14 @@ export default function PromptBar({
   const [modelOpen, setModelOpen] = useState(false);
   const [effortOpen, setEffortOpen] = useState(false);
   const [isDictating, setIsDictating] = useState(false);
+  const [dictationError, setDictationError] = useState<string | null>(null);
   const [isPressed, setIsPressed] = useState(false);
+
+  useEffect(() => {
+    if (!dictationError) return;
+    const timer = setTimeout(() => setDictationError(null), 4500);
+    return () => clearTimeout(timer);
+  }, [dictationError]);
 
   // Token autocomplete menu state (disabled by default)
   const [tokenMenu, setTokenMenu] = useState<{
@@ -511,6 +518,12 @@ export default function PromptBar({
   }, []);
 
   const startMediaRecorderFallback = useCallback(async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setDictationError("Microphone access is not supported in this browser.");
+      setIsDictating(false);
+      return;
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;
@@ -555,7 +568,7 @@ export default function PromptBar({
               updateDraft(`${base}${data.text.trim()}`);
             }
           } catch (e) {
-            console.error('Transcription error:', e);
+            console.warn('Transcription error:', e);
           } finally {
             setIsDictating(false);
             inputRef.current?.focus();
@@ -566,8 +579,17 @@ export default function PromptBar({
 
       recorder.start(250);
       setIsDictating(true);
-    } catch (err) {
-      console.error('MediaRecorder fallback failed:', err);
+    } catch (err: any) {
+      const isDenied =
+        err?.name === 'NotAllowedError' ||
+        err?.name === 'PermissionDeniedError' ||
+        err?.message?.includes('Permission denied') ||
+        err?.message?.includes('permission');
+      if (isDenied) {
+        setDictationError('Microphone permission was denied. Please allow mic access in your browser to dictate.');
+      } else {
+        console.warn('MediaRecorder audio capture unavailable:', err?.message || err);
+      }
       setIsDictating(false);
     }
   }, [updateDraft]);
@@ -635,10 +657,15 @@ export default function PromptBar({
 
       recognition.onerror = async (e: any) => {
         console.warn('SpeechRecognition error:', e.error);
+        if (e.error === 'not-allowed') {
+          recognitionRef.current = null;
+          setDictationError('Microphone permission was denied. Please allow mic access in your browser to dictate.');
+          setIsDictating(false);
+          return;
+        }
         if (
-          e.error === 'not-allowed' || 
           e.error === 'service-not-allowed' || 
-          e.error === 'audio-capture' ||
+          e.error === 'audio-capture' || 
           e.error === 'network'
         ) {
           recognitionRef.current = null;
@@ -796,7 +823,11 @@ export default function PromptBar({
                 className="prompt-bar__placeholder"
                 onClick={() => inputRef.current?.focus()}
               >
-                {isDictating ? (
+                {dictationError ? (
+                  <span className="prompt-bar__suggestion-text text-amber-500 font-medium">
+                    {dictationError}
+                  </span>
+                ) : isDictating ? (
                   <span className="prompt-bar__suggestion-text text-blue-500 font-semibold animate-pulse">
                     Listening... speak clearly now
                   </span>
