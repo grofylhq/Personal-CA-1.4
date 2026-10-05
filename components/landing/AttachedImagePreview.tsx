@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
 import { 
   PanelLeftClose, 
@@ -14,12 +14,14 @@ import {
   Sparkles 
 } from 'lucide-react';
 import { Logo } from '../Logo';
+import { getPersonalizedGreeting } from '../../utils/greeting';
 
 interface AttachedImagePreviewProps {
   onLaunch?: () => void;
 }
 
 export const AttachedImagePreview: React.FC<AttachedImagePreviewProps> = ({ onLaunch }) => {
+  const previewGreeting = useMemo(() => getPersonalizedGreeting(), []);
   return (
     <motion.div 
       initial={{ opacity: 0, y: 30 }}
@@ -181,11 +183,16 @@ export const AttachedImagePreview: React.FC<AttachedImagePreviewProps> = ({ onLa
               <span className="text-[10px] text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded-full">EXECUTIVE ADVISORY</span>
             </div>
 
-            {/* Center Content: "How may I advise you?" */}
+            {/* Center Content: Dynamic Greeting */}
             <div className="max-w-xl mx-auto w-full my-auto text-center space-y-6 pt-6 sm:pt-10">
-              <h2 className="text-3xl sm:text-4xl font-display font-extrabold text-white tracking-tight">
-                How may I advise you?
-              </h2>
+              <div className="space-y-2">
+                <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-tight">
+                  {previewGreeting.headline}
+                </h2>
+                <p className="text-xs sm:text-sm text-zinc-400 font-medium max-w-md mx-auto">
+                  {previewGreeting.subtitle}
+                </p>
+              </div>
 
               {/* 2x2 Grid of Consultation Action Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">

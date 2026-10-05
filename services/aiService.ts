@@ -134,7 +134,8 @@ export const sendMessageToAI = async (
   attachments?: { data: string, mimeType: string, isText?: boolean, name?: string }[],
   mode?: 'lite' | 'thinking' | 'search' | 'standard',
   signal?: AbortSignal,
-  draftMeta?: { title: string; type?: string; jurisdiction?: string; parties?: string; purpose?: string; keyTerms?: string }
+  draftMeta?: { title: string; type?: string; jurisdiction?: string; parties?: string; purpose?: string; keyTerms?: string },
+  customHistory?: any[]
 ): Promise<{text: string, sources: {uri: string, title: string}[], thought?: string, functionCalls?: any[], mode?: string}> => {
   
   const promptText = message || (attachments && attachments.length > 0 ? "Please analyze the attached document(s)." : "");
@@ -174,7 +175,7 @@ export const sendMessageToAI = async (
       headers,
       body: JSON.stringify({
         message: promptText,
-        history: chatHistory,
+        history: customHistory !== undefined ? customHistory : chatHistory,
         profile,
         attachments,
         mode,

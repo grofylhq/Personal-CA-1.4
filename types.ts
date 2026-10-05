@@ -10,6 +10,8 @@ export interface Message {
   attachments?: { name: string; type: string }[]; // Metadata for files sent with this message
   thought?: string; // The model's reasoning/thought process
   memoryActionInfo?: string; // Information about automatic memory modifications made during this turn
+  threadReplies?: Message[]; // Threaded replies branching off from this message
+  parentId?: string; // If this message is part of a thread, the parent message ID
 }
 
 export interface ChatFolder {

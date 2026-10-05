@@ -25,6 +25,7 @@ import { FileThumbnail } from './components/FileThumbnail';
 import PromptBar from './components/PromptBar';
 import { Attachment01Icon, Globe02Icon, ChartLineData01Icon, File02Icon, Mail01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
 import { SUGGESTIONS } from './constants';
+import { getPersonalizedGreeting, GreetingData } from './utils/greeting';
 import { marked } from 'marked';
 import { 
   Send, Mic, LayoutGrid, Bell, Bot, User, 
@@ -492,6 +493,15 @@ const App: React.FC = () => {
 
   const currentModelMsgIdRef = useRef<string | null>(null);
   const latestDraftRef = useRef<DraftDocument | null>(null);
+
+  const [greeting, setGreeting] = useState<GreetingData>(() => getPersonalizedGreeting(currentUser?.profile));
+
+  // Dynamically refresh the personalized greeting whenever starting a new chat, switching sessions, or updating profile
+  useEffect(() => {
+    if (messages.length === 0) {
+      setGreeting(getPersonalizedGreeting(currentUser?.profile));
+    }
+  }, [currentUser?.profile?.currentSessionId, currentUser?.profile?.name, messages.length === 0]);
 
   const recommendedSuggestions = useMemo(() => {
     if (!currentUser?.profile) {
@@ -1906,15 +1916,14 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                           </div>
                         )}
                         {messages.length === 0 ? (
-                          <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center animate-fade-in space-y-6">
-                            <h2 className="text-xl md:text-3xl font-display font-bold text-slate-900 dark:text-white tracking-tight">How may I advise you?</h2>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full px-4 pt-2">
-                              {recommendedSuggestions.map((s, i) => (
-                                <button key={i} onClick={() => handleSend(s.prompt)} className="p-4 bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-2xl text-left hover:border-brand-500 hover:shadow-md transition-all duration-300 group shadow-xs">
-                                  <h4 className="font-display font-bold text-slate-900 dark:text-slate-100 text-sm mb-1 group-hover:text-brand-600 transition-colors">{s.title}</h4>
-                                  <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">{s.description}</p>
-                                </button>
-                              ))}
+                          <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center animate-fade-in space-y-4 sm:space-y-6 px-4">
+                            <div className="space-y-2">
+                              <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                                {greeting.headline}
+                              </h2>
+                              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium max-w-lg mx-auto leading-relaxed">
+                                {greeting.subtitle}
+                              </p>
                             </div>
                           </div>
                         ) : (

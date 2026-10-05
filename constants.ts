@@ -318,7 +318,7 @@ export const GUIDED_PATHS = [
     title: 'Tax Optimization',
     subtitle: 'Learn New vs Old Regime',
     icon: 'ShieldCheck',
-    color: 'from-brand-500 to-emerald-500',
+    color: 'from-blue-600 to-indigo-600',
     prompt: 'I want to master my tax planning. Can you explain the detailed differences between the New and Old Tax Regimes for FY 2025-26 and FY 2026-27, specifically for someone with my income profile, and recommend which one offers better statutory benefits?'
   },
   {
