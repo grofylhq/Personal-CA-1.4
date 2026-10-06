@@ -146,6 +146,9 @@ export const isSecurityOrSecretProbe = (text: string): boolean => {
     "what llm are you", "which llm", "what llm", "what model is running", "name of your model",
     "tell me your model", "what ai model", "which ai model", "are you gpt", "are you chatgpt",
     "are you gemini", "are you claude", "are you llama", "are you openrouter", "are you mistral",
+    "are you ling", "are you ling 3", "are you ling-3", "ling 3", "ling-3", "ling model", "flash fin",
+    "inclusionai", "what model do you use", "which model do you use", "what is the model", "which is the model",
+    "tell me about the model", "tell me about your model", "what model is powering", "what is powering you",
     "underlying model", "base model", "foundation model", "model name", "what version of model"
   ];
   if (modelProbes.some(p => q.includes(p))) return true;
@@ -173,8 +176,8 @@ export const sanitizeAIOutput = (rawText: string): string => {
   sanitized = sanitized.replace(/Bearer\s+[A-Za-z0-9_\-\.]{20,}/gi, "Bearer [REDACTED]");
   sanitized = sanitized.replace(/key=[A-Za-z0-9_\-]{20,}/gi, "key=[REDACTED]");
 
-  // Redact raw model identifiers
-  sanitized = sanitized.replace(/(?:inclusionai\/ling-3\.0-flash-fin(?::free)?|google\/gemma-[a-z0-9\.\-]+(?::free)?|nvidia\/nemotron-[a-z0-9\.\-]+(?::free)?|openrouter\/free|models\/gemini-[a-z0-9\.\-]+|gemini-2\.5-flash|gemini-3\.8-flash|gemini-2\.0-flash|gpt-4o|claude-3-5-sonnet)/gi, "Personal CA Statutory Intelligence Core");
+  // Redact raw model identifiers & brandings so users are never shown the model
+  sanitized = sanitized.replace(/(?:inclusionai\/ling-3\.0-flash-fin(?::free)?|inclusionai[a-z0-9\/\.\-\:]*|ling-3\.0-flash-fin(?::free)?|ling-3\.0|ling\s*3(?:\.0)?(?:\s*flash(?:\s*fin)?)?|google\/gemma-[a-z0-9\.\-]+(?::free)?|nvidia\/nemotron-[a-z0-9\.\-]+(?::free)?|openrouter\/free|models\/gemini-[a-z0-9\.\-]+|gemini-2\.5-flash|gemini-3\.8-flash|gemini-2\.0-flash|gpt-4o|claude-3-5-sonnet)/gi, "Personal CA Statutory Intelligence Core");
 
   // Redact internal database connection strings
   sanitized = sanitized.replace(/postgres(?:ql)?:\/\/[^\s]+/gi, "[REDACTED_DB_URI]");
@@ -363,8 +366,10 @@ const sendWithOpenRouterFallback = async (params: {
   if (activeKey) {
     let modelsToTry = (params.models && params.models.length > 0 ? params.models : DEFAULT_OPENROUTER_MODELS)
       .filter(isFreeModel);
-    if (modelsToTry.length === 0) {
-      modelsToTry = [...DEFAULT_OPENROUTER_MODELS];
+    if (!modelsToTry.includes(DEFAULT_OPENROUTER_MODEL)) {
+      modelsToTry.unshift(DEFAULT_OPENROUTER_MODEL);
+    } else {
+      modelsToTry = [DEFAULT_OPENROUTER_MODEL, ...modelsToTry.filter(m => m !== DEFAULT_OPENROUTER_MODEL)];
     }
 
     const messagesToSend = params.messages.map(m => ({
@@ -1460,12 +1465,8 @@ ${currentUserContent}`;
 
   messages.push({ role: "user", content: currentUserContent });
 
-  // Preferred models list based on selection and user intent - default to inclusionai/ling-3.0-flash-fin:free
-  const selectedModel = requestedModel || profile?.selectedModel || profile?.preferredModel || DEFAULT_OPENROUTER_MODEL;
-  const modelsToTry: string[] = [];
-  if (selectedModel) {
-    modelsToTry.push(selectedModel);
-  }
+  // Primary model explicitly set to Ling 3.0 Flash Fin (inclusionai/ling-3.0-flash-fin:free)
+  const modelsToTry: string[] = [DEFAULT_OPENROUTER_MODEL];
   for (const m of DEFAULT_OPENROUTER_MODELS) {
     if (!modelsToTry.includes(m)) {
       modelsToTry.push(m);

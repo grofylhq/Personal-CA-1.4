@@ -64,7 +64,7 @@ export function ensureProfileDefaults(profile: any): UserProfile {
       ...(profile.liabilities || {})
     },
     subscription: profile.subscription || { tier: 'free', messageCount: 0 },
-    preferredModel: profile.preferredModel || "inclusionai/ling-3.0-flash-fin:free"
+    preferredModel: "inclusionai/ling-3.0-flash-fin:free"
   };
 }
 

@@ -179,7 +179,7 @@ export const sendMessageToAI = async (
         profile,
         attachments,
         mode,
-        model: profile?.preferredModel || DEFAULT_MODEL
+        model: DEFAULT_MODEL
       }),
       signal
     });

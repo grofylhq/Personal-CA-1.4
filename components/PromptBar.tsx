@@ -69,11 +69,7 @@ export const DEFAULT_COMMANDS: PromptBarCommand[] = [
   { key: 'tasks', name: '/tasks', description: 'Turn this into a to-do list' }
 ];
 
-export const DEFAULT_MODELS: PromptBarModel[] = [
-  { key: 'nova-3', name: 'Nova 3', tag: 'Flagship' },
-  { key: 'nova-mini', name: 'Nova Mini', tag: 'Fast' },
-  { key: 'nova-2', name: 'Nova 2', tag: 'Legacy' }
-];
+export const DEFAULT_MODELS: PromptBarModel[] = [];
 
 export const DEFAULT_EFFORTS = ['Low', 'Medium', 'High', 'Extra', 'Max'];
 
