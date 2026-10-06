@@ -57,7 +57,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#f8fafc] text-slate-900 dark:bg-[#030305] dark:text-[#F4F4F6] font-sans selection:bg-brand-500 selection:text-white relative overflow-x-clip transition-colors duration-200">
+    <div className="min-h-screen w-full bg-[#f8fafc] text-slate-900 dark:bg-[#030305] dark:text-[#F4F4F6] font-sans selection:bg-brand-500 selection:text-white relative overflow-x-hidden transition-colors duration-200">
       
       {/* 3D Portal Field Shader Background */}
       <div 
