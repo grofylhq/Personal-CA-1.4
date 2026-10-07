@@ -26,7 +26,8 @@ import {
   saveSingleDraftDocument,
   authenticateOrRegisterGoogleUser,
   authenticateOrRegisterAuth0User,
-  resetUserPasswordInSupabase
+  resetUserPasswordInSupabase,
+  supabase
 } from "./server/supabaseDb.ts";
 import { getKnowledgeRAGContext, STRUCTURED_KNOWLEDGE_BASE } from "./server/knowledgeRAG.ts";
 import { generateStatutoryAdvisory, generateComprehensiveCFOThought, generateComprehensiveCAThought, extractDraftFromText, cleanDraftMarkdown } from "./services/statutoryEngine.ts";
@@ -3218,6 +3219,44 @@ app.post("/api/user/sync", generalLimiter, async (req, res) => {
     res.json({ ...result });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || "Failed to sync user data to Supabase" });
+  }
+});
+
+// Fetch Real Signed-in Community Users for Social Proof Stack
+app.get("/api/community/signed-in-users", generalLimiter, async (req, res) => {
+  try {
+    const { data: users, count } = await supabase
+      .from('users')
+      .select('id, name, email, profile, updated_at', { count: 'exact' })
+      .order('updated_at', { ascending: false })
+      .limit(20);
+
+    const realUsers = (users || [])
+      .map((u: any) => {
+        const avatar = u.profile?.avatarUrl || u.profile?.picture || '';
+        const name = u.name || u.profile?.name || (u.email ? u.email.split('@')[0] : 'Member');
+        const role = u.profile?.designation || 'CA & Finance Executive';
+        return {
+          id: u.id,
+          name,
+          avatarUrl: avatar,
+          role
+        };
+      })
+      .filter((u: any) => Boolean(u.avatarUrl));
+
+    res.json({
+      success: true,
+      users: realUsers,
+      totalCount: count || (users ? users.length : 0)
+    });
+  } catch (err: any) {
+    res.json({
+      success: false,
+      users: [],
+      totalCount: 0,
+      error: err?.message
+    });
   }
 });
 

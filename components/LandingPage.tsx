@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Terminal, 
   ShieldCheck, 
@@ -32,8 +32,28 @@ import { Scene } from './Scene';
 import { PlasmaButtonShader } from './PlasmaButtonShader';
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { BorderBeam } from "@/components/ui/border-beam";
+import { authAPI } from '../services/database';
 
 export { Scene };
+
+export interface CommunityMember {
+  name: string;
+  avatarUrl: string;
+  role?: string;
+}
+
+const DEFAULT_REAL_MEMBERS: CommunityMember[] = [
+  {
+    name: "Tarun Suthar",
+    avatarUrl: "https://lh3.googleusercontent.com/a/ACg8ocLQezotNLzQBkbDO2sqZnlRu6NkdCU9bAo3hN_RJTKCPGplgJI=s96-c",
+    role: "Founder & CA"
+  },
+  {
+    name: "Grofyl",
+    avatarUrl: "https://lh3.googleusercontent.com/a/ACg8ocKLc2M157Au4_uPBZ9i-eBu1psW4V8qH8W0-2DrgPrvHUXdfek=s96-c",
+    role: "Corporate Finance"
+  }
+];
 
 interface LandingPageProps {
   onGetStarted: () => void;
@@ -44,6 +64,52 @@ interface LandingPageProps {
 export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, onToggleTheme }) => {
   // Mobile navigation drawer toggle
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Real signed-in community users and dynamic count
+  const [communityUsers, setCommunityUsers] = useState<CommunityMember[]>(DEFAULT_REAL_MEMBERS);
+  const [totalUserCount, setTotalUserCount] = useState<number>(DEFAULT_REAL_MEMBERS.length);
+
+  useEffect(() => {
+    // 1. Fetch real signed-in users from backend / Supabase
+    fetch('/api/community/signed-in-users')
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.success && Array.isArray(data.users) && data.users.length > 0) {
+          const merged: CommunityMember[] = [...data.users];
+          DEFAULT_REAL_MEMBERS.forEach(def => {
+            if (!merged.some(m => m.avatarUrl === def.avatarUrl || m.name === def.name)) {
+              merged.push(def);
+            }
+          });
+          setCommunityUsers(merged);
+          if (typeof data.totalCount === 'number') {
+            setTotalUserCount(Math.max(merged.length, data.totalCount));
+          } else {
+            setTotalUserCount(merged.length);
+          }
+        }
+      })
+      .catch(() => {});
+
+    // 2. Also incorporate current active user session if signed in
+    try {
+      const activeSession = authAPI.getSession();
+      const currentAvatar = activeSession?.profile?.avatarUrl;
+      if (currentAvatar && typeof currentAvatar === 'string') {
+        setCommunityUsers(prev => {
+          if (prev.some(u => u.avatarUrl === currentAvatar)) return prev;
+          const currentMember: CommunityMember = {
+            name: activeSession.name || activeSession.profile?.name || 'You',
+            avatarUrl: currentAvatar,
+            role: activeSession.profile?.designation || 'Active Member'
+          };
+          const next = [currentMember, ...prev];
+          setTotalUserCount(next.length);
+          return next;
+        });
+      }
+    } catch (e) {}
+  }, []);
 
   // Interactive state for the technical architecture layer inspector
   const [selectedLayer, setSelectedLayer] = useState<number>(2);
@@ -238,17 +304,40 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
         {/* 2. The Hero Manifesto: The Sovereign Intelligence North Star */}
         <section className="pt-28 sm:pt-40 md:pt-48 pb-16 sm:pb-24 md:pb-28 px-4 sm:px-6 max-w-6xl mx-auto relative text-center">
           
-          {/* Eyebrow Badge */}
+          {/* Stacked Profile Social Proof */}
           <motion.div 
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="mb-6 sm:mb-8 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full backdrop-blur-xl bg-white dark:bg-white/[0.04] border border-slate-200 dark:border-white/15 shadow-xs dark:shadow-[inset_0_0.5px_1px_rgba(255,255,255,0.3)] text-[10px] sm:text-[11px] font-mono tracking-wider sm:tracking-widest text-slate-800 dark:text-zinc-300 max-w-full"
+            className="mb-8 sm:mb-10 inline-flex items-center gap-2 max-w-full bg-transparent border-0 shadow-none p-0"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-600 dark:bg-cyan-400 animate-pulse shrink-0" />
-            <span className="text-slate-800 dark:text-zinc-200 uppercase font-semibold truncate sm:overflow-visible">
-              FOUNDATIONAL INFRASTRUCTURE // SOVEREIGN DOMAIN R&amp;D
-            </span>
+            {/* Overlapping Real Signed-in Profile Photos */}
+            <div className="flex items-center -space-x-2 sm:-space-x-2.5 shrink-0">
+              {communityUsers.slice(0, 6).map((user, idx) => (
+                <div key={idx} className="relative group/avatar">
+                  <img 
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    title={`${user.name}${user.role ? ` — ${user.role}` : ''}`}
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-white dark:ring-[#08080C] shadow-xs cursor-pointer hover:scale-115 hover:z-20 transition-all duration-200"
+                    loading="eager"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=0284c7&color=fff&size=100`;
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Show text and numbers only if users exceeds 6 */}
+            {totalUserCount > 6 && (
+              <div className="flex items-center gap-1.5 text-left pl-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0 hidden xs:inline-block" />
+                <span className="text-xs sm:text-sm font-mono font-bold text-slate-700 dark:text-zinc-300 whitespace-nowrap">
+                  +{totalUserCount}
+                </span>
+              </div>
+            )}
           </motion.div>
 
           {/* Main Headline (H1) with BlurReveal */}
@@ -346,19 +435,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             >
               <div className="space-y-3 sm:space-y-4">
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
-                  AXIOM_01 // THE LAW IS CODE
+                  01 / THE CONTEXT PROBLEM
                 </div>
                 <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
-                  Natural Language as Compiled Rules
+                  The Information Exists. The Complete Context does not.
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
-                  Indian taxation and corporate statutes—from the Income Tax Act to GST and MCA regulations—are logical, deterministic systems expressed in human legal prose. Because existing software treats them as manual forms, millions of human hours are lost to mechanical compliance. We treat statutory law as compiled code waiting for an autonomous interpreter.
+                  Financial and legal information is spread across accounting systems softwares, invoices, filings, contracts, documents, regulations, judgments, and historical records. The challenge is not simply accessing the data - it is understanding the complete context required to make the right decision.
                 </p>
-              </div>
-
-              <div className="mt-6 sm:mt-8 pt-4 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-[11px] sm:text-xs font-mono text-slate-600 dark:text-zinc-500">
-                <span>Domain: Income Tax · GST · MCA</span>
-                <Code2 size={16} className="text-indigo-500 dark:text-indigo-400/60 shrink-0" />
               </div>
             </motion.div>
 
@@ -372,19 +456,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             >
               <div className="space-y-3 sm:space-y-4">
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-cyan-700 dark:text-cyan-400 uppercase">
-                  AXIOM_02 // THE HALLUCINATION BOUNDARY
+                  02 / THE REASONING PROBLEM
                 </div>
                 <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
-                  Why General AI Fails High-Stakes Law
+                  Rules can be found. Applying them to reality is harder.
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
-                  Silicon Valley foundation models predict probabilities, not truth. In creative writing, probabilistic variation is a feature; in tax calculation and corporate compliance, a 2% hallucination rate leads directly to scrutiny notices and statutory liability. High-stakes law requires deterministic guarantees.
+                  Real-world financial and legal problems specifically the complex indian statues rarely fit neatly into predefined workflows. They require reasoning across facts, laws, exceptions, dates, calculations, precedents, and business circumstances to determine what actually applies when multiple laws are applicable and what should happen next.
                 </p>
-              </div>
-
-              <div className="mt-6 sm:mt-8 pt-4 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-[11px] sm:text-xs font-mono text-slate-600 dark:text-zinc-500">
-                <span>Invariant: Zero-Tolerance Drift</span>
-                <Scale size={16} className="text-cyan-600 dark:text-cyan-400/60 shrink-0" />
               </div>
             </motion.div>
 
@@ -398,19 +477,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             >
               <div className="space-y-3 sm:space-y-4">
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-violet-600 dark:text-violet-400 uppercase">
-                  AXIOM_03 // SYSTEMS OF ACTION
+                  03 / THE VERIFICATION PROBLEM
                 </div>
                 <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
-                  Beyond Passive Dashboards
+                  In high-stakes finance and law, even 1% hallucination can have consequences.
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
-                  Traditional fintech dashboards observe problems; legacy chatbots converse about them. Neither takes action. We are engineering an agentic substrate capable of interpreting raw records, structuring reconciliations, and executing legal workflows with full verifiable provenance.
+                  An incorrect provision, calculation, interpretation, or fact can lead to penalties, financial loss, or legal exposure. High-stakes intelligence therefore cannot simply produce an answer - it must be grounded in authoritative sources, accurate calculations, supporting evidence, and a traceable basis for its conclusion.
                 </p>
-              </div>
-
-              <div className="mt-6 sm:mt-8 pt-4 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-[11px] sm:text-xs font-mono text-slate-600 dark:text-zinc-500">
-                <span>Substrate: Autonomous Synthesis</span>
-                <Workflow size={16} className="text-violet-500 dark:text-violet-400/60 shrink-0" />
               </div>
             </motion.div>
 
