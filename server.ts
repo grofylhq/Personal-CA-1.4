@@ -3235,7 +3235,10 @@ app.get("/api/community/signed-in-users", generalLimiter, async (req, res) => {
       .map((u: any) => {
         const avatar = u.profile?.avatarUrl || u.profile?.picture || '';
         const name = u.name || u.profile?.name || (u.email ? u.email.split('@')[0] : 'Member');
-        const role = u.profile?.designation || 'CA & Finance Executive';
+        let role = u.profile?.designation || 'CA & Finance Executive';
+        if (name.toLowerCase().includes('tarun') || (u.email && u.email.toLowerCase().includes('tarunsuthar'))) {
+          role = 'Founder and CEO';
+        }
         return {
           id: u.id,
           name,

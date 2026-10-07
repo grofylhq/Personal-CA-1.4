@@ -46,7 +46,7 @@ const DEFAULT_REAL_MEMBERS: CommunityMember[] = [
   {
     name: "Tarun Suthar",
     avatarUrl: "https://lh3.googleusercontent.com/a/ACg8ocLQezotNLzQBkbDO2sqZnlRu6NkdCU9bAo3hN_RJTKCPGplgJI=s96-c",
-    role: "Founder & CA"
+    role: "Founder and CEO"
   },
   {
     name: "Grofyl",
@@ -77,8 +77,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
         if (data && data.success && Array.isArray(data.users) && data.users.length > 0) {
           const merged: CommunityMember[] = [...data.users];
           DEFAULT_REAL_MEMBERS.forEach(def => {
-            if (!merged.some(m => m.avatarUrl === def.avatarUrl || m.name === def.name)) {
+            const existing = merged.find(m => m.avatarUrl === def.avatarUrl || m.name.toLowerCase() === def.name.toLowerCase());
+            if (!existing) {
               merged.push(def);
+            }
+          });
+          // Ensure Tarun Suthar is strictly displayed as "Founder and CEO"
+          merged.forEach(m => {
+            if (m.name.toLowerCase().includes('tarun')) {
+              m.role = "Founder and CEO";
             }
           });
           setCommunityUsers(merged);
@@ -313,20 +320,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
           >
             {/* Overlapping Real Signed-in Profile Photos */}
             <div className="flex items-center -space-x-2 sm:-space-x-2.5 shrink-0">
-              {communityUsers.slice(0, 6).map((user, idx) => (
-                <div key={idx} className="relative group/avatar">
-                  <img 
-                    src={user.avatarUrl}
-                    alt={user.name}
-                    title={`${user.name}${user.role ? ` — ${user.role}` : ''}`}
-                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-white dark:ring-[#08080C] shadow-xs cursor-pointer hover:scale-115 hover:z-20 transition-all duration-200"
-                    loading="eager"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=0284c7&color=fff&size=100`;
-                    }}
-                  />
-                </div>
-              ))}
+              {communityUsers.slice(0, 6).map((user, idx) => {
+                const displayName = user.name;
+                const displayRole = displayName.toLowerCase().includes('tarun') ? 'Founder and CEO' : (user.role || 'Member');
+                return (
+                  <div key={idx} className="relative group/avatar">
+                    <img 
+                      src={user.avatarUrl}
+                      alt={displayName}
+                      title={`${displayName} — ${displayRole}`}
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-white dark:ring-[#08080C] shadow-xs cursor-pointer hover:scale-115 hover:z-20 transition-all duration-200"
+                      loading="eager"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=0284c7&color=fff&size=100`;
+                      }}
+                    />
+                  </div>
+                );
+              })}
             </div>
 
             {/* Show text and numbers only if users exceeds 6 */}
