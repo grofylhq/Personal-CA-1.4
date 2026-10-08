@@ -119,7 +119,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
   }, []);
 
   // Interactive state for the technical architecture layer inspector
-  const [selectedLayer, setSelectedLayer] = useState<number>(2);
+  const [selectedLayer, setSelectedLayer] = useState<number>(1);
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
@@ -418,7 +418,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             className="space-y-2 sm:space-y-3 mb-10 sm:mb-14"
           >
             <div className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] text-cyan-600 dark:text-cyan-400 font-bold">
-              01 / PHILOSOPHY
+              01 / THESIS
             </div>
             <BlurReveal
               as="h2"
@@ -515,7 +515,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             className="space-y-2 sm:space-y-3 mb-10 sm:mb-14"
           >
             <div className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] text-cyan-600 dark:text-cyan-400 font-bold">
-              02 / TECHNICAL ARCHITECTURE
+              02 / ARCHITECTURE
             </div>
             <BlurReveal
               as="h2"
@@ -524,73 +524,65 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               speedSegment={0.5}
               className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight"
             >
-              A vertically integrated stack for Indian statutory execution.
+              A Vertically Integrated Stack for Indian Statutory Execution.
             </BlurReveal>
             <p className="text-slate-600 dark:text-[#8F9098] text-sm sm:text-base md:text-lg max-w-3xl">
-              Decoupling linguistic comprehension from mathematical and legal determinism.
+              Decoupling language understanding from mathematical computation, statutory logic, and verified execution.
             </p>
           </motion.div>
 
           {/* Interactive Stack Visualizer & Panels */}
           <div className="space-y-4 sm:space-y-6">
             
-            {/* Layer 03 (Top of Stack) */}
+            {/* Layer 01 (Top of Stack) */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              onClick={() => setSelectedLayer(3)}
+              onClick={() => setSelectedLayer(1)}
               className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
-                selectedLayer === 3
-                  ? 'bg-white dark:bg-white/[0.04] border-violet-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(139,92,246,0.15)]'
+                selectedLayer === 1
+                  ? 'bg-white dark:bg-white/[0.04] border-indigo-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(99,102,241,0.15)]'
                   : 'bg-white/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
               }`}
             >
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
                 <div className="space-y-2 sm:space-y-3 max-w-xl">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-[10px] sm:text-[11px] font-mono text-violet-700 dark:text-violet-300 font-bold uppercase tracking-wider">
-                    <span>LAYER 03: THE ACTION FABRIC</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[10px] sm:text-[11px] font-mono text-indigo-700 dark:text-indigo-300 font-bold uppercase tracking-wider">
+                    <span>LAYER 01 / THE FOUNDATION</span>
                   </div>
                   <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-slate-900 dark:text-white">
-                    Autonomous Execution &amp; Verification Fabric
+                    Sovereign Domain Small Language Model
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
-                    The action synthesis runtime that orchestrates data feeds, reconciles statutory differences, and produces audit-ready legal output.
+                    A Finance-Legal domain-specialized model engineered specifically for Indian finance, taxation, accounting, and legal reasoning.
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3 text-xs font-mono text-slate-600 dark:text-zinc-400">
                   <div className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 flex items-center gap-1.5 shadow-xs">
-                    <Workflow size={14} className="text-violet-600 dark:text-violet-400 shrink-0" />
-                    <span>Agent Runtime</span>
+                    <Cpu size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <span>Domain SLM</span>
                   </div>
                 </div>
               </div>
 
-              {/* Layer 03 Technical Specs */}
+              {/* Layer 01 Technical Specs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
-                  <span className="font-mono text-violet-600 dark:text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 01</span>
-                  <span>Document parsing engines that ingest multi-page bank feeds, GST returns, and unstructured receipts without context drop.</span>
+                  <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold uppercase text-[10px] block">Dataset Corpus</span>
+                  <span>A curated corpus spanning decades of Indian jurisprudence and statutory material - including Supreme Court and High Court decisions, ITAT orders, MCA notifications, CBDT/GST materials, and ICAI accounting frameworks.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
-                  <span className="font-mono text-violet-600 dark:text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 02</span>
-                  <span>Agentic runtime that prepares audit-ready workpapers, ledger reconciliations, and legally sound corporate contracts.</span>
+                  <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold uppercase text-[10px] block">Architecture</span>
+                  <span>Optimized for domain-specific reasoning rather than general-purpose generation, reducing irrelevant context and improving statutory grounding.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300 sm:col-span-2 md:col-span-1">
-                  <span className="font-mono text-violet-600 dark:text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 03</span>
-                  <span>Fiduciary integration layer connecting seamlessly with practicing Chartered Accountants rather than bypassing them.</span>
+                  <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold uppercase text-[10px] block">Semantic Specialization</span>
+                  <span>Focused on legal comprehension, contextual interpretation, clause-level reasoning, and source-grounded outputs - without relying on the model for deterministic computation.</span>
                 </div>
               </div>
             </motion.div>
-
-            {/* Glowing Interconnector 1 */}
-            <div className="flex items-center justify-center -my-2 sm:-my-3 relative z-10 px-2">
-              <div className="px-3 sm:px-4 py-1 rounded-full bg-white dark:bg-black/90 border border-slate-200 dark:border-white/10 text-[9px] sm:text-[10px] font-mono text-slate-700 dark:text-zinc-400 backdrop-blur-md flex items-center gap-1.5 sm:gap-2 max-w-full truncate shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-600 dark:bg-cyan-400 shrink-0" />
-                <span className="truncate">Deterministic Proof Validation Channel (Zero Token Drift)</span>
-              </div>
-            </div>
 
             {/* Layer 02 (Middle of Stack) */}
             <motion.div 
@@ -607,13 +599,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
                 <div className="space-y-2 sm:space-y-3 max-w-xl">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[10px] sm:text-[11px] font-mono text-cyan-700 dark:text-cyan-300 font-bold uppercase tracking-wider">
-                    <span>LAYER 02: THE LOGIC CORE</span>
+                    <span>LAYER 02 / THE LOGIC CORE</span>
                   </div>
                   <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-slate-900 dark:text-white">
                     Deterministic Verification &amp; Symbolic Math Engine
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
-                    A zero-probabilistic arithmetic rule compiler that converts statutory clauses into strict programmatic proofs.
+                    A rule-execution layer that separates statutory computation from probabilistic language generation.
                   </p>
                 </div>
 
@@ -628,74 +620,66 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               {/* Layer 02 Technical Specs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
-                  <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 01</span>
-                  <span>Language models are never permitted to calculate tax math probabilistically. Arithmetic is strictly isolated.</span>
+                  <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 01 — Arithmetic Isolation</span>
+                  <span>Language models never perform authoritative tax computation. Mathematical execution is isolated in deterministic systems.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
-                  <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 02</span>
-                  <span>Symbolic rule compiler converts statutory clauses and tax notifications into strict programmatic proofs.</span>
+                  <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 02 — Rule Compilation</span>
+                  <span>Statutory provisions, rates, thresholds, and notifications are translated into machine-executable rules.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300 sm:col-span-2 md:col-span-1">
-                  <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 03</span>
-                  <span>Surcharges, marginal relief, capital gains indexing, and depreciation schedules are executed with zero-hallucination mathematical certainty.</span>
+                  <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 03 — Deterministic Computation</span>
+                  <span>Surcharges, marginal relief, capital-gains calculations, depreciation schedules, and other statutory computations execute through deterministic logic.</span>
                 </div>
               </div>
             </motion.div>
 
-            {/* Glowing Interconnector 2 */}
-            <div className="flex items-center justify-center -my-2 sm:-my-3 relative z-10 px-2">
-              <div className="px-3 sm:px-4 py-1 rounded-full bg-white dark:bg-black/90 border border-slate-200 dark:border-white/10 text-[9px] sm:text-[10px] font-mono text-slate-700 dark:text-zinc-400 backdrop-blur-md flex items-center gap-1.5 sm:gap-2 max-w-full truncate shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400 shrink-0" />
-                <span className="truncate">Statutory Embeddings &amp; Gazette Verification Bus</span>
-              </div>
-            </div>
-
-            {/* Layer 01 (Bottom of Stack) */}
+            {/* Layer 03 (Bottom of Stack) */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              onClick={() => setSelectedLayer(1)}
+              onClick={() => setSelectedLayer(3)}
               className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
-                selectedLayer === 1
-                  ? 'bg-white dark:bg-white/[0.04] border-indigo-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(99,102,241,0.15)]'
+                selectedLayer === 3
+                  ? 'bg-white dark:bg-white/[0.04] border-violet-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(139,92,246,0.15)]'
                   : 'bg-white/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
               }`}
             >
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
                 <div className="space-y-2 sm:space-y-3 max-w-xl">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[10px] sm:text-[11px] font-mono text-indigo-700 dark:text-indigo-300 font-bold uppercase tracking-wider">
-                    <span>LAYER 01: THE FOUNDATION</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-[10px] sm:text-[11px] font-mono text-violet-700 dark:text-violet-300 font-bold uppercase tracking-wider">
+                    <span>LAYER 03 / THE ACTION FABRIC</span>
                   </div>
                   <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-slate-900 dark:text-white">
-                    Sovereign Domain Small Language Model (SLM)
+                    Autonomous Execution &amp; Verification Fabric
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
-                    Trained natively on 75+ years of Indian jurisprudence, eliminating foreign model bias and token wastage.
+                    The execution layer that turns financial and statutory understanding into reconciled, auditable outputs.
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3 text-xs font-mono text-slate-600 dark:text-zinc-400">
                   <div className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 flex items-center gap-1.5 shadow-xs">
-                    <Cpu size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
-                    <span>Domain SLM</span>
+                    <Workflow size={14} className="text-violet-600 dark:text-violet-400 shrink-0" />
+                    <span>Agent Runtime</span>
                   </div>
                 </div>
               </div>
 
-              {/* Layer 01 Technical Specs */}
+              {/* Layer 03 Technical Specs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
-                  <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold uppercase text-[10px] block">Dataset Corpus</span>
-                  <span>Trained natively on 75+ years of Indian jurisprudence: Supreme Court tax rulings, ITAT orders, High Court verdicts, MCA notifications, and ICAI accounting frameworks.</span>
+                  <span className="font-mono text-violet-600 dark:text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 01 — Ingestion</span>
+                  <span>Document-parsing engines ingest bank feeds, GST returns, invoices, receipts, and other unstructured financial records while preserving cross-document context.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
-                  <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold uppercase text-[10px] block">Architecture</span>
-                  <span>Eliminates foreign statutory bias and token wastage inherent in generic Silicon Valley base models.</span>
+                  <span className="font-mono text-violet-600 dark:text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 02 — Execution</span>
+                  <span>Specialized Agents that generate reconciliations, audit workpapers, compliance analyses, and structured legal and corporate documents.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300 sm:col-span-2 md:col-span-1">
-                  <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold uppercase text-[10px] block">Semantic Specialization</span>
-                  <span>Focuses purely on legal comprehension, context parsing, and clause-level grounding without generic creative drift.</span>
+                  <span className="font-mono text-violet-600 dark:text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 03 — Professional Integration</span>
+                  <span>A fiduciary integration layer keeps practicing Chartered Accountants and legal professionals in the loop - augmenting professional judgment rather than bypassing it.</span>
                 </div>
               </div>
             </motion.div>
