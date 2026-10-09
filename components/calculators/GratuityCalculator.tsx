@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Coins, Briefcase, Info, Scale, ShieldAlert } from 'lucide-react';
+import { SafeNumberInput } from '../common/SafeNumberInput';
+import { LIMITS } from '../../utils/numberLimits';
 
 interface Props { initialData?: any; }
 
@@ -81,21 +83,14 @@ const GratuityCalculator: React.FC<Props> = ({ initialData }) => {
            </div>
         </div>
 
-        <div className="space-y-1">
-           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">
-             {isCovered ? 'Last Drawn Salary (Basic + DA)' : '10-Month Average Salary (Basic + DA)'}
-           </label>
-           <div className="relative overflow-hidden rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all focus-within:ring-2 focus-within:ring-brand-500/20">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
-              <input 
-                type="number" 
-                value={salary === 0 ? '' : salary} 
-                placeholder="0"
-                onChange={(e) => setSalary(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
-                className="w-full pl-10 pr-4 py-3 bg-transparent border-none text-slate-900 dark:text-white font-bold text-sm outline-none" 
-              />
-           </div>
-        </div>
+        <SafeNumberInput
+          label={isCovered ? 'Last Drawn Salary (Basic + DA)' : '10-Month Average Salary (Basic + DA)'}
+          value={salary}
+          onChange={setSalary}
+          max={LIMITS.SALARY_MAX}
+          placeholder="100000"
+          unitType="currency"
+        />
 
         <div className="space-y-1">
           <div className="flex justify-between items-center mb-1 px-1">

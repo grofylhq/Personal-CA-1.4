@@ -4,6 +4,7 @@ import {
   Percent, Scale, Building, Coins, HelpCircle, CheckCircle2, AlertTriangle, FileText
 } from 'lucide-react';
 import { FinancialTooltip } from '../FinancialTooltip';
+import { formatIndianUnits, clampSafe, LIMITS } from '../../utils/numberLimits';
 
 import { UserProfile } from '../../types';
 
@@ -324,41 +325,68 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
         {/* Pricing Inputs */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-1 px-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Purchase Price (₹)</span>
-              <FinancialTooltip term="Purchase Price" iconOnly={true} />
+            <div className="flex justify-between items-center px-1">
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Purchase Price (₹)</span>
+                <FinancialTooltip term="Purchase Price" iconOnly={true} />
+              </div>
+              {purchasePrice > 0 && (
+                <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                  {formatIndianUnits(purchasePrice)}
+                </span>
+              )}
             </div>
             <input 
               type="number" 
+              max={LIMITS.INVESTMENT_MAX}
+              maxLength={15}
               value={purchasePrice === 0 ? '' : purchasePrice} 
               placeholder="0"
-              onChange={(e) => setPurchasePrice(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
+              onChange={(e) => setPurchasePrice(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.INVESTMENT_MAX))} 
               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
             />
           </div>
           <div className="space-y-1">
-            <div className="flex items-center gap-1 px-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Sale Consideration (₹)</span>
-              <FinancialTooltip term="Sale Consideration" iconOnly={true} />
+            <div className="flex justify-between items-center px-1">
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Sale Consideration (₹)</span>
+                <FinancialTooltip term="Sale Consideration" iconOnly={true} />
+              </div>
+              {salePrice > 0 && (
+                <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                  {formatIndianUnits(salePrice)}
+                </span>
+              )}
             </div>
             <input 
               type="number" 
+              max={LIMITS.INVESTMENT_MAX}
+              maxLength={15}
               value={salePrice === 0 ? '' : salePrice} 
               placeholder="0"
-              onChange={(e) => setSalePrice(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
+              onChange={(e) => setSalePrice(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.INVESTMENT_MAX))} 
               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
             />
           </div>
           <div className="space-y-1">
-            <div className="flex items-center gap-1 px-1">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Transfer Expenses / Brokerage (₹)</span>
-              <FinancialTooltip term="Transfer Expenses / Brokerage" iconOnly={true} />
+            <div className="flex justify-between items-center px-1">
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Transfer Exp. (₹)</span>
+                <FinancialTooltip term="Transfer Expenses / Brokerage" iconOnly={true} />
+              </div>
+              {transferExpenses > 0 && (
+                <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                  {formatIndianUnits(transferExpenses)}
+                </span>
+              )}
             </div>
             <input 
               type="number" 
+              max={LIMITS.INVESTMENT_MAX}
+              maxLength={15}
               value={transferExpenses === 0 ? '' : transferExpenses} 
               placeholder="0"
-              onChange={(e) => setTransferExpenses(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
+              onChange={(e) => setTransferExpenses(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.INVESTMENT_MAX))} 
               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
             />
           </div>
@@ -453,33 +481,51 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <div className="flex items-center gap-1 px-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Sec 54 / 54F House Reinvestment (₹)</span>
-                  <FinancialTooltip term="Sec 54 / 54F House Reinvestment" iconOnly={true} />
+                <div className="flex justify-between items-center px-1">
+                  <div className="flex items-center gap-1">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Sec 54 / 54F House Reinvestment (₹)</span>
+                    <FinancialTooltip term="Sec 54 / 54F House Reinvestment" iconOnly={true} />
+                  </div>
+                  {sec54Reinvestment > 0 && (
+                    <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      {formatIndianUnits(sec54Reinvestment)}
+                    </span>
+                  )}
                 </div>
                 <input 
                   type="number" 
+                  max={LIMITS.INVESTMENT_MAX}
+                  maxLength={15}
                   value={sec54Reinvestment === 0 ? '' : sec54Reinvestment} 
-                  onChange={(e) => setSec54Reinvestment(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
+                  onChange={(e) => setSec54Reinvestment(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.INVESTMENT_MAX))} 
                   placeholder="e.g. Price of new property bought"
                   className="w-full p-2 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-xl font-semibold text-xs outline-none dark:text-white" 
                 />
-                <p className="text-[9px] text-slate-400 px-1">Reinvestment of net proceeds to buy another house.</p>
+                <p className="text-[9px] text-slate-400 px-1">Reinvestment of net proceeds to buy another house (Max ₹10 Cr).</p>
               </div>
 
               <div className="space-y-1">
-                <div className="flex items-center gap-1 px-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Sec 54EC Infrastructure Bonds (₹)</span>
-                  <FinancialTooltip term="Sec 54EC Infrastructure Bonds" iconOnly={true} />
+                <div className="flex justify-between items-center px-1">
+                  <div className="flex items-center gap-1">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Sec 54EC Bonds (₹)</span>
+                    <FinancialTooltip term="Sec 54EC Infrastructure Bonds" iconOnly={true} />
+                  </div>
+                  {sec54ECBonds > 0 && (
+                    <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      {formatIndianUnits(sec54ECBonds)} (Max 50L)
+                    </span>
+                  )}
                 </div>
                 <input 
                   type="number" 
+                  max={5000000}
+                  maxLength={8}
                   value={sec54ECBonds === 0 ? '' : sec54ECBonds} 
-                  onChange={(e) => setSec54ECBonds(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
+                  onChange={(e) => setSec54ECBonds(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, 5000000))} 
                   placeholder="Max ₹50 Lakhs (NHAI / REC)"
                   className="w-full p-2 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-xl font-semibold text-xs outline-none dark:text-white" 
                 />
-                <p className="text-[9px] text-slate-400 px-1">Investment in REC, NHAI or PFC bonds within 6 months.</p>
+                <p className="text-[9px] text-slate-400 px-1">Investment in REC, NHAI or PFC bonds within 6 months (Statutory Max ₹50 Lakhs).</p>
               </div>
             </div>
           </div>

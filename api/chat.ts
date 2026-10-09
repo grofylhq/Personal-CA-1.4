@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { generateStatutoryAdvisory, extractDraftFromText, generateComprehensiveCFOThought } from "../services/statutoryEngine.ts";
+import { statutorySemanticCache } from "../server/semanticCache.ts";
 import { 
   isFounderQuery, 
   getFounderInfoPayload, 
@@ -48,6 +49,26 @@ export default async function handler(req: any, res: any) {
   // 0b. Check for Security, Secret, Model Name, or User Data Probes immediately
   if (isSecurityOrSecretProbe(cleanMessage)) {
     return res.status(200).json({ success: true, ...getSecurityRefusalPayload() });
+  }
+
+  // 0c. Fast Semantic Cache Layer for Statutory Compliance Queries
+  const cachedAdvisory = statutorySemanticCache.lookup(cleanMessage, { profile });
+  if (cachedAdvisory && cachedAdvisory.hit) {
+    const responseText = sanitizeAIOutput(cachedAdvisory.text || "");
+    const finalThought = sanitizeAIOutput(cachedAdvisory.thought || "");
+    return res.status(200).json({
+      success: true,
+      text: responseText,
+      thought: finalThought,
+      functionCalls: cachedAdvisory.functionCalls || [],
+      sources: cachedAdvisory.sources || ["Income Tax Act, 1961", "Finance Act 2026", "Central GST Act, 2017"],
+      mode: "semantic_cache",
+      cacheHit: true,
+      cachedTopic: cachedAdvisory.topic,
+      similarityScore: cachedAdvisory.similarityScore,
+      latencySavedMs: cachedAdvisory.latencySavedMs,
+      model: "Personal CA Statutory Intelligence Core"
+    });
   }
 
   const authHeader = req.headers?.authorization;

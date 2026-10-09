@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 
 import { UserProfile } from '../../types';
+import { formatIndianUnits, clampSafe, LIMITS } from '../../utils/numberLimits';
+import { SafeNumberInput } from '../common/SafeNumberInput';
 
 interface SIPCalculatorProps {
   initialData?: any;
@@ -96,11 +98,12 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
 
   // Main Compounding Computation Engine
   const computation = useMemo(() => {
-    const r = (Number(rate) || 0) / 12 / 100;
-    const y = Math.max(1, Number(years) || 1);
-    const monthly = mode === 'lumpsum' ? 0 : Number(monthlyInvestment) || 0;
-    const initialSeed = mode === 'sip' ? 0 : Number(lumpsumAmount) || 0;
-    const step = mode === 'lumpsum' ? 0 : Number(stepUp) || 0;
+    const safeRate = clampSafe(Number(rate) || 0, 0, LIMITS.GROWTH_RATE_MAX);
+    const r = safeRate / 12 / 100;
+    const y = clampSafe(Number(years) || 1, 1, 50); // strictly capped at 50 years to prevent memory exhaustion
+    const monthly = mode === 'lumpsum' ? 0 : clampSafe(Number(monthlyInvestment) || 0, 0, LIMITS.INVESTMENT_MAX);
+    const initialSeed = mode === 'sip' ? 0 : clampSafe(Number(lumpsumAmount) || 0, 0, LIMITS.INVESTMENT_MAX);
+    const step = mode === 'lumpsum' ? 0 : clampSafe(Number(stepUp) || 0, 0, 100);
 
     let totalInvested = initialSeed;
     let currentValue = initialSeed;
@@ -329,19 +332,19 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
         {/* Lumpsum Seed Capital Input (If Lumpsum or Hybrid) */}
         {(mode === 'lumpsum' || mode === 'hybrid') && (
           <div className="space-y-2 animate-fade-in">
-            <div className="flex justify-between items-center px-1">
-              <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                {mode === 'hybrid' ? 'Initial Lumpsum Seed Capital' : 'One-time Investment Capital'}
-              </label>
-              <span className="text-sm font-mono font-black text-slate-900 dark:text-white">
-                ₹{lumpsumAmount.toLocaleString()}
-              </span>
-            </div>
+            <SafeNumberInput
+              label={mode === 'hybrid' ? 'Initial Lumpsum Seed Capital' : 'One-time Investment Capital'}
+              value={lumpsumAmount}
+              onChange={setLumpsumAmount}
+              max={LIMITS.INVESTMENT_MAX}
+              placeholder="100000"
+              unitType="currency"
+            />
             <input 
               type="range" 
               min="10000" max="10000000" step="10000"
-              value={lumpsumAmount}
-              onChange={(e) => setLumpsumAmount(Number(e.target.value))}
+              value={Math.min(10000000, lumpsumAmount)}
+              onChange={(e) => setLumpsumAmount(clampSafe(Number(e.target.value), 0, LIMITS.INVESTMENT_MAX))}
               className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500"
             />
             <div className="flex justify-between text-[8px] text-slate-400 font-bold uppercase">
@@ -355,19 +358,19 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
         {/* Monthly Investment Input (If SIP or Hybrid) */}
         {(mode === 'sip' || mode === 'hybrid') && (
           <div className="space-y-2 animate-fade-in">
-            <div className="flex justify-between items-center px-1">
-              <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                Monthly SIP Commitment
-              </label>
-              <span className="text-sm font-mono font-black text-slate-900 dark:text-white">
-                ₹{monthlyInvestment.toLocaleString()}
-              </span>
-            </div>
+            <SafeNumberInput
+              label="Monthly SIP Commitment"
+              value={monthlyInvestment}
+              onChange={setMonthlyInvestment}
+              max={LIMITS.INVESTMENT_MAX}
+              placeholder="10000"
+              unitType="currency"
+            />
             <input 
               type="range" 
               min="500" max="500000" step="1000"
-              value={monthlyInvestment}
-              onChange={(e) => setMonthlyInvestment(Number(e.target.value))}
+              value={Math.min(500000, monthlyInvestment)}
+              onChange={(e) => setMonthlyInvestment(clampSafe(Number(e.target.value), 0, LIMITS.INVESTMENT_MAX))}
               className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500"
             />
             <div className="flex justify-between text-[8px] text-slate-400 font-bold uppercase">
@@ -386,10 +389,11 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
               <span className="text-xs font-mono font-bold text-slate-800 dark:text-white">{rate}%</span>
             </div>
             <input 
-              type="number" step="0.5" min="1" max="30"
+              type="number" step="0.5" min="0.1" max="50"
               value={rate === 0 ? '' : rate}
               placeholder="12.5"
-              onChange={(e) => setRate(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)}
+              onChange={(e) => setRate(e.target.value === '' ? 0 : clampSafe(parseFloat(e.target.value) || 0, 0, 50))}
+              onBlur={() => setRate(clampSafe(rate || 12, 0.1, 50))}
               className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-brand-500/20 dark:text-white"
             />
           </div>
@@ -397,14 +401,14 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
           <div className="space-y-1">
             <div className="flex justify-between items-center px-1">
               <label className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Tenure (Years)</label>
-              <span className="text-xs font-mono font-bold text-slate-800 dark:text-white">{years} Yrs</span>
+              <span className="text-xs font-mono font-bold text-slate-800 dark:text-white">{years} Yrs (Max 50)</span>
             </div>
             <input 
-              type="number" min="1" max="40"
+              type="number" min="1" max="50"
               value={years === 0 ? '' : years}
               placeholder="15"
-              onChange={(e) => setYears(e.target.value === '' ? 0 : parseInt(e.target.value) || 0)}
-              onBlur={() => setYears(Math.max(1, years || 1))}
+              onChange={(e) => setYears(e.target.value === '' ? 0 : clampSafe(parseInt(e.target.value) || 0, 0, 50))}
+              onBlur={() => setYears(clampSafe(years || 1, 1, 50))}
               className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono font-bold outline-none focus:ring-2 focus:ring-brand-500/20 dark:text-white"
             />
           </div>
@@ -697,15 +701,19 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
         </div>
 
         <div className="space-y-4">
-          <div className="space-y-1">
-            <div className="flex justify-between items-center px-1">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Target Financial Goal</label>
-              <span className="text-sm font-mono font-black text-brand-600 dark:text-brand-400">₹{targetGoal.toLocaleString()}</span>
-            </div>
+          <div className="space-y-2">
+            <SafeNumberInput
+              label="Target Financial Goal"
+              value={targetGoal}
+              onChange={setTargetGoal}
+              max={LIMITS.INVESTMENT_MAX}
+              placeholder="10000000"
+              unitType="currency"
+            />
             <input 
               type="range" min="500000" max="100000000" step="500000"
-              value={targetGoal} 
-              onChange={(e) => setTargetGoal(Number(e.target.value))}
+              value={Math.min(100000000, targetGoal)} 
+              onChange={(e) => setTargetGoal(clampSafe(Number(e.target.value), 0, LIMITS.INVESTMENT_MAX))}
               className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500"
             />
             <div className="flex justify-between text-[8px] text-slate-400 font-bold uppercase tracking-wide px-1">

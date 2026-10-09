@@ -2264,7 +2264,7 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                                      }}
                                                      className="flex-1 sm:flex-initial justify-center px-3.5 py-2 bg-brand-600 dark:bg-brand-500 text-white dark:text-black rounded-xl text-[10px] font-black uppercase tracking-widest hover:opacity-90 active:scale-95 transition-all flex items-center gap-1.5 shadow-sm"
                                                    >
-                                                     <ExternalLink size={12} className="shrink-0" /> Open in Editor
+                                                     <ExternalLink size={12} className="shrink-0" /> Canvas
                                                    </button>
                                                    <button 
                                                      onClick={() => {

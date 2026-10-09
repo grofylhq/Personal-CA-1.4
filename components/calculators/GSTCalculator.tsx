@@ -5,6 +5,7 @@ import {
   Camera, Upload, FileSpreadsheet, Loader2, History, Save, AlertCircle
 } from 'lucide-react';
 import { FinancialTooltip } from '../FinancialTooltip';
+import { formatIndianUnits, clampSafe, LIMITS } from '../../utils/numberLimits';
 
 interface GSTItem {
   id: string;
@@ -527,14 +528,23 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
         <div className="space-y-5 animate-fade-in">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Base Amount (₹)</label>
+              <div className="flex justify-between items-center px-1">
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Base Amount (₹)</label>
+                {amount > 0 && (
+                  <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    {formatIndianUnits(amount)}
+                  </span>
+                )}
+              </div>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">₹</span>
                 <input 
                   type="number" 
+                  max={LIMITS.TURNOVER_MAX}
+                  maxLength={15}
                   value={amount === 0 ? '' : amount} 
                   placeholder="0"
-                  onChange={(e) => setAmount(e.target.value === '' ? 0 : Math.max(0, parseFloat(e.target.value) || 0))}
+                  onChange={(e) => setAmount(e.target.value === '' ? 0 : clampSafe(parseFloat(e.target.value) || 0, 0, LIMITS.TURNOVER_MAX))}
                   className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white"
                 />
               </div>
@@ -809,13 +819,22 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
 
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[9px] font-bold text-slate-400 uppercase px-1">Unit Rate (₹)</label>
+                  <div className="flex justify-between items-center px-1">
+                    <label className="text-[9px] font-bold text-slate-400 uppercase">Unit Rate (₹)</label>
+                    {newItemPrice > 0 && (
+                      <span className="text-[9px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        {formatIndianUnits(newItemPrice)}
+                      </span>
+                    )}
+                  </div>
                   <div className="relative">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold">₹</span>
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-bold pointer-events-none">₹</span>
                     <input 
                       type="number" 
+                      max={LIMITS.PRICE_PER_UNIT_MAX}
+                      maxLength={14}
                       value={newItemPrice || ''}
-                      onChange={(e) => setNewItemPrice(Math.max(0, parseFloat(e.target.value) || 0))}
+                      onChange={(e) => setNewItemPrice(clampSafe(parseFloat(e.target.value) || 0, 0, LIMITS.PRICE_PER_UNIT_MAX))}
                       placeholder="0.00"
                       className="w-full pl-5 pr-2 py-2.5 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-bold"
                     />
@@ -823,13 +842,22 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[9px] font-bold text-slate-400 uppercase px-1">Quantity</label>
+                  <div className="flex justify-between items-center px-1">
+                    <label className="text-[9px] font-bold text-slate-400 uppercase">Quantity</label>
+                    {newItemQty > 0 && (
+                      <span className="text-[9px] font-mono font-bold text-slate-500">
+                        {newItemQty.toLocaleString()} units
+                      </span>
+                    )}
+                  </div>
                   <input 
                     type="number" 
+                    max={LIMITS.QUANTITY_MAX}
+                    maxLength={7}
                     value={newItemQty === 0 ? '' : newItemQty}
                     placeholder="1"
-                    onChange={(e) => setNewItemQty(e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value) || 0))}
-                    onBlur={() => setNewItemQty(Math.max(1, newItemQty || 1))}
+                    onChange={(e) => setNewItemQty(e.target.value === '' ? 0 : clampSafe(parseInt(e.target.value) || 0, 0, LIMITS.QUANTITY_MAX))}
+                    onBlur={() => setNewItemQty(clampSafe(newItemQty || 1, 1, LIMITS.QUANTITY_MAX))}
                     className="w-full px-3 py-2.5 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl text-xs outline-none focus:ring-1 focus:ring-indigo-500 dark:text-white font-bold"
                   />
                 </div>

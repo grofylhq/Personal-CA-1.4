@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX, Play, Pause, Square, Settings2, Sparkles, Check, ChevronDown, X } from 'lucide-react';
+import { Volume2, VolumeX, Play, Pause, Square, Settings2, Sparkles, Check, ChevronDown, X, Loader2 } from 'lucide-react';
 
 interface Props {
   text: string;
@@ -7,6 +7,8 @@ interface Props {
   className?: string;
   align?: 'left' | 'right' | 'auto';
 }
+
+export const READ_ALOUD_MODEL_NAME = "fish-audio/s2.1-pro-free:free";
 
 /**
  * Preprocesses markdown and financial terminology into clean, human-like speech string.
@@ -63,14 +65,17 @@ export const TextToSpeechButton: React.FC<Props> = ({
   className = "",
   align = 'auto'
 }) => {
-  const [isSupported, setIsSupported] = useState<boolean>(false);
+  const [isSynthesizing, setIsSynthesizing] = useState<boolean>(false);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [rate, setRate] = useState<number>(1.0);
   const [showSettings, setShowSettings] = useState<boolean>(false);
+  const [activeEngine, setActiveEngine] = useState<'fish-audio' | 'browser-fallback'>('fish-audio');
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoiceURI, setSelectedVoiceURI] = useState<string>('');
 
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const currentBlobUrlRef = useRef<string | null>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const popoverRef = useRef<HTMLDivElement | null>(null);
 
@@ -99,15 +104,13 @@ export const TextToSpeechButton: React.FC<Props> = ({
     };
   }, [showSettings]);
 
+  // Load browser fallback voices if available
   useEffect(() => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      setIsSupported(true);
-
       const updateVoices = () => {
         const available = window.speechSynthesis.getVoices();
         setVoices(available);
         
-        // Auto-select a nice English voice if available (prefer Indian English or natural UK/US)
         if (available.length > 0 && !selectedVoiceURI) {
           const preferred = available.find(v => 
             v.lang.includes('en-IN') || 
@@ -128,34 +131,37 @@ export const TextToSpeechButton: React.FC<Props> = ({
     }
 
     return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopAllAudio();
     };
   }, []);
 
-  if (!isSupported) return null;
+  const stopAllAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+    if (currentBlobUrlRef.current) {
+      URL.revokeObjectURL(currentBlobUrlRef.current);
+      currentBlobUrlRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsSpeaking(false);
+    setIsPaused(false);
+    setIsSynthesizing(false);
+  };
 
-  const handleSpeak = () => {
-    if (!text) return;
-
-    if (isSpeaking && isPaused) {
-      window.speechSynthesis.resume();
-      setIsPaused(false);
+  // Browser speech synthesis fallback
+  const speakWithBrowserSynthesis = (cleanText: string) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setIsSpeaking(false);
+      setIsSynthesizing(false);
       return;
     }
 
-    if (isSpeaking) {
-      window.speechSynthesis.pause();
-      setIsPaused(true);
-      return;
-    }
-
-    // Cancel any ongoing speech elsewhere
     window.speechSynthesis.cancel();
-
-    const cleanText = sanitizeTextForSpeech(text);
-    if (!cleanText) return;
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.rate = rate;
@@ -167,8 +173,10 @@ export const TextToSpeechButton: React.FC<Props> = ({
     }
 
     utterance.onstart = () => {
+      setActiveEngine('browser-fallback');
       setIsSpeaking(true);
       setIsPaused(false);
+      setIsSynthesizing(false);
     };
 
     utterance.onend = () => {
@@ -180,26 +188,123 @@ export const TextToSpeechButton: React.FC<Props> = ({
       console.warn('Speech synthesis error:', e);
       setIsSpeaking(false);
       setIsPaused(false);
+      setIsSynthesizing(false);
     };
 
     utteranceRef.current = utterance;
     window.speechSynthesis.speak(utterance);
   };
 
+  const handleSpeak = async () => {
+    if (!text) return;
+
+    // Handle resume if paused
+    if (isSpeaking && isPaused) {
+      if (audioRef.current && activeEngine === 'fish-audio') {
+        audioRef.current.play();
+        setIsPaused(false);
+        return;
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.resume();
+        setIsPaused(false);
+        return;
+      }
+    }
+
+    // Handle pause if currently speaking
+    if (isSpeaking && !isPaused) {
+      if (audioRef.current && activeEngine === 'fish-audio') {
+        audioRef.current.pause();
+        setIsPaused(true);
+        return;
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.pause();
+        setIsPaused(true);
+        return;
+      }
+    }
+
+    // New playback request: stop existing
+    stopAllAudio();
+
+    const cleanText = sanitizeTextForSpeech(text);
+    if (!cleanText) return;
+
+    setIsSynthesizing(true);
+
+    try {
+      // 1. Primary path: request audio generated specifically with fish-audio/s2.1-pro-free:free
+      const response = await fetch('/api/tts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          text: cleanText,
+          speed: rate,
+          model: READ_ALOUD_MODEL_NAME
+        })
+      });
+
+      const contentType = response.headers.get('content-type') || '';
+
+      if (response.ok && contentType.includes('audio')) {
+        const audioBlob = await response.blob();
+        if (audioBlob.size > 200) {
+          const blobUrl = URL.createObjectURL(audioBlob);
+          currentBlobUrlRef.current = blobUrl;
+
+          const audio = new Audio(blobUrl);
+          audio.playbackRate = rate;
+
+          audio.onplay = () => {
+            setActiveEngine('fish-audio');
+            setIsSpeaking(true);
+            setIsPaused(false);
+            setIsSynthesizing(false);
+          };
+
+          audio.onended = () => {
+            setIsSpeaking(false);
+            setIsPaused(false);
+            if (currentBlobUrlRef.current) {
+              URL.revokeObjectURL(currentBlobUrlRef.current);
+              currentBlobUrlRef.current = null;
+            }
+          };
+
+          audio.onerror = (e) => {
+            console.warn('[fish-audio playback notice], falling back to speech synthesis:', e);
+            speakWithBrowserSynthesis(cleanText);
+          };
+
+          audioRef.current = audio;
+          await audio.play();
+          return;
+        }
+      }
+
+      // If server returned fallback signal or empty audio, use browser synthesis fallback
+      speakWithBrowserSynthesis(cleanText);
+    } catch (err) {
+      console.warn('[fish-audio TTS network error], falling back to browser synthesis:', err);
+      speakWithBrowserSynthesis(cleanText);
+    }
+  };
+
   const handleStop = (e: React.MouseEvent) => {
     e.stopPropagation();
-    window.speechSynthesis.cancel();
-    setIsSpeaking(false);
-    setIsPaused(false);
+    stopAllAudio();
   };
 
   const handleRateChange = (newRate: number) => {
     setRate(newRate);
-    if (isSpeaking) {
-      // Re-start with new rate from beginning if currently speaking
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-      setIsPaused(false);
+    if (audioRef.current && activeEngine === 'fish-audio') {
+      audioRef.current.playbackRate = newRate;
+    } else if (isSpeaking) {
+      stopAllAudio();
       setTimeout(() => {
         handleSpeak();
       }, 100);
@@ -212,14 +317,22 @@ export const TextToSpeechButton: React.FC<Props> = ({
       <div className="flex items-center bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 rounded-xl p-0.5 shadow-sm">
         <button
           onClick={handleSpeak}
-          title={isSpeaking ? (isPaused ? 'Resume Advisory Audio' : 'Pause Advisory Audio') : title}
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all ${
-            isSpeaking
+          disabled={isSynthesizing}
+          title={isSpeaking ? (isPaused ? 'Resume Read Aloud' : 'Pause Read Aloud') : title}
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+            isSynthesizing
+              ? 'bg-brand-500/80 text-white animate-pulse'
+              : isSpeaking
               ? 'bg-brand-500 text-white shadow-sm animate-pulse'
               : 'text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-white/10'
           }`}
         >
-          {isSpeaking ? (
+          {isSynthesizing ? (
+            <>
+              <Loader2 size={12} className="animate-spin" />
+              <span>Synthesizing...</span>
+            </>
+          ) : isSpeaking ? (
             isPaused ? (
               <>
                 <Play size={12} className="fill-current" />
@@ -244,7 +357,7 @@ export const TextToSpeechButton: React.FC<Props> = ({
           <button
             onClick={handleStop}
             title="Stop Speech"
-            className="p-1 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-500/10 transition-colors"
+            className="p-1 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-500/10 transition-colors cursor-pointer"
           >
             <Square size={11} className="fill-current" />
           </button>
@@ -254,7 +367,7 @@ export const TextToSpeechButton: React.FC<Props> = ({
         <button
           onClick={() => setShowSettings(!showSettings)}
           title="Audio Voice & Speed Settings"
-          className={`p-1 rounded-lg transition-all ${
+          className={`p-1 rounded-lg transition-all cursor-pointer ${
             showSettings 
               ? 'bg-slate-200 dark:bg-white/15 text-slate-900 dark:text-white' 
               : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
@@ -270,13 +383,16 @@ export const TextToSpeechButton: React.FC<Props> = ({
           ref={popoverRef}
           className={`absolute ${
             align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
-          } top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-2.5rem)] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-black/15 dark:shadow-black/70 rounded-2xl p-3.5 sm:p-4 z-50 space-y-3 text-xs animate-scale-in ring-1 ring-black/5 dark:ring-white/10`}
+          } top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-2.5rem)] bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-black/15 dark:shadow-black/70 rounded-2xl p-3.5 sm:p-4 z-50 space-y-3.5 text-xs animate-scale-in ring-1 ring-black/5 dark:ring-white/10`}
         >
           {/* Popover Header */}
           <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/10">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-              <Volume2 size={13} className="text-brand-500" /> Read Aloud Settings
-            </span>
+            <div className="flex items-center gap-1.5">
+              <Volume2 size={13} className="text-brand-500" />
+              <span className="text-[10px] font-black uppercase tracking-widest text-slate-700 dark:text-slate-200">
+                Read Aloud Settings
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => setShowSettings(false)}
@@ -291,7 +407,7 @@ export const TextToSpeechButton: React.FC<Props> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Pacing & Speed
+                Playback Speed
               </label>
               <span className="text-[10px] font-bold text-brand-600 dark:text-brand-400">{rate}x</span>
             </div>
@@ -313,11 +429,11 @@ export const TextToSpeechButton: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Voice Selector */}
+          {/* Voice Persona Selector */}
           {voices.length > 0 && (
             <div className="space-y-1.5">
               <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                Voice Accent & Persona
+                Voice Accent & Tone
               </label>
               <div className="relative">
                 <select
@@ -340,9 +456,12 @@ export const TextToSpeechButton: React.FC<Props> = ({
 
           {/* Engine Status Subtitle */}
           <div className="pt-2 border-t border-slate-200 dark:border-white/5 flex items-center justify-between text-[9px] text-slate-400 dark:text-slate-500 font-medium">
-            <span>Browser Speech Synthesis</span>
+            <span className="flex items-center gap-1">
+              <Sparkles size={11} className="text-brand-500" />
+              <span>Personal CA Audio</span>
+            </span>
             <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Audio Ready
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span> Ready
             </span>
           </div>
         </div>

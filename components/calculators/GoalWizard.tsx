@@ -2,6 +2,8 @@
 import React, { useState, useMemo } from 'react';
 import { Target, ChevronRight, ChevronLeft, Save, Sparkles, Home, GraduationCap, Plane, Heart, Briefcase, Info, TrendingUp, ShieldCheck, Zap } from 'lucide-react';
 import { UserProfile, FinancialGoal } from '../../types';
+import { SafeNumberInput } from '../common/SafeNumberInput';
+import { LIMITS } from '../../utils/numberLimits';
 
 interface Props {
   profile: UserProfile;
@@ -177,33 +179,24 @@ const GoalWizard: React.FC<Props> = ({ profile, onUpdateProfile }) => {
                    />
                 </div>
 
-                <div className="space-y-2">
-                   <div className="flex justify-between items-center px-2">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Target Corpus</label>
-                      <span className="text-lg font-display font-bold text-brand-600">₹{(goal.amount / 100000).toFixed(1)}L</span>
-                   </div>
-                   <input 
-                     type="range" 
-                     min="100000" max="50000000" step="100000"
-                     value={goal.amount} 
-                     onChange={(e) => setGoal({...goal, amount: Number(e.target.value)})}
-                     className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500" 
-                   />
-                </div>
+                <SafeNumberInput
+                  label="Target Corpus"
+                  value={goal.amount}
+                  onChange={(amt) => setGoal({ ...goal, amount: amt })}
+                  max={LIMITS.INVESTMENT_MAX}
+                  placeholder="1000000"
+                  unitType="currency"
+                />
 
-                <div className="space-y-2">
-                   <div className="flex justify-between items-center px-2">
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Years to Maturity</label>
-                      <span className="text-lg font-display font-bold text-slate-900 dark:text-white">{goal.years}y</span>
-                   </div>
-                   <input 
-                     type="range" 
-                     min="1" max="40" step="1"
-                     value={goal.years} 
-                     onChange={(e) => setGoal({...goal, years: Number(e.target.value)})}
-                     className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500" 
-                   />
-                </div>
+                <SafeNumberInput
+                  label="Years to Maturity"
+                  value={goal.years}
+                  onChange={(y) => setGoal({ ...goal, years: y })}
+                  min={1}
+                  max={LIMITS.TENURE_YEARS_MAX}
+                  placeholder="5"
+                  unitType="years"
+                />
              </div>
           </div>
         )}

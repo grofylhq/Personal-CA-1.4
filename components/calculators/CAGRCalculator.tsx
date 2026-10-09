@@ -1,6 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { BarChart2, TrendingUp } from 'lucide-react';
+import { SafeNumberInput } from '../common/SafeNumberInput';
+import { LIMITS } from '../../utils/numberLimits';
 
 interface Props { initialData?: any; }
 
@@ -49,20 +51,33 @@ const CAGRCalculator: React.FC<Props> = ({ initialData }) => {
       </div>
 
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-           <div>
-              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Initial Value</label>
-              <input type="number" value={initialValue === 0 ? '' : initialValue} placeholder="0" onChange={(e) => setInitialValue(e.target.value === '' ? 0 : Number(e.target.value) || 0)} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
-           </div>
-           <div>
-              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Final Value</label>
-              <input type="number" value={finalValue === 0 ? '' : finalValue} placeholder="0" onChange={(e) => setFinalValue(e.target.value === '' ? 0 : Number(e.target.value) || 0)} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
-           </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <SafeNumberInput
+            label="Initial Investment"
+            value={initialValue}
+            onChange={setInitialValue}
+            max={LIMITS.INVESTMENT_MAX}
+            placeholder="100000"
+            unitType="currency"
+          />
+          <SafeNumberInput
+            label="Final Value"
+            value={finalValue}
+            onChange={setFinalValue}
+            max={LIMITS.INVESTMENT_MAX}
+            placeholder="250000"
+            unitType="currency"
+          />
         </div>
-        <div>
-           <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold mb-1">Duration (Years)</label>
-           <input type="number" value={years === 0 ? '' : years} placeholder="0" onChange={(e) => setYears(e.target.value === '' ? 0 : Number(e.target.value) || 0)} onBlur={() => setYears(Math.max(1, years || 1))} className="w-full p-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 focus:border-indigo-500 rounded-xl font-display font-semibold outline-none text-slate-900 dark:text-white transition-all shadow-sm" />
-        </div>
+        <SafeNumberInput
+          label="Investment Horizon"
+          value={years}
+          onChange={setYears}
+          min={1}
+          max={LIMITS.TENURE_YEARS_MAX}
+          placeholder="5"
+          unitType="years"
+        />
       </div>
 
       {result && (

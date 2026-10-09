@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck, TrendingUp, Lock, Calendar, Info, Award, Percent } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
+import { SafeNumberInput } from '../common/SafeNumberInput';
+import { LIMITS } from '../../utils/numberLimits';
 
 import { UserProfile } from '../../types';
 import { Sparkles, CheckCircle2 } from 'lucide-react';
@@ -146,23 +148,18 @@ const ELSSCalculator: React.FC<Props> = ({ initialData, profile, onUpdateProfile
         </div>
       )}
 
-      <div className="space-y-5">
-        <div className="space-y-1">
-           <div className="flex justify-between items-center mb-1">
-             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Investment Amount</label>
-             <span className="text-sm font-bold text-slate-800 dark:text-slate-200">₹{investment.toLocaleString()}</span>
-           </div>
-           <input 
-             type="range" 
-             min="10000" max="300000" step="5000"
-             value={investment} 
-             onChange={(e) => setInvestment(Number(e.target.value))} 
-             className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500" 
-           />
-           <p className="text-[9px] text-slate-400 dark:text-slate-500 mt-1 px-1">* 80C statutory tax savings are capped at ₹1,50,000.</p>
-        </div>
+      <div className="space-y-4">
+        <SafeNumberInput
+          label="Investment Amount"
+          value={investment}
+          onChange={setInvestment}
+          max={LIMITS.INVESTMENT_MAX}
+          placeholder="150000"
+          unitType="currency"
+          desc="80C statutory tax savings capped at ₹1,50,000"
+        />
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1">
              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">Your Tax Bracket (%)</label>
              <div className="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl">
@@ -170,7 +167,7 @@ const ELSSCalculator: React.FC<Props> = ({ initialData, profile, onUpdateProfile
                   <button 
                     key={v} 
                     onClick={() => setTaxBracket(v)} 
-                    className={`py-1.5 text-[10px] font-bold rounded-lg transition-all ${taxBracket === v ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-400'}`}
+                    className={`py-2 text-[10px] font-bold rounded-lg transition-all ${taxBracket === v ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-400'}`}
                   >
                     {v}%
                   </button>
@@ -178,30 +175,27 @@ const ELSSCalculator: React.FC<Props> = ({ initialData, profile, onUpdateProfile
              </div>
           </div>
 
-          <div className="space-y-1">
-             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">ELSS Expected Growth (%)</label>
-             <input 
-               type="number" 
-               min="8" max="25" step="0.5"
-               value={customELSSReturn} 
-               onChange={(e) => setCustomELSSReturn(Number(e.target.value))} 
-               className="w-full p-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-xs outline-none dark:text-white text-center" 
-             />
-          </div>
-        </div>
-
-        <div className="space-y-1">
-          <div className="flex justify-between items-center mb-1">
-             <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Comparison Horizon</label>
-             <span className="text-xs font-bold dark:text-white">{years} Years</span>
-          </div>
-          <input 
-            type="range" min="3" max="15" step="1" 
-            value={years} 
-            onChange={(e) => setYears(Number(e.target.value))} 
-            className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500" 
+          <SafeNumberInput
+            label="ELSS Expected Growth"
+            value={customELSSReturn}
+            onChange={setCustomELSSReturn}
+            min={1}
+            max={50}
+            step="0.5"
+            placeholder="14"
+            unitType="percentage"
           />
         </div>
+
+        <SafeNumberInput
+          label="Comparison Horizon"
+          value={years}
+          onChange={setYears}
+          min={3}
+          max={30}
+          placeholder="5"
+          unitType="years"
+        />
       </div>
 
       {summary && (

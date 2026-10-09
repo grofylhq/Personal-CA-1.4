@@ -504,12 +504,13 @@ I have opened the **SIP Calculator** on your screen to visualize your portfolio 
 Hello **${name}**, here is the operational framework under the **Central Goods and Services Tax (CGST) Act, 2017**:
 
 #### 1. Prevailing Statutory Amendments
-1. **Form GSTR-1A (Rule 59(1A))**: Allows taxpayers to amend outward supply records or add missed invoices between filing GSTR-1 and GSTR-3B of the current tax period, eliminating invoice mismatches and interest under Section 50.
-2. **Section 128A Amnesty Scheme**: 100% waiver of interest and statutory penalties for demand notices issued under Section 73 (non-fraud cases) for FY 2017-18, FY 2018-19, and FY 2019-20 upon payment of the basic disputed tax.
-3. **Unified Limitation u/s 74A**: For FY 2024-25 onwards, normal and fraud time limits are unified into Section 74A (notices within 42 months of annual return due date; orders within 12 months).
-4. **Commercial Rent RCM u/s 9(3)**: Renting of commercial immovable property by an unregistered landlord to a GST-registered tenant is under mandatory Reverse Charge Mechanism (18% GST).
-5. **Metal Scrap RCM & TDS**: Unregistered metal scrap sales are subject to RCM, with 2% TDS on B2B metal scrap between registered parties.
-6. **GST Appellate Tribunal (GSTAT)**: Principal Bench and 31 State Benches operational for statutory appeals against first appellate orders.
+1. **Invoice Management System (IMS) (Rule 59/60)**: Provides recipient taxpayers active control on the GST portal to **Accept**, **Reject**, or keep **Pending** inward invoices before filing GSTR-3B. Accepted invoices auto-populate in GSTR-2B; rejected invoices are excluded to prevent ITC mismatch notices; pending invoices carry forward without credit expiration.
+2. **Form GSTR-1A (Rule 59(1A))**: Allows taxpayers to amend outward supply records or add missed invoices between filing GSTR-1 and GSTR-3B of the current tax period, eliminating invoice mismatches and interest under Section 50.
+3. **Section 128A Amnesty Scheme (Rule 164)**: 100% statutory waiver of interest and penalties for demand notices issued under Section 73 (non-fraud cases) for FY 2017-18, FY 2018-19, and FY 2019-20 upon payment of full basic tax before 31st March 2025 and submission of Form GST SPL-01/SPL-02.
+4. **Unified Limitation u/s 74A**: For FY 2024-25 onwards, normal and fraud time limits are unified into Section 74A (notices within 42 months of annual return due date; orders within 12 months).
+5. **Commercial Rent RCM u/s 9(3)**: Renting of commercial immovable property by an unregistered landlord to a GST-registered tenant is under mandatory Reverse Charge Mechanism (18% GST).
+6. **Metal Scrap RCM & TDS**: Unregistered metal scrap sales are subject to RCM, with 2% TDS on B2B metal scrap between registered parties.
+7. **GST Appellate Tribunal (GSTAT)**: Principal Bench and 31 State Benches operational for statutory appeals against first appellate orders.
 
 ---
 
@@ -582,7 +583,7 @@ Hello **${name}**, here is how to strategically minimize your tax exposure:
    * Preventive Health Checkup: Up to **₹5,000** within the overall limit.
 
 4. **Section 80CCD(2) (Corporate Employer NPS Contribution)**:
-   * Allowed under **both New and Old Regimes** up to **14% of Basic + DA** for Govt and **10%** for Private sector employees.
+   * Allowed under **both New and Old Regimes** up to **14% of Basic + DA** for both Government and Private sector employees (deductible without any overall monetary cap).
 
 I have opened the **Tax Minimizer Engine** on your screen to calculate your potential savings!`;
 

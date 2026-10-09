@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Landmark, PieChart, Info, ShieldAlert, ArrowRight, Percent } from 'lucide-react';
+import { SafeNumberInput } from '../common/SafeNumberInput';
+import { LIMITS } from '../../utils/numberLimits';
 
 interface Props { initialData?: any; }
 
@@ -74,29 +76,36 @@ const FDCalculator: React.FC<Props> = ({ initialData }) => {
          </div>
       </div>
 
-      <div className="space-y-5">
-        <div className="space-y-1">
-           <div className="flex justify-between items-center px-1">
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Deposit Amount</label>
-              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">₹{principal.toLocaleString()}</span>
-           </div>
-           <input 
-             type="range" min="10000" max="2500000" step="10000"
-             value={principal} 
-             onChange={(e) => setPrincipal(Number(e.target.value))} 
-             className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500" 
-           />
-        </div>
+      <div className="space-y-4">
+        <SafeNumberInput
+          label="Deposit Principal"
+          value={principal}
+          onChange={setPrincipal}
+          max={LIMITS.INVESTMENT_MAX}
+          placeholder="100000"
+          unitType="currency"
+        />
 
-        <div className="grid grid-cols-2 gap-4">
-           <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1">Interest Rate (% p.a.)</label>
-              <input type="number" step="0.1" value={rate === 0 ? '' : rate} placeholder="7.0" onChange={(e) => setRate(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
-           </div>
-           <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1">Period (Years)</label>
-              <input type="number" value={years === 0 ? '' : years} placeholder="5" onChange={(e) => setYears(e.target.value === '' ? 0 : parseInt(e.target.value) || 0)} onBlur={() => setYears(Math.max(1, years || 1))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
-           </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <SafeNumberInput
+            label="Interest Rate (% p.a.)"
+            value={rate}
+            onChange={setRate}
+            min={0.1}
+            max={LIMITS.PERCENTAGE_MAX}
+            step="0.1"
+            placeholder="7.1"
+            unitType="percentage"
+          />
+          <SafeNumberInput
+            label="Tenure / Period"
+            value={years}
+            onChange={setYears}
+            min={1}
+            max={LIMITS.TENURE_YEARS_MAX}
+            placeholder="3"
+            unitType="years"
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-4">

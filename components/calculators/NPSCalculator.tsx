@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Lock, PieChart, TrendingUp, Info, HelpCircle, Landmark } from 'lucide-react';
+import { formatIndianUnits, clampSafe, LIMITS } from '../../utils/numberLimits';
+import { SafeNumberInput } from '../common/SafeNumberInput';
 
 interface Props { initialData?: any; }
 
@@ -14,26 +16,31 @@ const NPSCalculator: React.FC<Props> = ({ initialData }) => {
   const [result, setResult] = useState<any>(null);
 
   useEffect(() => {
-    const years = 60 - age;
+    const safeAge = clampSafe(age, 18, 59);
+    const safeRate = clampSafe(rate, 1, 30);
+    const safeYield = clampSafe(annuityYield, 1, 20);
+    const safeInvestment = clampSafe(investment, 500, LIMITS.INVESTMENT_MAX);
+
+    const years = 60 - safeAge;
     if (years <= 0) {
       setResult(null);
       return;
     }
     const months = years * 12;
-    const monthlyRate = rate / 12 / 100;
+    const monthlyRate = safeRate / 12 / 100;
     
     // Future Value of PMT: FV = P * [((1 + r)^n - 1) / r] * (1 + r)
-    const totalCorpus = investment * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
-    const totalInvested = investment * months;
+    const totalCorpus = safeInvestment * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
+    const totalInvested = safeInvestment * months;
     const gainEarned = totalCorpus - totalInvested;
     
     const annuityAmount = (totalCorpus * annuityRatio) / 100;
     const lumpSumAmount = totalCorpus - annuityAmount;
-    const estPension = (annuityAmount * (annuityYield / 100)) / 12;
+    const estPension = (annuityAmount * (safeYield / 100)) / 12;
 
     // Tax benefit under 80CCD(1B): deduction up to ₹50,000
     // Tax saved = Min(50000, annual contribution) * taxBracket% * 1.04 (cess)
-    const annualContribution = investment * 12;
+    const annualContribution = safeInvestment * 12;
     const taxSavingCCD = Math.min(50000, annualContribution) * (taxBracket / 100) * 1.04;
 
     setResult({
@@ -78,27 +85,40 @@ const NPSCalculator: React.FC<Props> = ({ initialData }) => {
          </div>
       </div>
 
-      <div className="space-y-5">
-        <div className="space-y-1">
-           <div className="flex justify-between items-center px-1">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Monthly Contribution</label>
-              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">₹{investment.toLocaleString()}</span>
-           </div>
-           <input type="range" min="1000" max="75000" step="1000" value={investment} onChange={(e) => setInvestment(Number(e.target.value))} className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500" />
+      <div className="space-y-4">
+        <SafeNumberInput
+          label="Monthly Contribution"
+          value={investment}
+          onChange={setInvestment}
+          min={500}
+          max={LIMITS.INVESTMENT_MAX}
+          placeholder="10000"
+          unitType="currency"
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+           <SafeNumberInput
+             label="Current Age"
+             value={age}
+             onChange={setAge}
+             min={18}
+             max={59}
+             placeholder="30"
+             unitType="years"
+           />
+           <SafeNumberInput
+             label="Equity/Debt Return (% p.a.)"
+             value={rate}
+             onChange={setRate}
+             min={1}
+             max={30}
+             step="0.5"
+             placeholder="10"
+             unitType="percentage"
+           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-           <div className="space-y-1">
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">Current Age</label>
-              <input type="number" min="18" max="59" value={age === 0 ? '' : age} placeholder="30" onChange={(e) => setAge(e.target.value === '' ? 0 : parseInt(e.target.value) || 0)} onBlur={() => setAge(Math.min(59, Math.max(18, age || 18)))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
-           </div>
-           <div className="space-y-1">
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">Equity/Debt Return (% p.a.)</label>
-              <input type="number" step="0.5" min="5" max="18" value={rate === 0 ? '' : rate} placeholder="10" onChange={(e) => setRate(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)} onBlur={() => setRate(Math.min(18, Math.max(5, rate || 10)))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
-           </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
            <div className="space-y-1">
               <div className="flex justify-between items-center px-1 mb-1">
                 <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Annuity Purchase (%)</label>
@@ -108,10 +128,16 @@ const NPSCalculator: React.FC<Props> = ({ initialData }) => {
               <p className="text-[8px] text-slate-400 mt-1">* 40% mandatory minimum purchase</p>
            </div>
            
-           <div className="space-y-1">
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">Expected Annuity Return (%)</label>
-              <input type="number" step="0.1" value={annuityYield === 0 ? '' : annuityYield} placeholder="6" onChange={(e) => setAnnuityYield(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" />
-           </div>
+           <SafeNumberInput
+             label="Expected Annuity Return"
+             value={annuityYield}
+             onChange={setAnnuityYield}
+             min={1}
+             max={20}
+             step="0.1"
+             placeholder="6"
+             unitType="percentage"
+           />
         </div>
 
         <div className="space-y-1">

@@ -7,6 +7,8 @@ import {
 
 import { UserProfile } from '../../types';
 import { CheckCircle2 } from 'lucide-react';
+import { formatIndianUnits, clampSafe, LIMITS } from '../../utils/numberLimits';
+import { SafeNumberInput } from '../common/SafeNumberInput';
 
 interface Props { 
   initialData?: any; 
@@ -59,14 +61,19 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
   const [chartData, setChartData] = useState<any[]>([]);
 
   useEffect(() => {
-    // 1. Calculations without prepayment
-    const r = rate / 12 / 100;
-    const totalMonthsStandard = tenure * 12;
-    const emiStandard = (principal * r * Math.pow(1 + r, totalMonthsStandard)) / (Math.pow(1 + r, totalMonthsStandard) - 1);
+    // 1. Calculations without prepayment (strictly bounded to prevent infinite loops)
+    const safeTenure = clampSafe(tenure, 1, LIMITS.LOAN_YEARS_MAX);
+    const safeRate = clampSafe(rate, 0.1, LIMITS.PERCENTAGE_MAX);
+    const safePrincipal = clampSafe(principal, 0, LIMITS.LOAN_PRINCIPAL_MAX);
+    const r = safeRate / 12 / 100;
+    const totalMonthsStandard = Math.min(480, safeTenure * 12);
+    const emiStandard = safePrincipal > 0 && r > 0 && totalMonthsStandard > 0
+      ? (safePrincipal * r * Math.pow(1 + r, totalMonthsStandard)) / (Math.pow(1 + r, totalMonthsStandard) - 1)
+      : 0;
     
     // 2. Calculations with Prepayments & Schedule Building
-    let remainingBalance = principal;
-    let remainingBalanceStandard = principal;
+    let remainingBalance = safePrincipal;
+    let remainingBalanceStandard = safePrincipal;
     let prepaySchedule = [];
     let standardScheduleData = [];
     
@@ -253,42 +260,57 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
         </div>
       )}
 
-      <div className="space-y-5">
+      <div className="space-y-4">
         {/* Principal input */}
-        <div>
-          <div className="flex justify-between items-center mb-2 px-1">
-             <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Loan Principal Amount</label>
-             <span className="text-sm font-display font-bold text-slate-900 dark:text-white">₹{principal.toLocaleString()}</span>
-          </div>
+        <div className="space-y-2">
+          <SafeNumberInput
+            label="Loan Principal Amount"
+            value={principal}
+            onChange={setPrincipal}
+            max={LIMITS.LOAN_PRINCIPAL_MAX}
+            placeholder="1500000"
+            unitType="currency"
+          />
           <input 
             type="range" min="0" max="25000000" step="100000"
-            value={principal} 
-            onChange={(e) => setPrincipal(Number(e.target.value))} 
+            value={Math.min(25000000, principal)} 
+            onChange={(e) => setPrincipal(clampSafe(Number(e.target.value), 0, LIMITS.LOAN_PRINCIPAL_MAX))} 
             className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500" 
           />
+          <div className="flex justify-between text-[8px] text-slate-400 font-bold uppercase">
+            <span>₹0</span>
+            <span>₹50 Lakhs</span>
+            <span>₹2.5 Crores</span>
+          </div>
         </div>
 
         {/* Rate and tenure Inputs */}
         <div className="grid grid-cols-2 gap-4">
            <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1">Interest Rate (% p.a.)</label>
+              <div className="flex justify-between items-center mb-1.5 px-1">
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Interest Rate (% p.a.)</label>
+                {rate > 0 && <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">{rate}%</span>}
+              </div>
               <input 
-                type="number" step="0.05" 
+                type="number" step="0.05" min="0.1" max="40"
                 value={rate === 0 ? '' : rate} 
                 placeholder="8.5"
-                onChange={(e) => setRate(e.target.value === '' ? 0 : parseFloat(e.target.value) || 0)} 
-                onBlur={() => setRate(Math.max(1, rate || 8.5))}
+                onChange={(e) => setRate(e.target.value === '' ? 0 : clampSafe(parseFloat(e.target.value) || 0, 0, 40))} 
+                onBlur={() => setRate(clampSafe(rate || 8.5, 0.1, 40))}
                 className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
               />
            </div>
            <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-1">Tenure (Years)</label>
+              <div className="flex justify-between items-center mb-1.5 px-1">
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tenure (Years)</label>
+                {tenure > 0 && <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">{tenure} Yrs (Max 40)</span>}
+              </div>
               <input 
-                type="number" 
+                type="number" min="1" max={LIMITS.LOAN_YEARS_MAX}
                 value={tenure === 0 ? '' : tenure} 
                 placeholder="20"
-                onChange={(e) => setTenure(e.target.value === '' ? 0 : parseInt(e.target.value) || 0)} 
-                onBlur={() => setTenure(Math.max(1, tenure || 1))}
+                onChange={(e) => setTenure(e.target.value === '' ? 0 : clampSafe(parseInt(e.target.value) || 0, 0, LIMITS.LOAN_YEARS_MAX))} 
+                onBlur={() => setTenure(clampSafe(tenure || 1, 1, LIMITS.LOAN_YEARS_MAX))}
                 className="w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
               />
            </div>
@@ -302,11 +324,16 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-               <label className="block text-[10px] font-bold text-slate-400 uppercase px-1">Recurring Monthly Prepayment (₹)</label>
+               <div className="flex justify-between items-center px-1">
+                 <label className="block text-[10px] font-bold text-slate-400 uppercase">Monthly Extra (₹)</label>
+                 {monthlyPrepay > 0 && <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">{formatIndianUnits(monthlyPrepay)}/mo</span>}
+               </div>
                <input 
                  type="number" 
+                 max={LIMITS.CURRENCY_MAX}
+                 maxLength={15}
                  value={monthlyPrepay || ''} 
-                 onChange={(e) => setMonthlyPrepay(Math.max(0, parseInt(e.target.value) || 0))} 
+                 onChange={(e) => setMonthlyPrepay(clampSafe(parseInt(e.target.value) || 0, 0, LIMITS.CURRENCY_MAX))} 
                  placeholder="Extra paid each month"
                  className="w-full p-2 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-xl font-semibold text-xs outline-none dark:text-white focus:ring-1 focus:ring-brand-500"
                />
@@ -314,11 +341,16 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
             </div>
 
             <div className="space-y-1">
-               <label className="block text-[10px] font-bold text-slate-400 uppercase px-1">Annual Lump Sum Prepayment (₹)</label>
+               <div className="flex justify-between items-center px-1">
+                 <label className="block text-[10px] font-bold text-slate-400 uppercase">Yearly Extra (₹)</label>
+                 {yearlyPrepay > 0 && <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">{formatIndianUnits(yearlyPrepay)}/yr</span>}
+               </div>
                <input 
                  type="number" 
+                 max={LIMITS.CURRENCY_MAX}
+                 maxLength={15}
                  value={yearlyPrepay || ''} 
-                 onChange={(e) => setYearlyPrepay(Math.max(0, parseInt(e.target.value) || 0))} 
+                 onChange={(e) => setYearlyPrepay(clampSafe(parseInt(e.target.value) || 0, 0, LIMITS.CURRENCY_MAX))} 
                  placeholder="e.g. Yearly bonus payout"
                  className="w-full p-2 bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 rounded-xl font-semibold text-xs outline-none dark:text-white focus:ring-1 focus:ring-brand-500"
                />

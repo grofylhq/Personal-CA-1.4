@@ -4,6 +4,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, Cell, PieChart, Pie
 } from 'recharts';
 import { UserProfile, Transaction } from '../types';
+import { formatIndianUnits, clampSafe, LIMITS } from '../utils/numberLimits';
 import { 
   TrendingUp, TrendingDown, Calendar, Filter, PieChart as PieIcon, 
   BarChart3, LineChart as LineIcon, Receipt, ArrowUpRight, ArrowDownRight, 
@@ -591,13 +592,30 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Amount (₹)</label>
+                  <div className="flex justify-between items-center">
+                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Amount (₹)</label>
+                    {Number(txAmount) > 0 && (
+                      <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        {formatIndianUnits(Number(txAmount))}
+                      </span>
+                    )}
+                  </div>
                   <input
                     type="number"
                     required
+                    max={LIMITS.CURRENCY_MAX}
+                    maxLength={15}
                     placeholder="e.g. 15000"
                     value={txAmount}
-                    onChange={(e) => setTxAmount(e.target.value)}
+                    onChange={(e) => {
+                      const raw = e.target.value.slice(0, 15);
+                      const parsed = parseFloat(raw);
+                      if (isNaN(parsed) || raw === '') {
+                        setTxAmount('');
+                      } else {
+                        setTxAmount(String(clampSafe(parsed, 0, LIMITS.CURRENCY_MAX)));
+                      }
+                    }}
                     className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
                   />
                 </div>

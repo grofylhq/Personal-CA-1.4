@@ -7,6 +7,7 @@ import {
 import { FinancialTooltip } from '../FinancialTooltip';
 
 import { UserProfile } from '../../types';
+import { formatIndianUnits, clampSafe, LIMITS } from '../../utils/numberLimits';
 
 interface Props { 
   initialData?: any; 
@@ -18,8 +19,10 @@ const InputGroup: React.FC<{
   value: number;
   onChange: (val: number) => void;
   desc?: string;
-}> = ({ label, value, onChange, desc }) => {
+  max?: number;
+}> = ({ label, value, onChange, desc, max = LIMITS.SALARY_MAX }) => {
   const [localVal, setLocalVal] = useState<string>(value !== 0 ? String(value) : '');
+  const [isAtLimit, setIsAtLimit] = useState<boolean>(false);
 
   React.useEffect(() => {
     const num = localVal === '' ? 0 : Number(localVal);
@@ -27,31 +30,89 @@ const InputGroup: React.FC<{
     if (num !== propNum) {
       setLocalVal(propNum === 0 ? '' : String(propNum));
     }
-  }, [value]);
+    setIsAtLimit(propNum >= max);
+  }, [value, max]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value;
-    setLocalVal(raw);
+    let raw = e.target.value;
+    // Hard restrict length to 15 digits to prevent memory overload / scientific blowup
+    if (raw.length > 15) {
+      raw = raw.slice(0, 15);
+    }
+
+    if (raw === '') {
+      setLocalVal('');
+      setIsAtLimit(false);
+      onChange(0);
+      return;
+    }
+
     const n = parseFloat(raw);
-    onChange(isNaN(n) ? 0 : Math.max(0, n));
+    if (isNaN(n) || !isFinite(n)) {
+      setLocalVal('');
+      setIsAtLimit(false);
+      onChange(0);
+      return;
+    }
+
+    if (n > max) {
+      setLocalVal(String(max));
+      setIsAtLimit(true);
+      onChange(max);
+    } else {
+      setLocalVal(raw);
+      setIsAtLimit(n === max);
+      onChange(Math.max(0, n));
+    }
   };
+
+  const handleBlur = () => {
+    if (localVal === '') {
+      onChange(0);
+      return;
+    }
+    const n = parseFloat(localVal);
+    const clamped = clampSafe(isNaN(n) ? 0 : n, 0, max);
+    setLocalVal(clamped === 0 ? '' : String(clamped));
+    onChange(clamped);
+  };
+
+  const currentNum = localVal === '' ? 0 : parseFloat(localVal);
+  const unitBadge = currentNum > 0 ? formatIndianUnits(currentNum) : null;
 
   return (
     <div className="space-y-1">
-      <div className="flex justify-between items-center">
-        <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+      <div className="flex justify-between items-center gap-1.5">
+        <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
           <FinancialTooltip term={label} iconOnly={true}>{label}</FinancialTooltip>
         </span>
-        {desc && <span className="text-[9px] text-slate-400 dark:text-slate-500 italic">{desc}</span>}
+        <div className="flex items-center gap-1 shrink-0">
+          {isAtLimit && (
+            <span className="text-[8.5px] font-black uppercase tracking-tight px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+              Max Cap
+            </span>
+          )}
+          {unitBadge && (
+            <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 shadow-2xs">
+              {unitBadge}
+            </span>
+          )}
+          {desc && !unitBadge && <span className="text-[9px] text-slate-400 dark:text-slate-500 italic">{desc}</span>}
+        </div>
       </div>
       <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">₹</span>
         <input 
           type="number" 
           value={localVal} 
           placeholder="0"
+          max={max}
+          maxLength={15}
           onChange={handleChange}
-          className="w-full pl-7 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all dark:text-white"
+          onBlur={handleBlur}
+          className={`w-full pl-7 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border ${
+            isAtLimit ? 'border-amber-400 dark:border-amber-500/50 ring-1 ring-amber-400/20' : 'border-slate-200 dark:border-slate-800'
+          } rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all dark:text-white`}
         />
       </div>
     </div>
@@ -754,9 +815,9 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
           {expandedSection === 'hp' && (
             <div className="p-4 space-y-4 animate-fade-in">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <InputGroup label="Rent Received" value={rentReceived} onChange={setRentReceived} desc="Annual Rent from property" />
-                <InputGroup label="Municipal Taxes Paid" value={muniTaxes} onChange={setMuniTaxes} desc="Paid to local body" />
-                <InputGroup label="Interest on Home Loan" value={hpInterest} onChange={setHpInterest} desc="Self-occupied/Let-out interest" />
+                <InputGroup label="Rent Received" value={rentReceived} onChange={setRentReceived} desc="Annual Rent from property" max={LIMITS.RENT_MAX} />
+                <InputGroup label="Municipal Taxes Paid" value={muniTaxes} onChange={setMuniTaxes} desc="Paid to local body" max={LIMITS.RENT_MAX} />
+                <InputGroup label="Interest on Home Loan" value={hpInterest} onChange={setHpInterest} desc="Self-occupied/Let-out interest" max={LIMITS.HOME_LOAN_INT_MAX} />
               </div>
               
               <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl text-[11px] font-medium text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 shadow-inner">
@@ -786,14 +847,14 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
           {expandedSection === 'ded' && (
             <div className="p-4 space-y-4 animate-fade-in">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <InputGroup label="Section 80C (PPF, ELSS, EPF)" value={deduction80C} onChange={setDeduction80C} desc="Old only - Max 1.5L" />
-                <InputGroup label="Section 80D (Mediclaim Premium)" value={deduction80D} onChange={setDeduction80D} desc="Old only - Max 25k/50k" />
-                <InputGroup label="Section 80CCD(1B) Voluntary NPS" value={deduction80CCD1B} onChange={setDeduction80CCD1B} desc="Old only - Max 50k" />
-                <InputGroup label="80TTA/TTB Savings Bank Interest" value={deduction80TTA} onChange={setDeduction80TTA} desc="Old only - Max 10k/50k" />
-                <InputGroup label="80CCD(2) Corporate NPS" value={deduction80CCD2} onChange={setDeduction80CCD2} desc="Both regimes - Max 10-14%" />
-                <InputGroup label="Section 80E Education Loan Int." value={deduction80E} onChange={setDeduction80E} desc="Old only - Actual interest" />
-                <InputGroup label="Section 80G Charitable Donations" value={deduction80G} onChange={setDeduction80G} desc="Old only - 50% / 100%" />
-                <InputGroup label="Section 80GG Rent paid" value={deduction80GG} onChange={setDeduction80GG} desc="Old only - Max 60,000" />
+                <InputGroup label="Section 80C (PPF, ELSS, EPF)" value={deduction80C} onChange={setDeduction80C} desc="Old only - Max 1.5L" max={LIMITS.DEDUCTION_80C_MAX} />
+                <InputGroup label="Section 80D (Mediclaim Premium)" value={deduction80D} onChange={setDeduction80D} desc="Old only - Max 25k/50k" max={LIMITS.DEDUCTION_80D_MAX} />
+                <InputGroup label="Section 80CCD(1B) Voluntary NPS" value={deduction80CCD1B} onChange={setDeduction80CCD1B} desc="Old only - Max 50k" max={LIMITS.DEDUCTION_80CCD1B_MAX} />
+                <InputGroup label="80TTA/TTB Savings Bank Interest" value={deduction80TTA} onChange={setDeduction80TTA} desc="Old only - Max 10k/50k" max={LIMITS.DEDUCTION_80TTA_MAX} />
+                <InputGroup label="80CCD(2) Corporate NPS" value={deduction80CCD2} onChange={setDeduction80CCD2} desc="Both regimes - Max 10-14%" max={LIMITS.SALARY_MAX} />
+                <InputGroup label="Section 80E Education Loan Int." value={deduction80E} onChange={setDeduction80E} desc="Old only - Actual interest" max={LIMITS.HOME_LOAN_INT_MAX} />
+                <InputGroup label="Section 80G Charitable Donations" value={deduction80G} onChange={setDeduction80G} desc="Old only - 50% / 100%" max={LIMITS.SALARY_MAX} />
+                <InputGroup label="Section 80GG Rent paid" value={deduction80GG} onChange={setDeduction80GG} desc="Old only - Max 60,000" max={LIMITS.DEDUCTION_80GG_MAX} />
               </div>
             </div>
           )}

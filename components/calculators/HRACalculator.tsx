@@ -4,6 +4,7 @@ import {
   HelpCircle, Percent, Coins, ArrowRight, ArrowDownRight, AlertTriangle 
 } from 'lucide-react';
 import { FinancialTooltip } from '../FinancialTooltip';
+import { formatIndianUnits, clampSafe, LIMITS } from '../../utils/numberLimits';
 
 interface Props { initialData?: any; }
 
@@ -211,35 +212,80 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1.5">
-                 <div className="flex items-center gap-1">
-                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Basic Salary</span>
-                    <FinancialTooltip term="Basic Salary" iconOnly={true} />
+                 <div className="flex justify-between items-center px-1">
+                    <div className="flex items-center gap-1">
+                      <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Basic Salary</span>
+                      <FinancialTooltip term="Basic Salary" iconOnly={true} />
+                    </div>
+                    {basic > 0 && (
+                      <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        {formatIndianUnits(basic)}
+                      </span>
+                    )}
                  </div>
                  <div className="relative">
-                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                   <input type="number" value={basic === 0 ? '' : basic} placeholder="0" onChange={(e) => setBasic(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">₹</span>
+                   <input 
+                     type="number" 
+                     max={LIMITS.SALARY_MAX}
+                     maxLength={15}
+                     value={basic === 0 ? '' : basic} 
+                     placeholder="0" 
+                     onChange={(e) => setBasic(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.SALARY_MAX))} 
+                     className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" 
+                   />
                  </div>
               </div>
 
               <div className="space-y-1.5">
-                 <div className="flex items-center gap-1">
-                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Dearness Allowance (DA)</span>
-                    <FinancialTooltip term="Dearness Allowance (DA)" iconOnly={true} />
+                 <div className="flex justify-between items-center px-1">
+                    <div className="flex items-center gap-1">
+                      <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Dearness Allowance (DA)</span>
+                      <FinancialTooltip term="Dearness Allowance (DA)" iconOnly={true} />
+                    </div>
+                    {da > 0 && (
+                      <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        {formatIndianUnits(da)}
+                      </span>
+                    )}
                  </div>
                  <div className="relative">
-                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                   <input type="number" value={da === 0 ? '' : da} placeholder="0" onChange={(e) => setDa(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">₹</span>
+                   <input 
+                     type="number" 
+                     max={LIMITS.SALARY_MAX}
+                     maxLength={15}
+                     value={da === 0 ? '' : da} 
+                     placeholder="0" 
+                     onChange={(e) => setDa(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.SALARY_MAX))} 
+                     className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" 
+                   />
                  </div>
               </div>
 
               <div className="space-y-1.5">
-                 <div className="flex items-center gap-1">
-                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Fixed Commission</span>
-                    <FinancialTooltip term="Fixed Commission" iconOnly={true} />
+                 <div className="flex justify-between items-center px-1">
+                    <div className="flex items-center gap-1">
+                      <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Fixed Commission</span>
+                      <FinancialTooltip term="Fixed Commission" iconOnly={true} />
+                    </div>
+                    {commission > 0 && (
+                      <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        {formatIndianUnits(commission)}
+                      </span>
+                    )}
                  </div>
                  <div className="relative">
-                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                   <input type="number" value={commission === 0 ? '' : commission} placeholder="0" onChange={(e) => setCommission(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">₹</span>
+                   <input 
+                     type="number" 
+                     max={LIMITS.SALARY_MAX}
+                     maxLength={15}
+                     value={commission === 0 ? '' : commission} 
+                     placeholder="0" 
+                     onChange={(e) => setCommission(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.SALARY_MAX))} 
+                     className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" 
+                   />
                  </div>
               </div>
             </div>
@@ -251,24 +297,54 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
           {/* HRA and Rent Paid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-               <div className="flex items-center gap-1">
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">HRA Allowance Received</span>
-                  <FinancialTooltip term="HRA Allowance Received" iconOnly={true} />
+               <div className="flex justify-between items-center px-1">
+                  <div className="flex items-center gap-1">
+                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">HRA Allowance Received</span>
+                    <FinancialTooltip term="HRA Allowance Received" iconOnly={true} />
+                  </div>
+                  {hra > 0 && (
+                    <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      {formatIndianUnits(hra)}
+                    </span>
+                  )}
                </div>
                <div className="relative">
-                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                 <input type="number" value={hra === 0 ? '' : hra} placeholder="0" onChange={(e) => setHra(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">₹</span>
+                 <input 
+                   type="number" 
+                   max={LIMITS.SALARY_MAX}
+                   maxLength={15}
+                   value={hra === 0 ? '' : hra} 
+                   placeholder="0" 
+                   onChange={(e) => setHra(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.SALARY_MAX))} 
+                   className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" 
+                 />
                </div>
             </div>
 
             <div className="space-y-1.5">
-               <div className="flex items-center gap-1">
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Actual Rent Paid</span>
-                  <FinancialTooltip term="Actual Rent Paid" iconOnly={true} />
+               <div className="flex justify-between items-center px-1">
+                  <div className="flex items-center gap-1">
+                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Actual Rent Paid</span>
+                    <FinancialTooltip term="Actual Rent Paid" iconOnly={true} />
+                  </div>
+                  {rent > 0 && (
+                    <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      {formatIndianUnits(rent)}
+                    </span>
+                  )}
                </div>
                <div className="relative">
-                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                 <input type="number" value={rent === 0 ? '' : rent} placeholder="0" onChange={(e) => setRent(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" />
+                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">₹</span>
+                 <input 
+                   type="number" 
+                   max={LIMITS.RENT_MAX}
+                   maxLength={15}
+                   value={rent === 0 ? '' : rent} 
+                   placeholder="0" 
+                   onChange={(e) => setRent(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.RENT_MAX))} 
+                   className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" 
+                 />
                </div>
             </div>
           </div>
@@ -390,18 +466,51 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
              <div className="space-y-1.5">
-                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Annual Rent Paid (₹)</label>
+                <div className="flex justify-between items-center px-1">
+                  <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Annual Rent Paid (₹)</label>
+                  {rent > 0 && (
+                    <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      {formatIndianUnits(getAnnualEquivalent(rent))}
+                    </span>
+                  )}
+                </div>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                  <input type="number" value={getAnnualEquivalent(rent)} onChange={(e) => setRent(frequency === 'annually' ? Math.max(0, Number(e.target.value)) : Math.max(0, Math.round(Number(e.target.value) / 12)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white" />
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">₹</span>
+                  <input 
+                    type="number" 
+                    max={LIMITS.RENT_MAX}
+                    maxLength={15}
+                    value={getAnnualEquivalent(rent) || ''} 
+                    placeholder="0"
+                    onChange={(e) => {
+                      const clamped = clampSafe(Number(e.target.value) || 0, 0, LIMITS.RENT_MAX);
+                      setRent(frequency === 'annually' ? clamped : Math.round(clamped / 12));
+                    }} 
+                    className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white" 
+                  />
                 </div>
              </div>
 
              <div className="space-y-1.5">
-                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Adjusted Annual Gross Total Income (GTI) (₹)</label>
+                <div className="flex justify-between items-center px-1">
+                  <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Adjusted Annual GTI (₹)</label>
+                  {adjustedGTI > 0 && (
+                    <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      {formatIndianUnits(adjustedGTI)}
+                    </span>
+                  )}
+                </div>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
-                  <input type="number" value={adjustedGTI} onChange={(e) => setAdjustedGTI(Math.max(0, Number(e.target.value)))} className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white" />
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">₹</span>
+                  <input 
+                    type="number" 
+                    max={LIMITS.SALARY_MAX}
+                    maxLength={15}
+                    value={adjustedGTI || ''} 
+                    placeholder="0"
+                    onChange={(e) => setAdjustedGTI(clampSafe(Number(e.target.value) || 0, 0, LIMITS.SALARY_MAX))} 
+                    className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white" 
+                  />
                 </div>
                 <p className="text-[8px] text-slate-400 px-1 leading-normal">Total income minus long-term/short-term gains, Section 80C deductions, etc.</p>
              </div>

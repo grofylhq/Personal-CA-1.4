@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Landmark, Scale, Info, ShieldAlert, Check, HelpCircle, AlertCircle, Percent } from 'lucide-react';
+import { SafeNumberInput } from '../common/SafeNumberInput';
+import { LIMITS } from '../../utils/numberLimits';
 
 interface Props { initialData?: any; }
 
@@ -148,82 +150,88 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
       <div className="space-y-4">
         <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Asset & Funding Credentials</h4>
         
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-1">
-             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Asset Value / Purchase Price (₹)</label>
-             <input 
-               type="number" step="10000" value={cost === 0 ? '' : cost} placeholder="0" 
-               onChange={(e) => {
-                 const val = Number(e.target.value);
-                 setCost(val);
-                 setSalvageValue(Math.round(val * 0.20)); // auto calculate 20% salvage
-                 setLeaseRent(Math.round(val * 0.225)); // auto estimate lease rate
-               }} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
-          <div className="space-y-1">
-             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Annual Lease Rental (₹)</label>
-             <input 
-               type="number" step="5000" value={leaseRent === 0 ? '' : leaseRent} placeholder="0" 
-               onChange={(e) => setLeaseRent(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <SafeNumberInput
+            label="Asset Value / Purchase Price"
+            value={cost}
+            onChange={(val) => {
+              setCost(val);
+              setSalvageValue(Math.round(val * 0.20));
+              setLeaseRent(Math.round(val * 0.225));
+            }}
+            max={LIMITS.CURRENCY_MAX}
+            placeholder="800000"
+            unitType="currency"
+          />
+          <SafeNumberInput
+            label="Annual Lease Rental"
+            value={leaseRent}
+            onChange={setLeaseRent}
+            max={LIMITS.RENT_MAX}
+            placeholder="180000"
+            unitType="currency"
+          />
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          <div className="space-y-1">
-             <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Loan Rate (% p.a.)</label>
-             <input 
-               type="number" step="0.1" value={loanRate === 0 ? '' : loanRate} placeholder="0" 
-               onChange={(e) => setLoanRate(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
-          <div className="space-y-1">
-             <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Tenure (Years)</label>
-             <input 
-               type="number" min="1" max="15" value={tenure === 0 ? '' : tenure} placeholder="5" 
-               onChange={(e) => setTenure(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
-          <div className="space-y-1">
-             <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Salvage Value (₹)</label>
-             <input 
-               type="number" step="1000" value={salvageValue === 0 ? '' : salvageValue} placeholder="0" 
-               onChange={(e) => setSalvageValue(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <SafeNumberInput
+            label="Loan Rate (% p.a.)"
+            value={loanRate}
+            onChange={setLoanRate}
+            min={0.1}
+            max={LIMITS.PERCENTAGE_MAX}
+            step="0.1"
+            placeholder="10.5"
+            unitType="percentage"
+          />
+          <SafeNumberInput
+            label="Tenure (Years)"
+            value={tenure}
+            onChange={setTenure}
+            min={1}
+            max={LIMITS.LOAN_YEARS_MAX}
+            placeholder="5"
+            unitType="years"
+          />
+          <SafeNumberInput
+            label="Salvage Value"
+            value={salvageValue}
+            onChange={setSalvageValue}
+            max={LIMITS.CURRENCY_MAX}
+            placeholder="160000"
+            unitType="currency"
+          />
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          <div className="space-y-1">
-             <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Tax Shield Rate (%)</label>
-             <input 
-               type="number" step="0.1" value={taxRate === 0 ? '' : taxRate} placeholder="0" 
-               onChange={(e) => setTaxRate(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
-          <div className="space-y-1">
-             <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Discount Rate (%)</label>
-             <input 
-               type="number" step="0.5" value={discountRate === 0 ? '' : discountRate} placeholder="0" 
-               onChange={(e) => setDiscountRate(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
-          <div className="space-y-1">
-             <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider px-1">Maintenance (₹/yr)</label>
-             <input 
-               type="number" step="1000" value={maintenance === 0 ? '' : maintenance} placeholder="0" 
-               onChange={(e) => setMaintenance(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <SafeNumberInput
+            label="Tax Shield Rate"
+            value={taxRate}
+            onChange={setTaxRate}
+            min={0}
+            max={LIMITS.PERCENTAGE_MAX}
+            step="0.1"
+            placeholder="25.17"
+            unitType="percentage"
+          />
+          <SafeNumberInput
+            label="Discount Rate"
+            value={discountRate}
+            onChange={setDiscountRate}
+            min={0}
+            max={LIMITS.PERCENTAGE_MAX}
+            step="0.5"
+            placeholder="12"
+            unitType="percentage"
+          />
+          <SafeNumberInput
+            label="Maintenance (Annual)"
+            value={maintenance}
+            onChange={setMaintenance}
+            max={LIMITS.CURRENCY_MAX}
+            placeholder="20000"
+            unitType="currency"
+          />
         </div>
       </div>
 

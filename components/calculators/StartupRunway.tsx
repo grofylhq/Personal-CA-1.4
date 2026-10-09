@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Activity, Flame, Zap, Target } from 'lucide-react';
+import { SafeNumberInput } from '../common/SafeNumberInput';
+import { LIMITS } from '../../utils/numberLimits';
 
 interface Props { initialData?: any; }
 
@@ -51,33 +53,43 @@ const StartupRunway: React.FC<Props> = ({ initialData }) => {
          </div>
       </div>
 
-      <div className="space-y-5">
-        <div>
-           <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-widest mb-1.5 px-1">Total Cash Reserve</label>
-           <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
-              <input 
-                type="number" value={cash === 0 ? '' : cash} 
-                placeholder="0"
-                onChange={(e) => setCash(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} 
-                className="w-full pl-8 pr-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-display font-bold outline-none focus:ring-2 focus:ring-brand-500/20 dark:text-white" 
-              />
-           </div>
-        </div>
+      <div className="space-y-4">
+        <SafeNumberInput
+          label="Total Cash Reserves"
+          value={cash}
+          onChange={setCash}
+          max={LIMITS.CURRENCY_MAX}
+          placeholder="0"
+          unitType="currency"
+        />
 
-        <div className="grid grid-cols-2 gap-4">
-           <div className="col-span-2">
-              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-widest mb-1.5 px-1">Monthly Recurring Revenue (MRR)</label>
-              <input type="number" value={revenue === 0 ? '' : revenue} placeholder="0" onChange={(e) => setRevenue(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-display font-bold outline-none dark:text-white" />
-           </div>
-           <div>
-              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-widest mb-1.5 px-1">Fixed Burn (Rent/Salary)</label>
-              <input type="number" value={fixedExpenses === 0 ? '' : fixedExpenses} placeholder="0" onChange={(e) => setFixedExpenses(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-display font-bold outline-none dark:text-white" />
-           </div>
-           <div>
-              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase font-semibold tracking-widest mb-1.5 px-1">Variable Burn (Ads/Dev)</label>
-              <input type="number" value={variableExpenses === 0 ? '' : variableExpenses} placeholder="0" onChange={(e) => setVariableExpenses(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))} className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-display font-bold outline-none dark:text-white" />
-           </div>
+        <div className="space-y-4">
+          <SafeNumberInput
+            label="Monthly Recurring Revenue (MRR)"
+            value={revenue}
+            onChange={setRevenue}
+            max={LIMITS.CURRENCY_MAX}
+            placeholder="0"
+            unitType="currency"
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <SafeNumberInput
+              label="Fixed Burn (Rent/Salaries)"
+              value={fixedExpenses}
+              onChange={setFixedExpenses}
+              max={LIMITS.CURRENCY_MAX}
+              placeholder="0"
+              unitType="currency"
+            />
+            <SafeNumberInput
+              label="Variable Burn (Ads/Tools)"
+              value={variableExpenses}
+              onChange={setVariableExpenses}
+              max={LIMITS.CURRENCY_MAX}
+              placeholder="0"
+              unitType="currency"
+            />
+          </div>
         </div>
       </div>
 

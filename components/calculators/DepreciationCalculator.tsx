@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Percent, TrendingDown, Info, ShieldCheck, Scale, FileText } from 'lucide-react';
+import { SafeNumberInput } from '../common/SafeNumberInput';
+import { LIMITS } from '../../utils/numberLimits';
 
 interface Props { initialData?: any; }
 
@@ -148,46 +150,48 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
         </div>
 
         {/* Inputs */}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-1">
-             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Original Cost (₹)</label>
-             <input 
-               type="number" step="1000" value={cost === 0 ? '' : cost} placeholder="0" 
-               onChange={(e) => {
-                 const v = Number(e.target.value);
-                 setCost(v);
-                 setScrapValue(Math.round(v * 0.05)); // auto set 5% salvage
-               }} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
-          <div className="space-y-1">
-             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Residual/Scrap Value (₹)</label>
-             <input 
-               type="number" step="500" value={scrapValue === 0 ? '' : scrapValue} placeholder="0" 
-               onChange={(e) => setScrapValue(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <SafeNumberInput
+            label="Original Asset Cost"
+            value={cost}
+            onChange={(v) => {
+              setCost(v);
+              setScrapValue(Math.round(v * 0.05));
+            }}
+            max={LIMITS.CURRENCY_MAX}
+            placeholder="500000"
+            unitType="currency"
+          />
+          <SafeNumberInput
+            label="Residual / Scrap Value"
+            value={scrapValue}
+            onChange={setScrapValue}
+            max={LIMITS.CURRENCY_MAX}
+            placeholder="25000"
+            unitType="currency"
+          />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-1">
-             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Useful Life (Years)</label>
-             <input 
-               type="number" min="1" max="50" value={usefulLife === 0 ? '' : usefulLife} placeholder="10" 
-               onChange={(e) => setUsefulLife(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
-          <div className="space-y-1">
-             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">WDV Tax Rate (% p.a.)</label>
-             <input 
-               type="number" step="0.5" min="1" max="100" value={wdvRate === 0 ? '' : wdvRate} placeholder="15" 
-               onChange={(e) => setWdvRate(Number(e.target.value))} 
-               className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
-             />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <SafeNumberInput
+            label="Useful Life"
+            value={usefulLife}
+            onChange={setUsefulLife}
+            min={1}
+            max={LIMITS.TENURE_YEARS_MAX}
+            placeholder="10"
+            unitType="years"
+          />
+          <SafeNumberInput
+            label="WDV Tax Depreciation Rate"
+            value={wdvRate}
+            onChange={setWdvRate}
+            min={1}
+            max={LIMITS.PERCENTAGE_MAX}
+            step="0.5"
+            placeholder="15"
+            unitType="percentage"
+          />
         </div>
       </div>
 

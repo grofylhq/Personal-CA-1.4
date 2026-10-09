@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Logo } from './Logo';
 import { FinancialTooltip } from './FinancialTooltip';
+import { formatIndianUnits, clampSafe, LIMITS } from '../utils/numberLimits';
 
 interface Props {
   isOpen: boolean;
@@ -1158,6 +1159,8 @@ const CompactInput = ({ label, value, onChange, icon }: any) => {
   const [localVal, setLocalVal] = useState<string>(
     value !== undefined && value !== null && value !== 0 ? String(value) : ''
   );
+  const max = LIMITS.CURRENCY_MAX;
+  const [isAtLimit, setIsAtLimit] = useState<boolean>(false);
 
   useEffect(() => {
     const num = localVal === '' ? 0 : Number(localVal);
@@ -1165,31 +1168,80 @@ const CompactInput = ({ label, value, onChange, icon }: any) => {
     if (num !== propNum) {
       setLocalVal(propNum === 0 ? '' : String(propNum));
     }
+    setIsAtLimit(propNum >= max);
   }, [value]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value;
-    setLocalVal(raw);
+    let raw = e.target.value.slice(0, 15);
+    if (raw === '') {
+      setLocalVal('');
+      setIsAtLimit(false);
+      onChange(0);
+      return;
+    }
     const n = parseFloat(raw);
-    onChange(isNaN(n) ? 0 : n);
+    if (isNaN(n) || !isFinite(n)) {
+      setLocalVal('');
+      setIsAtLimit(false);
+      onChange(0);
+      return;
+    }
+    if (n > max) {
+      setLocalVal(String(max));
+      setIsAtLimit(true);
+      onChange(max);
+    } else {
+      setLocalVal(raw);
+      setIsAtLimit(n === max);
+      onChange(Math.max(0, n));
+    }
   };
+
+  const handleBlur = () => {
+    if (localVal === '') {
+      onChange(0);
+      return;
+    }
+    const n = parseFloat(localVal);
+    const clamped = clampSafe(isNaN(n) ? 0 : n, 0, max);
+    setLocalVal(clamped === 0 ? '' : String(clamped));
+    onChange(clamped);
+  };
+
+  const currentNum = localVal === '' ? 0 : parseFloat(localVal);
+  const unitBadge = currentNum > 0 ? formatIndianUnits(currentNum) : null;
 
   return (
     <div className="group relative bg-slate-50/50 dark:bg-white/[0.03] p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500 transition-all">
        <div className="flex justify-between items-center mb-1">
-          <label className="text-[10px] font-bold text-slate-500 dark:text-slate-300 uppercase tracking-widest">
+          <label className="text-[10px] font-bold text-slate-500 dark:text-slate-300 uppercase tracking-widest truncate mr-2">
             <FinancialTooltip term={label} iconOnly={true}>{label}</FinancialTooltip>
           </label>
-          <div className="text-slate-400 dark:text-slate-400 group-focus-within:text-brand-500 transition-colors scale-75 origin-right">{icon}</div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {isAtLimit && (
+              <span className="text-[8px] font-black uppercase tracking-tight px-1 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                Max Cap
+              </span>
+            )}
+            {unitBadge && (
+              <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                {unitBadge}
+              </span>
+            )}
+            <div className="text-slate-400 dark:text-slate-400 group-focus-within:text-brand-500 transition-colors scale-75 origin-right">{icon}</div>
+          </div>
        </div>
        <div className="flex items-baseline gap-1">
           <span className="text-lg text-slate-400 dark:text-slate-500 font-bold select-none">₹</span>
           <input 
             type="number" 
+            max={max}
+            maxLength={15}
             value={localVal} 
             placeholder="0"
             onChange={handleInputChange} 
-            className="w-full bg-transparent border-none p-0 text-2xl font-display font-bold text-slate-900 dark:text-slate-100 focus:ring-0 placeholder-slate-300 dark:placeholder-slate-600" 
+            onBlur={handleBlur}
+            className="w-full bg-transparent border-none p-0 text-2xl font-display font-bold text-slate-900 dark:text-slate-100 focus:ring-0 placeholder-slate-300 dark:placeholder-slate-600 outline-none" 
           />
        </div>
     </div>

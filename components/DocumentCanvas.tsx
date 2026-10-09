@@ -1,9 +1,8 @@
 
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { X, FileText, Download, Printer, Sparkles, ChevronDown, ExternalLink, ChevronLeft, ChevronRight, History, Cloud, Loader2, CheckCircle, AlertCircle, Copy, Check } from 'lucide-react';
+import { X, FileText, Download, Printer, Sparkles, ChevronDown, ChevronLeft, ChevronRight, History, Copy, Check } from 'lucide-react';
 import { marked } from 'marked';
 import { DraftDocument } from '../types';
-import { connectGoogleDrive, uploadDraftToDrive } from '../services/googleDriveService';
 import { secureSanitize } from '../utils/security';
 import { cleanDraftMarkdown, markdownToCleanText } from '../services/statutoryEngine';
 
@@ -21,11 +20,6 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
   const exportMenuRef = useRef<HTMLDivElement>(null);
 
   const [isEditing, setIsEditing] = useState(false);
-  
-  // Google Drive state
-  const [isUploadingToDrive, setIsUploadingToDrive] = useState(false);
-  const [uploadSuccessLink, setUploadSuccessLink] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
   const [editedTitle, setEditedTitle] = useState(draft.title);
   const [editedContent, setEditedContent] = useState(draft.content);
   const [isAutoSaving, setIsAutoSaving] = useState(false);
@@ -132,29 +126,6 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
     const key = `personal_ca_autosave_${draft.id}`;
     localStorage.removeItem(key);
     setRestoreData(null);
-  };
-
-  const handleSaveToGoogleDrive = async () => {
-    setShowExportMenu(false);
-    setIsUploadingToDrive(true);
-    setUploadSuccessLink(null);
-    setUploadError(null);
-
-    try {
-      const token = await connectGoogleDrive();
-      const response = await uploadDraftToDrive(draft.title, draft.content, token);
-      
-      if (response && response.webViewLink) {
-        setUploadSuccessLink(response.webViewLink);
-      } else {
-        setUploadSuccessLink('https://drive.google.com');
-      }
-    } catch (err: any) {
-      console.error('Failed to save to Google Drive:', err);
-      setUploadError(err?.message || 'Failed to authenticate or upload file to Google Drive.');
-    } finally {
-      setIsUploadingToDrive(false);
-    }
   };
 
   useEffect(() => {
@@ -373,13 +344,6 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                         <span className="text-[9px] text-slate-500 dark:text-slate-400">Standard markdown code</span>
                       </div>
                     </button>
-                    <button onClick={handleSaveToGoogleDrive} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group border-t border-slate-200 dark:border-white/5 pt-2 mt-1">
-                      <div className="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Cloud size={16}/></div>
-                      <div>
-                        <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider block">Google Drive</span>
-                        <span className="text-[9px] text-slate-500 dark:text-slate-400">Save to Google Docs</span>
-                      </div>
-                    </button>
                   </div>
                 )}
               </div>
@@ -398,70 +362,6 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
       {/* Drafting Area */}
       <div className="flex-1 overflow-y-auto custom-scrollbar p-3 sm:p-5 md:p-8 print:p-0">
         <div className="max-w-4xl mx-auto">
-          {isUploadingToDrive && (
-            <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-500/20 rounded-2xl flex items-center justify-between gap-4 animate-fade-in no-print">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                  <Loader2 size={16} className="animate-spin" />
-                </div>
-                <div>
-                  <p className="text-xs font-black text-blue-800 dark:text-blue-300 uppercase tracking-wider mb-0.5">Google Drive Sync</p>
-                  <p className="text-[11px] text-blue-600 dark:text-blue-400 font-medium">Saving draft safely to your Google Drive account...</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {uploadSuccessLink && (
-            <div className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-500/20 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in no-print">
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <CheckCircle size={16} />
-                </div>
-                <div>
-                  <p className="text-xs font-black text-emerald-800 dark:text-emerald-300 uppercase tracking-wider mb-0.5">Saved to Google Drive</p>
-                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Your statutory draft is secured in Google Drive!</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <a
-                  href={uploadSuccessLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black uppercase tracking-widest rounded-lg transition-all flex items-center gap-1.5"
-                >
-                  View Document <ExternalLink size={12} />
-                </a>
-                <button
-                  onClick={() => setUploadSuccessLink(null)}
-                  className="px-3 py-1.5 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 text-slate-600 dark:text-slate-400 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all border border-slate-200 dark:border-white/10"
-                >
-                  Dismiss
-                </button>
-              </div>
-            </div>
-          )}
-
-          {uploadError && (
-            <div className="mb-6 p-4 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-500/20 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in no-print">
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                  <AlertCircle size={16} />
-                </div>
-                <div>
-                  <p className="text-xs font-black text-rose-800 dark:text-rose-300 uppercase tracking-wider mb-0.5">Google Drive Error</p>
-                  <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">{uploadError}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setUploadError(null)}
-                className="px-3 py-1.5 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 text-slate-600 dark:text-slate-400 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all border border-slate-200 dark:border-white/10 shrink-0"
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
-
           {showRestoreBanner && restoreData && (
             <div className="mb-6 p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-500/20 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in no-print">
               <div className="flex items-start gap-3">

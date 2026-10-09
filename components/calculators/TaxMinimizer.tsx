@@ -7,6 +7,7 @@ import {
 import { FinancialTooltip } from '../FinancialTooltip';
 
 import { UserProfile } from '../../types';
+import { formatIndianUnits, clampSafe, LIMITS } from '../../utils/numberLimits';
 
 interface TaxMinimizerProps {
   initialData?: any;
@@ -612,15 +613,34 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1 bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200/40 dark:border-slate-800/80">
-                <span className="block text-[9px] font-black text-slate-400 uppercase tracking-widest">Custom Annual Income value</span>
+                <div className="flex justify-between items-center">
+                  <span className="block text-[9px] font-black text-slate-400 uppercase tracking-widest">Custom Annual Income</span>
+                  <div className="flex items-center gap-1">
+                    {income >= LIMITS.SALARY_MAX && (
+                      <span className="text-[8px] font-black uppercase tracking-tight px-1 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                        Max Cap
+                      </span>
+                    )}
+                    {income > 0 && (
+                      <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        {formatIndianUnits(income)}
+                      </span>
+                    )}
+                  </div>
+                </div>
                 <div className="relative mt-1">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">₹</span>
                   <input 
                     type="number" 
+                    max={LIMITS.SALARY_MAX}
+                    maxLength={15}
                     value={income === 0 ? '' : income}
                     placeholder="0"
-                    onChange={(e) => setIncome(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full pl-6 pr-3 py-1.5 bg-white dark:bg-[#121214] border border-slate-200/60 dark:border-slate-800 rounded-lg text-xs font-bold text-slate-850 dark:text-slate-200 outline-none"
+                    onChange={(e) => {
+                      let raw = e.target.value.slice(0, 15);
+                      setIncome(raw === '' ? 0 : clampSafe(parseFloat(raw) || 0, 0, LIMITS.SALARY_MAX));
+                    }}
+                    className="w-full pl-6 pr-3 py-1.5 bg-white dark:bg-[#121214] border border-slate-200/60 dark:border-slate-800 rounded-lg text-xs font-bold text-slate-850 dark:text-slate-200 outline-none focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>
               </div>
@@ -830,11 +850,16 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
                       className="w-full accent-emerald-500 cursor-pointer h-1 bg-slate-200 dark:bg-slate-800 rounded"
                     />
                     <div className="relative mt-1">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] font-bold">₹</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] font-bold pointer-events-none">₹</span>
                       <input 
                         type="number"
+                        max={LIMITS.RENT_MAX}
+                        maxLength={15}
                         value={amtHRA}
-                        onChange={(e) => setAmtHRA(Math.max(0, Number(e.target.value) || 0))}
+                        onChange={(e) => {
+                          const raw = e.target.value.slice(0, 15);
+                          setAmtHRA(raw === '' ? 0 : clampSafe(parseFloat(raw) || 0, 0, LIMITS.RENT_MAX));
+                        }}
                         className="w-full pl-6 pr-2 py-1 bg-white dark:bg-[#121214] border border-slate-200 dark:border-slate-800 rounded text-xs font-semibold"
                         placeholder="HRA component amount"
                       />
@@ -851,22 +876,38 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="space-y-1">
-                          <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Basic Salary (Annual)</label>
+                          <div className="flex justify-between items-center">
+                            <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Basic Salary (Annual)</label>
+                            {basicSalary > 0 && <span className="text-[9px] font-mono font-bold text-indigo-500">{formatIndianUnits(basicSalary)}</span>}
+                          </div>
                           <input 
                             type="number"
+                            max={LIMITS.SALARY_MAX}
+                            maxLength={15}
                             value={basicSalary === 0 ? '' : basicSalary}
                             placeholder="0"
-                            onChange={(e) => setBasicSalary(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))}
+                            onChange={(e) => {
+                              const raw = e.target.value.slice(0, 15);
+                              setBasicSalary(raw === '' ? 0 : clampSafe(parseFloat(raw) || 0, 0, LIMITS.SALARY_MAX));
+                            }}
                             className="w-full px-2 py-1 bg-white dark:bg-[#121214] border border-slate-200 dark:border-slate-800 rounded text-xs font-semibold text-slate-850 dark:text-slate-200"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">HRA Allowance (Annual)</label>
+                          <div className="flex justify-between items-center">
+                            <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">HRA Allowance</label>
+                            {hraReceived > 0 && <span className="text-[9px] font-mono font-bold text-indigo-500">{formatIndianUnits(hraReceived)}</span>}
+                          </div>
                           <input 
                             type="number"
+                            max={LIMITS.SALARY_MAX}
+                            maxLength={15}
                             value={hraReceived === 0 ? '' : hraReceived}
                             placeholder="0"
-                            onChange={(e) => setHraReceived(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0))}
+                            onChange={(e) => {
+                              const raw = e.target.value.slice(0, 15);
+                              setHraReceived(raw === '' ? 0 : clampSafe(parseFloat(raw) || 0, 0, LIMITS.SALARY_MAX));
+                            }}
                             className="w-full px-2 py-1 bg-white dark:bg-[#121214] border border-slate-200 dark:border-slate-800 rounded text-xs font-semibold text-slate-850 dark:text-slate-200"
                           />
                         </div>

@@ -6,6 +6,7 @@ import {
 } from 'recharts';
 import { UserProfile, FinancialGoal } from '../types';
 import { HistoricalTrendsChart } from './HistoricalTrendsChart';
+import { formatIndianUnits, clampSafe, LIMITS } from '../utils/numberLimits';
 import { 
   TrendingUp, Wallet, ShieldCheck, 
   PlusCircle, Plus, Calculator, BarChart3, Zap,
@@ -1101,23 +1102,57 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
 
             <form onSubmit={handleSaveIncomeExpenses} className="space-y-3">
               <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Monthly Inflow / Revenue (₹)</label>
+                <div className="flex justify-between items-center">
+                  <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Monthly Inflow / Revenue (₹)</label>
+                  {Number(editIncome) > 0 && (
+                    <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      {formatIndianUnits(Number(editIncome))}
+                    </span>
+                  )}
+                </div>
                 <input
                   type="number"
                   required
+                  max={LIMITS.CURRENCY_MAX}
+                  maxLength={15}
                   value={editIncome}
-                  onChange={(e) => setEditIncome(e.target.value)}
+                  onChange={(e) => {
+                    const raw = e.target.value.slice(0, 15);
+                    const parsed = parseFloat(raw);
+                    if (isNaN(parsed) || raw === '') {
+                      setEditIncome('');
+                    } else {
+                      setEditIncome(String(clampSafe(parsed, 0, LIMITS.CURRENCY_MAX)));
+                    }
+                  }}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Monthly Expenses / Outflow (₹)</label>
+                <div className="flex justify-between items-center">
+                  <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Monthly Expenses / Outflow (₹)</label>
+                  {Number(editExpenses) > 0 && (
+                    <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      {formatIndianUnits(Number(editExpenses))}
+                    </span>
+                  )}
+                </div>
                 <input
                   type="number"
                   required
+                  max={LIMITS.CURRENCY_MAX}
+                  maxLength={15}
                   value={editExpenses}
-                  onChange={(e) => setEditExpenses(e.target.value)}
+                  onChange={(e) => {
+                    const raw = e.target.value.slice(0, 15);
+                    const parsed = parseFloat(raw);
+                    if (isNaN(parsed) || raw === '') {
+                      setEditExpenses('');
+                    } else {
+                      setEditExpenses(String(clampSafe(parsed, 0, LIMITS.CURRENCY_MAX)));
+                    }
+                  }}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
                 />
               </div>
@@ -1152,13 +1187,30 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
 
             <form onSubmit={handleSaveGoalContribution} className="space-y-3">
               <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Contribution Amount (₹)</label>
+                <div className="flex justify-between items-center">
+                  <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Contribution Amount (₹)</label>
+                  {Number(contributionAmount) > 0 && (
+                    <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      {formatIndianUnits(Number(contributionAmount))}
+                    </span>
+                  )}
+                </div>
                 <input
                   type="number"
                   required
                   placeholder="e.g. 25000"
+                  max={LIMITS.INVESTMENT_MAX}
+                  maxLength={15}
                   value={contributionAmount}
-                  onChange={(e) => setContributionAmount(e.target.value)}
+                  onChange={(e) => {
+                    const raw = e.target.value.slice(0, 15);
+                    const parsed = parseFloat(raw);
+                    if (isNaN(parsed) || raw === '') {
+                      setContributionAmount('');
+                    } else {
+                      setContributionAmount(String(clampSafe(parsed, 0, LIMITS.INVESTMENT_MAX)));
+                    }
+                  }}
                   className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
                 />
               </div>
