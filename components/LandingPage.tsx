@@ -186,12 +186,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               Architecture
             </button>
             <button 
-              onClick={() => scrollToSection('masterplan')}
-              className="text-xs font-mono text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white transition-colors duration-200 cursor-pointer min-h-[36px] flex items-center"
-            >
-              Master Plan
-            </button>
-            <button 
               onClick={() => scrollToSection('sandbox')}
               className="text-xs font-mono text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white transition-colors duration-200 cursor-pointer min-h-[36px] flex items-center"
             >
@@ -274,17 +268,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                   <ChevronRight size={15} className="text-slate-400 dark:text-zinc-500" />
                 </button>
                 <button
-                  onClick={() => scrollToSection('masterplan')}
-                  className="flex items-center justify-between px-3 py-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-sm font-mono text-slate-800 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white transition-colors text-left min-h-[44px]"
-                >
-                  <span>03. Sovereign Master Plan</span>
-                  <ChevronRight size={15} className="text-slate-400 dark:text-zinc-500" />
-                </button>
-                <button
                   onClick={() => scrollToSection('sandbox')}
                   className="flex items-center justify-between px-3 py-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-sm font-mono text-slate-800 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white transition-colors text-left min-h-[44px]"
                 >
-                  <span>04. Research &amp; Sandbox Access</span>
+                  <span>03. Research &amp; Sandbox Access</span>
                   <ChevronRight size={15} className="text-slate-400 dark:text-zinc-500" />
                 </button>
               </div>
@@ -688,197 +675,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
 
         </section>
 
-        {/* 6. The Master Plan (Phased Roadmap) */}
-        <section id="masterplan" className="py-16 sm:py-24 md:py-32 px-4 sm:px-6 max-w-6xl mx-auto border-t border-slate-200 dark:border-white/5 scroll-mt-20">
-          
-          {/* Section Header */}
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="space-y-2 sm:space-y-3 mb-10 sm:mb-16 text-center max-w-3xl mx-auto"
-          >
-            <div className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] sm:tracking-[0.25em] text-cyan-600 dark:text-cyan-400 font-bold">
-              03 / MASTER PLAN
-            </div>
-            <BlurReveal
-              as="h2"
-              inView={true}
-              speedReveal={1.5}
-              speedSegment={0.5}
-              className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight"
-            >
-              The Multi-Year Execution Sequence.
-            </BlurReveal>
-            <p className="text-slate-600 dark:text-[#8F9098] text-sm sm:text-base md:text-lg">
-              A compounding engineering trajectory moving from public cognitive sandbox to sovereign national infrastructure.
-            </p>
-          </motion.div>
-
-          {/* 4-Phase Sequential Pipeline */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 relative">
-            
-            {/* Phase 1 */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4 }}
-              className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl backdrop-blur-2xl bg-white dark:bg-white/[0.03] border-2 border-cyan-500/50 dark:border-cyan-500/30 shadow-md dark:shadow-[inset_0_1px_1px_rgba(6,182,212,0.2),0_15px_35px_rgba(0,0,0,0.5)] flex flex-col justify-between relative group"
-            >
-              <div className="space-y-3 sm:space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xl sm:text-2xl font-mono font-black text-cyan-700 dark:text-cyan-400">01</span>
-                  <span className="text-[9px] sm:text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                    CURRENT // 2026
-                  </span>
-                </div>
-                <h3 className="text-base sm:text-lg font-bold font-display text-slate-950 dark:text-white">
-                  Proof of Concept &amp; Cognitive Sandbox
-                </h3>
-                <ul className="space-y-2 text-xs text-slate-700 dark:text-zinc-300 font-sans font-medium">
-                  <li className="flex items-start gap-2">
-                    <span className="text-cyan-600 dark:text-cyan-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Launch experimental v0.1 public prototype with interactive legal and tax reasoning tools.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-cyan-600 dark:text-cyan-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Stress-test conversational edge cases across taxpayers, SMEs, and professionals.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-cyan-600 dark:text-cyan-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Curate benchmark evaluation datasets for Indian statutory reasoning.</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="mt-6 sm:mt-8 pt-4 border-t border-slate-200 dark:border-white/10 text-[10px] font-mono text-slate-500 dark:text-zinc-500 font-semibold">
-                Stage: Public Interface Active
-              </div>
-            </motion.div>
-
-            {/* Phase 2 */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: 0.1 }}
-              className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl backdrop-blur-2xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20 shadow-xs transition-all duration-300 flex flex-col justify-between relative group"
-            >
-              <div className="space-y-3 sm:space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xl sm:text-2xl font-mono font-bold text-slate-400 group-hover:text-slate-700 dark:text-zinc-500 dark:group-hover:text-zinc-300 transition-colors">02</span>
-                  <span className="text-[9px] sm:text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                    IN R&amp;D
-                  </span>
-                </div>
-                <h3 className="text-base sm:text-lg font-bold font-display text-slate-950 dark:text-white">
-                  The Sovereign Domain Model
-                </h3>
-                <ul className="space-y-2 text-xs text-slate-700 dark:text-zinc-300 font-sans font-medium">
-                  <li className="flex items-start gap-2">
-                    <span className="text-indigo-600 dark:text-indigo-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Train our proprietary Indian Finance &amp; Legal SLM on curated institutional legal corpora.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-indigo-600 dark:text-indigo-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Implement real-time gazette ingestion indexing CBDT, RBI, GSTN, and MCA updates.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-indigo-600 dark:text-indigo-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Deploy verified symbolic math layer to guarantee zero mathematical errors.</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="mt-6 sm:mt-8 pt-4 border-t border-slate-200 dark:border-white/5 text-[10px] font-mono text-slate-500 dark:text-zinc-500 font-semibold">
-                Stage: Training Pipeline Engineering
-              </div>
-            </motion.div>
-
-            {/* Phase 3 */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: 0.2 }}
-              className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl backdrop-blur-2xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20 shadow-xs transition-all duration-300 flex flex-col justify-between relative group"
-            >
-              <div className="space-y-3 sm:space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xl sm:text-2xl font-mono font-bold text-slate-400 group-hover:text-slate-700 dark:text-zinc-500 dark:group-hover:text-zinc-300 transition-colors">03</span>
-                  <span className="text-[9px] sm:text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/15">
-                    PLANNED
-                  </span>
-                </div>
-                <h3 className="text-base sm:text-lg font-bold font-display text-slate-950 dark:text-white">
-                  The Practice Leverage OS
-                </h3>
-                <ul className="space-y-2 text-xs text-slate-700 dark:text-zinc-300 font-sans font-medium">
-                  <li className="flex items-start gap-2">
-                    <span className="text-violet-600 dark:text-violet-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Launch automated pre-audit working paper generation for Chartered Accountants and legal advocates.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-violet-600 dark:text-violet-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Connect verified taxpayers to licensed professionals for formal statutory certifications.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-violet-600 dark:text-violet-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Complete integration with RBI Account Aggregator framework and digital tax infrastructure.</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="mt-6 sm:mt-8 pt-4 border-t border-slate-200 dark:border-white/5 text-[10px] font-mono text-slate-500 dark:text-zinc-500 font-semibold">
-                Stage: Fiduciary Integration
-              </div>
-            </motion.div>
-
-            {/* Phase 4 */}
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: 0.3 }}
-              className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl backdrop-blur-2xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20 shadow-xs transition-all duration-300 flex flex-col justify-between relative group"
-            >
-              <div className="space-y-3 sm:space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xl sm:text-2xl font-mono font-bold text-slate-400 group-hover:text-slate-700 dark:text-zinc-500 dark:group-hover:text-zinc-300 transition-colors">04</span>
-                  <span className="text-[9px] sm:text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/15">
-                    THE HORIZON
-                  </span>
-                </div>
-                <h3 className="text-base sm:text-lg font-bold font-display text-slate-950 dark:text-white">
-                  Sovereign Compliance Infrastructure
-                </h3>
-                <ul className="space-y-2 text-xs text-slate-700 dark:text-zinc-300 font-sans font-medium">
-                  <li className="flex items-start gap-2">
-                    <span className="text-cyan-600 dark:text-cyan-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Autonomous compliance substrate running quietly in the background of Indian commerce.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-cyan-600 dark:text-cyan-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Transforming complex statutory overhead into zero-friction, deterministic computation.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-cyan-600 dark:text-cyan-400 font-mono mt-0.5 font-bold">·</span>
-                    <span>Full national sovereignty over financial intelligence and corporate data.</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="mt-6 sm:mt-8 pt-4 border-t border-slate-200 dark:border-white/5 text-[10px] font-mono text-slate-500 dark:text-zinc-500 font-semibold">
-                Stage: Ambient Automation
-              </div>
-            </motion.div>
-
-          </div>
-
-        </section>
-
-        {/* 7. Transparent Disclaimer & Framing: The v0.1 Sandbox */}
+        {/* Transparent Disclaimer & Framing: The v0.1 Sandbox */}
         <section id="sandbox" className="py-16 sm:py-20 px-4 sm:px-6 max-w-4xl mx-auto scroll-mt-20">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
