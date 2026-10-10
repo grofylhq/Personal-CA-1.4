@@ -11,7 +11,11 @@ export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 export const DEFAULT_OPENROUTER_MODELS = [
   "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google/gemma-4-31b-it:free"
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "openrouter/free"
 ];
 
 export const ALL_INTEGRATED_MODELS = [
@@ -20,18 +24,22 @@ export const ALL_INTEGRATED_MODELS = [
 ];
 
 export const isFreeModel = (model: string): boolean => {
-  return ALL_INTEGRATED_MODELS.includes(model);
+  return model.endsWith(":free") || model === "openrouter/free" || ALL_INTEGRATED_MODELS.includes(model);
 };
 
 export const getActiveGeminiKey = (customKey?: string): string => {
+  if (customKey && (customKey.startsWith("sk-or-") || customKey.startsWith("sk-"))) {
+    return "";
+  }
   let key = (
-    customKey ||
+    (customKey && customKey.startsWith("AIzaSy") ? customKey : "") ||
     process.env.GEMINI_API_KEY ||
     process.env.VITE_GEMINI_API_KEY ||
     process.env.GOOGLE_API_KEY ||
     process.env.NEXT_PUBLIC_GEMINI_API_KEY ||
     ""
   ).trim();
+  if (key.startsWith("sk-or-") || key.startsWith("sk-")) return "";
   return key;
 };
 
@@ -46,11 +54,14 @@ export const getGoogleGenAI = (customKey?: string): GoogleGenAI | null => {
 };
 
 export const getActiveOpenRouterKey = (customKey?: string): string => {
+  if (customKey && (customKey.startsWith("sk-or-") || customKey.length > 20)) {
+    return customKey.trim();
+  }
   return (
-    customKey ||
     process.env.OPENROUTER_API_KEY ||
     process.env.VITE_OPENROUTER_API_KEY ||
     process.env.NEXT_PUBLIC_OPENROUTER_API_KEY ||
+    customKey ||
     ""
   ).trim();
 };

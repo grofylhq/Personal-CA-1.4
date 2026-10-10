@@ -129,7 +129,11 @@ export const fetchLiveVoiceConfig = async () => {
 export const DEFAULT_MODEL = "nvidia/nemotron-3-super-120b-a12b:free";
 export const FALLBACK_MODELS = [
   "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google/gemma-4-31b-it:free"
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "openrouter/free"
 ] as const;
 export const FILE_ANALYSIS_MODEL = "google/gemma-4-31b-it:free";
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
@@ -179,8 +183,8 @@ export const sendMessageToAI = async (
 
   try {
     const clientKey = (
-      (import.meta as any).env?.VITE_GEMINI_API_KEY ||
       (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
+      (import.meta as any).env?.VITE_GEMINI_API_KEY ||
       ""
     ).trim();
 

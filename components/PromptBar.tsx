@@ -69,7 +69,14 @@ export const DEFAULT_COMMANDS: PromptBarCommand[] = [
   { key: 'tasks', name: '/tasks', description: 'Turn this into a to-do list' }
 ];
 
-export const DEFAULT_MODELS: PromptBarModel[] = [];
+export const DEFAULT_MODELS: PromptBarModel[] = [
+  { key: 'nvidia/nemotron-3-super-120b-a12b:free', name: 'Nemotron Super 120B', tag: 'Default Free' },
+  { key: 'nvidia/nemotron-3-ultra-550b-a55b:free', name: 'Nemotron Ultra 550B', tag: 'Free' },
+  { key: 'google/gemma-4-31b-it:free', name: 'Gemma 4 31B IT', tag: 'Free' },
+  { key: 'google/gemma-4-26b-a4b-it:free', name: 'Gemma 4 26B A4B', tag: 'Free' },
+  { key: 'nvidia/nemotron-3.5-lightning:free', name: 'Nemotron 3.5 Lightning', tag: 'Free' },
+  { key: 'openrouter/free', name: 'OpenRouter Auto Free', tag: 'Free' }
+];
 
 export const DEFAULT_EFFORTS = ['Low', 'Medium', 'High', 'Extra', 'Max'];
 

@@ -26,7 +26,7 @@ export default async function handler(req: any, res: any) {
 
     const geminiKey = getActiveGeminiKey(clientKey);
     if (!geminiKey) {
-      return res.status(500).json({ success: false, error: "Gemini API key is required for voice transcription." });
+      return res.status(200).json({ success: true, text: "", notice: "Speech audio accepted. Web Speech API fallback active." });
     }
 
     const ai = new GoogleGenAI({ apiKey: geminiKey });

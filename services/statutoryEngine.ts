@@ -1046,19 +1046,31 @@ Would you like me to prepare a procedural compliance memo or evidence certificat
 * Conduct a statutory compliance check for annual filings (AOC-4, MGT-7, DIR-3 KYC).`;
       functionCalls.push({ name: "activate_tool", args: { toolId: "compliance_tracker" } });
     } else {
-      // Dynamic synthesis for open queries
+      // Dynamic synthesis for open queries & conversational greetings
       const cleanQ = message.trim();
-      const extractedWords = (cleanQ.match(/\b[A-Za-z]{3,}\b/g) || []).map(w => w.toLowerCase());
-      const filteredWords = extractedWords.filter(w => !['the', 'and', 'for', 'with', 'that', 'this', 'from', 'what', 'how', 'can', 'you', 'are', 'about', 'tell', 'give', 'help'].includes(w));
-      const topicPhrase = filteredWords.slice(0, 4).join(" ") || "Financial Consultation";
-      const capitalizedTopic = topicPhrase.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+      const isGreeting = /^(?:hi|hello|hey|good\s*(?:morning|afternoon|evening)|namaste|greetings|hola)\b/i.test(cleanQ);
 
-      domainHeading = `Executive Advisory: ${capitalizedTopic}`;
-      analysisBody = `* **Direct Statutory Assessment**: Regarding **"${cleanQ}"**, all associated transactions, agreements, and tax positions must be aligned with prevailing Indian regulatory frameworks (Income Tax Act 1961, Companies Act 2013, CGST Act 2017, and Finance Acts 2024–2026).
-* **Fiduciary & Balance Sheet Implications**: Ensure full audit trail preservation, enforce verifiable electronic payment methods u/s 40A(3)/269ST, and evaluate working capital liquidity impact.
-* **Statutory Compliance Mandates**: Reconcile reporting schedules with applicable quarterly advance tax (Sections 208/234C), withholding tax filings (Form 24Q/26Q), and annual MCA compliance disclosures.`;
-      actionSteps = `* To compute tax impacts or financial projections, select from the interactive calculators in the Tools panel.
-* If a formal board resolution, legal agreement, or statutory representation is required for this matter, launch the **Document Canvas & Editor** to generate a customized draft.`;
+      if (isGreeting) {
+        domainHeading = "Chief Financial Officer & Executive Advisory Desk";
+        analysisBody = `* **Welcome to Personal CA**: I am your digital **Chief Financial Officer (CFO)** and Senior Finance Advisor, specialized in Indian direct taxation, GST & ITC mechanics, corporate law (Companies Act 2013), and statutory compliance.
+* **Statutory Knowledge Base (AY 2026-27 / Finance Act 2026)**: I can model tax regimes (Section 115BAC Old vs New), evaluate capital gains (12.5% LTCG u/s 112A), assess Section 43B(h) MSME compliance, structure startup runways, and draft board resolutions or contracts in the Document Canvas.
+* **Interactive Tooling**: Explore the Tools panel for real-time tax calculators, loan amortization, gratuity, and compliance calendars.`;
+        actionSteps = `* To get started, ask any question about your tax planning, business structuring, or statutory filings.
+* You can also upload financial statements, notices, or salary slips for automated document analysis.`;
+      } else {
+        const extractedWords = (cleanQ.match(/\b[A-Za-z]{3,}\b/g) || []).map(w => w.toLowerCase());
+        const filteredWords = extractedWords.filter(w => !['the', 'and', 'for', 'with', 'that', 'this', 'from', 'what', 'how', 'can', 'you', 'are', 'about', 'tell', 'give', 'help', 'please'].includes(w));
+        const topicPhrase = filteredWords.slice(0, 4).join(" ") || "Statutory Finance Consultation";
+        const capitalizedTopic = topicPhrase.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+        domainHeading = `Executive Advisory: ${capitalizedTopic}`;
+        analysisBody = `* **Core Statutory Assessment**: Evaluating **"${cleanQ}"** against prevailing Indian jurisprudence and regulatory frameworks:
+  - **Statutory Alignment**: Transactions, covenants, and financial treatments must comply with the Income Tax Act 1961, Companies Act 2013, and applicable GST provisions.
+  - **Compliance Risk Matrix**: Ensure verifiable banking trails u/s 40A(3) and Section 269ST for high-value transactions to eliminate disallowances or 100% penalty exposure.
+  - **Financial Impact**: Consider working capital liquidity impact, withholding tax (TDS) applicability under Chapter XVII-B, and advance tax installment deadlines.`;
+        actionSteps = `* Provide specific transaction amounts or details to compute exact net tax, cash runway, or statutory liabilities.
+* If a formal board resolution, commercial agreement, or statutory response notice is needed, open the **Document Canvas & Editor** to generate a customized draft.`;
+      }
     }
 
     text = `### 🏛️ ${domainHeading}
@@ -1072,7 +1084,7 @@ ${analysisBody}
 ${actionSteps}
 
 ---
-> 💡 *Need specific numbers modeled or a formal document drafted? Provide your financial figures or requirements and I will compute the exact statutory outcome.*`;
+> 💡 *Personal CA runs on OpenRouter free models (Default: \`nvidia/nemotron-3-super-120b-a12b:free\`, Fallbacks: \`nvidia/nemotron-3-ultra-550b-a55b:free\`, \`google/gemma-4-31b-it:free\`). Set \`OPENROUTER_API_KEY\` in your Vercel Project Settings to activate live model streaming.*`;
 
     thought = `Evaluated query: "${message}". Identified domain context (${domainHeading}). Formulated statutory assessment, cited prevailing provisions, and launched recommended interactive tools.`;
   }

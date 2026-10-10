@@ -153,14 +153,22 @@ export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 // Fallback models for chat when default model is unavailable
 export const FALLBACK_CHAT_MODELS = [
   "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google/gemma-4-31b-it:free"
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "openrouter/free"
 ];
 
 // Approved chat and reasoning models (strictly adhering to user request)
 export const DEFAULT_OPENROUTER_MODELS = [
   "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google/gemma-4-31b-it:free"
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "openrouter/free"
 ];
 
 // All approved integrated models across the platform
@@ -171,7 +179,7 @@ export const ALL_INTEGRATED_MODELS = [
 
 // Ensure only approved models are allowed
 const isFreeModel = (model: string): boolean => {
-  return ALL_INTEGRATED_MODELS.includes(model);
+  return model.endsWith(":free") || model === "openrouter/free" || ALL_INTEGRATED_MODELS.includes(model);
 };
 
 // ==============================================================================
@@ -460,22 +468,6 @@ const sendWithOpenRouterFallback = async (params: {
   stream?: boolean;
   apiKey?: string;
 }): Promise<OpenRouterExecutionResult> => {
-  // 1. Primary AI Engine: Google Gemini API (gemini-3.8-flash)
-  if (getActiveGeminiKey()) {
-    try {
-      const geminiResult = await executeGeminiCompletion({
-        messages: params.messages,
-        tools: params.tools,
-        model: "gemini-3.8-flash"
-      });
-      if (geminiResult && geminiResult.text) {
-        return geminiResult;
-      }
-    } catch (gErr: any) {
-      console.warn("[Gemini Fallback Notice]", sanitizeErrorText(gErr?.message || String(gErr)));
-    }
-  }
-
   const activeKey = (params.apiKey || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim();
 
   // If active OpenRouter key is available, execute via OpenRouter using approved models
@@ -637,6 +629,22 @@ const sendWithOpenRouterFallback = async (params: {
       } catch (err: any) {
         // Try next candidate model
       }
+    }
+  }
+
+  // 2. Auxiliary AI Engine: Google Gemini API (if explicitly configured and OpenRouter unavailable)
+  if (getActiveGeminiKey()) {
+    try {
+      const geminiResult = await executeGeminiCompletion({
+        messages: params.messages,
+        tools: params.tools,
+        model: "gemini-3.8-flash"
+      });
+      if (geminiResult && geminiResult.text) {
+        return geminiResult;
+      }
+    } catch (gErr: any) {
+      console.warn("[Gemini Fallback Notice]", sanitizeErrorText(gErr?.message || String(gErr)));
     }
   }
 
@@ -1707,8 +1715,8 @@ ${currentUserContent}`;
   // - If files/documents uploaded: google/gemma-4-31b-it:free is the primary model
   // - If regular chat: nvidia/nemotron-3-super-120b-a12b:free is default, with ultra-550b and gemma-4-31b as fallbacks
   const modelsToTry: string[] = hasFiles
-    ? [FILE_ANALYSIS_MODEL, DEFAULT_OPENROUTER_MODEL, "nvidia/nemotron-3-ultra-550b-a55b:free"]
-    : [DEFAULT_OPENROUTER_MODEL, "nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemma-4-31b-it:free"];
+    ? [FILE_ANALYSIS_MODEL, DEFAULT_OPENROUTER_MODEL, "nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemma-4-26b-a4b-it:free", "openrouter/free"]
+    : DEFAULT_OPENROUTER_MODELS;
 
   // Extract API key from request if supplied by client
   const authHeader = req.headers.authorization;

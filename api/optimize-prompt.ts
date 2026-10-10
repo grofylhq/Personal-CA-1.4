@@ -48,6 +48,46 @@ export default async function handler(req: any, res: any) {
     const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
     const clientKey = (apiKeyFromHeader || req.body?.apiKey || "").trim();
 
+    const openRouterKey = getActiveOpenRouterKey(clientKey);
+    if (openRouterKey) {
+      for (const model of DEFAULT_OPENROUTER_MODELS) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+          const orRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${openRouterKey}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": "https://personal-ca-app.vercel.app",
+              "X-Title": "Personal Senior CA Platform"
+            },
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: "system", content: "You are an elite Chief Financial Officer prompt optimizer. Transform the user's query into an executive CFO prompt under Indian statutory finance/tax/corporate laws. Return ONLY the optimized prompt text without conversational preamble or markdown code blocks." },
+                { role: "user", content: `Query: "${rawPrompt}"` }
+              ],
+              max_tokens: 500,
+              temperature: 0.2
+            }),
+            signal: controller.signal
+          });
+
+          clearTimeout(timeoutId);
+
+          if (orRes.ok) {
+            const data: any = await orRes.json();
+            const refined = (data.choices?.[0]?.message?.content || "").trim().replace(/^["']|["']$/g, '');
+            if (refined && refined.length > 20) {
+              return res.status(200).json({ success: true, optimizedPrompt: refined });
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
     const geminiKey = getActiveGeminiKey(clientKey);
     if (geminiKey) {
       try {
@@ -71,34 +111,6 @@ Requirements:
         const refined = (response.text || "").trim().replace(/^["']|["']$/g, '');
         if (refined && refined.length > 20 && !refined.toLowerCase().includes("sorry")) {
           return res.status(200).json({ success: true, optimizedPrompt: refined });
-        }
-      } catch (e) {}
-    }
-
-    const openRouterKey = getActiveOpenRouterKey(clientKey);
-    if (openRouterKey) {
-      try {
-        const orRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${openRouterKey}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            model: DEFAULT_OPENROUTER_MODELS[0],
-            messages: [
-              { role: "system", content: "You are an elite Chief Financial Officer prompt optimizer. Transform the user's query into an executive CFO prompt. Return ONLY the optimized prompt." },
-              { role: "user", content: `Query: "${rawPrompt}"` }
-            ],
-            max_tokens: 500
-          })
-        });
-        if (orRes.ok) {
-          const data: any = await orRes.json();
-          const refined = (data.choices?.[0]?.message?.content || "").trim().replace(/^["']|["']$/g, '');
-          if (refined && refined.length > 20) {
-            return res.status(200).json({ success: true, optimizedPrompt: refined });
-          }
         }
       } catch (e) {}
     }
