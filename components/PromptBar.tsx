@@ -169,7 +169,6 @@ export interface PromptBarProps {
   efforts?: string[];
   defaultEffort?: string;
   onEffortChange?: (effort: string) => void;
-  onOpenKeySettings?: () => void;
   busy?: boolean;
   onSend?: (text: string, options: { attachments: string[]; model: any; effort: string }) => void;
   onStop?: () => void;
@@ -205,7 +204,6 @@ export default function PromptBar({
   efforts = DEFAULT_EFFORTS,
   defaultEffort = '',
   onEffortChange,
-  onOpenKeySettings,
   busy = false,
   onSend,
   onStop,
@@ -989,26 +987,6 @@ export default function PromptBar({
                 </div>
               </button>
             ))}
-            {onOpenKeySettings && (
-              <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.1)', marginTop: '4px', paddingTop: '4px' }}>
-                <button
-                  type="button"
-                  className="prompt-bar__item"
-                  style={{ color: '#f59e0b', fontWeight: 600 }}
-                  onClick={() => {
-                    setModelOpen(false);
-                    onOpenKeySettings();
-                  }}
-                >
-                  <div className="prompt-bar__item-content">
-                    <div className="prompt-bar__item-name">
-                      <span>🔑 OpenRouter Key & Setup...</span>
-                    </div>
-                    <span className="prompt-bar__item-desc">Configure free key or Vercel env</span>
-                  </div>
-                </button>
-              </div>
-            )}
           </div>
         )}
 

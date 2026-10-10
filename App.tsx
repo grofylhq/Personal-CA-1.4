@@ -1861,22 +1861,6 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                   </div>
                 )}
                 <div className="flex items-center gap-1.5">
-                  {/* OpenRouter Key & Model Settings */}
-                  <button 
-                    onClick={() => setShowKeyModal(true)} 
-                    className={`h-9 px-2.5 sm:px-3 flex items-center gap-1.5 rounded-xl border text-xs font-bold transition-all shadow-xs cursor-pointer ${
-                      hasOpenRouterKey 
-                        ? 'bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10' 
-                        : 'bg-amber-500/10 border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 animate-pulse'
-                    }`}
-                    title="OpenRouter Free Models & Key Configuration"
-                  >
-                    <KeyRound size={15} className={hasOpenRouterKey ? "text-amber-500" : "text-amber-600 dark:text-amber-400"} />
-                    <span className="hidden sm:inline font-mono text-[10px]">
-                      {hasOpenRouterKey ? 'OpenRouter Free' : 'Connect Free Key'}
-                    </span>
-                    <span className={`w-2 h-2 rounded-full ${hasOpenRouterKey ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                  </button>
                   <button onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs"><LayoutGrid size={16} /></button>
                   <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs"><Bell size={16} /></button>
                 </div>
@@ -2510,10 +2494,9 @@ Please format this beautifully, reference appropriate statutory provisions (like
                             enableTokenMenu={false}
                             sources={[]}
                             commands={[]}
-                            models={DEFAULT_MODELS}
+                            models={[]}
                             defaultModel={selectedModelKey}
                             efforts={[]}
-                            onOpenKeySettings={() => setShowKeyModal(true)}
                             busy={isStreaming || isLoading}
                             onSend={(text, options) => {
                               const chosenKey = options?.model?.key || selectedModelKey;
