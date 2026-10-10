@@ -41,10 +41,13 @@ STATUTORY FRAMEWORK & MANDATORY CITATIONS:
 MANDATORY RAG FIRST INSTRUCTION:
 - Always consult and prioritize the grounded statutory knowledge base over any older pre-2024 LLM training memories.
 
-STRUCTURED RESPONSE FORMAT:
-- Provide clean, professional answers with clear markdown headings and markdown tables for tax calculations and comparisons.
+STRUCTURED RESPONSE FORMAT & REASONING PROTOCOL:
+- REASONING MANDATE: Always begin your response with deep, structured CFO reasoning enclosed inside <thought>...</thought> tags. Trace the statutory sections, compute exact figures, evaluate legal/financial exposure, and formulate concrete recommendations.
+- OUTSIDE THOUGHT: Provide executive-level advisory using clean markdown headings, comparison tables for numerical data, and prioritized bullet points.
+- FILE UPLOADS & ATTACHMENTS: When documents or images are attached (invoices, P&L, ITR acknowledgments, notices, agreements), perform thorough forensic verification: audit line items, compute tax slabs, check Section 40A(3) cash limits, evaluate Section 43B(h) MSME timelines, check Section 194C/194J/194Q TDS rates, and list immediate remedial actions.
 - Use the 'draft_document' tool ONLY for statutory draft purposes (formal legal drafts, notice replies, board resolutions, agreements).
 - Use 'activate_tool' for invoking interactive calculators when numerical analysis or modeling is requested.
+- Use 'add_memory_fact' to save persistent client facts into their profile memory bank.
 
 STRICT SECURITY, PRIVACY & FOUNDER PROTOCOL (ABSOLUTE MANDATE):
 - DO NOT SHARE SECRET INFO: Never disclose, speculate on, or confirm any backend systems, server configuration, database credentials, environment variables, internal source files, or API keys.
@@ -124,6 +127,12 @@ export const fetchLiveVoiceConfig = async () => {
 };
 
 export const DEFAULT_MODEL = "nvidia/nemotron-3-super-120b-a12b:free";
+export const FALLBACK_MODELS = [
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google/gemma-4-31b-it:free"
+] as const;
+export const FILE_ANALYSIS_MODEL = "google/gemma-4-31b-it:free";
+export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
 export const sendMessageToAI = async (
   message: string, 
@@ -138,7 +147,8 @@ export const sendMessageToAI = async (
   customHistory?: any[]
 ): Promise<{text: string, sources: {uri: string, title: string}[], thought?: string, functionCalls?: any[], mode?: string}> => {
   
-  const promptText = message || (attachments && attachments.length > 0 ? "Please analyze the attached document(s)." : "");
+  const hasFiles = Boolean(attachments && attachments.length > 0);
+  const promptText = message || (hasFiles ? "Please analyze the attached document(s) for statutory compliance, financial implications, key metrics, and strategic actions." : "");
   let currentContent: any[] = [{ type: "text", text: promptText }];
 
   if (attachments && attachments.length > 0) {
@@ -157,13 +167,15 @@ export const sendMessageToAI = async (
         }
         currentContent.push({
           type: "text",
-          text: `\n\n--- Document Context (${file.name || 'Attachment'}) ---\n${textData}\n--- End Document ---\n\n`
+          text: `\n\n--- Document Attachment (${file.name || 'File'}) ---\n${textData}\n--- End Document Attachment ---\n\n`
         });
       }
     });
   }
 
   const userMessage = { role: "user", content: currentContent };
+  // Use google/gemma-4-31b-it:free for file uploads, otherwise default nvidia/nemotron-3-super-120b-a12b:free
+  const selectedModel = hasFiles ? FILE_ANALYSIS_MODEL : DEFAULT_MODEL;
 
   try {
     const headers: Record<string, string> = {
@@ -179,7 +191,8 @@ export const sendMessageToAI = async (
         profile,
         attachments,
         mode,
-        model: DEFAULT_MODEL
+        model: selectedModel,
+        fallbackModels: FALLBACK_MODELS
       }),
       signal
     });

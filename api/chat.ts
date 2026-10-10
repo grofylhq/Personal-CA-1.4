@@ -31,15 +31,19 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ success: false, error: "Method not allowed" });
   }
 
-  const { message, history, profile, mode } = req.body || {};
+  const { message, history, profile, mode, attachments, model: requestedModel } = req.body || {};
 
   // Input validation
-  if (!message || typeof message !== "string" || message.trim().length === 0) {
-    return res.status(400).json({ success: false, error: "A valid non-empty message string is required." });
+  const hasFiles = Array.isArray(attachments) && attachments.length > 0;
+  if ((!message || typeof message !== "string" || message.trim().length === 0) && !hasFiles) {
+    return res.status(400).json({ success: false, error: "A valid non-empty message string or document attachment is required." });
   }
 
   // Length limits to prevent payload exhaustion
-  const cleanMessage = message.trim().slice(0, 30000);
+  let cleanMessage = typeof message === "string" ? message.trim().slice(0, 30000) : "";
+  if (!cleanMessage && hasFiles) {
+    cleanMessage = "Please analyze the attached document(s) for statutory compliance, tax implications, key figures, and financial insights.";
+  }
 
   // 0a. Check for Founder inquiries immediately
   if (isFounderQuery(cleanMessage)) {
@@ -52,35 +56,44 @@ export default async function handler(req: any, res: any) {
   }
 
   // 0c. Fast Semantic Cache Layer for Statutory Compliance Queries
-  const cachedAdvisory = statutorySemanticCache.lookup(cleanMessage, { profile });
-  if (cachedAdvisory && cachedAdvisory.hit) {
-    const responseText = sanitizeAIOutput(cachedAdvisory.text || "");
-    const finalThought = sanitizeAIOutput(cachedAdvisory.thought || "");
-    return res.status(200).json({
-      success: true,
-      text: responseText,
-      thought: finalThought,
-      functionCalls: cachedAdvisory.functionCalls || [],
-      sources: cachedAdvisory.sources || ["Income Tax Act, 1961", "Finance Act 2026", "Central GST Act, 2017"],
-      mode: "semantic_cache",
-      cacheHit: true,
-      cachedTopic: cachedAdvisory.topic,
-      similarityScore: cachedAdvisory.similarityScore,
-      latencySavedMs: cachedAdvisory.latencySavedMs,
-      model: "Personal CA Statutory Intelligence Core"
-    });
+  if (!hasFiles) {
+    const cachedAdvisory = statutorySemanticCache.lookup(cleanMessage, { profile });
+    if (cachedAdvisory && cachedAdvisory.hit) {
+      const responseText = sanitizeAIOutput(cachedAdvisory.text || "");
+      const finalThought = sanitizeAIOutput(cachedAdvisory.thought || "");
+      return res.status(200).json({
+        success: true,
+        text: responseText,
+        thought: finalThought,
+        functionCalls: cachedAdvisory.functionCalls || [],
+        sources: cachedAdvisory.sources || ["Income Tax Act, 1961", "Finance Act 2026", "Central GST Act, 2017"],
+        mode: "semantic_cache",
+        cacheHit: true,
+        cachedTopic: cachedAdvisory.topic,
+        similarityScore: cachedAdvisory.similarityScore,
+        latencySavedMs: cachedAdvisory.latencySavedMs,
+        model: "Personal CA Statutory Intelligence Core"
+      });
+    }
   }
 
   const authHeader = req.headers?.authorization;
   const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
   const OPENROUTER_API_KEY = (apiKeyFromHeader || req.body?.apiKey || process.env.OPENROUTER_API_KEY || "").trim();
 
+  // Model prioritization:
+  // - Uploaded files: google/gemma-4-31b-it:free is primary
+  // - Regular chat: nvidia/nemotron-3-super-120b-a12b:free is default, with ultra-550b and gemma-4-31b as fallbacks
+  const modelsToTry = hasFiles
+    ? ["google/gemma-4-31b-it:free", "nvidia/nemotron-3-super-120b-a12b:free", "nvidia/nemotron-3-ultra-550b-a55b:free"]
+    : DEFAULT_OPENROUTER_MODELS;
+
   // Try OpenRouter models first with timeout if key is configured
   if (OPENROUTER_API_KEY) {
-    for (const model of DEFAULT_OPENROUTER_MODELS) {
+    for (const model of modelsToTry) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 16000);
+        const timeoutId = setTimeout(() => controller.abort(), 18000);
 
         const messages: any[] = [
           {
@@ -106,7 +119,41 @@ User name: ${profile?.name || "Client"}.`
           }
         }
 
-        messages.push({ role: "user", content: cleanMessage });
+        let userPromptText = cleanMessage;
+        const userMultimodalParts: any[] = [];
+
+        if (hasFiles) {
+          for (const file of attachments.slice(0, 5)) {
+            if (file && typeof file === 'object') {
+              const mimeType = typeof file.mimeType === 'string' ? file.mimeType : '';
+              const safeName = typeof file.name === 'string' ? file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) : 'Attachment';
+              
+              if (mimeType.startsWith('image/')) {
+                const rawData = typeof file.data === 'string' ? file.data.replace(/^data:[^;]+;base64,/, '') : '';
+                userMultimodalParts.push({
+                  type: "image_url",
+                  image_url: { url: `data:${mimeType};base64,${rawData}` }
+                });
+                userPromptText += `\n[Attached Image File: ${safeName} (${mimeType})]`;
+              } else {
+                let textData = typeof file.data === 'string' ? file.data : '';
+                if (!file.isText) {
+                  try {
+                    textData = Buffer.from(textData.slice(0, 5000000), 'base64').toString('utf-8');
+                  } catch (e) {}
+                }
+                userPromptText += `\n\n--- Document Attachment: ${safeName} (${mimeType}) ---\n${textData.slice(0, 25000)}\n--- End Document Attachment ---\n\n`;
+              }
+            }
+          }
+        }
+
+        if (userMultimodalParts.length > 0) {
+          userMultimodalParts.unshift({ type: "text", text: userPromptText });
+          messages.push({ role: "user", content: userMultimodalParts });
+        } else {
+          messages.push({ role: "user", content: userPromptText });
+        }
 
         const openRouterRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
@@ -119,7 +166,7 @@ User name: ${profile?.name || "Client"}.`
           body: JSON.stringify({
             model,
             messages,
-            max_tokens: 2500
+            max_tokens: 3000
           }),
           signal: controller.signal
         });
@@ -159,77 +206,7 @@ User name: ${profile?.name || "Client"}.`
           }
         }
       } catch (e) {
-        // Continue to next free model or fallback
-      }
-    }
-  }
-
-  // Google Gemini Server-Side Intelligence fallback
-  if (process.env.GEMINI_API_KEY) {
-    const candidateModels = ["gemini-3.5-flash-lite", "gemini-3.7-flash"];
-    for (const gemModel of candidateModels) {
-      try {
-        const { GoogleGenAI } = await import("@google/genai");
-        const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
-        const contents: any[] = [];
-        if (Array.isArray(history)) {
-          for (const h of history.slice(-6)) {
-            if (h && h.content) {
-              contents.push({
-                role: h.role === "assistant" || h.role === "model" ? "model" : "user",
-                parts: [{ text: typeof h.content === "string" ? h.content : JSON.stringify(h.content) }]
-              });
-            }
-          }
-        }
-        contents.push({ role: "user", parts: [{ text: cleanMessage }] });
-
-        const systemInstruction = `You are an elite Chief Financial Officer (CFO) and Senior Statutory Financial Advisor.
-Structure your output as follows:
-1. Always start with your dynamic, question-specific internal CFO reasoning enclosed strictly inside <thought>...</thought> tags, analyzing the exact numbers, statutes, and options.
-2. Outside <thought>, provide your executive-grade advisory with markdown headers (###), bullet points, and computational tables.
-User name: ${profile?.name || "Client"}.`;
-
-        const geminiRes = await ai.models.generateContent({
-          model: gemModel,
-          contents,
-          config: {
-            systemInstruction,
-            temperature: 0.3
-          }
-        });
-
-        let genText = (geminiRes.text || "").trim();
-        let thought = "";
-        const thinkMatch = genText.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
-        if (thinkMatch) {
-          thought = thinkMatch[1].trim();
-          genText = genText.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
-        }
-
-        if (genText.length > 0) {
-          const sanitizedText = sanitizeAIOutput(genText);
-          const sanitizedThought = sanitizeAIOutput(thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText));
-
-          const functionCalls: any[] = [];
-          const extractedDraft = extractDraftFromText(sanitizedText, { prompt: cleanMessage });
-          if (extractedDraft) {
-            functionCalls.push({ name: "draft_document", args: extractedDraft });
-          }
-
-          return res.status(200).json({
-            success: true,
-            text: sanitizedText,
-            thought: sanitizedThought,
-            functionCalls,
-            sources: ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013"],
-            mode: mode || "ai_advisory",
-            model: "Personal CA Statutory Intelligence Core"
-          });
-        }
-      } catch (gemErr) {
-        continue;
+        // Continue to next approved model or fallback
       }
     }
   }
