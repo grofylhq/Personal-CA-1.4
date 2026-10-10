@@ -91,16 +91,21 @@ export default async function handler(req: any, res: any) {
   // Fallbacks: nvidia/nemotron-3-ultra-550b-a55b:free, google/gemma-4-31b-it:free, google/gemma-4-26b-a4b-it:free, nvidia/nemotron-3.5-lightning:free, openrouter/free
   const OPENROUTER_API_KEY = getActiveOpenRouterKey(clientKey);
 
-  const modelsToTry = hasFiles
+  let modelsToTry = hasFiles
     ? ["google/gemma-4-31b-it:free", DEFAULT_OPENROUTER_MODEL, "nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemma-4-26b-a4b-it:free", "openrouter/free"]
-    : DEFAULT_OPENROUTER_MODELS;
+    : [...DEFAULT_OPENROUTER_MODELS];
+
+  if (requestedModel && typeof requestedModel === "string" && requestedModel.trim()) {
+    const cleanRequested = requestedModel.trim();
+    modelsToTry = [cleanRequested, ...modelsToTry.filter(m => m !== cleanRequested)];
+  }
 
   // Execute OpenRouter free models first
   if (OPENROUTER_API_KEY) {
     for (const model of modelsToTry) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 18000);
+        const timeoutId = setTimeout(() => controller.abort(), 9500);
 
         const toolSystemPrompt = `\n\n[CLIENT ACTIONS & TOOLS]:\nTo trigger an interactive calculation or interface tool on the user's screen, you can output a tool call formatted strictly as:\n\`\`\`tool_call\n{"name": "activate_tool", "args": {"toolId": "income_tax_estimator", "initialData": {}}}\n\`\`\`\nSupported tool IDs: 'income_tax_estimator', 'gst_calculator', 'capital_gains_calculator', 'hra_calculator', 'sip_calculator', 'gratuity_calculator', 'nps_calculator', 'corporate_tax_calculator', 'compliance_tracker', 'llp_pvt_comparator'.\nTo draft a legal document or contract on the interactive canvas:\n\`\`\`tool_call\n{"name": "draft_document", "args": {"title": "Document Title", "content": "Full markdown content...", "type": "Legal"}}\n\`\`\`\nTo save or remove a persistent profile memory:\n\`\`\`tool_call\n{"name": "add_memory_fact", "args": {"fact": "User is a tech startup founder in Bangalore...", "category": "Personal"}}\n\`\`\``;
 
@@ -248,7 +253,17 @@ ${userPromptText}`;
 
   // Authoritative statutory engine fallback
   const fallback = generateStatutoryAdvisory(cleanMessage, profile);
-  const sanitizedText = sanitizeAIOutput(fallback.text);
+  let advisoryText = fallback.text;
+
+  if (!OPENROUTER_API_KEY) {
+    const keyNotice = `> 🔑 **Notice: Free OpenRouter API Key Setup Required**\n> To activate dynamic LLM reasoning from **nvidia/nemotron-3-super-120b-a12b:free** (and fallbacks: \`nvidia/nemotron-3-ultra-550b-a55b:free\`, \`google/gemma-4-31b-it:free\`):\n> 1. In the app header, click the **Key icon** to paste your free OpenRouter key (\`sk-or-v1-...\`).\n> 2. On Vercel, add **OPENROUTER_API_KEY** in **Vercel Project Settings → Environment Variables** and redeploy.\n\n---\n\n`;
+    advisoryText = keyNotice + advisoryText;
+  } else {
+    const fallbackNotice = `> ⚡ **Notice**: OpenRouter free endpoints were momentarily at maximum capacity or timed out. Below is your statutory advisory synthesized from the statutory intelligence core:\n\n---\n\n`;
+    advisoryText = fallbackNotice + advisoryText;
+  }
+
+  const sanitizedText = sanitizeAIOutput(advisoryText);
   const sanitizedThought = sanitizeAIOutput(fallback.thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText));
 
   return res.status(200).json({

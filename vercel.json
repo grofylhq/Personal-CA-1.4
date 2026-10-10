@@ -84,6 +84,10 @@
       "destination": "/api/chat"
     },
     {
+      "source": "/api/tts",
+      "destination": "/api/tts"
+    },
+    {
       "source": "/api/optimize-prompt",
       "destination": "/api/optimize-prompt"
     },

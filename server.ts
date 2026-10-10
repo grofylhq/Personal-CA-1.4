@@ -1785,7 +1785,18 @@ ${currentUserContent}`;
     console.log(`[Advisory Flow] Serving response via statutory knowledge engine.`);
 
     const fallback = generateStatutoryAdvisory(cleanMessage, profile);
-    const fallbackText = sanitizeAIOutput(fallback.text);
+    let advisoryText = fallback.text;
+
+    const activeKey = getActiveOpenRouterKey(clientApiKey);
+    if (!activeKey) {
+      const keyNotice = `> 🔑 **Notice: Free OpenRouter API Key Setup Required**\n> To activate dynamic LLM reasoning from **nvidia/nemotron-3-super-120b-a12b:free** (and fallbacks: \`nvidia/nemotron-3-ultra-550b-a55b:free\`, \`google/gemma-4-31b-it:free\`):\n> 1. In the app header, click the **Key icon** to paste your free OpenRouter key (\`sk-or-v1-...\`).\n> 2. On Vercel, add **OPENROUTER_API_KEY** in **Vercel Project Settings → Environment Variables** and redeploy.\n\n---\n\n`;
+      advisoryText = keyNotice + advisoryText;
+    } else {
+      const rateLimitNotice = `> ⚡ **Notice**: OpenRouter free endpoints were momentarily at maximum capacity or timed out. Below is your statutory advisory synthesized from the statutory intelligence core:\n\n---\n\n`;
+      advisoryText = rateLimitNotice + advisoryText;
+    }
+
+    const fallbackText = sanitizeAIOutput(advisoryText);
     const fallbackThought = sanitizeAIOutput(
       fallback.thought && fallback.thought.length > 50
         ? fallback.thought

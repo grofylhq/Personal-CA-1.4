@@ -22,7 +22,8 @@ import { InlineVoiceAssistant } from './components/InlineVoiceAssistant';
 import { Logo } from './components/Logo';
 import { BorderBeam } from './components/ui/border-beam';
 import { FileThumbnail } from './components/FileThumbnail';
-import PromptBar from './components/PromptBar';
+import PromptBar, { DEFAULT_MODELS } from './components/PromptBar';
+import { OpenRouterKeyModal, getStoredOpenRouterKey, getStoredSelectedModel } from './components/OpenRouterKeyModal';
 import { Attachment01Icon, Globe02Icon, ChartLineData01Icon, File02Icon, Mail01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
 import { SUGGESTIONS } from './constants';
 import { getPersonalizedGreeting, GreetingData } from './utils/greeting';
@@ -60,7 +61,8 @@ import {
   CloudOff,
   WifiOff,
   RotateCcw,
-  Printer
+  Printer,
+  KeyRound
 } from 'lucide-react';
 
 const ThinkingDots: React.FC = () => {
@@ -493,6 +495,10 @@ const App: React.FC = () => {
 
   const currentModelMsgIdRef = useRef<string | null>(null);
   const latestDraftRef = useRef<DraftDocument | null>(null);
+
+  const [showKeyModal, setShowKeyModal] = useState(false);
+  const [selectedModelKey, setSelectedModelKey] = useState<string>(() => getStoredSelectedModel());
+  const [hasOpenRouterKey, setHasOpenRouterKey] = useState<boolean>(() => Boolean(getStoredOpenRouterKey()));
 
   const [greeting, setGreeting] = useState<GreetingData>(() => getPersonalizedGreeting(currentUser?.profile));
 
@@ -1211,7 +1217,8 @@ const App: React.FC = () => {
 
   const handleSend = async (
     textOverride?: string,
-    draftMeta?: { title: string; type?: string; jurisdiction?: string; parties?: string; purpose?: string; keyTerms?: string }
+    draftMeta?: { title: string; type?: string; jurisdiction?: string; parties?: string; purpose?: string; keyTerms?: string },
+    modelOverride?: string
   ) => {
     latestDraftRef.current = null;
     let textToSend = textOverride !== undefined ? textOverride : input;
@@ -1318,7 +1325,9 @@ const App: React.FC = () => {
         attachments,
         undefined,
         controller.signal,
-        draftMeta
+        draftMeta,
+        undefined,
+        modelOverride || selectedModelKey
       );
       
       let memoryFeedback = "";
@@ -1852,6 +1861,22 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                   </div>
                 )}
                 <div className="flex items-center gap-1.5">
+                  {/* OpenRouter Key & Model Settings */}
+                  <button 
+                    onClick={() => setShowKeyModal(true)} 
+                    className={`h-9 px-2.5 sm:px-3 flex items-center gap-1.5 rounded-xl border text-xs font-bold transition-all shadow-xs cursor-pointer ${
+                      hasOpenRouterKey 
+                        ? 'bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10' 
+                        : 'bg-amber-500/10 border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 animate-pulse'
+                    }`}
+                    title="OpenRouter Free Models & Key Configuration"
+                  >
+                    <KeyRound size={15} className={hasOpenRouterKey ? "text-amber-500" : "text-amber-600 dark:text-amber-400"} />
+                    <span className="hidden sm:inline font-mono text-[10px]">
+                      {hasOpenRouterKey ? 'OpenRouter Free' : 'Connect Free Key'}
+                    </span>
+                    <span className={`w-2 h-2 rounded-full ${hasOpenRouterKey ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                  </button>
                   <button onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs"><LayoutGrid size={16} /></button>
                   <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs"><Bell size={16} /></button>
                 </div>
@@ -2485,11 +2510,18 @@ Please format this beautifully, reference appropriate statutory provisions (like
                             enableTokenMenu={false}
                             sources={[]}
                             commands={[]}
-                            models={[]}
+                            models={DEFAULT_MODELS}
+                            defaultModel={selectedModelKey}
                             efforts={[]}
+                            onOpenKeySettings={() => setShowKeyModal(true)}
                             busy={isStreaming || isLoading}
-                            onSend={(text) => {
-                              handleSend(text);
+                            onSend={(text, options) => {
+                              const chosenKey = options?.model?.key || selectedModelKey;
+                              if (options?.model?.key && options.model.key !== selectedModelKey) {
+                                setSelectedModelKey(options.model.key);
+                                localStorage.setItem('personal_ca_selected_model', options.model.key);
+                              }
+                              handleSend(text, undefined, chosenKey);
                             }}
                             onStop={handleStopGeneration}
                             onAttach={() => {
@@ -2571,6 +2603,14 @@ Please format this beautifully, reference appropriate statutory provisions (like
         isConsultationSidebarOpen={showHistory}
       />
       <ProfilePanel isOpen={showProfile} onClose={() => setShowProfile(false)} profile={currentUser.profile} onUpdate={updateProfile} theme={theme} onToggleTheme={toggleTheme} onLogout={handleLogout} />
+      <OpenRouterKeyModal 
+        isOpen={showKeyModal} 
+        onClose={() => setShowKeyModal(false)} 
+        onSave={(key, model) => {
+          setHasOpenRouterKey(Boolean(key));
+          setSelectedModelKey(model);
+        }} 
+      />
       <SubscriptionModal isOpen={showSubscription} onClose={() => setShowSubscription(false)} profile={currentUser.profile} onUpgrade={(tier) => {
         if (currentUser) {
           const updatedProfile = { ...currentUser.profile, subscription: { ...currentUser.profile.subscription, tier } };

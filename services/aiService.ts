@@ -138,6 +138,22 @@ export const FALLBACK_MODELS = [
 export const FILE_ANALYSIS_MODEL = "google/gemma-4-31b-it:free";
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
+export const getClientStoredOpenRouterKey = (): string => {
+  if (typeof window === 'undefined') return '';
+  return (
+    localStorage.getItem('personal_ca_openrouter_key') ||
+    localStorage.getItem('openrouter_api_key') ||
+    localStorage.getItem('pca_openrouter_key') ||
+    (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
+    ''
+  ).trim();
+};
+
+export const getClientSelectedModel = (): string => {
+  if (typeof window === 'undefined') return DEFAULT_MODEL;
+  return localStorage.getItem('personal_ca_selected_model') || DEFAULT_MODEL;
+};
+
 export const sendMessageToAI = async (
   message: string, 
   onToolCall: (toolId: string, data: any) => void,
@@ -148,7 +164,8 @@ export const sendMessageToAI = async (
   mode?: 'lite' | 'thinking' | 'search' | 'standard',
   signal?: AbortSignal,
   draftMeta?: { title: string; type?: string; jurisdiction?: string; parties?: string; purpose?: string; keyTerms?: string },
-  customHistory?: any[]
+  customHistory?: any[],
+  modelOverride?: string
 ): Promise<{text: string, sources: {uri: string, title: string}[], thought?: string, functionCalls?: any[], mode?: string}> => {
   
   const hasFiles = Boolean(attachments && attachments.length > 0);
@@ -178,12 +195,13 @@ export const sendMessageToAI = async (
   }
 
   const userMessage = { role: "user", content: currentContent };
-  // Use google/gemma-4-31b-it:free for file uploads, otherwise default nvidia/nemotron-3-super-120b-a12b:free
-  const selectedModel = hasFiles ? FILE_ANALYSIS_MODEL : DEFAULT_MODEL;
+  // Priority: If modelOverride provided by prompt bar or settings, use it; if files, prefer file-capable model; else default
+  const chosenModel = modelOverride || getClientSelectedModel();
+  const selectedModel = hasFiles ? (chosenModel.includes('gemma') ? chosenModel : FILE_ANALYSIS_MODEL) : chosenModel;
 
   try {
     const clientKey = (
-      (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
+      getClientStoredOpenRouterKey() ||
       (import.meta as any).env?.VITE_GEMINI_API_KEY ||
       ""
     ).trim();
