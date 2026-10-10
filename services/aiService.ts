@@ -123,7 +123,7 @@ export const fetchLiveVoiceConfig = async () => {
   }
 };
 
-export const DEFAULT_MODEL = "inclusionai/ling-3.0-flash-fin:free";
+export const DEFAULT_MODEL = "nvidia/nemotron-3-super-120b-a12b:free";
 
 export const sendMessageToAI = async (
   message: string, 
