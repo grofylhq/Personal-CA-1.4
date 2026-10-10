@@ -178,8 +178,15 @@ export const sendMessageToAI = async (
   const selectedModel = hasFiles ? FILE_ANALYSIS_MODEL : DEFAULT_MODEL;
 
   try {
+    const clientKey = (
+      (import.meta as any).env?.VITE_GEMINI_API_KEY ||
+      (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
+      ""
+    ).trim();
+
     const headers: Record<string, string> = {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      ...(clientKey ? { "Authorization": `Bearer ${clientKey}` } : {})
     };
 
     const response = await fetch("/api/chat", {
@@ -191,6 +198,7 @@ export const sendMessageToAI = async (
         profile,
         attachments,
         mode,
+        apiKey: clientKey || undefined,
         model: selectedModel,
         fallbackModels: FALLBACK_MODELS
       }),

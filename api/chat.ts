@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { GoogleGenAI } from "@google/genai";
 import { generateStatutoryAdvisory, extractDraftFromText, generateComprehensiveCFOThought, cleanDraftMarkdown } from "../services/statutoryEngine.ts";
 import { statutorySemanticCache } from "../server/semanticCache.ts";
+import { getKnowledgeRAGContext } from "../server/knowledgeRAG.ts";
 import { 
   isFounderQuery, 
   getFounderInfoPayload, 
@@ -9,8 +10,9 @@ import {
   getSecurityRefusalPayload, 
   sanitizeAIOutput, 
   DEFAULT_OPENROUTER_MODELS,
-  getActiveGeminiKey
-} from "../server.ts";
+  getActiveGeminiKey,
+  getActiveOpenRouterKey
+} from "../server/aiUtils.ts";
 
 export default async function handler(req: any, res: any) {
   // CORS & Security Headers
@@ -79,8 +81,12 @@ export default async function handler(req: any, res: any) {
     }
   }
 
+  const authHeader = req.headers?.authorization;
+  const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
+  const clientKey = (apiKeyFromHeader || req.body?.apiKey || "").trim();
+
   // 0d. Primary Execution via Google Gemini 3.8 Flash
-  const geminiKey = getActiveGeminiKey();
+  const geminiKey = getActiveGeminiKey(clientKey);
   if (geminiKey) {
     try {
       const ai = new GoogleGenAI({ apiKey: geminiKey });
@@ -149,7 +155,14 @@ To save or remove a persistent profile memory:
         }
       }
 
-      userParts.unshift({ text: userPromptText });
+      const dynamicRAGContext = getKnowledgeRAGContext(userPromptText, profile);
+      const groundedPrompt = `[MANDATORY STATUTORY RAG GROUNDING (PREVAILING LAW AS OF SEPTEMBER 8, 2026)]:
+${dynamicRAGContext}
+
+[USER QUERY & INSTRUCTION]:
+${userPromptText}`;
+
+      userParts.unshift({ text: groundedPrompt });
       contents.push({ role: "user", parts: userParts });
 
       const geminiRes = await ai.models.generateContent({
@@ -211,9 +224,8 @@ To save or remove a persistent profile memory:
     }
   }
 
-  const authHeader = req.headers?.authorization;
-  const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
-  const OPENROUTER_API_KEY = (apiKeyFromHeader || req.body?.apiKey || process.env.OPENROUTER_API_KEY || "").trim();
+  // 0e. Secondary Execution via OpenRouter (approved models)
+  const OPENROUTER_API_KEY = getActiveOpenRouterKey(clientKey);
 
   // Model prioritization:
   // - Uploaded files: google/gemma-4-31b-it:free is primary
@@ -282,11 +294,18 @@ User name: ${profile?.name || "Client"}.`
           }
         }
 
+        const dynamicRAGContext = getKnowledgeRAGContext(userPromptText, profile);
+        const groundedPrompt = `[MANDATORY STATUTORY RAG GROUNDING (PREVAILING LAW AS OF SEPTEMBER 8, 2026)]:
+${dynamicRAGContext}
+
+[USER QUERY & INSTRUCTION]:
+${userPromptText}`;
+
         if (userMultimodalParts.length > 0) {
-          userMultimodalParts.unshift({ type: "text", text: userPromptText });
+          userMultimodalParts.unshift({ type: "text", text: groundedPrompt });
           messages.push({ role: "user", content: userMultimodalParts });
         } else {
-          messages.push({ role: "user", content: userPromptText });
+          messages.push({ role: "user", content: groundedPrompt });
         }
 
         const openRouterRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {

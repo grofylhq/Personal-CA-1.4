@@ -84,6 +84,18 @@
       "destination": "/api/chat"
     },
     {
+      "source": "/api/optimize-prompt",
+      "destination": "/api/optimize-prompt"
+    },
+    {
+      "source": "/api/transcribe",
+      "destination": "/api/transcribe"
+    },
+    {
+      "source": "/api/live-config",
+      "destination": "/api/live-config"
+    },
+    {
       "source": "/api/startup-opportunities/:id",
       "destination": "/api/startup-opportunities?id=:id"
     },
