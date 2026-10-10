@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
-import { generateStatutoryAdvisory, extractDraftFromText, generateComprehensiveCFOThought } from "../services/statutoryEngine.ts";
+import { GoogleGenAI } from "@google/genai";
+import { generateStatutoryAdvisory, extractDraftFromText, generateComprehensiveCFOThought, cleanDraftMarkdown } from "../services/statutoryEngine.ts";
 import { statutorySemanticCache } from "../server/semanticCache.ts";
 import { 
   isFounderQuery, 
@@ -7,7 +8,8 @@ import {
   isSecurityOrSecretProbe, 
   getSecurityRefusalPayload, 
   sanitizeAIOutput, 
-  DEFAULT_OPENROUTER_MODELS 
+  DEFAULT_OPENROUTER_MODELS,
+  getActiveGeminiKey
 } from "../server.ts";
 
 export default async function handler(req: any, res: any) {
@@ -74,6 +76,138 @@ export default async function handler(req: any, res: any) {
         latencySavedMs: cachedAdvisory.latencySavedMs,
         model: "Personal CA Statutory Intelligence Core"
       });
+    }
+  }
+
+  // 0d. Primary Execution via Google Gemini 3.8 Flash
+  const geminiKey = getActiveGeminiKey();
+  if (geminiKey) {
+    try {
+      const ai = new GoogleGenAI({ apiKey: geminiKey });
+      const systemInstruction = `You are an elite Chief Financial Officer (CFO) and Senior Finance Advisor. You possess deep statutory expertise in corporate finance, direct taxation (Income Tax Act 1961, Finance Act 2026, Section 115BAC), indirect taxation (GST & ITC u/s 16/17(5)), capital allocation, corporate law (Companies Act 2013), and cross-border regulatory compliance (FEMA 1999, LRS).
+
+Your advisory principles:
+1. First, provide your dynamic, question-specific CFO reasoning enclosed strictly inside <thought>...</thought> tags.
+2. Outside the <thought> tags, provide your executive-grade advisory with markdown headers, tables, and prioritized action steps.
+3. COMPLETION MANDATE: Always provide complete, fully finalized answers without truncating or leaving sections unfinished.
+User name: ${profile?.name || "Client"}.
+
+[CLIENT ACTIONS & TOOLS]:
+To trigger an interactive calculation or interface tool on the user's screen, you can output a tool call formatted strictly as:
+\`\`\`tool_call
+{"name": "activate_tool", "args": {"toolId": "income_tax_estimator", "initialData": {}}}
+\`\`\`
+Supported tool IDs: 'income_tax_estimator', 'gst_calculator', 'capital_gains_calculator', 'hra_calculator', 'sip_calculator', 'gratuity_calculator', 'nps_calculator', 'corporate_tax_calculator', 'compliance_tracker', 'llp_pvt_comparator'.
+To draft a legal document or contract on the interactive canvas:
+\`\`\`tool_call
+{"name": "draft_document", "args": {"title": "Document Title", "content": "Full markdown content...", "type": "Legal"}}
+\`\`\`
+To save or remove a persistent profile memory:
+\`\`\`tool_call
+{"name": "add_memory_fact", "args": {"fact": "User is a tech startup founder in Bangalore...", "category": "Personal"}}
+\`\`\``;
+
+      const contents: any[] = [];
+      if (Array.isArray(history)) {
+        for (const h of history.slice(-8)) {
+          if (h && typeof h === "object" && h.content) {
+            contents.push({
+              role: h.role === "assistant" || h.role === "model" ? "model" : "user",
+              parts: [{ text: typeof h.content === "string" ? h.content.slice(0, 10000) : JSON.stringify(h.content).slice(0, 10000) }]
+            });
+          }
+        }
+      }
+
+      const userParts: any[] = [];
+      let userPromptText = cleanMessage;
+
+      if (hasFiles) {
+        for (const file of attachments.slice(0, 5)) {
+          if (file && typeof file === 'object') {
+            const mimeType = typeof file.mimeType === 'string' ? file.mimeType : '';
+            const safeName = typeof file.name === 'string' ? file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) : 'Attachment';
+            if (mimeType.startsWith('image/')) {
+              const rawData = typeof file.data === 'string' ? file.data.replace(/^data:[^;]+;base64,/, '') : '';
+              userParts.push({
+                inlineData: {
+                  mimeType,
+                  data: rawData
+                }
+              });
+              userPromptText += `\n[Attached Image File: ${safeName} (${mimeType})]`;
+            } else {
+              let textData = typeof file.data === 'string' ? file.data : '';
+              if (!file.isText) {
+                try {
+                  textData = Buffer.from(textData.slice(0, 5000000), 'base64').toString('utf-8');
+                } catch (e) {}
+              }
+              userPromptText += `\n\n--- Document Attachment: ${safeName} (${mimeType}) ---\n${textData.slice(0, 25000)}\n--- End Document Attachment ---\n\n`;
+            }
+          }
+        }
+      }
+
+      userParts.unshift({ text: userPromptText });
+      contents.push({ role: "user", parts: userParts });
+
+      const geminiRes = await ai.models.generateContent({
+        model: "gemini-3.8-flash",
+        contents,
+        config: {
+          systemInstruction,
+          temperature: 0.3
+        }
+      });
+
+      let responseText = (geminiRes.text || "").trim();
+      let thought = "";
+
+      const thinkMatch = responseText.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
+      if (thinkMatch) {
+        thought = thinkMatch[1].trim();
+        responseText = responseText.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
+      }
+
+      const functionCalls: any[] = [];
+      const toolMatches = responseText.matchAll(/```(?:tool_call|json)?\s*(\{[\s\S]*?\})\s*```/gi);
+      for (const m of toolMatches) {
+        try {
+          const parsed = JSON.parse(m[1]);
+          if (parsed.name && parsed.args) {
+            functionCalls.push({ name: parsed.name, args: parsed.args });
+          } else if (parsed.toolId) {
+            functionCalls.push({ name: "activate_tool", args: { toolId: parsed.toolId, initialData: parsed.initialData } });
+          } else if (parsed.title && parsed.content) {
+            functionCalls.push({ name: "draft_document", args: { title: parsed.title, content: cleanDraftMarkdown(parsed.content), type: parsed.type || "Legal" } });
+          }
+        } catch (e) {}
+      }
+
+      responseText = responseText.replace(/```(?:tool_call|json)?\s*\{[\s\S]*?\}\s*```/gi, "").trim();
+
+      const extractedDraft = extractDraftFromText(responseText, { prompt: cleanMessage });
+      if (extractedDraft && !functionCalls.some(fc => fc.name === 'draft_document')) {
+        functionCalls.push({ name: "draft_document", args: extractedDraft });
+      }
+
+      if (responseText && responseText.length > 0) {
+        const sanitizedText = sanitizeAIOutput(responseText);
+        const sanitizedThought = sanitizeAIOutput(thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText));
+
+        return res.status(200).json({
+          success: true,
+          text: sanitizedText,
+          thought: sanitizedThought,
+          functionCalls,
+          sources: ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013"],
+          mode: mode || "ai_advisory",
+          model: "Personal CA Statutory Intelligence Core"
+        });
+      }
+    } catch (gErr) {
+      console.warn("[api/chat] Gemini API execution notice:", gErr);
     }
   }
 

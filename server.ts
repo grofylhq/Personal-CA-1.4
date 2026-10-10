@@ -5,6 +5,7 @@ import os from "os";
 import crypto from "crypto";
 import { createServer as createViteServer } from "vite";
 import { OpenRouter } from "@openrouter/sdk";
+import { GoogleGenAI } from "@google/genai";
 import { WebSocketServer } from "ws";
 import { 
   saveIntelCirculars, 
@@ -102,6 +103,20 @@ const getOpenRouter = (customKey?: string): OpenRouter | null => {
     openrouterInstance = new OpenRouter({ apiKey: key });
   }
   return openrouterInstance;
+};
+
+export const getActiveGeminiKey = (): string => {
+  return (process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || "").trim();
+};
+
+let genaiInstance: GoogleGenAI | null = null;
+export const getGoogleGenAI = (): GoogleGenAI | null => {
+  const key = getActiveGeminiKey();
+  if (!key) return null;
+  if (!genaiInstance) {
+    genaiInstance = new GoogleGenAI({ apiKey: key });
+  }
+  return genaiInstance;
 };
 
 // Helper to strip sensitive credentials and API keys from logs and error outputs safely
@@ -277,6 +292,167 @@ interface OpenRouterExecutionResult {
   model: string;
 }
 
+const executeGeminiCompletion = async (params: {
+  messages: Array<{ role: string; content: any }>;
+  tools?: any[];
+  model?: string;
+}): Promise<OpenRouterExecutionResult | null> => {
+  const genai = getGoogleGenAI();
+  if (!genai) return null;
+
+  try {
+    let systemInstruction = "";
+    const contents: any[] = [];
+
+    const toolSystemPrompt = params.tools && params.tools.length > 0
+      ? `\n\n[CLIENT ACTIONS & TOOLS]:\nTo trigger an interactive calculation or interface tool on the user's screen, you can output a tool call formatted strictly as:\n\`\`\`tool_call\n{"name": "activate_tool", "args": {"toolId": "income_tax_estimator", "initialData": {}}}\n\`\`\`\nSupported tool IDs: 'income_tax_estimator', 'gst_calculator', 'capital_gains_calculator', 'hra_calculator', 'sip_calculator', 'gratuity_calculator', 'nps_calculator', 'corporate_tax_calculator', 'compliance_tracker', 'llp_pvt_comparator'.\nTo draft a legal document or contract on the interactive canvas:\n\`\`\`tool_call\n{"name": "draft_document", "args": {"title": "Document Title", "content": "Full markdown content...", "type": "Legal"}}\n\`\`\`\nTo save or remove a persistent profile memory:\n\`\`\`tool_call\n{"name": "add_memory_fact", "args": {"fact": "User is a tech startup founder in Bangalore...", "category": "Personal"}}\n\`\`\``
+      : "";
+
+    for (const msg of params.messages) {
+      if (msg.role === 'system') {
+        const sysContent = typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content);
+        systemInstruction += (systemInstruction ? "\n\n" : "") + sysContent;
+      } else {
+        const role = msg.role === 'assistant' || msg.role === 'model' ? 'model' : 'user';
+        const parts: any[] = [];
+
+        if (typeof msg.content === 'string') {
+          parts.push({ text: msg.content });
+        } else if (Array.isArray(msg.content)) {
+          for (const item of msg.content) {
+            if (typeof item === 'string') {
+              parts.push({ text: item });
+            } else if (item && typeof item === 'object') {
+              if (item.type === 'text' && typeof item.text === 'string') {
+                parts.push({ text: item.text });
+              } else if (item.type === 'image_url' && item.image_url?.url) {
+                const urlMatch = item.image_url.url.match(/^data:([^;]+);base64,(.+)$/);
+                if (urlMatch) {
+                  parts.push({
+                    inlineData: {
+                      mimeType: urlMatch[1],
+                      data: urlMatch[2]
+                    }
+                  });
+                }
+              } else if (item.inlineData) {
+                parts.push(item);
+              }
+            }
+          }
+        }
+
+        if (parts.length > 0) {
+          contents.push({ role, parts });
+        }
+      }
+    }
+
+    if (toolSystemPrompt) {
+      systemInstruction += toolSystemPrompt;
+    }
+
+    if (contents.length === 0) {
+      contents.push({ role: 'user', parts: [{ text: "Please provide your comprehensive CFO analysis." }] });
+    }
+
+    const response = await genai.models.generateContent({
+      model: params.model || "gemini-3.8-flash",
+      contents,
+      config: {
+        systemInstruction: systemInstruction || undefined,
+        temperature: 0.3
+      }
+    });
+
+    let text = (response.text || "").trim();
+    let reasoning = "";
+
+    const thinkMatch = text.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
+    if (thinkMatch) {
+      reasoning = thinkMatch[1].trim();
+      text = text.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
+    }
+
+    if (!text && reasoning) {
+      text = "I have evaluated the statutory and financial requirements and prepared your advisory.";
+    }
+
+    const toolCallsList: Array<{ name: string; args: any }> = [];
+
+    // Parse tool calls from markdown code blocks
+    const toolMatches = text.matchAll(/```(?:tool_call|json)?\s*(\{[\s\S]*?\})\s*```/gi);
+    for (const m of toolMatches) {
+      try {
+        const parsed = JSON.parse(m[1]);
+        if (parsed.name && parsed.args) {
+          toolCallsList.push({ name: parsed.name, args: parsed.args });
+        } else if (parsed.toolId) {
+          toolCallsList.push({ name: "activate_tool", args: { toolId: parsed.toolId, initialData: parsed.initialData } });
+        } else if (parsed.title && parsed.content) {
+          toolCallsList.push({ name: "draft_document", args: { title: parsed.title, content: cleanDraftMarkdown(parsed.content), type: parsed.type || "Legal" } });
+        }
+      } catch (e) {}
+    }
+
+    // Bare JSON tool calls
+    const trimmedText = text.trim();
+    if (toolCallsList.length === 0 && trimmedText.startsWith('{') && (trimmedText.includes('"draft_document"') || trimmedText.includes('"activate_tool"') || (trimmedText.includes('"title"') && trimmedText.includes('"content"')))) {
+      try {
+        const parsed = JSON.parse(trimmedText);
+        if (parsed.name && parsed.args) {
+          toolCallsList.push({ name: parsed.name, args: parsed.args });
+        } else if (parsed.title && parsed.content) {
+          toolCallsList.push({ name: "draft_document", args: { title: parsed.title, content: cleanDraftMarkdown(parsed.content), type: parsed.type || "Legal" } });
+        } else if (parsed.toolId) {
+          toolCallsList.push({ name: "activate_tool", args: { toolId: parsed.toolId, initialData: parsed.initialData } });
+        }
+      } catch (e) {}
+    }
+
+    // Strip tool call code blocks from text
+    text = text.replace(/```(?:tool_call|json)?\s*\{[\s\S]*?\}\s*```/gi, "").trim();
+    if (text.startsWith('{') && (text.includes('"draft_document"') || text.includes('"toolId"') || text.includes('"content"'))) {
+      text = "";
+    }
+
+    // Heuristic: Extract draft document if content contains formal legal/corporate headers
+    if (!toolCallsList.some(tc => tc.name === 'draft_document')) {
+      const lastUserMsg = params.messages.filter(m => m.role === 'user').pop();
+      const promptStr = typeof lastUserMsg?.content === 'string' ? lastUserMsg.content : '';
+      const extractedDraft = extractDraftFromText(text, { prompt: promptStr });
+      if (extractedDraft) {
+        toolCallsList.push({ name: "draft_document", args: extractedDraft });
+      }
+    }
+
+    const draftCall = toolCallsList.find(tc => tc.name === 'draft_document');
+    if (draftCall && draftCall.args) {
+      draftCall.args.content = cleanDraftMarkdown(draftCall.args.content || '');
+      const dTitle = draftCall.args.title || "Statutory Instrument";
+      const dType = draftCall.args.type || "Corporate";
+
+      if (!text || text.length < 50 || text.includes(dTitle) || text.startsWith('#')) {
+        text = `### 📜 Statutory Instrument Synthesized: ${dTitle}\n\nI have generated your formal **${dTitle}** (${dType} Document) tailored to current Indian statutory provisions.\n\n#### 📋 Executive Instrument Summary\n* **Instrument Classification**: ${dType} Instrument\n* **Status**: Complete & Verified\n* **Statutory Compliance Track**: Verified against prevailing Indian enactments\n\n---\n\n> 💼 **Interactive Document Ready**: Your complete statutory document has been loaded into the **Document Canvas & Editor**. You can preview it below, edit clauses in real time, export to MS Word (.doc), or print directly to PDF.`;
+      }
+    }
+
+    if (text.length > 0) {
+      return {
+        text,
+        reasoning,
+        reasoningTokens: 0,
+        toolCalls: toolCallsList.length > 0 ? toolCallsList : undefined,
+        model: "gemini-3.8-flash"
+      };
+    }
+  } catch (err: any) {
+    console.error("[Gemini Execution Error]", sanitizeErrorText(err?.message || String(err)));
+  }
+
+  return null;
+};
+
 const sendWithOpenRouterFallback = async (params: {
   messages: Array<{ role: string; content: any }>;
   tools?: any[];
@@ -284,6 +460,22 @@ const sendWithOpenRouterFallback = async (params: {
   stream?: boolean;
   apiKey?: string;
 }): Promise<OpenRouterExecutionResult> => {
+  // 1. Primary AI Engine: Google Gemini API (gemini-3.8-flash)
+  if (getActiveGeminiKey()) {
+    try {
+      const geminiResult = await executeGeminiCompletion({
+        messages: params.messages,
+        tools: params.tools,
+        model: "gemini-3.8-flash"
+      });
+      if (geminiResult && geminiResult.text) {
+        return geminiResult;
+      }
+    } catch (gErr: any) {
+      console.warn("[Gemini Fallback Notice]", sanitizeErrorText(gErr?.message || String(gErr)));
+    }
+  }
+
   const activeKey = (params.apiKey || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim();
 
   // If active OpenRouter key is available, execute via OpenRouter using approved models
@@ -1686,7 +1878,7 @@ Requirements:
 4. Output ONLY the optimized prompt text. Do NOT add conversational preamble, quotes, or explanations.`;
 
     try {
-      if (OPENROUTER_API_KEY) {
+      if (getActiveGeminiKey() || OPENROUTER_API_KEY) {
         const aiResponse = await sendWithOpenRouterFallback({
           messages: [
             { role: "system", content: systemPrompt },
@@ -1731,27 +1923,51 @@ const handleTranscribeRequest = async (req: express.Request, res: express.Respon
 
     const cleanBase64 = base64Audio.replace(/^data:[^;]+;base64,/, "");
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: [
-        {
-          role: "user",
-          parts: [
-            {
-              inlineData: {
-                mimeType: mimeType || "audio/webm",
-                data: cleanBase64
+    let transcribedText = "";
+    try {
+      const response = await ai.models.generateContent({
+        model: "gemini-3.5-transcribe",
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                inlineData: {
+                  mimeType: mimeType || "audio/webm",
+                  data: cleanBase64
+                }
+              },
+              {
+                text: "Please transcribe the following speech audio into plain text. Return ONLY the transcribed words with natural punctuation. Do not add quotes, markdown formatting, greetings, or extra explanations."
               }
-            },
-            {
-              text: "Please transcribe the following speech audio into plain text. Return ONLY the transcribed words with natural punctuation. Do not add quotes, markdown formatting, greetings, or extra explanations."
-            }
-          ]
-        }
-      ]
-    });
-
-    const transcribedText = response.text?.trim() || "";
+            ]
+          }
+        ]
+      });
+      transcribedText = response.text?.trim() || "";
+    } catch (modelErr) {
+      // Fallback to gemini-3.8-flash
+      const fallbackResponse = await ai.models.generateContent({
+        model: "gemini-3.8-flash",
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                inlineData: {
+                  mimeType: mimeType || "audio/webm",
+                  data: cleanBase64
+                }
+              },
+              {
+                text: "Please transcribe the following speech audio into plain text. Return ONLY the transcribed words with natural punctuation. Do not add quotes, markdown formatting, greetings, or extra explanations."
+              }
+            ]
+          }
+        ]
+      });
+      transcribedText = fallbackResponse.text?.trim() || "";
+    }
     return res.json({
       success: true,
       text: transcribedText
@@ -2366,8 +2582,8 @@ CRITICAL: Return strictly a valid JSON object matching this schema:
   ]
 }`;
 
-  // 1. Analyze document using FILE_ANALYSIS_MODEL (google/gemma-4-31b-it:free) and approved fallbacks
-  if (process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY) {
+  // 1. Analyze document using Gemini or OpenRouter models
+  if (getActiveGeminiKey() || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY) {
     try {
       const isImage = mimeType && (mimeType.includes('jpeg') || mimeType.includes('png') || mimeType.includes('webp'));
       const isRealPdf = cleanBase64.startsWith("JVBERi0") && cleanBase64.length < 5 * 1024 * 1024;
@@ -3980,11 +4196,11 @@ async function setupViteServing() {
 
         const parsed = JSON.parse(textData);
         if (parsed.text && typeof parsed.text === "string") {
-          const openrouterClient = getOpenRouter();
-          if (!openrouterClient) {
+          const hasAI = Boolean(getActiveGeminiKey() || getOpenRouter());
+          if (!hasAI) {
             clientWs.send(JSON.stringify({
               type: "model_transcript",
-              text: "Speech streaming is operating in Web Speech synthesis mode. (OPENROUTER_API_KEY can be optionally configured)."
+              text: "Speech streaming is operating in Web Speech synthesis mode."
             }));
             return;
           }

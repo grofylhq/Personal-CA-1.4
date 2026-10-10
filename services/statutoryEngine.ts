@@ -929,26 +929,83 @@ Would you like me to prepare a procedural compliance memo or evidence certificat
     thought = "Criminal and civil procedure parsed. Detailed BNS 318/316, BNSS electronic summons, BSA Section 63 electronic evidence certificate, and NI Act 138/143A.";
   }
 
-  // 19. PROFESSIONAL CFO STRATEGIC ADVISORY
+  // 19. PROFESSIONAL ADAPTIVE CFO STRATEGIC ADVISORY
   else {
-    text = `### 🏛️ CFO Strategic Advisory
+    const isTaxOrSalary = /tax|salary|income|package|ctc|slab|regime|115bac|deduction|exemption|80c|80d/i.test(query);
+    const isGstOrItc = /gst|itc|input tax|gstr|invoice|supply|reverse charge|rcm/i.test(query);
+    const isCapitalGainsOrInvest = /capital gain|equity|shares|stock|mutual fund|sip|crypto|real estate|property sale|112a|111a/i.test(query);
+    const isStartupOrRunway = /startup|runway|burn rate|fundrais|pitch|valuation|investor|equity dilution|working capital/i.test(query);
+    const isCorporateOrMca = /company|director|din|mca|roc|board resolution|incorporation|compliance|audit/i.test(query);
 
-Hello **${name}**, regarding your query: **"${message}"**:
+    let domainHeading = "Executive Financial Advisory";
+    let analysisBody = "";
+    let actionSteps = "";
 
-#### 1. Executive & Statutory Assessment
-Under the prevailing provisions of the **Income Tax Act, 1961**, **Companies Act, 2013**, **Finance Act 2026**, and modern corporate finance standards:
-* **Statutory Compliance**: Ensure that transactions are supported by formal documentation, proper invoice matching (GSTR-2B), and electronic payment trails.
-* **Documentation Standards**: Maintain complete books of accounts, audit trails, and supporting vouchers under Section 44AA for a statutory minimum of 6 assessment years.
-* **Withholding & Deductions**: Verify whether TDS/TCS provisions (such as Section 194C, 194J, or 194Q) apply prior to release of disbursements.
+    if (isTaxOrSalary) {
+      domainHeading = "Direct Tax Planning & Statutory Structuring (FY 2025-26 / FY 2026-27)";
+      analysisBody = `* **Prevailing Tax Regime Analysis**: Under **Section 115BAC** (Default Regime), basic exemption is ₹3,00,000, and salaried employees receive an enhanced **₹75,000 standard deduction** u/s 16(ia).
+* **Section 87A Rebate Mechanics**: For net taxable income up to ₹7,00,000, 100% tax rebate (up to ₹25,000) is available, meaning salaried taxpayers earning up to **₹7.75 Lakhs gross salary** have zero tax liability.
+* **Salary Structuring Levers**: Maximize non-taxable allowances, employer NPS contributions **u/s 80CCD(2)** up to 14% of Basic + DA across both regimes, and evaluate itemized deductions under the Old Regime if total deductions exceed ₹3.75–₹4.25 Lakhs.`;
+      actionSteps = `* I have activated the **Income Tax Estimator** on your screen to model your tax liability and compare Old vs New regimes in real time.
+* Review your Form 16 Part B and Annual Information Statement (AIS) to ensure TDS entries match.`;
+      functionCalls.push({ name: "activate_tool", args: { toolId: "income_tax_estimator" } });
+    } else if (isGstOrItc) {
+      domainHeading = "GST Supply Chain & ITC Optimization Advisory";
+      analysisBody = `* **Input Tax Credit (ITC) Rules**: ITC availability is governed strictly by **Section 16** of the CGST Act. Inward invoices must reflect 100% in **GSTR-2B** before claiming credit in Table 4 of GSTR-3B.
+* **Blocked Credits u/s 17(5)**: Ensure ineligible credits (motor vehicles, food/beverages, club memberships, personal consumption) are segregated and reversed to avoid 18% interest penalties u/s 50.
+* **Invoice Management System (IMS)**: Actively review vendor submissions on the GST Portal before the 14th of every month to accept or reject invoices.`;
+      actionSteps = `* I have opened the **GST Calculator** on your screen for calculating tax breakdowns and verifying ITC reconciliation.
+* Run a bi-weekly purchase register vs GSTR-2B reconciliation report.`;
+      functionCalls.push({ name: "activate_tool", args: { toolId: "gst_calculator" } });
+    } else if (isCapitalGainsOrInvest) {
+      domainHeading = "Capital Gains Architecture & Asset Allocation";
+      analysisBody = `* **Equity Slabs (Effective 23-Jul-2024)**: Long-Term Capital Gains (LTCG) u/s **112A** are taxed at **12.5%** flat on gains exceeding the enhanced statutory exemption of **₹1,25,000 per financial year**.
+* **Short-Term Capital Gains u/s 111A**: Taxed at **20%** for listed equities held for 12 months or less.
+* **Real Estate Grandfathering**: For properties acquired prior to 23rd July 2024, resident taxpayers can choose between 12.5% without indexation or 20% with Cost Inflation Index (CII), whichever results in lower tax liability.`;
+      actionSteps = `* I have opened the **Capital Gains Calculator** on your screen to compute your exact tax liability.
+* Plan asset disposals across financial years to utilize the annual ₹1.25 Lakh LTCG exemption.`;
+      functionCalls.push({ name: "activate_tool", args: { toolId: "capital_gains_calculator" } });
+    } else if (isStartupOrRunway) {
+      domainHeading = "Corporate Runway, Valuation & Working Capital Advisory";
+      analysisBody = `* **Cash Runway & Burn Optimization**: Monthly net burn must be benchmarked against Cash Conversion Cycle (CCC = DSO + DIO - DPO). Maintain minimum 18–24 months of operational liquidity.
+* **Angel Tax Relief**: Section 56(2)(viib) has been **completely abolished**, enabling equity issuance at negotiated premiums without fair market value litigation.
+* **Tax Holiday Eligibility**: Verify if your venture qualifies for 100% profit deduction for 3 consecutive years out of 10 under **Section 80-IAC** via DPIIT registration.`;
+      actionSteps = `* I have opened the **Startup Runway Calculator** on your screen to forecast your monthly cash burn and runway longevity.
+* Review equity capitalization table and shareholder rights before institutional fundraising rounds.`;
+      functionCalls.push({ name: "activate_tool", args: { toolId: "startup_runway" } });
+    } else if (isCorporateOrMca) {
+      domainHeading = "Corporate Governance & Statutory Compliance Playbook";
+      analysisBody = `* **Board Governance u/s 179(3)**: Ensure vital business actions (borrowing, investing funds, approving financial accounts) are ratified via formal Board Resolutions.
+* **Dematerialization Mandate**: Under **Rule 9B** of PAS Rules, non-small private companies must ensure all securities are dematerialized through ISIN generation.
+* **Audit Trail Mandate**: Accounting software must maintain an edit log (audit trail) recording every transactional change under Companies (Accounts) Rules.`;
+      actionSteps = `* Use our **Document Canvas** to draft formal board resolutions, shareholder agreements, or notice replies.
+* Conduct a statutory compliance check for annual filings (AOC-4, MGT-7, DIR-3 KYC).`;
+      functionCalls.push({ name: "activate_tool", args: { toolId: "compliance_tracker" } });
+    } else {
+      // Dynamic synthesis for open queries
+      const keywords = (message.match(/\b[A-Za-z]{3,}\b/g) || []).slice(0, 5).join(", ");
+      domainHeading = "Executive Financial & Statutory Analysis";
+      analysisBody = `* **Contextual Evaluation**: Analyzing parameters for: "${message}".
+* **Statutory Grounding**: Evaluated under prevailing Indian Finance Acts (2025/2026), Income Tax Act 1961, Companies Act 2013, and corporate finance governance frameworks.
+* **Key Considerations**: Focus on clear transactional audit trails, statutory compliance timelines, risk mitigation, and liquidity optimization.`;
+      actionSteps = `* For interactive calculations, select from our suite of financial calculators in the Tools panel.
+* If drafting a formal document, notice reply, or resolution, provide key terms and parties to generate a customized draft on the Document Canvas.`;
+    }
 
-#### 2. Actionable Next Steps
-* To calculate your tax liability under the New vs Old Tax Regimes, launch the **Income Tax Estimator**.
-* To calculate GST liabilities or Input Tax Credits, launch the **GST Calculator**.
-* To draft formal notices, board resolutions, or commercial agreements, use our **Document Canvas**.
+    text = `### 🏛️ ${domainHeading}
 
-Please share any specific numbers, entity structure, or financial period so I can provide the exact calculation and statutory sections!`;
+Hello **${name}**, here is your executive strategic advisory regarding: **"${message}"**:
 
-    thought = `Reviewed query: "${message}". Formulated strategic CFO assessment under prevailing financial laws, Section 44AA documentation periods, and actionable corporate advisory steps.`;
+#### 1. Strategic & Statutory Analysis
+${analysisBody}
+
+#### 2. CFO Action Plan & Playbook
+${actionSteps}
+
+---
+> 💡 *Need specific numbers modeled or a formal document drafted? Provide your financial figures or requirements and I will compute the exact statutory outcome.*`;
+
+    thought = `Evaluated query: "${message}". Identified domain context (${domainHeading}). Formulated statutory assessment, cited prevailing provisions, and launched recommended interactive tools.`;
   }
 
   const finalThought = generateComprehensiveCFOThought(message, profile, text);

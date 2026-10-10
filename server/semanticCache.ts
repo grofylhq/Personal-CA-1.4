@@ -1019,9 +1019,9 @@ export class StatutorySemanticCache {
   private totalEstimatedLatencySavedMs: number = 0;
   private recentHits: Array<{ query: string; topic: string; similarity: number; timestamp: number }> = [];
 
-  // Minimum composite similarity score to trigger a cache hit
-  private readonly SIMILARITY_THRESHOLD = 0.68;
-  private readonly CANONICAL_SIMILARITY_THRESHOLD = 0.52; // Lower when canonical intent rule explicitly matches
+  // Minimum composite similarity score to trigger a cache hit (strictly tuned to avoid false positives)
+  private readonly SIMILARITY_THRESHOLD = 0.88;
+  private readonly CANONICAL_SIMILARITY_THRESHOLD = 0.85; // Strict canonical threshold
 
   constructor() {
     this.seedPrewarmedEntries();
@@ -1058,6 +1058,17 @@ export class StatutorySemanticCache {
 
     const cleanQuery = rawQuery.trim();
     if (cleanQuery.length < 5) return null;
+
+    // Do not serve cached canned responses if query asks for personal analysis, numerical computation, or custom advisory
+    const lowerQ = cleanQuery.toLowerCase();
+    const hasPersonalOrSpecificContext = 
+      /\b(my|i|i'm|we|our|me|mine|for me|my salary|my company|my tax|can you|help me|how do i|how should i|draft|write|calculate for|advice)\b/i.test(lowerQ) ||
+      /\d+[\d,.]*(?:\s*(?:lakh|lakhs|lac|lacs|cr|crore|k|thousand|lpa|rs|inr|%))?/i.test(lowerQ);
+
+    if (hasPersonalOrSpecificContext) {
+      this.misses++;
+      return null;
+    }
 
     const queryTokens = tokenize(cleanQuery);
     const queryBigrams = extractNGrams(queryTokens, 2);
@@ -1184,6 +1195,18 @@ export class StatutorySemanticCache {
     sources?: string[]
   ): void {
     if (!query || !response || query.length < 10 || response.length < 50) return;
+
+    // Do not cache generic fallback or placeholder responses
+    if (
+      response.includes("CFO Strategic Advisory") ||
+      response.includes("Valued Taxpayer") ||
+      response.includes("Please share any specific numbers") ||
+      response.includes("operating in Web Speech") ||
+      response.includes("falling back to statutory knowledge engine") ||
+      response.includes("Review active ledgers")
+    ) {
+      return;
+    }
 
     // Do not cache sensitive or user-specific private probes
     const lowerQuery = query.toLowerCase();
