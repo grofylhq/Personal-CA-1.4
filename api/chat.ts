@@ -15,6 +15,8 @@ import {
   getActiveOpenRouterKey
 } from "../server/aiUtils.ts";
 
+export const maxDuration = 60;
+
 export default async function handler(req: any, res: any) {
   // CORS & Security Headers
   const origin = req.headers?.origin;
@@ -36,7 +38,19 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ success: false, error: "Method not allowed" });
   }
 
-  const { message, history, profile, mode, attachments, model: requestedModel } = req.body || {};
+  const rawBody = req.body;
+  let parsedBody: any = {};
+  if (typeof rawBody === "string") {
+    try {
+      parsedBody = JSON.parse(rawBody);
+    } catch (_) {
+      parsedBody = {};
+    }
+  } else if (rawBody && typeof rawBody === "object") {
+    parsedBody = rawBody;
+  }
+
+  const { message, history, profile, mode, attachments, model: requestedModel } = parsedBody;
 
   // Input validation
   const hasFiles = Array.isArray(attachments) && attachments.length > 0;
@@ -84,15 +98,13 @@ export default async function handler(req: any, res: any) {
 
   const authHeader = req.headers?.authorization;
   const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
-  const clientKey = (apiKeyFromHeader || req.body?.apiKey || "").trim();
+  const clientKey = (apiKeyFromHeader || parsedBody?.apiKey || "").trim();
 
   // 0d. Primary Execution via OpenRouter Free Models
-  // Default: nvidia/nemotron-3-super-120b-a12b:free
-  // Fallbacks: nvidia/nemotron-3-ultra-550b-a55b:free, google/gemma-4-31b-it:free, google/gemma-4-26b-a4b-it:free, nvidia/nemotron-3.5-lightning:free, openrouter/free
   const OPENROUTER_API_KEY = getActiveOpenRouterKey(clientKey);
 
   let modelsToTry = hasFiles
-    ? ["google/gemma-4-31b-it:free", DEFAULT_OPENROUTER_MODEL, "nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemma-4-26b-a4b-it:free", "openrouter/free"]
+    ? ["google/gemma-4-26b-a4b-it:free", "openrouter/free", DEFAULT_OPENROUTER_MODEL, "nvidia/nemotron-3-super-120b-a12b:free", "google/gemma-4-31b-it:free"]
     : [...DEFAULT_OPENROUTER_MODELS];
 
   if (requestedModel && typeof requestedModel === "string" && requestedModel.trim()) {
@@ -105,7 +117,7 @@ export default async function handler(req: any, res: any) {
     for (const model of modelsToTry) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 9500);
+        const timeoutId = setTimeout(() => controller.abort(), 24000);
 
         const toolSystemPrompt = `\n\n[CLIENT ACTIONS & TOOLS]:\nTo trigger an interactive calculation or interface tool on the user's screen, you can output a tool call formatted strictly as:\n\`\`\`tool_call\n{"name": "activate_tool", "args": {"toolId": "income_tax_estimator", "initialData": {}}}\n\`\`\`\nSupported tool IDs: 'income_tax_estimator', 'gst_calculator', 'capital_gains_calculator', 'hra_calculator', 'sip_calculator', 'gratuity_calculator', 'nps_calculator', 'corporate_tax_calculator', 'compliance_tracker', 'llp_pvt_comparator'.\nTo draft a legal document or contract on the interactive canvas:\n\`\`\`tool_call\n{"name": "draft_document", "args": {"title": "Document Title", "content": "Full markdown content...", "type": "Legal"}}\n\`\`\`\nTo save or remove a persistent profile memory:\n\`\`\`tool_call\n{"name": "add_memory_fact", "args": {"fact": "User is a tech startup founder in Bangalore...", "category": "Personal"}}\n\`\`\``;
 
@@ -123,11 +135,11 @@ User name: ${profile?.name || "Client"}.${toolSystemPrompt}`
         ];
 
         if (Array.isArray(history)) {
-          for (const h of history.slice(-8)) {
+          for (const h of history.slice(-6)) {
             if (h && typeof h === "object" && h.content) {
               messages.push({
                 role: h.role === "assistant" || h.role === "model" ? "assistant" : "user",
-                content: typeof h.content === "string" ? h.content.slice(0, 10000) : JSON.stringify(h.content).slice(0, 10000)
+                content: typeof h.content === "string" ? h.content.slice(0, 8000) : JSON.stringify(h.content).slice(0, 8000)
               });
             }
           }
@@ -187,7 +199,7 @@ ${userPromptText}`;
           body: JSON.stringify({
             model,
             messages,
-            max_tokens: 3000
+            max_tokens: 1800
           }),
           signal: controller.signal
         });

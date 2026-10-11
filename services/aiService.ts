@@ -126,32 +126,103 @@ export const fetchLiveVoiceConfig = async () => {
   }
 };
 
-export const DEFAULT_MODEL = "nvidia/nemotron-3-super-120b-a12b:free";
+export const FALLBACK_OPENROUTER_KEY = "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";
+
+export const DEFAULT_MODEL = "openrouter/free";
 export const FALLBACK_MODELS = [
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google/gemma-4-31b-it:free",
+  "openrouter/free",
   "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3.5-lightning:free",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-  "openrouter/free"
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google/gemma-4-31b-it:free"
 ] as const;
-export const FILE_ANALYSIS_MODEL = "google/gemma-4-31b-it:free";
+export const FILE_ANALYSIS_MODEL = "google/gemma-4-26b-a4b-it:free";
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
 export const getClientStoredOpenRouterKey = (): string => {
-  if (typeof window === 'undefined') return '';
+  if (typeof window === 'undefined') return FALLBACK_OPENROUTER_KEY;
   return (
     localStorage.getItem('personal_ca_openrouter_key') ||
     localStorage.getItem('openrouter_api_key') ||
     localStorage.getItem('pca_openrouter_key') ||
     (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
-    ''
+    FALLBACK_OPENROUTER_KEY
   ).trim();
 };
 
 export const getClientSelectedModel = (): string => {
   if (typeof window === 'undefined') return DEFAULT_MODEL;
   return localStorage.getItem('personal_ca_selected_model') || DEFAULT_MODEL;
+};
+
+const callOpenRouterDirect = async (
+  promptText: string,
+  key: string,
+  chosenModel: string,
+  profile?: UserProfile,
+  signal?: AbortSignal
+): Promise<{ text: string; thought: string } | null> => {
+  const models = [
+    chosenModel || "openrouter/free",
+    "openrouter/free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3-super-120b-a12b:free"
+  ];
+  const uniqueModels = [...new Set(models)];
+
+  const systemInstruction = getSystemInstruction(profile);
+  const messagesToSend: any[] = [
+    { role: "system", content: systemInstruction }
+  ];
+
+  for (const h of chatHistory.slice(-6)) {
+    if (h && typeof h === 'object' && h.content) {
+      messagesToSend.push({
+        role: h.role === 'assistant' || h.role === 'model' ? 'assistant' : 'user',
+        content: typeof h.content === 'string' ? h.content : JSON.stringify(h.content)
+      });
+    }
+  }
+
+  messagesToSend.push({ role: "user", content: promptText });
+
+  for (const mod of uniqueModels) {
+    try {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${key}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer": "https://personal-ca.vercel.app",
+          "X-Title": "Personal CA Platform"
+        },
+        body: JSON.stringify({
+          model: mod,
+          messages: messagesToSend,
+          max_tokens: 1800
+        }),
+        signal
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        let resText = (data.choices?.[0]?.message?.content || "").trim();
+        let thought = (data.choices?.[0]?.message?.reasoning || "").trim();
+
+        const thinkMatch = resText.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
+        if (thinkMatch) {
+          thought = thinkMatch[1].trim();
+          resText = resText.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
+        }
+
+        if (resText) {
+          return { text: resText, thought };
+        }
+      }
+    } catch (_) {}
+  }
+  return null;
 };
 
 export const sendMessageToAI = async (
@@ -237,6 +308,18 @@ export const sendMessageToAI = async (
     const data = await response.json().catch(() => null);
     if (!data || !data.success) {
       throw new Error(data?.error || "Failed to communicate with the statutory model.");
+    }
+
+    // If server fell back to offline statutory engine due to OpenRouter serverless timeout, try direct client OpenRouter call
+    if (data.mode === "statutory_engine" && clientKey) {
+      try {
+        const directRes = await callOpenRouterDirect(promptText, clientKey, selectedModel, profile, signal);
+        if (directRes && directRes.text) {
+          data.text = directRes.text;
+          data.thought = directRes.thought;
+          data.mode = "openrouter_direct";
+        }
+      } catch (_) {}
     }
 
     const finalResultText = data.text;

@@ -23,61 +23,63 @@ export interface OpenRouterConfig {
   selectedModel: string;
 }
 
+export const FALLBACK_OPENROUTER_KEY = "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";
+
 export const FREE_MODELS_LIST = [
+  {
+    id: "openrouter/free",
+    name: "OpenRouter Auto Free",
+    tag: "Recommended Default",
+    desc: "Automatically routes to the fastest, top-performing free models with zero queue delays"
+  },
+  {
+    id: "google/gemma-4-26b-a4b-it:free",
+    name: "Google Gemma 4 26B A4B",
+    tag: "Fast & Precise",
+    desc: "High throughput, concise executive statutory advisory & document analysis"
+  },
   {
     id: "nvidia/nemotron-3-super-120b-a12b:free",
     name: "NVIDIA Nemotron 3 Super 120B",
-    tag: "Default Free",
-    desc: "120B parameter statutory & financial powerhouse (Recommended default)"
+    tag: "Ultra Reasoning",
+    desc: "120B parameter statutory & financial powerhouse for complex tax computations"
+  },
+  {
+    id: "nvidia/nemotron-3.5-lightning:free",
+    name: "NVIDIA Nemotron 3.5 Lightning",
+    tag: "Lightning Speed",
+    desc: "Ultra-low latency for instant calculations & quick advisory"
   },
   {
     id: "nvidia/nemotron-3-ultra-550b-a55b:free",
     name: "NVIDIA Nemotron 3 Ultra 550B",
-    tag: "Ultra Free",
-    desc: "550B ultra-large model for deep legal cross-referencing"
+    tag: "Deep Cross-Ref",
+    desc: "550B ultra-large model for deep legal cross-referencing and statutory notice defense"
   },
   {
     id: "google/gemma-4-31b-it:free",
     name: "Google Gemma 4 31B IT",
     tag: "Vision & Files Free",
     desc: "Optimized for document attachments, tax notice analysis & multimodal reasoning"
-  },
-  {
-    id: "google/gemma-4-26b-a4b-it:free",
-    name: "Google Gemma 4 26B A4B",
-    tag: "Fast Free",
-    desc: "High throughput, concise executive statutory advisory"
-  },
-  {
-    id: "nvidia/nemotron-3.5-lightning:free",
-    name: "NVIDIA Nemotron 3.5 Lightning",
-    tag: "Lightning Free",
-    desc: "Ultra-low latency for instant calculations & responses"
-  },
-  {
-    id: "openrouter/free",
-    name: "OpenRouter Auto Free",
-    tag: "Auto-Failover",
-    desc: "Automatically routes to currently available top free OpenRouter endpoints"
   }
 ];
 
 export const TTS_MODEL_NAME = "fish-audio/s2.1-pro-free:free";
 
 export const getStoredOpenRouterKey = (): string => {
-  if (typeof window === 'undefined') return '';
+  if (typeof window === 'undefined') return FALLBACK_OPENROUTER_KEY;
   return (
     localStorage.getItem('personal_ca_openrouter_key') ||
     localStorage.getItem('openrouter_api_key') ||
     localStorage.getItem('pca_openrouter_key') ||
     (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
-    ''
+    FALLBACK_OPENROUTER_KEY
   ).trim();
 };
 
 export const getStoredSelectedModel = (): string => {
-  if (typeof window === 'undefined') return 'nvidia/nemotron-3-super-120b-a12b:free';
-  return localStorage.getItem('personal_ca_selected_model') || 'nvidia/nemotron-3-super-120b-a12b:free';
+  if (typeof window === 'undefined') return 'openrouter/free';
+  return localStorage.getItem('personal_ca_selected_model') || 'openrouter/free';
 };
 
 interface OpenRouterKeyModalProps {
@@ -88,7 +90,7 @@ interface OpenRouterKeyModalProps {
 
 export const OpenRouterKeyModal: React.FC<OpenRouterKeyModalProps> = ({ isOpen, onClose, onSave }) => {
   const [apiKey, setApiKey] = useState('');
-  const [selectedModel, setSelectedModel] = useState('nvidia/nemotron-3-super-120b-a12b:free');
+  const [selectedModel, setSelectedModel] = useState('openrouter/free');
   const [showKey, setShowKey] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);

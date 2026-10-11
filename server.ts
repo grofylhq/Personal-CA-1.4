@@ -66,7 +66,9 @@ try {
   // Graceful fallback
 }
 
-const OPENROUTER_API_KEY = (process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim();
+export const FALLBACK_OPENROUTER_KEY = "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";
+
+const OPENROUTER_API_KEY = (process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || FALLBACK_OPENROUTER_KEY).trim();
 
 export const getActiveOpenRouterKey = (customKey?: string): string => {
   let key = (customKey || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim();
@@ -92,7 +94,7 @@ export const getActiveOpenRouterKey = (customKey?: string): string => {
     }
   } catch (_) {}
 
-  return "";
+  return FALLBACK_OPENROUTER_KEY;
 };
 
 let openrouterInstance: OpenRouter | null = null;
@@ -141,34 +143,32 @@ const sanitizeErrorText = (text: string): string => {
 // 4. Read Aloud (TTS): "fish-audio/s2.1-pro-free:free"
 // ==============================================================================
 
-// Primary default model explicitly configured for chat: nvidia/nemotron-3-super-120b-a12b:free
-export const DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3-super-120b-a12b:free";
+// Primary default model explicitly configured for chat: openrouter/free
+export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
 
 // Dedicated model for "Upload files" feature and document forensic analysis
-export const FILE_ANALYSIS_MODEL = "google/gemma-4-31b-it:free";
+export const FILE_ANALYSIS_MODEL = "google/gemma-4-26b-a4b-it:free";
 
 // Dedicated model strictly and exclusively for the "Read Aloud" feature
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
 // Fallback models for chat when default model is unavailable
 export const FALLBACK_CHAT_MODELS = [
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google/gemma-4-31b-it:free",
   "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3.5-lightning:free",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-  "openrouter/free"
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google/gemma-4-31b-it:free"
 ];
 
 // Approved chat and reasoning models (strictly adhering to user request)
 export const DEFAULT_OPENROUTER_MODELS = [
-  "nvidia/nemotron-3-super-120b-a12b:free",
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google/gemma-4-31b-it:free",
+  "openrouter/free",
   "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3.5-lightning:free",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-  "openrouter/free"
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google/gemma-4-31b-it:free"
 ];
 
 // All approved integrated models across the platform

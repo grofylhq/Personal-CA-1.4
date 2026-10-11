@@ -4,18 +4,19 @@ import { cleanDraftMarkdown, extractDraftFromText } from "../services/statutoryE
 export const FOUNDER_NAME = "Tarun Suthar";
 export const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/tarunsutharr/";
 
-export const DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3-super-120b-a12b:free";
-export const FILE_ANALYSIS_MODEL = "google/gemma-4-31b-it:free";
+export const FALLBACK_OPENROUTER_KEY = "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";
+
+export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
+export const FILE_ANALYSIS_MODEL = "google/gemma-4-26b-a4b-it:free";
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
 export const DEFAULT_OPENROUTER_MODELS = [
-  "nvidia/nemotron-3-super-120b-a12b:free",
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google/gemma-4-31b-it:free",
+  "openrouter/free",
   "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3.5-lightning:free",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-  "openrouter/free"
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google/gemma-4-31b-it:free"
 ];
 
 export const ALL_INTEGRATED_MODELS = [
@@ -62,6 +63,7 @@ export const getActiveOpenRouterKey = (customKey?: string): string => {
     process.env.VITE_OPENROUTER_API_KEY ||
     process.env.NEXT_PUBLIC_OPENROUTER_API_KEY ||
     customKey ||
+    FALLBACK_OPENROUTER_KEY ||
     ""
   ).trim();
 };
