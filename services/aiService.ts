@@ -361,12 +361,55 @@ export const sendMessageToAI = async (
     chatHistory.push(userMessage);
     chatHistory.push({ role: 'assistant', content: finalResultText });
 
+    // If server returned statutory_engine notice (indicating server-side timeout/quota on Vercel), try direct browser OpenRouter call
+    if (data.mode === 'statutory_engine' && clientKey) {
+      try {
+        const directResult = await callOpenRouterDirect(promptText, clientKey, selectedModel, profile, signal);
+        if (directResult && directResult.text) {
+          if (onStream) {
+            onStream(directResult.text, sources, directResult.thought);
+          }
+          chatHistory[chatHistory.length - 1] = { role: 'assistant', content: directResult.text };
+          return { text: directResult.text, sources, thought: directResult.thought, functionCalls: data.functionCalls, mode: "openrouter_direct" };
+        }
+      } catch (_) {}
+    }
+
     return { text: finalResultText, sources, thought, functionCalls: data.functionCalls, mode: data.mode };
   } catch (error: any) {
     if (error?.name === 'AbortError' || signal?.aborted) {
       throw error;
     }
-    console.warn("Server /api/chat unavailable, activating local Statutory Knowledge Engine:", error.message || error);
+    console.warn("Server /api/chat error/timeout on Vercel, attempting direct browser OpenRouter execution:", error.message || error);
+
+    const clientKey = (
+      getClientStoredOpenRouterKey() ||
+      (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
+      FALLBACK_OPENROUTER_KEY
+    ).trim();
+
+    if (clientKey) {
+      try {
+        const directResult = await callOpenRouterDirect(promptText, clientKey, selectedModel, profile, signal);
+        if (directResult && directResult.text) {
+          const directThought = directResult.thought || generateComprehensiveCFOThought(message, profile, directResult.text);
+          if (onStream) {
+            onStream(directResult.text, [{ uri: 'https://openrouter.ai', title: 'OpenRouter Intelligence' }], directThought);
+          }
+          chatHistory.push(userMessage);
+          chatHistory.push({ role: 'assistant', content: directResult.text });
+          return {
+            text: directResult.text,
+            sources: [{ uri: 'https://openrouter.ai', title: 'OpenRouter Free Models' }],
+            thought: directThought,
+            functionCalls: [],
+            mode: "openrouter_direct"
+          };
+        }
+      } catch (directErr) {
+        console.warn("Direct OpenRouter client call also encountered error:", directErr);
+      }
+    }
 
     // Secure fallback: Offline Statutory Engine
     const fallback = generateStatutoryAdvisory(message, profile);

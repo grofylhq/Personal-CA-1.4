@@ -1861,7 +1861,6 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                   </div>
                 )}
                 <div className="flex items-center gap-1.5">
-                  <button onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs"><LayoutGrid size={16} /></button>
                   <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs"><Bell size={16} /></button>
                 </div>
               </div>
@@ -2471,24 +2470,6 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                     <Plus size={13} className={`transition-transform duration-300 ${showQuickActions ? 'rotate-45' : ''}`} /> 
                                   </button>
                                 </div>
-
-                                {/* Improve Prompt */}
-                                <button 
-                                  type="button"
-                                  onClick={optimizePrompt}
-                                  disabled={!input.trim() || isOptimizing}
-                                  className={`h-[28px] flex items-center gap-1.5 px-3 py-1 rounded-full transition-all border shrink-0 text-[10px] font-bold shadow-xs ${
-                                    isOptimizing 
-                                      ? 'bg-amber-500 text-white animate-pulse border-transparent' 
-                                      : input.trim()
-                                        ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-300/70 dark:border-amber-500/30 hover:bg-amber-100 dark:hover:bg-amber-500/20 cursor-pointer'
-                                        : 'bg-transparent text-slate-400 dark:text-slate-500 border-slate-200/60 dark:border-white/5 opacity-50 cursor-not-allowed'
-                                  }`}
-                                  title="Improve prompt with CFO & statutory precision"
-                                >
-                                  {isOptimizing ? <Loader2 size={11} className="animate-spin text-white" /> : <Wand2 size={11} className={input.trim() ? "text-amber-600 dark:text-amber-400" : "text-slate-400"} />}
-                                  <span className="whitespace-nowrap">Improve Prompt</span>
-                                </button>
                               </div>
                             }
                             enableTokenMenu={false}
