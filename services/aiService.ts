@@ -128,8 +128,10 @@ export const fetchLiveVoiceConfig = async () => {
 
 export const FALLBACK_OPENROUTER_KEY = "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";
 
-export const DEFAULT_MODEL = "openrouter/free";
+export const DEFAULT_MODEL = "inclusionai/ling-3.0-flash-fin";
 export const FALLBACK_MODELS = [
+  "inclusionai/ling-3.0-flash-fin",
+  "inclusionai/ling-3.1-flash",
   "openrouter/free",
   "google/gemma-4-26b-a4b-it:free",
   "nvidia/nemotron-3-super-120b-a12b:free",
@@ -164,7 +166,9 @@ const callOpenRouterDirect = async (
   signal?: AbortSignal
 ): Promise<{ text: string; thought: string } | null> => {
   const models = [
-    chosenModel || "openrouter/free",
+    chosenModel || "inclusionai/ling-3.0-flash-fin",
+    "inclusionai/ling-3.0-flash-fin",
+    "inclusionai/ling-3.1-flash",
     "openrouter/free",
     "google/gemma-4-26b-a4b-it:free",
     "nvidia/nemotron-3-super-120b-a12b:free"
@@ -200,7 +204,7 @@ const callOpenRouterDirect = async (
         body: JSON.stringify({
           model: mod,
           messages: messagesToSend,
-          max_tokens: 1800
+          max_tokens: 2500
         }),
         signal
       });
@@ -214,6 +218,11 @@ const callOpenRouterDirect = async (
         if (thinkMatch) {
           thought = thinkMatch[1].trim();
           resText = resText.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
+        }
+
+        // Handle reasoning models where output was streamed into reasoning
+        if (!resText && thought) {
+          resText = thought;
         }
 
         if (resText) {
@@ -362,7 +371,7 @@ export const sendMessageToAI = async (
     chatHistory.push({ role: 'assistant', content: finalResultText });
 
     // If server returned statutory_engine notice (indicating server-side timeout/quota on Vercel), try direct browser OpenRouter call
-    if (data.mode === 'statutory_engine' && clientKey) {
+    if ((data.mode === 'statutory_engine' || finalResultText.includes("runs on OpenRouter") || finalResultText.includes("Valued Taxpayer") || finalResultText.includes("CFO Strategic Advisory")) && clientKey) {
       try {
         const directResult = await callOpenRouterDirect(promptText, clientKey, selectedModel, profile, signal);
         if (directResult && directResult.text) {

@@ -1081,10 +1081,7 @@ Hello **${name}**, here is your executive strategic advisory regarding: **"${mes
 ${analysisBody}
 
 #### 2. CFO Action Plan & Playbook
-${actionSteps}
-
----
-> 💡 *Personal CA runs on OpenRouter free models (Default: \`nvidia/nemotron-3-super-120b-a12b:free\`, Fallbacks: \`nvidia/nemotron-3-ultra-550b-a55b:free\`, \`google/gemma-4-31b-it:free\`). Set \`OPENROUTER_API_KEY\` in your Vercel Project Settings to activate live model streaming.*`;
+${actionSteps}`;
 
     thought = `Evaluated query: "${message}". Identified domain context (${domainHeading}). Formulated statutory assessment, cited prevailing provisions, and launched recommended interactive tools.`;
   }

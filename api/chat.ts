@@ -104,8 +104,8 @@ export default async function handler(req: any, res: any) {
   const OPENROUTER_API_KEY = getActiveOpenRouterKey(clientKey);
 
   let modelsToTry = hasFiles
-    ? ["google/gemma-4-26b-a4b-it:free", "openrouter/free", DEFAULT_OPENROUTER_MODEL, "nvidia/nemotron-3-super-120b-a12b:free", "google/gemma-4-31b-it:free"]
-    : [...DEFAULT_OPENROUTER_MODELS];
+    ? ["inclusionai/ling-3.0-flash-fin", "google/gemma-4-26b-a4b-it:free", "openrouter/free", DEFAULT_OPENROUTER_MODEL, "inclusionai/ling-3.1-flash", "nvidia/nemotron-3-super-120b-a12b:free"]
+    : ["inclusionai/ling-3.0-flash-fin", ...DEFAULT_OPENROUTER_MODELS];
 
   if (requestedModel && typeof requestedModel === "string" && requestedModel.trim()) {
     const cleanRequested = requestedModel.trim();
@@ -199,7 +199,7 @@ ${userPromptText}`;
           body: JSON.stringify({
             model,
             messages,
-            max_tokens: 1800
+            max_tokens: 2500
           }),
           signal: controller.signal
         });
@@ -215,6 +215,11 @@ ${userPromptText}`;
           if (thinkMatch) {
             thought = thinkMatch[1].trim();
             responseText = responseText.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
+          }
+
+          // Handle models where reasoning tokens contain the answer
+          if (!responseText && thought) {
+            responseText = thought;
           }
 
           const functionCalls: any[] = [];

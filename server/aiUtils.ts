@@ -6,11 +6,13 @@ export const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/tarunsutharr/";
 
 export const FALLBACK_OPENROUTER_KEY = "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";
 
-export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
+export const DEFAULT_OPENROUTER_MODEL = "inclusionai/ling-3.0-flash-fin";
 export const FILE_ANALYSIS_MODEL = "google/gemma-4-26b-a4b-it:free";
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
 export const DEFAULT_OPENROUTER_MODELS = [
+  "inclusionai/ling-3.0-flash-fin",
+  "inclusionai/ling-3.1-flash",
   "openrouter/free",
   "google/gemma-4-26b-a4b-it:free",
   "nvidia/nemotron-3-super-120b-a12b:free",

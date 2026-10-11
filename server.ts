@@ -143,8 +143,8 @@ const sanitizeErrorText = (text: string): string => {
 // 4. Read Aloud (TTS): "fish-audio/s2.1-pro-free:free"
 // ==============================================================================
 
-// Primary default model explicitly configured for chat: openrouter/free
-export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
+// Primary default model explicitly configured for chat: inclusionai/ling-3.0-flash-fin
+export const DEFAULT_OPENROUTER_MODEL = "inclusionai/ling-3.0-flash-fin";
 
 // Dedicated model for "Upload files" feature and document forensic analysis
 export const FILE_ANALYSIS_MODEL = "google/gemma-4-26b-a4b-it:free";
@@ -154,6 +154,9 @@ export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
 // Fallback models for chat when default model is unavailable
 export const FALLBACK_CHAT_MODELS = [
+  "inclusionai/ling-3.0-flash-fin",
+  "inclusionai/ling-3.1-flash",
+  "openrouter/free",
   "google/gemma-4-26b-a4b-it:free",
   "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3.5-lightning:free",
@@ -163,6 +166,8 @@ export const FALLBACK_CHAT_MODELS = [
 
 // Approved chat and reasoning models (strictly adhering to user request)
 export const DEFAULT_OPENROUTER_MODELS = [
+  "inclusionai/ling-3.0-flash-fin",
+  "inclusionai/ling-3.1-flash",
   "openrouter/free",
   "google/gemma-4-26b-a4b-it:free",
   "nvidia/nemotron-3-super-120b-a12b:free",
@@ -543,7 +548,7 @@ const sendWithOpenRouterFallback = async (params: {
           }
 
           if (!text && reasoning) {
-            text = "I have evaluated the statutory and financial requirements and prepared your advisory.";
+            text = reasoning;
           }
 
           const toolCallsList: Array<{ name: string; args: any }> = [];

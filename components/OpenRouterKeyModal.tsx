@@ -27,9 +27,21 @@ export const FALLBACK_OPENROUTER_KEY = "sk-or-v1-abe0e1e9e24ff2729d78c5cdfc3c43c
 
 export const FREE_MODELS_LIST = [
   {
+    id: "inclusionai/ling-3.0-flash-fin",
+    name: "InclusionAI Ling 3.0 Flash Fin",
+    tag: "Financial Specialist",
+    desc: "Domain-adapted financial & regulatory specialist model with instant latency"
+  },
+  {
+    id: "inclusionai/ling-3.1-flash",
+    name: "InclusionAI Ling 3.1 Flash",
+    tag: "Ultra Fast Free",
+    desc: "High-speed reasoning model tailored for statutory queries & instant answers"
+  },
+  {
     id: "openrouter/free",
     name: "OpenRouter Auto Free",
-    tag: "Recommended Default",
+    tag: "Auto-Failover",
     desc: "Automatically routes to the fastest, top-performing free models with zero queue delays"
   },
   {
