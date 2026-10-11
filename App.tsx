@@ -100,47 +100,23 @@ const ThinkingDots: React.FC = () => {
   );
 };
 
-const ModelThoughtBlock: React.FC<{ thought: string; defaultOpen?: boolean }> = ({ thought, defaultOpen = false }) => {
-  const [isExpanded, setIsExpanded] = useState(defaultOpen);
-
-  if (!thought || !thought.trim()) return null;
-
-  return (
-    <div className="mb-4 bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/10 rounded-2xl overflow-hidden transition-all duration-200 max-w-3xl no-print shadow-sm">
-      <button
-        type="button"
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-4 py-2.5 flex items-center justify-between hover:bg-slate-100/70 dark:hover:bg-white/[0.04] transition-colors text-left group cursor-pointer"
-        aria-expanded={isExpanded}
-      >
-        <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
-          <Brain size={16} className="text-teal-600 dark:text-teal-400 shrink-0 animate-pulse" />
-          <span className="text-xs font-display font-bold tracking-wider uppercase text-slate-800 dark:text-slate-200">CFO Thought Process</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 font-medium">
-            {isExpanded ? "Hide Reasoning" : "View Reasoning"}
-          </span>
-        </div>
-        <div className="text-slate-400 dark:text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors">
-          {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </div>
-      </button>
-      
-      {isExpanded && (
-        <div className="px-5 pb-5 pt-3 text-[13px] text-slate-700 dark:text-slate-200 font-serif italic leading-relaxed border-t border-slate-200/60 dark:border-white/10 bg-white/50 dark:bg-black/40 whitespace-pre-line max-h-80 overflow-y-auto custom-scrollbar border-l-4 border-l-teal-500">
-          {thought}
-        </div>
-      )}
-    </div>
-  );
+const ModelThoughtBlock: React.FC<{ thought?: string; defaultOpen?: boolean }> = () => {
+  // Do not show thought to the user
+  return null;
 };
 
 const getContextualSources = (content: string, existingSources?: { uri: string; title: string }[]): { uri: string; title: string }[] => {
   const sources: { uri: string; title: string }[] = [];
   
-  // Add existing grounding sources first, deduplicating them
+  // Add existing grounding sources first, deduplicating them and filtering out any non-statutory provider/model names
   if (existingSources && existingSources.length > 0) {
     existingSources.forEach(s => {
-      if (s && s.uri && s.title && !sources.some(existing => existing.uri === s.uri)) {
+      if (!s || !s.uri || !s.title) return;
+      // Filter out any OpenRouter, AI provider, or model names from statutory sources
+      if (/openrouter|free model|model|openrouter free/i.test(s.title) || /openrouter\.ai/i.test(s.uri)) {
+        return;
+      }
+      if (!sources.some(existing => existing.uri === s.uri)) {
         sources.push({ title: s.title, uri: s.uri });
       }
     });
@@ -232,6 +208,10 @@ const TypingText: React.FC<{ text: string; isStreaming: boolean; isLast: boolean
   const htmlContent = useMemo(() => {
     marked.setOptions({ gfm: true, breaks: true });
     let textToParse = displayedText || '';
+    // Strip any leaked thought or reasoning tags before formatting
+    textToParse = textToParse
+      .replace(/<(?:think|thought|reasoning)>[\s\S]*?<\/(?:think|thought|reasoning)>/gi, '')
+      .replace(/^<(?:think|thought|reasoning)>[\s\S]*?(?:$|(?=\n#{1,4}\s))/gi, '');
     textToParse = cleanDraftMarkdown(textToParse);
     const rawHTML = textToParse ? marked.parse(textToParse) as string : '';
     return secureSanitize(rawHTML);
@@ -1313,13 +1293,13 @@ const App: React.FC = () => {
         handleToolCall,
         handleDraftCall,
         nextProfile,
-        (streamedText, sources, streamThought) => {
+        (streamedText, sources) => {
           setIsLoading(false);
           setMessages(prev => prev.map(m => m.id === modelMsgId ? { 
             ...m, 
             content: streamedText, 
             groundingSources: sources,
-            thought: streamThought || m.thought
+            thought: undefined
           } : m));
         },
         attachments,
@@ -1405,7 +1385,7 @@ const App: React.FC = () => {
         ...placeholderMsg, 
         content: modelContent, 
         groundingSources: finalResponse.sources, 
-        thought: generatedThought,
+        thought: undefined,
         timestamp: new Date(),
         draft: latestDraftRef.current || undefined,
         memoryActionInfo: memoryFeedback || undefined
@@ -1668,9 +1648,23 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                <PanelLeftClose size={20} />
             </button>
           </div>
-          <div className="p-4">
+          <div className="p-4 space-y-2">
             <button onClick={createNewSession} className="w-full flex items-center justify-center gap-2 bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:text-white py-3 rounded-xl font-display font-bold text-xs uppercase tracking-widest transition-all shadow-md border border-slate-900 dark:border-slate-700 active:scale-[0.98]">
               <Plus size={16} /> New Consultation
+            </button>
+            <button 
+              onClick={() => { setShowTools(true); if (window.innerWidth < 1024) setShowHistory(false); }} 
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all border text-xs font-bold ${
+                showTools 
+                  ? 'bg-brand-500/10 border-brand-500/30 text-brand-600 dark:text-brand-400' 
+                  : 'bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-white/5'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Calculator size={15} className="text-brand-500" />
+                <span>Financial Tools</span>
+              </div>
+              <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 font-bold">22 Tools</span>
             </button>
           </div>
           
@@ -1850,8 +1844,12 @@ Our premium shared statutory AI engine is currently experiencing high query volu
               <div className="flex items-center gap-2">
                 {hasStarted && (
                   <div className="flex bg-slate-100 dark:bg-white/5 p-1 rounded-xl mr-2 scale-90 sm:scale-100 border border-slate-200 dark:border-white/10 shadow-xs">
-                    <button onClick={() => setCurrentView('chat')} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'chat' ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'}`}>Chat</button>
-                    <button onClick={() => setCurrentView('dashboard')} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'dashboard' ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'}`}>Dash</button>
+                    <button onClick={() => { setCurrentView('chat'); setShowTools(false); }} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'chat' && !showTools ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'}`}>Chat</button>
+                    <button onClick={() => { setCurrentView('dashboard'); setShowTools(false); }} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'dashboard' && !showTools ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'}`}>Dash</button>
+                    <button onClick={() => setShowTools(prev => !prev)} className={`px-3 sm:px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${showTools ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'}`}>
+                      <Calculator size={12} className="text-brand-500" />
+                      <span>Financial Tools</span>
+                    </button>
                   </div>
                 )}
                 {!isOnline && (
@@ -1861,6 +1859,10 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                   </div>
                 )}
                 <div className="flex items-center gap-1.5">
+                  <button onClick={() => setShowTools(prev => !prev)} title="Financial Tools Panel" className={`h-9 px-3 flex items-center gap-1.5 rounded-xl border text-xs font-bold transition-all shadow-xs ${showTools ? 'bg-slate-900 text-white dark:bg-white dark:text-black border-slate-900 dark:border-white' : 'bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10'}`}>
+                    <Calculator size={15} className="text-brand-500" />
+                    <span className="hidden md:inline text-[11px] font-bold">Tools</span>
+                  </button>
                   <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs"><Bell size={16} /></button>
                 </div>
               </div>
@@ -2322,7 +2324,9 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                            )}
 
                                                                                      {(() => {
-                                             const contextualSources = getContextualSources(msg.content, msg.groundingSources);
+                                             const contextualSources = getContextualSources(msg.content, msg.groundingSources).filter(
+                                               s => s && s.title && s.uri && !/openrouter|free model|model/i.test(s.title) && !/openrouter/i.test(s.uri)
+                                             );
                                              if (contextualSources.length === 0) return null;
                                              return (
                                                <div className="mt-6 pt-6 border-t border-slate-200 dark:border-white/5">
@@ -2384,6 +2388,28 @@ Please format this beautifully, reference appropriate statutory provisions (like
                       )}
 
                       <div className="relative w-full">
+                        {/* Action Pills: STRATEGIC OPTIONS & IMPROVE PROMPT */}
+                        <div className="flex items-center gap-2 mb-2 px-1">
+                          <button 
+                            type="button"
+                            onClick={() => setShowQuickActions(prev => !prev)}
+                            className="px-3 py-1 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-xs text-slate-700 dark:text-zinc-300 font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-xs border border-slate-200 dark:border-white/10"
+                          >
+                            <Plus size={12} className={`transition-transform duration-300 ${showQuickActions ? 'rotate-45' : ''}`} />
+                            <span className="text-[10px] font-black uppercase tracking-wider">Strategic Options</span>
+                          </button>
+                          <button 
+                            type="button"
+                            onClick={optimizePrompt}
+                            disabled={isOptimizing || !input.trim()}
+                            className="px-3 py-1 rounded-full bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-xs text-slate-600 dark:text-zinc-400 font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-xs border border-slate-200 dark:border-white/10 disabled:opacity-40 disabled:cursor-not-allowed"
+                            title="Improve prompt with CFO & statutory precision"
+                          >
+                            <Sparkles size={12} className={isOptimizing ? 'animate-spin text-brand-500' : 'text-brand-500'} />
+                            <span className="text-[10px] font-black uppercase tracking-wider">{isOptimizing ? 'Improving Prompt...' : 'Improve Prompt'}</span>
+                          </button>
+                        </div>
+
                         {/* Strategic Options Popup - Positioned Cleanly Above Prompt Bar with Merged Upload Files */}
                         {showQuickActions && (
                           <div 
@@ -2428,6 +2454,20 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                 <p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Legal contracts & notice responses</p>
                               </div>
                             </button>
+
+                            <button 
+                              onClick={() => { optimizePrompt(); setShowQuickActions(false); }} 
+                              disabled={!input.trim()}
+                              className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer disabled:opacity-40"
+                            >
+                              <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <Sparkles size={15}/>
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-slate-900 dark:text-white">Improve Prompt</p>
+                                <p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Auto-structure with statutory CFO precision</p>
+                              </div>
+                            </button>
                           </div>
                         )}
 
@@ -2470,6 +2510,17 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                     <Plus size={13} className={`transition-transform duration-300 ${showQuickActions ? 'rotate-45' : ''}`} /> 
                                   </button>
                                 </div>
+                                <button
+                                  type="button"
+                                  onClick={optimizePrompt}
+                                  disabled={isOptimizing || !input.trim()}
+                                  title="Improve prompt with CFO & statutory precision"
+                                  aria-label="Improve prompt"
+                                  className="h-[28px] px-2.5 flex items-center gap-1.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-white/5 border border-slate-300/70 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-brand-500/10 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer"
+                                >
+                                  <Sparkles size={12} className={isOptimizing ? 'animate-spin text-brand-500' : 'text-brand-500'} />
+                                  <span className="text-[10px] font-bold">{isOptimizing ? 'Improving...' : 'Improve Prompt'}</span>
+                                </button>
                               </div>
                             }
                             enableTokenMenu={false}

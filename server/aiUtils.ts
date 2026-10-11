@@ -121,6 +121,10 @@ export const sanitizeAIOutput = (rawText: string): string => {
   if (!rawText) return "";
   let sanitized = rawText;
 
+  sanitized = sanitized
+    .replace(/<(?:think|thought|reasoning)>[\s\S]*?<\/(?:think|thought|reasoning)>/gi, '')
+    .replace(/^<(?:think|thought|reasoning)>[\s\S]*?(?:$|(?=\n#{1,4}\s))/gi, '');
+
   sanitized = sanitized.replace(/(?:AIzaSy|sk-or-v1-|sb_publishable_)[A-Za-z0-9_\-]{16,}/g, "[REDACTED_SECURE_TOKEN]");
   sanitized = sanitized.replace(/Bearer\s+[A-Za-z0-9_\-\.]{20,}/gi, "Bearer [REDACTED]");
   sanitized = sanitized.replace(/key=[A-Za-z0-9_\-]{20,}/gi, "key=[REDACTED]");

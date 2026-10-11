@@ -127,8 +127,8 @@ export default async function handler(req: any, res: any) {
             content: `You are an elite Chief Financial Officer (CFO) and Senior Finance Advisor. You possess deep statutory expertise in corporate finance, direct taxation (Income Tax Act 1961, Finance Act 2026, Section 115BAC), indirect taxation (GST & ITC u/s 16/17(5)), capital allocation, corporate law (Companies Act 2013), and cross-border regulatory compliance (FEMA 1999, LRS).
 
 Your advisory principles:
-1. First, provide your dynamic, question-specific CFO reasoning enclosed strictly inside <thought>...</thought> tags.
-2. Outside the <thought> tags, provide your executive-grade advisory with markdown headers, tables, and prioritized action steps.
+1. Provide direct, executive-grade advisory with clean markdown headers, structured tables, and prioritized action steps.
+2. STRICT DIRECTIVE: Do NOT output internal thoughts, reasoning blocks, or <thought>/<think> tags. Deliver only the polished, final advisory directly.
 3. COMPLETION MANDATE: Always provide complete, fully finalized answers without truncating or leaving sections unfinished.
 User name: ${profile?.name || "Client"}.${toolSystemPrompt}`
           }
@@ -209,17 +209,19 @@ ${userPromptText}`;
         if (openRouterRes.ok) {
           const data: any = await openRouterRes.json();
           let responseText = (data.choices?.[0]?.message?.content || "").trim();
-          let thought = (data.choices?.[0]?.message?.reasoning || "").trim();
 
-          const thinkMatch = responseText.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
-          if (thinkMatch) {
-            thought = thinkMatch[1].trim();
-            responseText = responseText.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
-          }
+          // Strip any closed or unclosed thought/think tags so thought is never shown to the user
+          responseText = responseText
+            .replace(/<(?:think|thought|reasoning)>[\s\S]*?<\/(?:think|thought|reasoning)>/gi, "")
+            .replace(/^<(?:think|thought|reasoning)>[\s\S]*?(?:$|(?=\n#{1,4}\s))/gi, "")
+            .trim();
 
           // Handle models where reasoning tokens contain the answer
-          if (!responseText && thought) {
-            responseText = thought;
+          if (!responseText && data.choices?.[0]?.message?.reasoning) {
+            responseText = (data.choices[0].message.reasoning || "")
+              .replace(/<(?:think|thought|reasoning)>[\s\S]*?<\/(?:think|thought|reasoning)>/gi, "")
+              .replace(/^<(?:think|thought|reasoning)>[\s\S]*?(?:$|(?=\n#{1,4}\s))/gi, "")
+              .trim();
           }
 
           const functionCalls: any[] = [];
@@ -246,12 +248,11 @@ ${userPromptText}`;
 
           if (responseText && responseText.length > 0) {
             const sanitizedText = sanitizeAIOutput(responseText);
-            const sanitizedThought = sanitizeAIOutput(thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText));
 
             return res.status(200).json({
               success: true,
               text: sanitizedText,
-              thought: sanitizedThought,
+              thought: "",
               functionCalls,
               sources: ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013"],
               mode: mode || "ai_advisory",
@@ -281,12 +282,11 @@ ${userPromptText}`;
   }
 
   const sanitizedText = sanitizeAIOutput(advisoryText);
-  const sanitizedThought = sanitizeAIOutput(fallback.thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText));
 
   return res.status(200).json({
     success: true,
     text: sanitizedText,
-    thought: sanitizedThought,
+    thought: "",
     functionCalls: fallback.functionCalls,
     sources: fallback.sources,
     mode: "statutory_engine",

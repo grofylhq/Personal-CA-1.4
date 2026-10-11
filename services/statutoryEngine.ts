@@ -1239,6 +1239,12 @@ export function cleanDraftMarkdown(text: string): string {
   if (!text || typeof text !== 'string') return '';
   let cleaned = text.trim();
 
+  // 0. Strip model thought / reasoning tags (closed and unclosed)
+  cleaned = cleaned
+    .replace(/<(?:think|thought|reasoning)>[\s\S]*?<\/(?:think|thought|reasoning)>/gi, '')
+    .replace(/^<(?:think|thought|reasoning)>[\s\S]*?(?:$|(?=\n#{1,4}\s))/gi, '')
+    .trim();
+
   // 1. If text is a serialized JSON string or object containing content
   if (cleaned.startsWith('{') && (cleaned.includes('"content"') || cleaned.includes('"args"') || cleaned.includes('"draft_document"'))) {
     try {

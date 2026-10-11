@@ -41,9 +41,9 @@ STATUTORY FRAMEWORK & MANDATORY CITATIONS:
 MANDATORY RAG FIRST INSTRUCTION:
 - Always consult and prioritize the grounded statutory knowledge base over any older pre-2024 LLM training memories.
 
-STRUCTURED RESPONSE FORMAT & REASONING PROTOCOL:
-- REASONING MANDATE: Always begin your response with deep, structured CFO reasoning enclosed inside <thought>...</thought> tags. Trace the statutory sections, compute exact figures, evaluate legal/financial exposure, and formulate concrete recommendations.
-- OUTSIDE THOUGHT: Provide executive-level advisory using clean markdown headings, comparison tables for numerical data, and prioritized bullet points.
+STRUCTURED RESPONSE FORMAT & ADVISORY PROTOCOL:
+- EXECUTIVE ADVISORY MANDATE: Provide direct, authoritative CFO advisory using clean markdown headings, comparison tables for numerical data, and prioritized bullet points.
+- STRICT DIRECTIVE: Do NOT output internal thoughts, reasoning monologues, or <thought>/<think> tags. Deliver only the polished, final advisory directly to the user.
 - FILE UPLOADS & ATTACHMENTS: When documents or images are attached (invoices, P&L, ITR acknowledgments, notices, agreements), perform thorough forensic verification: audit line items, compute tax slabs, check Section 40A(3) cash limits, evaluate Section 43B(h) MSME timelines, check Section 194C/194J/194Q TDS rates, and list immediate remedial actions.
 - Use the 'draft_document' tool ONLY for statutory draft purposes (formal legal drafts, notice replies, board resolutions, agreements).
 - Use 'activate_tool' for invoking interactive calculators when numerical analysis or modeling is requested.
@@ -212,21 +212,23 @@ const callOpenRouterDirect = async (
       if (res.ok) {
         const data = await res.json();
         let resText = (data.choices?.[0]?.message?.content || "").trim();
-        let thought = (data.choices?.[0]?.message?.reasoning || "").trim();
 
-        const thinkMatch = resText.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
-        if (thinkMatch) {
-          thought = thinkMatch[1].trim();
-          resText = resText.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
-        }
+        // Strip any closed or unclosed thought/think tags so thought is never shown to the user
+        resText = resText
+          .replace(/<(?:think|thought|reasoning)>[\s\S]*?<\/(?:think|thought|reasoning)>/gi, "")
+          .replace(/^<(?:think|thought|reasoning)>[\s\S]*?(?:$|(?=\n#{1,4}\s))/gi, "")
+          .trim();
 
-        // Handle reasoning models where output was streamed into reasoning
-        if (!resText && thought) {
-          resText = thought;
+        // Handle reasoning models where output was in reasoning
+        if (!resText && data.choices?.[0]?.message?.reasoning) {
+          resText = (data.choices[0].message.reasoning || "")
+            .replace(/<(?:think|thought|reasoning)>[\s\S]*?<\/(?:think|thought|reasoning)>/gi, "")
+            .replace(/^<(?:think|thought|reasoning)>[\s\S]*?(?:$|(?=\n#{1,4}\s))/gi, "")
+            .trim();
         }
 
         if (resText) {
-          return { text: resText, thought };
+          return { text: resText, thought: "" };
         }
       }
     } catch (_) {}
@@ -375,16 +377,21 @@ export const sendMessageToAI = async (
       try {
         const directResult = await callOpenRouterDirect(promptText, clientKey, selectedModel, profile, signal);
         if (directResult && directResult.text) {
+          const statutorySources = [
+            { uri: 'https://incometaxindia.gov.in', title: 'Income Tax Department (CBDT)' },
+            { uri: 'https://www.gst.gov.in', title: 'GST Common Portal (GSTN)' },
+            { uri: 'https://www.mca.gov.in', title: 'Ministry of Corporate Affairs' }
+          ];
           if (onStream) {
-            onStream(directResult.text, sources, directResult.thought);
+            onStream(directResult.text, statutorySources, "");
           }
           chatHistory[chatHistory.length - 1] = { role: 'assistant', content: directResult.text };
-          return { text: directResult.text, sources, thought: directResult.thought, functionCalls: data.functionCalls, mode: "openrouter_direct" };
+          return { text: directResult.text, sources: statutorySources, thought: "", functionCalls: data.functionCalls, mode: "openrouter_direct" };
         }
       } catch (_) {}
     }
 
-    return { text: finalResultText, sources, thought, functionCalls: data.functionCalls, mode: data.mode };
+    return { text: finalResultText, sources, thought: "", functionCalls: data.functionCalls, mode: data.mode };
   } catch (error: any) {
     if (error?.name === 'AbortError' || signal?.aborted) {
       throw error;
@@ -401,16 +408,20 @@ export const sendMessageToAI = async (
       try {
         const directResult = await callOpenRouterDirect(promptText, clientKey, selectedModel, profile, signal);
         if (directResult && directResult.text) {
-          const directThought = directResult.thought || generateComprehensiveCFOThought(message, profile, directResult.text);
+          const statutorySources = [
+            { uri: 'https://incometaxindia.gov.in', title: 'Income Tax Department (CBDT)' },
+            { uri: 'https://www.gst.gov.in', title: 'GST Common Portal (GSTN)' },
+            { uri: 'https://www.mca.gov.in', title: 'Ministry of Corporate Affairs' }
+          ];
           if (onStream) {
-            onStream(directResult.text, [{ uri: 'https://openrouter.ai', title: 'OpenRouter Intelligence' }], directThought);
+            onStream(directResult.text, statutorySources, "");
           }
           chatHistory.push(userMessage);
           chatHistory.push({ role: 'assistant', content: directResult.text });
           return {
             text: directResult.text,
-            sources: [{ uri: 'https://openrouter.ai', title: 'OpenRouter Free Models' }],
-            thought: directThought,
+            sources: statutorySources,
+            thought: "",
             functionCalls: [],
             mode: "openrouter_direct"
           };
