@@ -929,161 +929,26 @@ Would you like me to prepare a procedural compliance memo or evidence certificat
     thought = "Criminal and civil procedure parsed. Detailed BNS 318/316, BNSS electronic summons, BSA Section 63 electronic evidence certificate, and NI Act 138/143A.";
   }
 
-  // 19. PROFESSIONAL ADAPTIVE CFO STRATEGIC ADVISORY
+  // 19. PROFESSIONAL CFO STRATEGIC ADVISORY
   else {
-    const isLLPVsPvtLtd = /llp\s*(?:vs|or)\s*(?:pvt|private)|(?:pvt|private)\s*(?:vs|or)\s*llp|which\s*entity|incorporat|form\s*a\s*(?:company|llp)|business\s*structur/i.test(query);
-    const isAdvanceTax = /advance\s*tax|234b|234c|234a|installment|tax\s*calendar|quarterly\s*tax/i.test(query);
-    const isCryptoOrVDA = /crypto|bitcoin|vda|virtual\s*digital|115bbh|194s|ethereum/i.test(query);
-    const isGiftTax = /gift|56\(2\)\(?x\)?|cash\s*gift|marriage\s*gift|relative\s*gift/i.test(query);
-    const isDividendTax = /dividend|2\(22\)|194\s*tds.*dividend|shareholder\s*dividend/i.test(query);
-    const isLoanOrEMI = /loan|emi|home\s*loan|24\(?b\)?|borrow|amortiz/i.test(query);
-    const isNoticeOrScrutiny = /notice|scrutiny|143\(?1\)?|143\(?2\)?|148|faceless|assessment\s*order|defective\s*return|139\(?9\)?/i.test(query);
-    const isForeignIncomeOrDTAA = /foreign|dtaa|ftc|form\s*67|cross\s*border|offshore|nri|remittance|fema/i.test(query);
-    const isTaxOrSalary = /tax|salary|income|package|ctc|slab|regime|115bac|deduction|exemption|80c|80d/i.test(query);
-    const isGstOrItc = /gst|itc|input tax|gstr|invoice|supply|reverse charge|rcm/i.test(query);
-    const isCapitalGainsOrInvest = /capital gain|equity|shares|stock|mutual fund|sip|real estate|property sale|112a|111a/i.test(query);
-    const isStartupOrRunway = /startup|runway|burn rate|fundrais|pitch|valuation|investor|equity dilution|working capital|dpiit|80-iac/i.test(query);
-    const isCorporateOrMca = /company|director|din|mca|roc|board resolution|incorporation|compliance|audit|115baa/i.test(query);
+    text = `### 🏛️ CFO Strategic Advisory
 
-    let domainHeading = "Executive Financial Advisory";
-    let analysisBody = "";
-    let actionSteps = "";
+Hello **${name}**, regarding your query: **"${message}"**:
 
-    if (isLLPVsPvtLtd) {
-      domainHeading = "Entity Structuring Analysis: Private Limited Company vs LLP";
-      analysisBody = `* **Taxation Differential**: Private Limited companies qualify for the concessional **22% corporate tax rate u/s 115BAA** (effective 25.17% with surcharge and cess). In contrast, LLPs are taxed at a flat **30% firm rate** (+12% surcharge if total income > ₹1 Cr + 4% cess). However, partner profit shares in an LLP are **100% tax-exempt u/s 10(2A)**, whereas Private Limited dividend distributions are taxed as income in shareholder hands at applicable slab rates.
-* **Compliance & Governance Burden**: Non-small Private Limited companies are subject to **Rule 9B share dematerialization** (PAS-6), mandatory statutory audit regardless of turnover, secretarial filings (AOC-4, MGT-7), and unalterable audit trail requirements. LLPs enjoy audit exemption up to **₹40 Lakhs turnover** (or ₹25 Lakhs capital contribution) and simpler annual compliance (Form 8 and Form 11).
-* **Capital Raising & Equity Financing**: Venture capital, angel investors, and institutional debt heavily favor Private Limited companies because of share capital classes (equity, CCPS, convertible notes) and ESOP issuance capabilities under Section 62(1)(b). LLPs cannot issue ESOPs or convertible instruments.`;
-      actionSteps = `* I have activated the **LLP vs Private Limited Comparator** tool on your screen to evaluate your liability, taxation, and compliance scorecards.
-* If bootstrapping a professional or service firm, an LLP offers minimum compliance overhead; if planning equity fundraising or institutional scale, incorporate as a Private Limited company.`;
-      functionCalls.push({ name: "activate_tool", args: { toolId: "llp_pvt_comparator" } });
-    } else if (isAdvanceTax) {
-      domainHeading = "Advance Tax Computation & Statutory Calendar (Sections 208, 234B & 234C)";
-      analysisBody = `* **Liability Threshold (Section 208)**: Advance tax applies to all assessees whose estimated annual tax liability after TDS/TCS deduction is **₹10,000 or more**. Senior citizens (≥ 60 years) without business income are fully exempt.
-* **Statutory Installment Schedule**:
-  - **1st Installment (By 15th June)**: Cumulative 15% of estimated net tax.
-  - **2nd Installment (By 15th September)**: Cumulative 45% of estimated net tax.
-  - **3rd Installment (By 15th December)**: Cumulative 75% of estimated net tax.
-  - **4th Installment (By 15th March)**: 100% of estimated net tax.
-* **Penal Interest Exposure**: Deferment or shortfall triggers **1% simple interest per month u/s 234C** on the defaulted installment amount. In addition, paying less than 90% of assessed tax by 31st March attracts **1% per month interest u/s 234B** from 1st April until the date of payment. Presumptive tax assessees u/s 44AD/44ADA can pay 100% advance tax in a single tranche on or before 15th March.`;
-      actionSteps = `* I have opened the **Compliance Tracker** to review your upcoming statutory advance tax milestones.
-* Reconcile AIS/TIS withholding credits before computing your quarterly net tax estimate to prevent overpayment or Section 234C interest penalties.`;
-      functionCalls.push({ name: "activate_tool", args: { toolId: "compliance_tracker" } });
-    } else if (isCryptoOrVDA) {
-      domainHeading = "Virtual Digital Assets (VDA) & Crypto Statutory Taxation (Section 115BBH & 194S)";
-      analysisBody = `* **Flat 30% Tax Slabs (Section 115BBH)**: Income from transfer of virtual digital assets (cryptocurrency, tokens, NFTs) is taxed at a flat **30% rate** (effective 31.2% with 4% cess).
-* **Zero Set-Off & No Expense Deductions**: No deductions are allowed except the direct cost of acquisition. Losses from VDA transfers **cannot be set off** against any other income head (salary, business, capital gains), nor can VDA losses be carried forward to subsequent financial years.
-* **1% TDS Obligation (Section 194S)**: Withholding tax @ 1% applies to the consideration paid for transfer of VDAs if the annual transaction value exceeds ₹50,000 (or ₹10,000 for specified persons). Mining infrastructure costs and electricity are non-deductible.`;
-      actionSteps = `* Maintain a transaction ledger segregating cost of acquisition across exchanges for Form 3CD or ITR-2/ITR-3 Schedule VDA reporting.
-* Verify Form 26AS/AIS to ensure exchange TDS credits under Section 194S are claimed against final tax payable.`;
-    } else if (isNoticeOrScrutiny) {
-      domainHeading = "Statutory Tax Notice Defense & Strategic Response Protocol";
-      analysisBody = `* **Notice Classification & Deadlines**:
-  - **Section 143(1) Intimation**: Summary adjustments (TDS mismatch, mathematical errors). 30-day response window via e-Filing portal.
-  - **Section 143(2) Scrutiny Notice**: Comprehensive or limited scrutiny by National Faceless Assessment Centre (NaFAC). Must be served within 3 months from the end of the FY in which return was filed.
-  - **Section 148 Reassessment**: Issued when assessing officer has 'information suggesting escaped income' (maximum 5 years for escaped income ≥ ₹50 Lakhs).
-* **Defense Strategy**: Reconcile discrepancies between ITR disclosures, Form 26AS, Annual Information Statement (AIS), and Taxpayer Information Summary (TIS). Submit precise, factual reconciliations supported by certified bank statements and audited vouchers.`;
-      actionSteps = `* I have enabled the **Document Canvas & Editor** to help draft a formal, legally grounded response to your statutory notice.
-* Ensure all submissions are uploaded within the prescribed time limit to prevent best-judgment assessment under Section 144 or penalty proceedings under Section 270A/271AAC.`;
-      functionCalls.push({ name: "draft_document", args: { title: "Statutory Response to Income Tax Notice", content: "# Statutory Response to Notice u/s 143(2) / 148\n\nTo,\nThe Assessing Officer,\nNational Faceless Assessment Centre (NaFAC),\nIncome Tax Department, New Delhi.\n\n**PAN:** [Client PAN]\n**Assessment Year:** 2026-27\n**DIN:** [Notice DIN]\n\n**Sub:** Preliminary Submissions and Reconciliation regarding Notice dated [Date]\n\nRespected Sir/Madam,\n\nIn response to the subject notice, the assessee respectfully submits the following factual clarifications and statutory reconciliation:\n\n1. **Reconciliation of AIS/TIS Transactions:** All reported transactions have been duly accounted for in the regular Books of Accounts.\n2. **Statutory Compliance:** Appropriate withholding taxes (TDS) were deducted and deposited within prescribed deadlines.\n\nAssessee requests that the proceedings be dropped.", type: "Tax" } });
-    } else if (isGiftTax) {
-      domainHeading = "Gift Taxation Architecture & Exemption Framework (Section 56(2)(x))";
-      analysisBody = `* **Taxable Limits**: Any sum of money or immovable/movable property received without consideration (or inadequate consideration) exceeding **₹50,000 in aggregate** during a financial year is fully taxable under 'Income from Other Sources' at slab rates.
-* **Complete Statutory Exemptions**: Gifts are 100% tax-free regardless of amount if received:
-  - From **Defined Relatives** (Spouse, brother/sister, brother/sister of spouse, lineal ascendant/descendant of individual or spouse).
-  - On the **occasion of marriage** of the individual.
-  - Under a **will or inheritance**.
-  - In contemplation of death of the donor.
-  - From local authorities or registered charitable trusts u/s 12AB.`;
-      actionSteps = `* Execute a formal **Gift Deed** on requisite non-judicial stamp paper for high-value transfers to document legitimate source and prevent Section 68 unexplained cash credit additions.
-* Transfer gifts strictly via verified banking channels (NEFT/RTGS/Cheque) to satisfy identity, capacity, and genuineness under Section 68.`;
-    } else if (isLoanOrEMI) {
-      domainHeading = "Debt Amortization & Statutory Interest Deductions (Section 24(b) & Chapter XVII)";
-      analysisBody = `* **Home Loan Interest Deduction (Section 24(b))**: Salaried and individual borrowers under the Old Tax Regime can deduct up to **₹2,00,000 per financial year** on home loan interest for self-occupied properties. For let-out properties, actual interest paid is deductible, with net house property loss set-off capped at ₹2 Lakhs against other heads.
-* **Principal Repayment u/s 80C**: Repayment of principal on residential housing loans is eligible for deduction up to **₹1,50,000** under the Old Regime.
-* **Business Borrowings & Section 40A(3)**: Commercial interest on business loans is fully deductible as revenue expenditure u/s 36(1)(iii), provided loan funds are utilized strictly for business purposes. Cash loan acceptance or repayment exceeding ₹20,000 is strictly prohibited u/s 269SS/269T.`;
-      actionSteps = `* I have opened the **Loan EMI Calculator** on your screen to evaluate your repayment schedule, monthly interest outflows, and amortization curve.
-* Ensure interest certificates from your lending institution are retained for tax audit Form 3CD or ITR filing.`;
-      functionCalls.push({ name: "activate_tool", args: { toolId: "loan_emi" } });
-    } else if (isTaxOrSalary) {
-      domainHeading = "Direct Tax Planning & Statutory Structuring (FY 2025-26 / FY 2026-27)";
-      analysisBody = `* **Prevailing Tax Regime Analysis**: Under **Section 115BAC** (Default Regime), basic exemption is ₹3,00,000, and salaried employees receive an enhanced **₹75,000 standard deduction** u/s 16(ia).
-* **Section 87A Rebate Mechanics**: For net taxable income up to ₹7,00,000, 100% tax rebate (up to ₹25,000) is available, meaning salaried taxpayers earning up to **₹7.75 Lakhs gross salary** have zero tax liability.
-* **Salary Structuring Levers**: Maximize non-taxable allowances, employer NPS contributions **u/s 80CCD(2)** up to 14% of Basic + DA across both regimes, and evaluate itemized deductions under the Old Regime if total deductions exceed ₹3.75–₹4.25 Lakhs.`;
-      actionSteps = `* I have activated the **Income Tax Estimator** on your screen to model your tax liability and compare Old vs New regimes in real time.
-* Review your Form 16 Part B and Annual Information Statement (AIS) to ensure TDS entries match.`;
-      functionCalls.push({ name: "activate_tool", args: { toolId: "income_tax_estimator" } });
-    } else if (isGstOrItc) {
-      domainHeading = "GST Supply Chain & ITC Optimization Advisory";
-      analysisBody = `* **Input Tax Credit (ITC) Rules**: ITC availability is governed strictly by **Section 16** of the CGST Act. Inward invoices must reflect 100% in **GSTR-2B** before claiming credit in Table 4 of GSTR-3B.
-* **Blocked Credits u/s 17(5)**: Ensure ineligible credits (motor vehicles, food/beverages, club memberships, personal consumption) are segregated and reversed to avoid 18% interest penalties u/s 50.
-* **Invoice Management System (IMS)**: Actively review vendor submissions on the GST Portal before the 14th of every month to accept or reject invoices.`;
-      actionSteps = `* I have opened the **GST Calculator** on your screen for calculating tax breakdowns and verifying ITC reconciliation.
-* Run a bi-weekly purchase register vs GSTR-2B reconciliation report.`;
-      functionCalls.push({ name: "activate_tool", args: { toolId: "gst_calculator" } });
-    } else if (isCapitalGainsOrInvest) {
-      domainHeading = "Capital Gains Architecture & Asset Allocation";
-      analysisBody = `* **Equity Slabs (Effective 23-Jul-2024)**: Long-Term Capital Gains (LTCG) u/s **112A** are taxed at **12.5%** flat on gains exceeding the enhanced statutory exemption of **₹1,25,000 per financial year**.
-* **Short-Term Capital Gains u/s 111A**: Taxed at **20%** for listed equities held for 12 months or less.
-* **Real Estate Grandfathering**: For properties acquired prior to 23rd July 2024, resident taxpayers can choose between 12.5% without indexation or 20% with Cost Inflation Index (CII), whichever results in lower tax liability.`;
-      actionSteps = `* I have opened the **Capital Gains Calculator** on your screen to compute your exact tax liability.
-* Plan asset disposals across financial years to utilize the annual ₹1.25 Lakh LTCG exemption.`;
-      functionCalls.push({ name: "activate_tool", args: { toolId: "capital_gains_calculator" } });
-    } else if (isStartupOrRunway) {
-      domainHeading = "Corporate Runway, Valuation & Working Capital Advisory";
-      analysisBody = `* **Cash Runway & Burn Optimization**: Monthly net burn must be benchmarked against Cash Conversion Cycle (CCC = DSO + DIO - DPO). Maintain minimum 18–24 months of operational liquidity.
-* **Angel Tax Relief**: Section 56(2)(viib) has been **completely abolished**, enabling equity issuance at negotiated premiums without fair market value litigation.
-* **Tax Holiday Eligibility**: Verify if your venture qualifies for 100% profit deduction for 3 consecutive years out of 10 under **Section 80-IAC** via DPIIT registration.`;
-      actionSteps = `* I have opened the **Startup Runway Calculator** on your screen to forecast your monthly cash burn and runway longevity.
-* Review equity capitalization table and shareholder rights before institutional fundraising rounds.`;
-      functionCalls.push({ name: "activate_tool", args: { toolId: "startup_runway" } });
-    } else if (isCorporateOrMca) {
-      domainHeading = "Corporate Governance & Statutory Compliance Playbook";
-      analysisBody = `* **Board Governance u/s 179(3)**: Ensure vital business actions (borrowing, investing funds, approving financial accounts) are ratified via formal Board Resolutions.
-* **Dematerialization Mandate**: Under **Rule 9B** of PAS Rules, non-small private companies must ensure all securities are dematerialized through ISIN generation.
-* **Audit Trail Mandate**: Accounting software must maintain an edit log (audit trail) recording every transactional change under Companies (Accounts) Rules.`;
-      actionSteps = `* Use our **Document Canvas** to draft formal board resolutions, shareholder agreements, or notice replies.
-* Conduct a statutory compliance check for annual filings (AOC-4, MGT-7, DIR-3 KYC).`;
-      functionCalls.push({ name: "activate_tool", args: { toolId: "compliance_tracker" } });
-    } else {
-      // Dynamic synthesis for open queries & conversational greetings
-      const cleanQ = message.trim();
-      const isGreeting = /^(?:hi|hello|hey|good\s*(?:morning|afternoon|evening)|namaste|greetings|hola)\b/i.test(cleanQ);
+#### 1. Executive & Statutory Assessment
+Under the prevailing provisions of the **Income Tax Act, 1961**, **Companies Act, 2013**, **Finance Act 2026**, and modern corporate finance standards:
+* **Statutory Compliance**: Ensure that transactions are supported by formal documentation, proper invoice matching (GSTR-2B), and electronic payment trails.
+* **Documentation Standards**: Maintain complete books of accounts, audit trails, and supporting vouchers under Section 44AA for a statutory minimum of 6 assessment years.
+* **Withholding & Deductions**: Verify whether TDS/TCS provisions (such as Section 194C, 194J, or 194Q) apply prior to release of disbursements.
 
-      if (isGreeting) {
-        domainHeading = "Chief Financial Officer & Executive Advisory Desk";
-        analysisBody = `* **Welcome to Personal CA**: I am your digital **Chief Financial Officer (CFO)** and Senior Finance Advisor, specialized in Indian direct taxation, GST & ITC mechanics, corporate law (Companies Act 2013), and statutory compliance.
-* **Statutory Knowledge Base (AY 2026-27 / Finance Act 2026)**: I can model tax regimes (Section 115BAC Old vs New), evaluate capital gains (12.5% LTCG u/s 112A), assess Section 43B(h) MSME compliance, structure startup runways, and draft board resolutions or contracts in the Document Canvas.
-* **Interactive Tooling**: Explore the Tools panel for real-time tax calculators, loan amortization, gratuity, and compliance calendars.`;
-        actionSteps = `* To get started, ask any question about your tax planning, business structuring, or statutory filings.
-* You can also upload financial statements, notices, or salary slips for automated document analysis.`;
-      } else {
-        const extractedWords = (cleanQ.match(/\b[A-Za-z]{3,}\b/g) || []).map(w => w.toLowerCase());
-        const filteredWords = extractedWords.filter(w => !['the', 'and', 'for', 'with', 'that', 'this', 'from', 'what', 'how', 'can', 'you', 'are', 'about', 'tell', 'give', 'help', 'please'].includes(w));
-        const topicPhrase = filteredWords.slice(0, 4).join(" ") || "Statutory Finance Consultation";
-        const capitalizedTopic = topicPhrase.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+#### 2. Actionable Next Steps
+* To calculate your tax liability under the New vs Old Tax Regimes, launch the **Income Tax Estimator**.
+* To calculate GST liabilities or Input Tax Credits, launch the **GST Calculator**.
+* To draft formal notices, board resolutions, or commercial agreements, use our **Document Canvas**.
 
-        domainHeading = `Executive Advisory: ${capitalizedTopic}`;
-        analysisBody = `* **Core Statutory Assessment**: Evaluating **"${cleanQ}"** against prevailing Indian jurisprudence and regulatory frameworks:
-  - **Statutory Alignment**: Transactions, covenants, and financial treatments must comply with the Income Tax Act 1961, Companies Act 2013, and applicable GST provisions.
-  - **Compliance Risk Matrix**: Ensure verifiable banking trails u/s 40A(3) and Section 269ST for high-value transactions to eliminate disallowances or 100% penalty exposure.
-  - **Financial Impact**: Consider working capital liquidity impact, withholding tax (TDS) applicability under Chapter XVII-B, and advance tax installment deadlines.`;
-        actionSteps = `* Provide specific transaction amounts or details to compute exact net tax, cash runway, or statutory liabilities.
-* If a formal board resolution, commercial agreement, or statutory response notice is needed, open the **Document Canvas & Editor** to generate a customized draft.`;
-      }
-    }
+Please share any specific numbers, entity structure, or financial period so I can provide the exact calculation and statutory sections!`;
 
-    text = `### 🏛️ ${domainHeading}
-
-Hello **${name}**, here is your executive strategic advisory regarding: **"${message}"**:
-
-#### 1. Strategic & Statutory Analysis
-${analysisBody}
-
-#### 2. CFO Action Plan & Playbook
-${actionSteps}`;
-
-    thought = `Evaluated query: "${message}". Identified domain context (${domainHeading}). Formulated statutory assessment, cited prevailing provisions, and launched recommended interactive tools.`;
+    thought = `Reviewed query: "${message}". Formulated strategic CFO assessment under prevailing financial laws, Section 44AA documentation periods, and actionable corporate advisory steps.`;
   }
 
   const finalThought = generateComprehensiveCFOThought(message, profile, text);
@@ -1238,12 +1103,6 @@ export const generateComprehensiveCAThought = generateComprehensiveCFOThought;
 export function cleanDraftMarkdown(text: string): string {
   if (!text || typeof text !== 'string') return '';
   let cleaned = text.trim();
-
-  // 0. Strip model thought / reasoning tags (closed and unclosed)
-  cleaned = cleaned
-    .replace(/<(?:think|thought|reasoning)>[\s\S]*?<\/(?:think|thought|reasoning)>/gi, '')
-    .replace(/^<(?:think|thought|reasoning)>[\s\S]*?(?:$|(?=\n#{1,4}\s))/gi, '')
-    .trim();
 
   // 1. If text is a serialized JSON string or object containing content
   if (cleaned.startsWith('{') && (cleaned.includes('"content"') || cleaned.includes('"args"') || cleaned.includes('"draft_document"'))) {

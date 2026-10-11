@@ -235,92 +235,54 @@ export const TextToSpeechButton: React.FC<Props> = ({
     setIsSynthesizing(true);
 
     try {
-      const storedKey = (
-        localStorage.getItem('personal_ca_openrouter_key') ||
-        localStorage.getItem('openrouter_api_key') ||
-        (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
-        ''
-      ).trim();
-
+      // 1. Primary path: request audio generated specifically with fish-audio/s2.1-pro-free:free
       const response = await fetch('/api/tts', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          ...(storedKey ? { 'Authorization': `Bearer ${storedKey}`, 'x-openrouter-key': storedKey } : {})
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           text: cleanText,
           speed: rate,
-          model: READ_ALOUD_MODEL_NAME,
-          apiKey: storedKey || undefined
+          model: READ_ALOUD_MODEL_NAME
         })
       });
 
       const contentType = response.headers.get('content-type') || '';
 
-      if (response.ok) {
-        if (contentType.includes('audio')) {
-          const audioBlob = await response.blob();
-          if (audioBlob.size > 200) {
-            const blobUrl = URL.createObjectURL(audioBlob);
-            currentBlobUrlRef.current = blobUrl;
+      if (response.ok && contentType.includes('audio')) {
+        const audioBlob = await response.blob();
+        if (audioBlob.size > 200) {
+          const blobUrl = URL.createObjectURL(audioBlob);
+          currentBlobUrlRef.current = blobUrl;
 
-            const audio = new Audio(blobUrl);
-            audio.playbackRate = rate;
+          const audio = new Audio(blobUrl);
+          audio.playbackRate = rate;
 
-            audio.onplay = () => {
-              setActiveEngine('fish-audio');
-              setIsSpeaking(true);
-              setIsPaused(false);
-              setIsSynthesizing(false);
-            };
+          audio.onplay = () => {
+            setActiveEngine('fish-audio');
+            setIsSpeaking(true);
+            setIsPaused(false);
+            setIsSynthesizing(false);
+          };
 
-            audio.onended = () => {
-              setIsSpeaking(false);
-              setIsPaused(false);
-              if (currentBlobUrlRef.current) {
-                URL.revokeObjectURL(currentBlobUrlRef.current);
-                currentBlobUrlRef.current = null;
-              }
-            };
+          audio.onended = () => {
+            setIsSpeaking(false);
+            setIsPaused(false);
+            if (currentBlobUrlRef.current) {
+              URL.revokeObjectURL(currentBlobUrlRef.current);
+              currentBlobUrlRef.current = null;
+            }
+          };
 
-            audio.onerror = (e) => {
-              console.warn('[fish-audio playback notice], falling back to speech synthesis:', e);
-              speakWithBrowserSynthesis(cleanText);
-            };
+          audio.onerror = (e) => {
+            console.warn('[fish-audio playback notice], falling back to speech synthesis:', e);
+            speakWithBrowserSynthesis(cleanText);
+          };
 
-            audioRef.current = audio;
-            await audio.play();
-            return;
-          }
-        } else if (contentType.includes('application/json')) {
-          const data = await response.json().catch(() => ({}));
-          if (data.success && data.audioBase64) {
-            const blobUrl = `data:${data.mimeType || 'audio/mp3'};base64,${data.audioBase64}`;
-            const audio = new Audio(blobUrl);
-            audio.playbackRate = rate;
-
-            audio.onplay = () => {
-              setActiveEngine('fish-audio');
-              setIsSpeaking(true);
-              setIsPaused(false);
-              setIsSynthesizing(false);
-            };
-
-            audio.onended = () => {
-              setIsSpeaking(false);
-              setIsPaused(false);
-            };
-
-            audio.onerror = (e) => {
-              console.warn('[fish-audio playback error], falling back to speech synthesis:', e);
-              speakWithBrowserSynthesis(cleanText);
-            };
-
-            audioRef.current = audio;
-            await audio.play();
-            return;
-          }
+          audioRef.current = audio;
+          await audio.play();
+          return;
         }
       }
 

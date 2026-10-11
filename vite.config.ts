@@ -16,10 +16,8 @@ export default defineConfig(({ mode }) => {
       }
     },
     define: {
-      // Explicitly define process.env vars to ensure they get replaced during build
-      'process.env.API_KEY': JSON.stringify(env.API_KEY),
-      'process.env.OPENROUTER_API_KEY': JSON.stringify(env.OPENROUTER_API_KEY || env.VITE_OPENROUTER_API_KEY || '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'),
-      'process.env.VITE_OPENROUTER_API_KEY': JSON.stringify(env.VITE_OPENROUTER_API_KEY || env.OPENROUTER_API_KEY || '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')
+      // Explicitly define process.env.API_KEY to ensure it gets replaced during build
+      'process.env.API_KEY': JSON.stringify(env.API_KEY)
     },
     esbuild: {
       target: 'esnext'

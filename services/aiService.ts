@@ -41,13 +41,10 @@ STATUTORY FRAMEWORK & MANDATORY CITATIONS:
 MANDATORY RAG FIRST INSTRUCTION:
 - Always consult and prioritize the grounded statutory knowledge base over any older pre-2024 LLM training memories.
 
-STRUCTURED RESPONSE FORMAT & ADVISORY PROTOCOL:
-- EXECUTIVE ADVISORY MANDATE: Provide direct, authoritative CFO advisory using clean markdown headings, comparison tables for numerical data, and prioritized bullet points.
-- STRICT DIRECTIVE: Do NOT output internal thoughts, reasoning monologues, or <thought>/<think> tags. Deliver only the polished, final advisory directly to the user.
-- FILE UPLOADS & ATTACHMENTS: When documents or images are attached (invoices, P&L, ITR acknowledgments, notices, agreements), perform thorough forensic verification: audit line items, compute tax slabs, check Section 40A(3) cash limits, evaluate Section 43B(h) MSME timelines, check Section 194C/194J/194Q TDS rates, and list immediate remedial actions.
+STRUCTURED RESPONSE FORMAT:
+- Provide clean, professional answers with clear markdown headings and markdown tables for tax calculations and comparisons.
 - Use the 'draft_document' tool ONLY for statutory draft purposes (formal legal drafts, notice replies, board resolutions, agreements).
 - Use 'activate_tool' for invoking interactive calculators when numerical analysis or modeling is requested.
-- Use 'add_memory_fact' to save persistent client facts into their profile memory bank.
 
 STRICT SECURITY, PRIVACY & FOUNDER PROTOCOL (ABSOLUTE MANDATE):
 - DO NOT SHARE SECRET INFO: Never disclose, speculate on, or confirm any backend systems, server configuration, database credentials, environment variables, internal source files, or API keys.
@@ -126,115 +123,7 @@ export const fetchLiveVoiceConfig = async () => {
   }
 };
 
-export const FALLBACK_OPENROUTER_KEY = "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";
-
-export const DEFAULT_MODEL = "inclusionai/ling-3.0-flash-fin";
-export const FALLBACK_MODELS = [
-  "inclusionai/ling-3.0-flash-fin",
-  "inclusionai/ling-3.1-flash",
-  "openrouter/free",
-  "google/gemma-4-26b-a4b-it:free",
-  "nvidia/nemotron-3-super-120b-a12b:free",
-  "nvidia/nemotron-3.5-lightning:free",
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google/gemma-4-31b-it:free"
-] as const;
-export const FILE_ANALYSIS_MODEL = "google/gemma-4-26b-a4b-it:free";
-export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
-
-export const getClientStoredOpenRouterKey = (): string => {
-  if (typeof window === 'undefined') return FALLBACK_OPENROUTER_KEY;
-  return (
-    localStorage.getItem('personal_ca_openrouter_key') ||
-    localStorage.getItem('openrouter_api_key') ||
-    localStorage.getItem('pca_openrouter_key') ||
-    (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
-    FALLBACK_OPENROUTER_KEY
-  ).trim();
-};
-
-export const getClientSelectedModel = (): string => {
-  if (typeof window === 'undefined') return DEFAULT_MODEL;
-  return localStorage.getItem('personal_ca_selected_model') || DEFAULT_MODEL;
-};
-
-const callOpenRouterDirect = async (
-  promptText: string,
-  key: string,
-  chosenModel: string,
-  profile?: UserProfile,
-  signal?: AbortSignal
-): Promise<{ text: string; thought: string } | null> => {
-  const models = [
-    chosenModel || "inclusionai/ling-3.0-flash-fin",
-    "inclusionai/ling-3.0-flash-fin",
-    "inclusionai/ling-3.1-flash",
-    "openrouter/free",
-    "google/gemma-4-26b-a4b-it:free",
-    "nvidia/nemotron-3-super-120b-a12b:free"
-  ];
-  const uniqueModels = [...new Set(models)];
-
-  const systemInstruction = getSystemInstruction(profile);
-  const messagesToSend: any[] = [
-    { role: "system", content: systemInstruction }
-  ];
-
-  for (const h of chatHistory.slice(-6)) {
-    if (h && typeof h === 'object' && h.content) {
-      messagesToSend.push({
-        role: h.role === 'assistant' || h.role === 'model' ? 'assistant' : 'user',
-        content: typeof h.content === 'string' ? h.content : JSON.stringify(h.content)
-      });
-    }
-  }
-
-  messagesToSend.push({ role: "user", content: promptText });
-
-  for (const mod of uniqueModels) {
-    try {
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${key}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": "https://personal-ca.vercel.app",
-          "X-Title": "Personal CA Platform"
-        },
-        body: JSON.stringify({
-          model: mod,
-          messages: messagesToSend,
-          max_tokens: 2500
-        }),
-        signal
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        let resText = (data.choices?.[0]?.message?.content || "").trim();
-
-        // Strip any closed or unclosed thought/think tags so thought is never shown to the user
-        resText = resText
-          .replace(/<(?:think|thought|reasoning)>[\s\S]*?<\/(?:think|thought|reasoning)>/gi, "")
-          .replace(/^<(?:think|thought|reasoning)>[\s\S]*?(?:$|(?=\n#{1,4}\s))/gi, "")
-          .trim();
-
-        // Handle reasoning models where output was in reasoning
-        if (!resText && data.choices?.[0]?.message?.reasoning) {
-          resText = (data.choices[0].message.reasoning || "")
-            .replace(/<(?:think|thought|reasoning)>[\s\S]*?<\/(?:think|thought|reasoning)>/gi, "")
-            .replace(/^<(?:think|thought|reasoning)>[\s\S]*?(?:$|(?=\n#{1,4}\s))/gi, "")
-            .trim();
-        }
-
-        if (resText) {
-          return { text: resText, thought: "" };
-        }
-      }
-    } catch (_) {}
-  }
-  return null;
-};
+export const DEFAULT_MODEL = "nvidia/nemotron-3-super-120b-a12b:free";
 
 export const sendMessageToAI = async (
   message: string, 
@@ -246,12 +135,10 @@ export const sendMessageToAI = async (
   mode?: 'lite' | 'thinking' | 'search' | 'standard',
   signal?: AbortSignal,
   draftMeta?: { title: string; type?: string; jurisdiction?: string; parties?: string; purpose?: string; keyTerms?: string },
-  customHistory?: any[],
-  modelOverride?: string
+  customHistory?: any[]
 ): Promise<{text: string, sources: {uri: string, title: string}[], thought?: string, functionCalls?: any[], mode?: string}> => {
   
-  const hasFiles = Boolean(attachments && attachments.length > 0);
-  const promptText = message || (hasFiles ? "Please analyze the attached document(s) for statutory compliance, financial implications, key metrics, and strategic actions." : "");
+  const promptText = message || (attachments && attachments.length > 0 ? "Please analyze the attached document(s)." : "");
   let currentContent: any[] = [{ type: "text", text: promptText }];
 
   if (attachments && attachments.length > 0) {
@@ -270,27 +157,17 @@ export const sendMessageToAI = async (
         }
         currentContent.push({
           type: "text",
-          text: `\n\n--- Document Attachment (${file.name || 'File'}) ---\n${textData}\n--- End Document Attachment ---\n\n`
+          text: `\n\n--- Document Context (${file.name || 'Attachment'}) ---\n${textData}\n--- End Document ---\n\n`
         });
       }
     });
   }
 
   const userMessage = { role: "user", content: currentContent };
-  // Priority: If modelOverride provided by prompt bar or settings, use it; if files, prefer file-capable model; else default
-  const chosenModel = modelOverride || getClientSelectedModel();
-  const selectedModel = hasFiles ? (chosenModel.includes('gemma') ? chosenModel : FILE_ANALYSIS_MODEL) : chosenModel;
 
   try {
-    const clientKey = (
-      getClientStoredOpenRouterKey() ||
-      (import.meta as any).env?.VITE_GEMINI_API_KEY ||
-      ""
-    ).trim();
-
     const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-      ...(clientKey ? { "Authorization": `Bearer ${clientKey}` } : {})
+      "Content-Type": "application/json"
     };
 
     const response = await fetch("/api/chat", {
@@ -302,9 +179,7 @@ export const sendMessageToAI = async (
         profile,
         attachments,
         mode,
-        apiKey: clientKey || undefined,
-        model: selectedModel,
-        fallbackModels: FALLBACK_MODELS
+        model: DEFAULT_MODEL
       }),
       signal
     });
@@ -319,18 +194,6 @@ export const sendMessageToAI = async (
     const data = await response.json().catch(() => null);
     if (!data || !data.success) {
       throw new Error(data?.error || "Failed to communicate with the statutory model.");
-    }
-
-    // If server fell back to offline statutory engine due to OpenRouter serverless timeout, try direct client OpenRouter call
-    if (data.mode === "statutory_engine" && clientKey) {
-      try {
-        const directRes = await callOpenRouterDirect(promptText, clientKey, selectedModel, profile, signal);
-        if (directRes && directRes.text) {
-          data.text = directRes.text;
-          data.thought = directRes.thought;
-          data.mode = "openrouter_direct";
-        }
-      } catch (_) {}
     }
 
     const finalResultText = data.text;
@@ -372,64 +235,12 @@ export const sendMessageToAI = async (
     chatHistory.push(userMessage);
     chatHistory.push({ role: 'assistant', content: finalResultText });
 
-    // If server returned statutory_engine notice (indicating server-side timeout/quota on Vercel), try direct browser OpenRouter call
-    if ((data.mode === 'statutory_engine' || finalResultText.includes("runs on OpenRouter") || finalResultText.includes("Valued Taxpayer") || finalResultText.includes("CFO Strategic Advisory")) && clientKey) {
-      try {
-        const directResult = await callOpenRouterDirect(promptText, clientKey, selectedModel, profile, signal);
-        if (directResult && directResult.text) {
-          const statutorySources = [
-            { uri: 'https://incometaxindia.gov.in', title: 'Income Tax Department (CBDT)' },
-            { uri: 'https://www.gst.gov.in', title: 'GST Common Portal (GSTN)' },
-            { uri: 'https://www.mca.gov.in', title: 'Ministry of Corporate Affairs' }
-          ];
-          if (onStream) {
-            onStream(directResult.text, statutorySources, "");
-          }
-          chatHistory[chatHistory.length - 1] = { role: 'assistant', content: directResult.text };
-          return { text: directResult.text, sources: statutorySources, thought: "", functionCalls: data.functionCalls, mode: "openrouter_direct" };
-        }
-      } catch (_) {}
-    }
-
-    return { text: finalResultText, sources, thought: "", functionCalls: data.functionCalls, mode: data.mode };
+    return { text: finalResultText, sources, thought, functionCalls: data.functionCalls, mode: data.mode };
   } catch (error: any) {
     if (error?.name === 'AbortError' || signal?.aborted) {
       throw error;
     }
-    console.warn("Server /api/chat error/timeout on Vercel, attempting direct browser OpenRouter execution:", error.message || error);
-
-    const clientKey = (
-      getClientStoredOpenRouterKey() ||
-      (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
-      FALLBACK_OPENROUTER_KEY
-    ).trim();
-
-    if (clientKey) {
-      try {
-        const directResult = await callOpenRouterDirect(promptText, clientKey, selectedModel, profile, signal);
-        if (directResult && directResult.text) {
-          const statutorySources = [
-            { uri: 'https://incometaxindia.gov.in', title: 'Income Tax Department (CBDT)' },
-            { uri: 'https://www.gst.gov.in', title: 'GST Common Portal (GSTN)' },
-            { uri: 'https://www.mca.gov.in', title: 'Ministry of Corporate Affairs' }
-          ];
-          if (onStream) {
-            onStream(directResult.text, statutorySources, "");
-          }
-          chatHistory.push(userMessage);
-          chatHistory.push({ role: 'assistant', content: directResult.text });
-          return {
-            text: directResult.text,
-            sources: statutorySources,
-            thought: "",
-            functionCalls: [],
-            mode: "openrouter_direct"
-          };
-        }
-      } catch (directErr) {
-        console.warn("Direct OpenRouter client call also encountered error:", directErr);
-      }
-    }
+    console.warn("Server /api/chat unavailable, activating local Statutory Knowledge Engine:", error.message || error);
 
     // Secure fallback: Offline Statutory Engine
     const fallback = generateStatutoryAdvisory(message, profile);
