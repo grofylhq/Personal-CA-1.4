@@ -7,7 +7,8 @@ import {
   isSecurityOrSecretProbe, 
   getSecurityRefusalPayload, 
   sanitizeAIOutput, 
-  DEFAULT_OPENROUTER_MODELS 
+  DEFAULT_OPENROUTER_MODELS,
+  normalizeModelSlug
 } from "../server.ts";
 
 export default async function handler(req: any, res: any) {
@@ -77,7 +78,14 @@ export default async function handler(req: any, res: any) {
 
   // Try OpenRouter models first with timeout if key is configured
   if (OPENROUTER_API_KEY) {
-    for (const model of DEFAULT_OPENROUTER_MODELS) {
+    const requestedModel = req.body?.model;
+    const primaryModel = normalizeModelSlug(requestedModel || DEFAULT_OPENROUTER_MODELS[0]);
+    const modelsToTry = [
+      primaryModel,
+      ...DEFAULT_OPENROUTER_MODELS.filter(m => m !== primaryModel)
+    ];
+
+    for (const model of modelsToTry) {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 16000);
@@ -119,7 +127,7 @@ User name: ${profile?.name || "Client"}.`
           body: JSON.stringify({
             model,
             messages,
-            max_tokens: 2500
+            max_tokens: 3500
           }),
           signal: controller.signal
         });
@@ -135,6 +143,10 @@ User name: ${profile?.name || "Client"}.`
           if (thinkMatch) {
             thought = thinkMatch[1].trim();
             responseText = responseText.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
+          }
+
+          if (!responseText && thought) {
+            responseText = thought;
           }
 
           if (responseText && responseText.length > 0) {

@@ -118,30 +118,47 @@ const sanitizeErrorText = (text: string): string => {
     .replace(/(?:x-goog-api-key|api-key|authorization):\s*[^\s]+(\s|$)/gi, '[REDACTED_AUTH_HEADER]$1');
 };
 
-// Primary default model explicitly requested: inclusionai/ling-3.0-flash-fin:free
-export const DEFAULT_OPENROUTER_MODEL = "inclusionai/ling-3.0-flash-fin:free";
+// Primary default model explicitly requested: inclusionai/ling-3.0-flash-fin
+export const DEFAULT_OPENROUTER_MODEL = "inclusionai/ling-3.0-flash-fin";
 
 // Dedicated model strictly and exclusively for the "Read Aloud" feature
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
-// ONLY Free tier models from OpenRouter (strictly adhering to user-provided free models)
+// Normalize model slug to handle variations of Ling 3.0 Fin
+export const normalizeModelSlug = (model?: string): string => {
+  if (!model) return "inclusionai/ling-3.0-flash-fin";
+  const m = model.trim().toLowerCase();
+  if (m.includes("ling") && m.includes("fin")) {
+    return "inclusionai/ling-3.0-flash-fin";
+  }
+  if (m.includes("ling") && (m.includes("3.1") || m.includes("flash"))) {
+    return "inclusionai/ling-3.1-flash";
+  }
+  if (m === "inclusionai/ling-3.0-flash-fin:free") {
+    return "inclusionai/ling-3.0-flash-fin";
+  }
+  return model;
+};
+
+// ONLY Free tier & finance models from OpenRouter (strictly adhering to user-provided models)
 export const DEFAULT_OPENROUTER_MODELS = [
-  "inclusionai/ling-3.0-flash-fin:free",
+  "inclusionai/ling-3.0-flash-fin",
+  "inclusionai/ling-3.1-flash",
   "google/gemma-4-31b-it:free",
-  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
   "openrouter/free",
   "nvidia/nemotron-3-super-120b-a12b:free",
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "nvidia/nemotron-3.5-lightning:free",
-  "liquid/lfm-2.5-2.6b:free",
-  "nex-agi/nex-n2.5-pro:free",
-  "nex-agi/nex-n2.5-mini:free",
   "thinkingmachines/inkling-small:free"
 ];
 
-// Ensure any model requested is strictly free
+// Ensure any model requested is strictly free or the user-approved Ling models
 const isFreeModel = (model: string): boolean => {
-  return model.endsWith(":free") || model === "openrouter/free";
+  const norm = normalizeModelSlug(model);
+  return (
+    norm.endsWith(":free") || 
+    norm === "openrouter/free" || 
+    norm.startsWith("inclusionai/ling-")
+  );
 };
 
 // ==============================================================================
@@ -397,6 +414,7 @@ const sendWithOpenRouterFallback = async (params: {
   // If active OpenRouter key is available, execute via OpenRouter using free models
   if (activeKey) {
     let modelsToTry = (params.models && params.models.length > 0 ? params.models : DEFAULT_OPENROUTER_MODELS)
+      .map(normalizeModelSlug)
       .filter(isFreeModel);
     if (!modelsToTry.includes(DEFAULT_OPENROUTER_MODEL)) {
       modelsToTry.unshift(DEFAULT_OPENROUTER_MODEL);
@@ -428,7 +446,7 @@ const sendWithOpenRouterFallback = async (params: {
           model,
           messages: messagesToSend,
           temperature: 0.3,
-          max_tokens: 2500,
+          max_tokens: 3500,
           stream: false
         };
 
@@ -463,7 +481,7 @@ const sendWithOpenRouterFallback = async (params: {
           }
 
           if (!text && reasoning) {
-            text = "I have evaluated the statutory and financial requirements and prepared your advisory.";
+            text = reasoning;
           }
 
           const toolCallsList: Array<{ name: string; args: any }> = [];
@@ -1606,8 +1624,10 @@ ${currentUserContent}`;
 
   messages.push({ role: "user", content: currentUserContent });
 
-  // Primary model explicitly set to Ling 3.0 Flash Fin (inclusionai/ling-3.0-flash-fin:free)
-  const modelsToTry: string[] = [DEFAULT_OPENROUTER_MODEL];
+  // Primary model explicitly set to Ling 3.0 Flash Fin (inclusionai/ling-3.0-flash-fin:free) or requested free model
+  const modelsToTry: string[] = [];
+  const primaryModel = requestedModel && isFreeModel(requestedModel) ? requestedModel : DEFAULT_OPENROUTER_MODEL;
+  modelsToTry.push(primaryModel);
   for (const m of DEFAULT_OPENROUTER_MODELS) {
     if (!modelsToTry.includes(m)) {
       modelsToTry.push(m);

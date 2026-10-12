@@ -696,43 +696,39 @@ export function getKnowledgeRAGContext(userPrompt: string, clientProfile?: any):
   // Sort by score descending
   scoredNodes.sort((a, b) => b.score - a.score);
 
-  // Take top matched nodes (minimum 3 top statutory nodes)
+  // Take top matched nodes (maximum 2 top statutory nodes to keep prompt token size light and fast)
   const matchedNodes = scoredNodes.filter(s => s.score > 0).map(s => s.node);
   const nodesToInclude = matchedNodes.length > 0
-    ? matchedNodes.slice(0, 6)
-    : STRUCTURED_KNOWLEDGE_BASE.slice(0, 5);
+    ? matchedNodes.slice(0, 2)
+    : STRUCTURED_KNOWLEDGE_BASE.slice(0, 1);
 
-  let ragText = `================================================================================\n`;
-  ragText += `CRITICAL STATUTORY RAG GROUNDING (PREVAILING LAW AS OF SEPTEMBER 8, 2026)\n`;
-  ragText += `================================================================================\n`;
-  ragText += `ATTENTION AI CA ADVISOR: Your base model pre-training knowledge has a cutoff around mid-2024.\n`;
-  ragText += `The following updated knowledge base contains the ACTUAL, CURRENT Indian legal statutes, tax slab rates, and regulatory amendments effective through FY 2025-26 & FY 2026-27.\n`;
-  ragText += `You MUST strictly ground your response in these post-cutoff provisions over any obsolete pre-2024 training memory:\n\n`;
+  let ragText = `CRITICAL STATUTORY RAG GROUNDING (PREVAILING INDIAN LAW AS OF SEPTEMBER 2026):\n`;
+  ragText += `Ground your advisory strictly in prevailing Indian enactments:\n\n`;
 
-  // Always append the Core 2024-2026 Statutory Summary so the model never defaults to pre-2024 rules
-  ragText += `[CORE STATUTORY SUMMARY - PREVAILING INDIAN LAW AS OF SEPTEMBER 8, 2026]:\n`;
-  ragText += `1. Income Tax (Sec 115BAC Default New Regime): Standard deduction = ₹75,000 u/s 16(ia). Slabs: Up to ₹3,00,000: Nil; ₹3,00,001 to ₹7,00,000: 5% (Sec 87A rebate up to ₹25,000 makes net taxable income up to ₹7,00,000 completely tax-free - total salary up to ₹7,75,000 is ZERO tax for salaried!); ₹7,00,001 to ₹10,00,000: 10%; ₹10,00,001 to ₹12,00,000: 15%; ₹12,00,001 to ₹15,00,000: 20%; Above ₹15,00,000: 30%.\n`;
-  ragText += `2. Capital Gains Overhaul (Post 23-Jul-2024): LTCG u/s 112A = 12.5% flat (annual statutory exemption raised to ₹1.25 Lakh per FY). STCG u/s 111A = 20% on listed equities. Real estate acquired on/after 23-Jul-2024: 12.5% without indexation; pre-23-Jul-2024 buys: choice of lower of 12.5% without indexation vs 20% with indexation.\n`;
-  ragText += `3. Angel Tax & Buybacks: Angel tax u/s 56(2)(viib) completely abolished. Share buybacks taxed as deemed dividend in shareholder hands u/s 2(22)(f) at slab rates; company buyback tax u/s 115QA abolished.\n`;
-  ragText += `4. MSME Section 43B(h): Mandatory 15-day / 45-day payment deadline to registered Micro & Small enterprises. Year-end unpaid outstandings disallowed and added back to taxable profits, with non-deductible penal interest at 3x RBI bank rate.\n`;
-  ragText += `5. Reassessment u/s 148: Maximum time limit reduced from 10 years to 5 years for escaped income >= ₹50L (3 years for < ₹50L).\n`;
-  ragText += `6. Criminal Laws (In Force 1st July 2024): Bharatiya Nyaya Sanhita (BNS) replaced IPC (Cheating is Sec 318 BNS; Breach of Trust is Sec 316 BNS; Forgery is Sec 336/340 BNS; Organized Economic Crime is Sec 111 BNS). Bharatiya Nagarik Suraksha Sanhita (BNSS) replaced CrPC (Digital summons via WhatsApp/Email under Sec 64/71 BNSS, Zero FIR Sec 173 BNSS, Mandatory search videography Sec 105 BNSS). Bharatiya Sakshya Adhiniyam (BSA) replaced Evidence Act (Digital records as primary evidence Sec 57/61 BSA; Sec 63 BSA certificate replaced old 65B certificate).\n`;
-  ragText += `7. Civil Law & Commercial Disputes: Mediation Act 2023 mandates institutional pre-litigation mediation (180-day max), mediated settlement agreements enforceable directly like court decrees. Commercial Courts Sec 12A PIMS is strictly mandatory. Supreme Court 7-judge bench ruled unstamped contracts do NOT invalidate arbitration agreements at referral stage. NI Act 138 cheque bounce trials can order up to 20% interim compensation u/s 143A.\n`;
-  ragText += `8. Corporate Law & Governance: Rule 9B mandates dematerialization of shares for non-small Private Limited Companies. Small company thresholds: Paid-up Capital <= ₹4 Cr & Turnover <= ₹40 Cr (exempt from demat, CARO, cash flow statement). Mandatory unalterable audit trail (edit log) in accounting software u/s 143(3) and Rule 3(1).\n`;
-  ragText += `9. Indirect Tax (GST): Form GSTR-1A allows amending GSTR-1 before filing GSTR-3B. Section 128A amnesty waives interest/penalties for FY 2017-18 to 2019-20 non-fraud notices. Section 74A introduces a unified 42-month assessment limitation period. Renting of commercial property by unregistered person to registered recipient is under mandatory RCM u/s 9(3). Metal scrap RCM & 2% TDS. GSTAT is operational.\n`;
-  ragText += `10. GST Invoice Management System (IMS) (Rule 59/60): Recipient taxpayers have affirmative Accept, Reject, or Pending control over supplier invoices flowing into GSTR-2B before filing GSTR-3B. Rejected invoices do not claim ITC; pending invoices carry forward without lapsing.\n`;
-  ragText += `11. Direct Tax Vivad se Vishwas Scheme 2024 (DTVSV 2024): Complete settlement of disputed income tax appeals pending as on 22nd July 2024 with 100% waiver of interest and penalty and full prosecution immunity.\n`;
-  ragText += `12. E-Commerce & Equalisation Levy: 2% Equalisation Levy u/s 165A abolished from 1st August 2024. Section 194-O TDS on e-commerce participants reduced from 1% to 0.1% effective 1st October 2024.\n`;
-  ragText += `13. Section 87A Rebate on Special Rate Incomes: Statutory proviso to Section 112A(6) bars Section 87A rebate against LTCG u/s 112A. In contrast, Section 111A STCG contains no statutory bar; assessees aggrieved by utility disallowance can seek Section 154 rectification.\n`;
-  ragText += `14. Corporate Governance & Rule 9B Demat: Private Limited companies (other than Small Companies u/s 2(85)) must dematerialize shares and file half-yearly Form PAS-6 reconciliation returns. Unaltered electronic audit trail (edit log) in accounting software is mandatory under Rule 3(1) and CARO.\n`;
-  ragText += `15. Other Laws: Digital Personal Data Protection (DPDP) Act 2023 with penalties up to ₹250 Cr. CCPA Dark Patterns Guidelines prohibit 13 deceptive design patterns. Competition Act Deal Value Threshold ₹2,000 Cr for M&As. FEMA LRS USD 250k cap with 20% TCS u/s 206C(1G).\n\n`;
+  // Include only query-relevant core points to keep token count low and avoid model generation timeouts
+  const corePoints: { tag: string; text: string }[] = [
+    { tag: "income_tax", text: "1. Income Tax (Sec 115BAC Default New Regime): Standard deduction ₹75,000 u/s 16(ia). Slabs: Up to ₹3L: Nil; ₹3L-₹7L: 5% (Sec 87A rebate up to ₹25k makes net taxable income up to ₹7L tax-free - salary up to ₹7.75L is ZERO tax); ₹7L-₹10L: 10%; ₹10L-₹12L: 15%; ₹12L-₹15L: 20%; >₹15L: 30%." },
+    { tag: "capital_gains", text: "2. Capital Gains (Post 23-Jul-2024): LTCG u/s 112A = 12.5% flat (annual exemption ₹1.25L). STCG u/s 111A = 20% on listed equities. Real estate: 12.5% without indexation for buys on/after 23-Jul-2024; pre-23-Jul-2024 buys: lower of 12.5% without indexation vs 20% with indexation." },
+    { tag: "angel_msme", text: "3. Corporate & MSME: Angel tax u/s 56(2)(viib) completely abolished. Section 43B(h) mandates 15/45-day payment to Micro & Small enterprises; unpaid year-end dues disallowed with 3x RBI interest. Share buybacks taxed as deemed dividend u/s 2(22)(f)." },
+    { tag: "gst", text: "4. GST & Invoicing: GSTR-1A amendment facility active. Section 128A interest/penalty waiver. Invoice Management System (IMS) enables Accept, Reject, Pending control over inward ITC." },
+    { tag: "criminal_dispute", text: "5. BNS/BNSS/BSA: BNS replaced IPC (Cheating Sec 318, Breach of Trust Sec 316). BNSS Sec 64/71 digital summons. BSA Sec 63 digital records. Mediation Act 2023 pre-litigation mediation." }
+  ];
 
-  ragText += `--- RELEVANT DETAILED STATUTORY KNOWLEDGE NODES ---\n`;
+  const relevantCore = corePoints.filter(p => {
+    if (promptLower.includes("tax") || promptLower.includes("slab") || promptLower.includes("salary") || promptLower.includes("115bac") || promptLower.includes("87a")) return p.tag === "income_tax";
+    if (promptLower.includes("gain") || promptLower.includes("112a") || promptLower.includes("111a") || promptLower.includes("property") || promptLower.includes("stock") || promptLower.includes("share")) return p.tag === "capital_gains";
+    if (promptLower.includes("msme") || promptLower.includes("43b") || promptLower.includes("angel") || promptLower.includes("company") || promptLower.includes("pvt")) return p.tag === "angel_msme";
+    if (promptLower.includes("gst") || promptLower.includes("itc") || promptLower.includes("invoice") || promptLower.includes("ims")) return p.tag === "gst";
+    if (promptLower.includes("crime") || promptLower.includes("bns") || promptLower.includes("court") || promptLower.includes("police") || promptLower.includes("cheque")) return p.tag === "criminal_dispute";
+    return true;
+  });
+
+  ragText += relevantCore.slice(0, 3).map(c => c.text).join("\n") + "\n\n";
+
+  ragText += `--- RELEVANT STATUTORY KNOWLEDGE ---\n`;
   nodesToInclude.forEach(node => {
-    ragText += `[${node.tier} | ${node.category}] ${node.title}\n`;
-    ragText += `- Authority: ${node.authority} | Effective: ${node.effectivePeriod}\n`;
-    ragText += `- Grounded Statutory Law: ${node.details}\n`;
-    ragText += `- Key Acts & Sections: ${node.keyActsAndSections.join(', ')}\n\n`;
+    ragText += `[${node.title}] (Authority: ${node.authority} | Key Acts: ${node.keyActsAndSections.join(', ')})\n`;
+    ragText += `${node.details.slice(0, 1200)}\n\n`;
   });
 
   if (clientProfile) {

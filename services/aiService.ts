@@ -123,7 +123,7 @@ export const fetchLiveVoiceConfig = async () => {
   }
 };
 
-export const DEFAULT_MODEL = "nvidia/nemotron-3-super-120b-a12b:free";
+export const DEFAULT_MODEL = "inclusionai/ling-3.0-flash-fin";
 
 export const sendMessageToAI = async (
   message: string, 
@@ -135,7 +135,8 @@ export const sendMessageToAI = async (
   mode?: 'lite' | 'thinking' | 'search' | 'standard',
   signal?: AbortSignal,
   draftMeta?: { title: string; type?: string; jurisdiction?: string; parties?: string; purpose?: string; keyTerms?: string },
-  customHistory?: any[]
+  customHistory?: any[],
+  modelOverride?: string
 ): Promise<{text: string, sources: {uri: string, title: string}[], thought?: string, functionCalls?: any[], mode?: string}> => {
   
   const promptText = message || (attachments && attachments.length > 0 ? "Please analyze the attached document(s)." : "");
@@ -179,7 +180,7 @@ export const sendMessageToAI = async (
         profile,
         attachments,
         mode,
-        model: DEFAULT_MODEL
+        model: modelOverride || DEFAULT_MODEL
       }),
       signal
     });

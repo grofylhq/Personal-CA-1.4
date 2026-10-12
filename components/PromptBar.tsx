@@ -69,7 +69,13 @@ export const DEFAULT_COMMANDS: PromptBarCommand[] = [
   { key: 'tasks', name: '/tasks', description: 'Turn this into a to-do list' }
 ];
 
-export const DEFAULT_MODELS: PromptBarModel[] = [];
+export const DEFAULT_MODELS: PromptBarModel[] = [
+  { key: 'inclusionai/ling-3.0-flash-fin', name: 'InclusionAI Ling 3.0 Fin', tag: 'Free' },
+  { key: 'inclusionai/ling-3.1-flash', name: 'InclusionAI Ling 3.1 Flash', tag: 'Free' },
+  { key: 'google/gemma-4-31b-it:free', name: 'Google Gemma 4 31B', tag: 'Free' },
+  { key: 'nvidia/nemotron-3.5-lightning:free', name: 'Nvidia Nemotron 3.5', tag: 'Free' },
+  { key: 'openrouter/free', name: 'OpenRouter Free', tag: 'Free' }
+];
 
 export const DEFAULT_EFFORTS = ['Low', 'Medium', 'High', 'Extra', 'Max'];
 
@@ -159,6 +165,7 @@ export interface PromptBarProps {
   commands?: PromptBarCommand[];
   models?: PromptBarModel[];
   defaultModel?: string;
+  onModelChange?: (modelKey: string) => void;
   efforts?: string[];
   defaultEffort?: string;
   onEffortChange?: (effort: string) => void;
@@ -193,7 +200,8 @@ export default function PromptBar({
   sources = DEFAULT_SOURCES,
   commands = DEFAULT_COMMANDS,
   models = DEFAULT_MODELS,
-  defaultModel = '',
+  defaultModel = 'inclusionai/ling-3.0-flash-fin',
+  onModelChange,
   efforts = DEFAULT_EFFORTS,
   defaultEffort = '',
   onEffortChange,
@@ -967,6 +975,7 @@ export default function PromptBar({
                 className={`prompt-bar__item ${m.key === modelKey ? 'prompt-bar__item--selected' : ''}`}
                 onClick={() => {
                   setModelKey(m.key);
+                  onModelChange?.(m.key);
                   setModelOpen(false);
                   inputRef.current?.focus();
                 }}

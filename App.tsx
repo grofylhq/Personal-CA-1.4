@@ -22,7 +22,7 @@ import { InlineVoiceAssistant } from './components/InlineVoiceAssistant';
 import { Logo } from './components/Logo';
 import { BorderBeam } from './components/ui/border-beam';
 import { FileThumbnail } from './components/FileThumbnail';
-import PromptBar from './components/PromptBar';
+import PromptBar, { DEFAULT_MODELS } from './components/PromptBar';
 import { Attachment01Icon, Globe02Icon, ChartLineData01Icon, File02Icon, Mail01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
 import { SUGGESTIONS } from './constants';
 import { getPersonalizedGreeting, GreetingData } from './utils/greeting';
@@ -466,6 +466,7 @@ const App: React.FC = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     return (localStorage.getItem('theme') as 'light' | 'dark') || 'dark';
   });
+  const [selectedModel, setSelectedModel] = useState<string>("inclusionai/ling-3.0-flash-fin");
   
   const [activeToolId, setActiveToolId] = useState<string | null>(null);
   const [toolData, setToolData] = useState<any>({});
@@ -1211,7 +1212,8 @@ const App: React.FC = () => {
 
   const handleSend = async (
     textOverride?: string,
-    draftMeta?: { title: string; type?: string; jurisdiction?: string; parties?: string; purpose?: string; keyTerms?: string }
+    draftMeta?: { title: string; type?: string; jurisdiction?: string; parties?: string; purpose?: string; keyTerms?: string },
+    modelOverride?: string
   ) => {
     latestDraftRef.current = null;
     let textToSend = textOverride !== undefined ? textOverride : input;
@@ -1318,7 +1320,9 @@ const App: React.FC = () => {
         attachments,
         undefined,
         controller.signal,
-        draftMeta
+        draftMeta,
+        undefined,
+        modelOverride || selectedModel
       );
       
       let memoryFeedback = "";
@@ -2485,11 +2489,13 @@ Please format this beautifully, reference appropriate statutory provisions (like
                             enableTokenMenu={false}
                             sources={[]}
                             commands={[]}
-                            models={[]}
+                            models={DEFAULT_MODELS}
+                            defaultModel="inclusionai/ling-3.0-flash-fin"
+                            onModelChange={(mKey) => setSelectedModel(mKey)}
                             efforts={[]}
                             busy={isStreaming || isLoading}
-                            onSend={(text) => {
-                              handleSend(text);
+                            onSend={(text, meta) => {
+                              handleSend(text, undefined, meta?.model?.key || selectedModel);
                             }}
                             onStop={handleStopGeneration}
                             onAttach={() => {
