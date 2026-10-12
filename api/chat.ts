@@ -1,4 +1,3 @@
-import type { Request, Response } from "express";
 import { generateStatutoryAdvisory, extractDraftFromText, generateComprehensiveCFOThought } from "../services/statutoryEngine.ts";
 import { statutorySemanticCache } from "../server/semanticCache.ts";
 import { 
@@ -8,8 +7,9 @@ import {
   getSecurityRefusalPayload, 
   sanitizeAIOutput, 
   DEFAULT_OPENROUTER_MODELS,
-  normalizeModelSlug
-} from "../server.ts";
+  normalizeModelSlug,
+  readEnvKey
+} from "../server/chatConstants.ts";
 
 export default async function handler(req: any, res: any) {
   // CORS & Security Headers
@@ -74,7 +74,15 @@ export default async function handler(req: any, res: any) {
 
   const authHeader = req.headers?.authorization;
   const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
-  const OPENROUTER_API_KEY = (apiKeyFromHeader || req.body?.apiKey || process.env.OPENROUTER_API_KEY || "").trim();
+  const OPENROUTER_API_KEY = (
+    apiKeyFromHeader || 
+    req.body?.apiKey || 
+    process.env.OPENROUTER_API_KEY || 
+    process.env.VITE_OPENROUTER_API_KEY || 
+    readEnvKey('OPENROUTER_API_KEY') || 
+    readEnvKey('VITE_OPENROUTER_API_KEY') || 
+    ""
+  ).trim();
 
   // Try OpenRouter models first with timeout if key is configured
   if (OPENROUTER_API_KEY) {
@@ -177,12 +185,20 @@ User name: ${profile?.name || "Client"}.`
   }
 
   // Google Gemini Server-Side Intelligence fallback
-  if (process.env.GEMINI_API_KEY) {
+  const GEMINI_API_KEY = (
+    process.env.GEMINI_API_KEY || 
+    process.env.VITE_GEMINI_API_KEY || 
+    readEnvKey('GEMINI_API_KEY') || 
+    readEnvKey('VITE_GEMINI_API_KEY') || 
+    ""
+  ).trim();
+
+  if (GEMINI_API_KEY) {
     const candidateModels = ["gemini-3.5-flash-lite", "gemini-3.7-flash"];
     for (const gemModel of candidateModels) {
       try {
         const { GoogleGenAI } = await import("@google/genai");
-        const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+        const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
         const contents: any[] = [];
         if (Array.isArray(history)) {
