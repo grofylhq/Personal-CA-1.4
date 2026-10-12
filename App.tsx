@@ -22,7 +22,7 @@ import { InlineVoiceAssistant } from './components/InlineVoiceAssistant';
 import { Logo } from './components/Logo';
 import { BorderBeam } from './components/ui/border-beam';
 import { FileThumbnail } from './components/FileThumbnail';
-import PromptBar, { DEFAULT_MODELS } from './components/PromptBar';
+import PromptBar from './components/PromptBar';
 import { Attachment01Icon, Globe02Icon, ChartLineData01Icon, File02Icon, Mail01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
 import { SUGGESTIONS } from './constants';
 import { getPersonalizedGreeting, GreetingData } from './utils/greeting';
@@ -60,7 +60,8 @@ import {
   CloudOff,
   WifiOff,
   RotateCcw,
-  Printer
+  Printer,
+  Settings
 } from 'lucide-react';
 
 const ThinkingDots: React.FC = () => {
@@ -466,7 +467,10 @@ const App: React.FC = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     return (localStorage.getItem('theme') as 'light' | 'dark') || 'dark';
   });
-  const [selectedModel, setSelectedModel] = useState<string>("inclusionai/ling-3.0-flash-fin");
+  const [selectedModel, setSelectedModel] = useState<string>(() => {
+    return currentUser?.profile?.preferredModel || "inclusionai/ling-3.0-flash-fin";
+  });
+  const [profileInitialTab, setProfileInitialTab] = useState<'personal' | 'finance' | 'intelligence' | 'vault' | 'bank' | 'settings'>('personal');
   
   const [activeToolId, setActiveToolId] = useState<string | null>(null);
   const [toolData, setToolData] = useState<any>({});
@@ -902,6 +906,9 @@ const App: React.FC = () => {
   const updateProfile = useCallback(async (newProfile: UserProfile) => {
     if (!currentUser) return;
     const safeProfile = ensureProfileDefaults(newProfile);
+    if (safeProfile.preferredModel) {
+      setSelectedModel(safeProfile.preferredModel);
+    }
     setCurrentUser(prev => prev ? { ...prev, profile: safeProfile } : null);
     try { 
       await userAPI.updateProfile(currentUser.id, safeProfile); 
@@ -1322,7 +1329,7 @@ const App: React.FC = () => {
         controller.signal,
         draftMeta,
         undefined,
-        modelOverride || selectedModel
+        modelOverride || currentUser?.profile?.preferredModel || selectedModel || "inclusionai/ling-3.0-flash-fin"
       );
       
       let memoryFeedback = "";
@@ -1856,8 +1863,8 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                   </div>
                 )}
                 <div className="flex items-center gap-1.5">
-                  <button onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs"><LayoutGrid size={16} /></button>
-                  <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs"><Bell size={16} /></button>
+                  <button onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs" title="Calculators & Statutory Tools"><LayoutGrid size={16} /></button>
+                  <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs" title="Market & Statutory Intelligence"><Bell size={16} /></button>
                 </div>
               </div>
             </div>
@@ -2489,13 +2496,11 @@ Please format this beautifully, reference appropriate statutory provisions (like
                             enableTokenMenu={false}
                             sources={[]}
                             commands={[]}
-                            models={DEFAULT_MODELS}
-                            defaultModel="inclusionai/ling-3.0-flash-fin"
-                            onModelChange={(mKey) => setSelectedModel(mKey)}
+                            models={[]}
                             efforts={[]}
                             busy={isStreaming || isLoading}
-                            onSend={(text, meta) => {
-                              handleSend(text, undefined, meta?.model?.key || selectedModel);
+                            onSend={(text) => {
+                              handleSend(text);
                             }}
                             onStop={handleStopGeneration}
                             onAttach={() => {
@@ -2576,7 +2581,16 @@ Please format this beautifully, reference appropriate statutory provisions (like
         }}
         isConsultationSidebarOpen={showHistory}
       />
-      <ProfilePanel isOpen={showProfile} onClose={() => setShowProfile(false)} profile={currentUser.profile} onUpdate={updateProfile} theme={theme} onToggleTheme={toggleTheme} onLogout={handleLogout} />
+      <ProfilePanel 
+        isOpen={showProfile} 
+        onClose={() => setShowProfile(false)} 
+        profile={currentUser.profile} 
+        onUpdate={updateProfile} 
+        theme={theme} 
+        onToggleTheme={toggleTheme} 
+        onLogout={handleLogout}
+        initialTab={profileInitialTab}
+      />
       <SubscriptionModal isOpen={showSubscription} onClose={() => setShowSubscription(false)} profile={currentUser.profile} onUpgrade={(tier) => {
         if (currentUser) {
           const updatedProfile = { ...currentUser.profile, subscription: { ...currentUser.profile.subscription, tier } };

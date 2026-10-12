@@ -70,11 +70,11 @@ export const DEFAULT_COMMANDS: PromptBarCommand[] = [
 ];
 
 export const DEFAULT_MODELS: PromptBarModel[] = [
-  { key: 'inclusionai/ling-3.0-flash-fin', name: 'InclusionAI Ling 3.0 Fin', tag: 'Free' },
-  { key: 'inclusionai/ling-3.1-flash', name: 'InclusionAI Ling 3.1 Flash', tag: 'Free' },
-  { key: 'google/gemma-4-31b-it:free', name: 'Google Gemma 4 31B', tag: 'Free' },
-  { key: 'nvidia/nemotron-3.5-lightning:free', name: 'Nvidia Nemotron 3.5', tag: 'Free' },
-  { key: 'openrouter/free', name: 'OpenRouter Free', tag: 'Free' }
+  { key: 'inclusionai/ling-3.0-flash-fin', name: 'InclusionAI Ling 3.0 Fin' },
+  { key: 'inclusionai/ling-3.1-flash', name: 'InclusionAI Ling 3.1 Flash' },
+  { key: 'google/gemma-4-31b-it:free', name: 'Google Gemma 4 31B' },
+  { key: 'nvidia/nemotron-3.5-lightning:free', name: 'Nvidia Nemotron 3.5' },
+  { key: 'openrouter/free', name: 'OpenRouter Free' }
 ];
 
 export const DEFAULT_EFFORTS = ['Low', 'Medium', 'High', 'Extra', 'Max'];
@@ -199,7 +199,7 @@ export default function PromptBar({
   enableTokenMenu = false,
   sources = DEFAULT_SOURCES,
   commands = DEFAULT_COMMANDS,
-  models = DEFAULT_MODELS,
+  models = [],
   defaultModel = 'inclusionai/ling-3.0-flash-fin',
   onModelChange,
   efforts = DEFAULT_EFFORTS,

@@ -346,3 +346,40 @@ export const GUIDED_PATHS = [
     prompt: 'Help me analyze my business health. Walk me through calculating my unit economics, gross margins, and current runway. What strategic steps should I take to improve my cash efficiency ratio?'
   }
 ];
+
+export interface AIModelOption {
+  key: string;
+  name: string;
+  badge?: string;
+  description: string;
+}
+
+export const AVAILABLE_AI_MODELS: AIModelOption[] = [
+  { 
+    key: 'inclusionai/ling-3.0-flash-fin', 
+    name: 'InclusionAI Ling 3.0 Fin', 
+    badge: 'Default',
+    description: 'Specialized finance reasoning model for Indian direct tax, GST regulations, and statutory drafting.'
+  },
+  { 
+    key: 'inclusionai/ling-3.1-flash', 
+    name: 'InclusionAI Ling 3.1 Flash', 
+    description: 'High-speed reasoning model with ultra-low latency for financial and corporate calculations.'
+  },
+  { 
+    key: 'google/gemma-4-31b-it:free', 
+    name: 'Google Gemma 4 31B', 
+    description: 'High parameter dense open-weights model for statutory research and legal structuring.'
+  },
+  { 
+    key: 'nvidia/nemotron-3.5-lightning:free', 
+    name: 'Nvidia Nemotron 3.5 Lightning', 
+    description: 'Optimized enterprise assistant for commercial contracts and analytical modeling.'
+  },
+  { 
+    key: 'openrouter/free', 
+    name: 'OpenRouter Free Dynamic Router', 
+    description: 'Auto-routing cluster across top available foundation models.'
+  }
+];
+

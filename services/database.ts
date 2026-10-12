@@ -64,7 +64,7 @@ export function ensureProfileDefaults(profile: any): UserProfile {
       ...(profile.liabilities || {})
     },
     subscription: profile.subscription || { tier: 'free', messageCount: 0 },
-    preferredModel: "nvidia/nemotron-3-super-120b-a12b:free"
+    preferredModel: profile.preferredModel || "inclusionai/ling-3.0-flash-fin"
   };
 }
 

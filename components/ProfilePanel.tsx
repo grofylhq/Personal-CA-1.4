@@ -15,6 +15,7 @@ import {
 import { Logo } from './Logo';
 import { FinancialTooltip } from './FinancialTooltip';
 import { formatIndianUnits, clampSafe, LIMITS } from '../utils/numberLimits';
+import { AVAILABLE_AI_MODELS } from '../constants';
 
 interface Props {
   isOpen: boolean;
@@ -24,13 +25,20 @@ interface Props {
   theme?: 'light' | 'dark';
   onToggleTheme?: () => void;
   onLogout?: () => void;
+  initialTab?: 'personal' | 'finance' | 'intelligence' | 'vault' | 'bank' | 'settings';
 }
 
-const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, theme, onToggleTheme, onLogout }) => {
-  const [activeTab, setActiveTab] = useState<'personal' | 'finance' | 'intelligence' | 'vault' | 'bank' | 'settings'>('personal');
+const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, theme, onToggleTheme, onLogout, initialTab }) => {
+  const [activeTab, setActiveTab] = useState<'personal' | 'finance' | 'intelligence' | 'vault' | 'bank' | 'settings'>(initialTab || 'personal');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isOpen && initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [isOpen, initialTab]);
 
   const [deadlinesOn, setDeadlinesOn] = useState(true);
   const [intelOn, setIntelOn] = useState(true);
@@ -1088,6 +1096,71 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                      <div className={`w-5 h-5 bg-white rounded-full shadow-md transform transition-transform ${theme === 'dark' ? 'translate-x-5' : 'translate-x-0'}`} />
                                   </button>
                                </div>
+                            </div>
+                         </section>
+
+                         <section className="space-y-4">
+                            <div className="flex items-center justify-between px-2">
+                               <div>
+                                  <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-widest">AI Statutory Intelligence Model</h4>
+                                  <p className="text-[11px] text-slate-500 dark:text-slate-400">Select active engine for CFO advisory, tax computations, and statutory drafting</p>
+                               </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-3">
+                               {AVAILABLE_AI_MODELS.map(m => {
+                                  const isSelected = (localProfile.preferredModel || 'inclusionai/ling-3.0-flash-fin') === m.key;
+                                  return (
+                                     <button
+                                        key={m.key}
+                                        type="button"
+                                        onClick={(e) => {
+                                           e.preventDefault();
+                                           e.stopPropagation();
+                                           const updated = { ...localProfile, preferredModel: m.key };
+                                           setLocalProfile(updated);
+                                           onUpdate(updated);
+                                        }}
+                                        className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-4 ${
+                                           isSelected
+                                              ? 'bg-brand-500/10 dark:bg-brand-500/15 border-brand-500/50 shadow-xs ring-1 ring-brand-500/20'
+                                              : 'bg-slate-50 dark:bg-white/[0.02] border-slate-200 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/15'
+                                        }`}
+                                     >
+                                        <div className="flex items-center gap-3.5 min-w-0">
+                                           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
+                                              isSelected 
+                                                 ? 'bg-brand-500 text-white border-brand-400' 
+                                                 : 'bg-white dark:bg-black text-slate-500 border-slate-200 dark:border-white/10'
+                                           }`}>
+                                              <Cpu size={18} />
+                                           </div>
+                                           <div className="min-w-0">
+                                              <div className="flex items-center gap-2 flex-wrap">
+                                                 <span className="text-sm font-bold text-slate-900 dark:text-white truncate">{m.name}</span>
+                                                 {m.badge && (
+                                                    <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-brand-500/20 text-brand-700 dark:text-brand-300 border border-brand-500/30">
+                                                       {m.badge}
+                                                    </span>
+                                                 )}
+                                              </div>
+                                              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-1 leading-snug">
+                                                 {m.description}
+                                              </p>
+                                           </div>
+                                        </div>
+                                        <div className="shrink-0">
+                                           {isSelected ? (
+                                              <div className="w-6 h-6 rounded-full bg-brand-500 text-white flex items-center justify-center shadow-xs">
+                                                 <Check size={14} strokeWidth={3} />
+                                              </div>
+                                           ) : (
+                                              <div className="w-6 h-6 rounded-full border border-slate-300 dark:border-white/20" />
+                                           )}
+                                        </div>
+                                     </button>
+                                  );
+                               })}
                             </div>
                          </section>
 
