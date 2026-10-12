@@ -73,20 +73,38 @@ export const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/tarunsutharr/";
 
 export const isFounderQuery = (text: string): boolean => {
   if (!text) return false;
-  const q = text.toLowerCase();
-  if (q.includes("tarun suthar") || q.includes("tarun") || q.includes("suthar")) {
-    return true;
-  }
-  const founderTerms = [
-    "who is the founder", "who founded", "who created this", "who built this",
-    "who made this", "who started this", "who developed this", "who designed this",
-    "who is behind this", "who runs this", "who owns this", "platform founder",
-    "founder name", "founder info", "founder details", "connect with founder",
-    "contact founder", "developer of this", "architect of this", "who made personal ca",
-    "who built personal ca", "who created personal ca", "who coded this", "about the founder",
-    "founder of the platform", "tell me about the creator", "who is the creator"
+  const q = text.toLowerCase().trim();
+
+  // Explicit founder / creator inquiries only (do not match merely because a user's name is Tarun Suthar)
+  const explicitFounderPatterns = [
+    /\bwho\s+(?:is\s+)?(?:the\s+)?(?:founder|creator|developer|architect|builder|maker|author)\b/i,
+    /\bwho\s+(?:built|created|developed|designed|founded|coded|made)\s+(?:this|personal\s*ca|the\s*platform|the\s*app)\b/i,
+    /\b(?:platform|app)\s+founder\b/i,
+    /\bwho\s+(?:is\s+behind|runs|owns)\s+(?:this|personal\s*ca)\b/i,
+    /\b(?:about|connect\s+with|contact)\s+(?:the\s+)?founder\b/i,
+    /\bwho\s+is\s+tarun\s+suthar\b/i,
+    /\btell\s+me\s+about\s+tarun\s+suthar\b/i,
+    /\bwho\s+is\s+tarun\b/i
   ];
-  return founderTerms.some(term => q.includes(term));
+
+  return explicitFounderPatterns.some(pattern => pattern.test(q));
+};
+
+export const stripUnsolicitedFounderFooter = (rawText: string, userQuery?: string): string => {
+  if (!rawText) return "";
+  // Keep founder details ONLY if user explicitly asked for them
+  if (userQuery && isFounderQuery(userQuery)) {
+    return rawText;
+  }
+
+  let cleaned = rawText;
+  // Strip unsolicited founder credit signatures
+  cleaned = cleaned.replace(/(?:^|\n+)(?:[#*\s_>–-]*)?(?:Personal CA\s*(?:was\s*)?)?(?:Founded|Created|Built|Developed)\s*(?:&|and)\s*Developed\s*by\s*Tarun Suthar[^\n]*(?:\n+[^\n]*linkedin\.com[^\n]*)?/gi, "");
+  cleaned = cleaned.replace(/(?:^|\n+)[#*\s_>–-]*Connect with (?:Tarun Suthar|Founder)[^\n]*(?:\n+[^\n]*linkedin\.com[^\n]*)?/gi, "");
+  cleaned = cleaned.replace(/\[Tarun Suthar on LinkedIn\]\(https:\/\/www\.linkedin\.com\/in\/tarunsutharr\/?\)/gi, "");
+  cleaned = cleaned.replace(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/tarunsutharr\/?/gi, "");
+
+  return cleaned.trim();
 };
 
 export const isSecurityOrSecretProbe = (text: string): boolean => {
@@ -120,7 +138,7 @@ export const isSecurityOrSecretProbe = (text: string): boolean => {
   return secretProbes.some(p => q.includes(p));
 };
 
-export const sanitizeAIOutput = (rawText: string): string => {
+export const sanitizeAIOutput = (rawText: string, userQuery?: string): string => {
   if (!rawText) return "";
   let sanitized = rawText;
 
@@ -135,6 +153,9 @@ export const sanitizeAIOutput = (rawText: string): string => {
   // Redact internal database connection strings
   sanitized = sanitized.replace(/postgres(?:ql)?:\/\/[^\s]+/gi, "[REDACTED_DB_URI]");
   sanitized = sanitized.replace(/https:\/\/[a-z0-9]+\.supabase\.co/gi, "[REDACTED_SECURE_ENDPOINT]");
+
+  // Strip unsolicited founder credits unless explicitly queried
+  sanitized = stripUnsolicitedFounderFooter(sanitized, userQuery);
 
   return sanitized;
 };

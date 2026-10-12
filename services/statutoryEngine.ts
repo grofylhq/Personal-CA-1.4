@@ -133,15 +133,17 @@ export function generateStatutoryAdvisory(message: string, profile?: any): Statu
 
   const parsedAmount = parseIncomeAmount(message);
 
-  // 0a. FOUNDER & PLATFORM ARCHITECT INQUIRY
-  const founderTerms = [
-    "founder", "tarun", "suthar", "who built", "who created", "who made this", "who started",
-    "who developed", "who designed", "who is behind", "who runs this", "who owns this",
-    "platform founder", "founder name", "founder info", "founder details", "connect with founder",
-    "contact founder", "developer of this", "architect of this", "who made personal ca",
-    "who built personal ca", "who created personal ca", "who coded this", "about the founder"
+  // 0a. FOUNDER & PLATFORM ARCHITECT INQUIRY (ONLY WHEN EXPLICITLY ASKED)
+  const explicitFounderPatterns = [
+    /\bwho\s+(?:is\s+)?(?:the\s+)?(?:founder|creator|developer|architect|builder|maker|author)\b/i,
+    /\bwho\s+(?:built|created|developed|designed|founded|coded|made)\s+(?:this|personal\s*ca|the\s*platform|the\s*app)\b/i,
+    /\b(?:platform|app)\s+founder\b/i,
+    /\bwho\s+(?:is\s+behind|runs|owns)\s+(?:this|personal\s*ca)\b/i,
+    /\b(?:about|connect\s+with|contact)\s+(?:the\s+)?founder\b/i,
+    /\bwho\s+is\s+tarun\s+suthar\b/i,
+    /\btell\s+me\s+about\s+tarun\s+suthar\b/i
   ];
-  if (founderTerms.some(term => query.includes(term))) {
+  if (explicitFounderPatterns.some(pattern => pattern.test(query))) {
     text = `### 👤 Platform Founder & Architect: Tarun Suthar
 
 **Personal CA** was founded and developed by **Tarun Suthar**.

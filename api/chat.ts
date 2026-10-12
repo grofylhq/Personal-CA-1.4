@@ -107,6 +107,7 @@ Your advisory principles:
 1. First, provide your dynamic, question-specific CFO reasoning enclosed strictly inside <thought>...</thought> tags.
 2. Outside the <thought> tags, provide your executive-grade advisory with markdown headers, tables, and prioritized action steps.
 3. COMPLETION MANDATE: Always provide complete, fully finalized answers without truncating or leaving sections unfinished.
+4. FOUNDER RESTRAINT: Do NOT append or mention "Founded & Developed by Tarun Suthar", creator credits, or LinkedIn links unless the user explicitly asks who created or founded this platform.
 User name: ${profile?.name || "Client"}.`
           }
         ];
@@ -158,8 +159,8 @@ User name: ${profile?.name || "Client"}.`
           }
 
           if (responseText && responseText.length > 0) {
-            const sanitizedText = sanitizeAIOutput(responseText);
-            const sanitizedThought = sanitizeAIOutput(thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText));
+            const sanitizedText = sanitizeAIOutput(responseText, cleanMessage);
+            const sanitizedThought = sanitizeAIOutput(thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText), cleanMessage);
 
             const functionCalls: any[] = [];
             const extractedDraft = extractDraftFromText(sanitizedText, { prompt: cleanMessage });
@@ -264,8 +265,8 @@ User name: ${profile?.name || "Client"}.`;
 
   // Authoritative statutory engine fallback
   const fallback = generateStatutoryAdvisory(cleanMessage, profile);
-  const sanitizedText = sanitizeAIOutput(fallback.text);
-  const sanitizedThought = sanitizeAIOutput(fallback.thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText));
+  const sanitizedText = sanitizeAIOutput(fallback.text, cleanMessage);
+  const sanitizedThought = sanitizeAIOutput(fallback.thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText), cleanMessage);
 
   return res.status(200).json({
     success: true,
