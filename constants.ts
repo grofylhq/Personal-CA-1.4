@@ -377,9 +377,24 @@ export const AVAILABLE_AI_MODELS: AIModelOption[] = [
     description: 'Optimized enterprise assistant for commercial contracts and analytical modeling.'
   },
   { 
+    key: 'nvidia/nemotron-3-super-120b-a12b:free', 
+    name: 'Nvidia Nemotron 3 Super 120B', 
+    description: '120B parameter enterprise architecture for statutory compliance and complex corporate advisory.'
+  },
+  { 
+    key: 'nvidia/nemotron-3-ultra-550b-a55b:free', 
+    name: 'Nvidia Nemotron 3 Ultra 550B', 
+    description: '550B ultra-scale frontier intelligence for statutory dispute strategy and intricate tax structuring.'
+  },
+  { 
+    key: 'google/gemma-4-26b-a4b-it:free', 
+    name: 'Google Gemma 4 26B', 
+    description: 'Next-generation instruction-tuned model for legal drafting, compliance checklists, and analytics.'
+  },
+  { 
     key: 'openrouter/free', 
-    name: 'OpenRouter Free Dynamic Router', 
-    description: 'Auto-routing cluster across top available foundation models.'
+    name: 'Personal CFO RAG', 
+    description: 'Auto-routing statutory RAG cluster across top available foundation models.'
   }
 ];
 

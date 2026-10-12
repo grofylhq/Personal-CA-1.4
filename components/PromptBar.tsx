@@ -74,7 +74,10 @@ export const DEFAULT_MODELS: PromptBarModel[] = [
   { key: 'inclusionai/ling-3.1-flash', name: 'InclusionAI Ling 3.1 Flash' },
   { key: 'google/gemma-4-31b-it:free', name: 'Google Gemma 4 31B' },
   { key: 'nvidia/nemotron-3.5-lightning:free', name: 'Nvidia Nemotron 3.5' },
-  { key: 'openrouter/free', name: 'OpenRouter Free' }
+  { key: 'nvidia/nemotron-3-super-120b-a12b:free', name: 'Nvidia Nemotron 3 Super 120B' },
+  { key: 'nvidia/nemotron-3-ultra-550b-a55b:free', name: 'Nvidia Nemotron 3 Ultra 550B' },
+  { key: 'google/gemma-4-26b-a4b-it:free', name: 'Google Gemma 4 26B' },
+  { key: 'openrouter/free', name: 'Personal CFO RAG' }
 ];
 
 export const DEFAULT_EFFORTS = ['Low', 'Medium', 'High', 'Extra', 'Max'];

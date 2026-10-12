@@ -29,8 +29,10 @@ export const DEFAULT_OPENROUTER_MODELS = [
   "inclusionai/ling-3.1-flash",
   "google/gemma-4-31b-it:free",
   "nvidia/nemotron-3.5-lightning:free",
-  "openrouter/free",
   "nvidia/nemotron-3-super-120b-a12b:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "openrouter/free",
   "thinkingmachines/inkling-small:free"
 ];
 
