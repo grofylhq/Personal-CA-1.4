@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
-  Sparkles, Search, Filter, ArrowUpRight, AlertCircle, 
-  RefreshCw, Award, Rocket, Compass, TrendingUp, CheckCircle, Info, Landmark, Lightbulb, 
-  Globe, Share2, Check, Clock, Calendar, Database, X, Copy
+  Sparkles, Search, ArrowUpRight, AlertCircle, 
+  RefreshCw, Rocket, Compass, TrendingUp, CheckCircle, Landmark, Lightbulb, 
+  Globe, Share2, Check, Clock, X, Copy, Bookmark, BookmarkCheck,
+  ArrowRight, MessageSquare, SlidersHorizontal, ChevronDown, ChevronUp,
+  FileCheck2, ShieldCheck, DollarSign, Award, Layers
 } from 'lucide-react';
 import { supabase } from '../../utils/supabase';
 
-interface Opportunity {
+export interface Opportunity {
   id: string;
   title: string;
   category: string;
@@ -17,6 +19,12 @@ interface Opportunity {
   applyUri: string;
   curatorNotes?: string;
   sourceType?: 'luma' | 'linkedin' | 'website' | string;
+  isEquityFree?: boolean;
+  stage?: string;
+}
+
+interface StartupOpportunitiesProps {
+  onConsultCFO?: (prompt: string) => void;
 }
 
 const FALLBACK_OPPORTUNITIES: Opportunity[] = [
@@ -30,7 +38,9 @@ const FALLBACK_OPPORTUNITIES: Opportunity[] = [
     grantAmount: "Up to ₹50 Lakhs (Grants + Debt)",
     applyUri: "https://seedfund.startupindia.gov.in",
     curatorNotes: "Requires DPIIT recognition and active incorporation of less than 2 years. Partner incubators like IITs, IIMs, and T-Hub conduct monthly selection pitches.",
-    sourceType: "website"
+    sourceType: "website",
+    isEquityFree: false,
+    stage: "Early Prototype to Seed"
   },
   {
     id: "opp-birac-big-29",
@@ -42,19 +52,23 @@ const FALLBACK_OPPORTUNITIES: Opportunity[] = [
     grantAmount: "Up to ₹50 Lakhs (100% Equity-Free)",
     applyUri: "https://birac.nic.in/big.php",
     curatorNotes: "Requires proof-of-concept and strong IP patent posture. Unmatched non-dilutive capital for healthcare and life-science founders.",
-    sourceType: "website"
+    sourceType: "website",
+    isEquityFree: true,
+    stage: "PoC & Clinical Validation"
   },
   {
     id: "opp-samridh-2026",
     title: "MeitY SAMRIDH Scheme - Accelerator Cohort",
     category: "Cohorts & Funding",
-    deadline: "Cohort Window Open",
-    provider: "Ministry of Electronics and Information Technology (MeitY)",
+    deadline: "Rolling Cohort Windows",
+    provider: "Ministry of Electronics & IT (MeitY)",
     description: "Matches venture capital investment up to ₹40 Lakhs with hands-on acceleration for software, AI/ML, and SaaS startups with working prototypes and early customer revenue.",
     grantAmount: "Up to ₹40 Lakhs Matching Capital",
     applyUri: "https://msh.meity.gov.in/schemes/samridh",
     curatorNotes: "Targeted at tech startups with proven software products looking to scale commercial deployment across India and global markets.",
-    sourceType: "website"
+    sourceType: "website",
+    isEquityFree: false,
+    stage: "Early Commercial Traction"
   },
   {
     id: "opp-100x-class-12",
@@ -66,7 +80,9 @@ const FALLBACK_OPPORTUNITIES: Opportunity[] = [
     grantAmount: "₹1.25 Crore via iSAFE Note",
     applyUri: "https://www.100x.vc/pitch",
     curatorNotes: "Requires strong founder-market fit, proven early velocity, and scalable digital customer acquisition economics.",
-    sourceType: "website"
+    sourceType: "website",
+    isEquityFree: false,
+    stage: "Pre-Seed to Seed"
   },
   {
     id: "opp-peak-xv-surge-11",
@@ -78,7 +94,9 @@ const FALLBACK_OPPORTUNITIES: Opportunity[] = [
     grantAmount: "Up to $3,000,000 USD",
     applyUri: "https://www.surgeahead.com/apply/",
     curatorNotes: "High-conviction founders building across AI, enterprise SaaS, developer tooling, and consumer platforms.",
-    sourceType: "website"
+    sourceType: "website",
+    isEquityFree: false,
+    stage: "Seed to Series A"
   },
   {
     id: "opp-dst-nidhi-eir",
@@ -90,7 +108,9 @@ const FALLBACK_OPPORTUNITIES: Opportunity[] = [
     grantAmount: "₹5.4 Lakhs Fellowship + Incubation",
     applyUri: "https://www.nidhi-eir.in",
     curatorNotes: "Ideal for solo technical founders during the initial product incubation and R&D phase.",
-    sourceType: "website"
+    sourceType: "website",
+    isEquityFree: true,
+    stage: "Idea & Prototype"
   },
   {
     id: "opp-antler-residency-2026",
@@ -102,23 +122,48 @@ const FALLBACK_OPPORTUNITIES: Opportunity[] = [
     grantAmount: "₹2.5 Crore ($250k) Pre-Seed Capital",
     applyUri: "https://www.antler.co/india",
     curatorNotes: "Deep hands-on cohort focusing on AI agents, high-velocity software, and global Indian cross-border SaaS.",
-    sourceType: "website"
+    sourceType: "website",
+    isEquityFree: false,
+    stage: "Day Zero to Pre-Seed"
   },
   {
     id: "opp-karnataka-ssf-2026",
-    title: "Karnataka Startup Seed Fund",
+    title: "Karnataka Startup Seed Fund (Idea2PoC ELEVATE)",
     category: "Grants & Funding",
-    deadline: "Rolling",
-    provider: "KSUM / Karnataka Govt",
-    description: "Up to ₹50 Lakhs grant + ₹2 Cr subsidy for Karnataka-registered startups in deep-tech, agriculture, defence, health. Requires KSUM recognition.",
-    grantAmount: "Up to ₹50 Lakhs",
+    deadline: "Annual Call & Rolling",
+    provider: "Department of Electronics, IT & BT, Govt of Karnataka",
+    description: "Up to ₹50 Lakhs grant + incubation support for Karnataka-registered startups in deep-tech, agriculture, defence, health, and clean technology.",
+    grantAmount: "Up to ₹50 Lakhs (100% Equity-Free)",
     applyUri: "https://ksum.org/startup-india/",
-    curatorNotes: "Register on KSUM portal first; link your startup to a Karnataka-incorporated entity.",
-    sourceType: "website"
+    curatorNotes: "Register on Startup Karnataka portal first; requires entity registration in Karnataka with valid GSTIN.",
+    sourceType: "website",
+    isEquityFree: true,
+    stage: "Proof of Concept"
+  },
+  {
+    id: "opp-thub-lab32",
+    title: "T-Hub Lab32 Market Acceleration Program",
+    category: "Cohorts & Funding",
+    deadline: "Bi-Annual Cohorts",
+    provider: "T-Hub (Hyderabad)",
+    description: "India's premier institutional innovation hub offering 100 days of intensive scale acceleration, corporate pilots with Fortune 500s, and direct investor demo days.",
+    grantAmount: "Pilot Access + Up to ₹50L Co-invest",
+    applyUri: "https://t-hub.co/lab32/",
+    curatorNotes: "Focus on B2B SaaS, fintech, enterprise automation, and deep tech with existing minimum viable product.",
+    sourceType: "website",
+    isEquityFree: true,
+    stage: "Product-Market Fit"
   }
 ];
 
-const StartupOpportunities: React.FC = () => {
+const READINESS_CRITERIA = [
+  { id: 'incorporation', label: 'Private Limited / LLP Incorporated (< 2 yrs)' },
+  { id: 'dpiit', label: 'DPIIT Recognition Certificate (Form-1 Approved)' },
+  { id: 'financials', label: 'CA Net Worth & Clean Statutory Filing Record' },
+  { id: 'deck', label: 'Verified Pitch Deck & 3-Yr Financial Unit Model' }
+];
+
+const StartupOpportunities: React.FC<StartupOpportunitiesProps> = ({ onConsultCFO }) => {
   const [opportunities, setOpportunities] = useState<Opportunity[]>(() => {
     try {
       const cached = localStorage.getItem('startup_opportunities_data');
@@ -139,8 +184,54 @@ const StartupOpportunities: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [sortBy, setSortBy] = useState<'recommended' | 'value' | 'deadline' | 'alpha'>('recommended');
   const [activeDetailsId, setActiveDetailsId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showSavedOnly, setShowSavedOnly] = useState<boolean>(false);
+  const [lastSyncedTime, setLastSyncedTime] = useState<string>('Just now');
+
+  // Bookmarks state (stored in localStorage)
+  const [savedIds, setSavedIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('startup_bookmarked_opps');
+      return saved ? JSON.parse(saved) : [];
+    } catch (_) {
+      return [];
+    }
+  });
+
+  // Statutory readiness checks state (stored per opportunity id)
+  const [readinessChecks, setReadinessChecks] = useState<Record<string, Record<string, boolean>>>(() => {
+    try {
+      const checks = localStorage.getItem('startup_readiness_checks');
+      return checks ? JSON.parse(checks) : {};
+    } catch (_) {
+      return {};
+    }
+  });
+
+  const toggleBookmark = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSavedIds(prev => {
+      const next = prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id];
+      try {
+        localStorage.setItem('startup_bookmarked_opps', JSON.stringify(next));
+      } catch (_) {}
+      return next;
+    });
+  };
+
+  const toggleReadinessCheck = (oppId: string, criterionId: string) => {
+    setReadinessChecks(prev => {
+      const oppChecks = prev[oppId] || {};
+      const updatedOpp = { ...oppChecks, [criterionId]: !oppChecks[criterionId] };
+      const next = { ...prev, [oppId]: updatedOpp };
+      try {
+        localStorage.setItem('startup_readiness_checks', JSON.stringify(next));
+      } catch (_) {}
+      return next;
+    });
+  };
 
   const fetchOpportunities = async (isManual: boolean = false) => {
     if (isManual) {
@@ -183,7 +274,9 @@ const StartupOpportunities: React.FC = () => {
             grantAmount: item.grantAmount || item.grant_amount || '',
             applyUri: item.applyUri || item.apply_uri || '',
             curatorNotes: item.curatorNotes || item.curator_notes || '',
-            sourceType: item.sourceType || item.source_type || 'website'
+            sourceType: item.sourceType || item.source_type || 'website',
+            isEquityFree: item.isEquityFree ?? item.is_equity_free ?? false,
+            stage: item.stage || 'Seed / Early Stage'
           }));
         }
       } catch (sbException) {
@@ -199,9 +292,10 @@ const StartupOpportunities: React.FC = () => {
     if (fetchedOpps.length > 0) {
       setOpportunities(fetchedOpps);
       localStorage.setItem('startup_opportunities_data', JSON.stringify(fetchedOpps));
+      setLastSyncedTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
       setError(null);
     } else if (opportunities.length === 0) {
-      setError('Unable to reach opportunities database. Please check your connection.');
+      setError('Unable to reach opportunities database. Displaying verified offline statutory catalog.');
     }
 
     setIsLoading(false);
@@ -212,77 +306,63 @@ const StartupOpportunities: React.FC = () => {
     fetchOpportunities();
   }, []);
 
-  const categories = ['All', 'Grants & Funding', 'Cohorts & Funding', 'Seed Funding', 'Competitions'];
+  const categories = useMemo(() => {
+    const rawCategories = Array.from(new Set(opportunities.map(o => o.category))).filter(Boolean);
+    return ['All', ...rawCategories];
+  }, [opportunities]);
 
-  const filteredOpportunities = opportunities.filter(opp => {
-    const matchesSearch = 
-      opp.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      opp.provider.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      opp.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (opp.grantAmount && opp.grantAmount.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (opp.sourceType && opp.sourceType.toLowerCase().includes(searchQuery.toLowerCase()));
-    
-    const matchesCategory = selectedCategory === 'All' || opp.category === selectedCategory;
+  // Filtered & sorted opportunities
+  const filteredOpportunities = useMemo(() => {
+    return opportunities
+      .filter(opp => {
+        // Saved filter
+        if (showSavedOnly && !savedIds.includes(opp.id)) return false;
 
-    return matchesSearch && matchesCategory;
-  });
+        // Category filter
+        if (selectedCategory !== 'All' && opp.category !== selectedCategory) return false;
 
-  const getCategoryBadge = (cat: string) => {
-    switch (cat) {
-      case 'Grants & Funding':
-        return {
-          color: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-          icon: <Landmark size={12} className="text-amber-500" />
-        };
-      case 'Cohorts & Funding':
-        return {
-          color: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
-          icon: <Rocket size={12} className="text-sky-500" />
-        };
-      case 'Seed Funding':
-        return {
-          color: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-          icon: <TrendingUp size={12} className="text-emerald-500" />
-        };
-      case 'Competitions':
-        return {
-          color: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
-          icon: <Award size={12} className="text-purple-500" />
-        };
-      default:
-        return {
-          color: 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20',
-          icon: <Sparkles size={12} className="text-slate-500" />
-        };
-    }
-  };
+        // Search query
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          const match = 
+            opp.title.toLowerCase().includes(q) ||
+            opp.provider.toLowerCase().includes(q) ||
+            opp.description.toLowerCase().includes(q) ||
+            (opp.grantAmount && opp.grantAmount.toLowerCase().includes(q)) ||
+            (opp.curatorNotes && opp.curatorNotes.toLowerCase().includes(q));
+          if (!match) return false;
+        }
 
-  const getSourceDetails = (sourceType?: string) => {
-    switch (sourceType) {
-      case 'luma':
-        return {
-          label: 'Luma Event Registry',
-          icon: <Globe size={11} className="text-purple-500" />,
-          buttonText: 'Register on Luma',
-          badgeClass: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
-        };
-      case 'linkedin':
-        return {
-          label: 'Official Founder Post',
-          icon: <Share2 size={11} className="text-blue-500" />,
-          buttonText: 'View LinkedIn Post',
-          badgeClass: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'
-        };
-      case 'website':
-      default:
-        return {
-          label: 'Official Government/VC Portal',
-          icon: <Globe size={11} className="text-amber-500" />,
-          buttonText: 'Apply on Official Portal',
-          badgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
-        };
-    }
-  };
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'value') {
+          const parseVal = (str?: string) => {
+            if (!str) return 0;
+            if (str.includes('$')) return 250000000;
+            if (str.includes('Cr') || str.includes('Crore')) return 10000000;
+            if (str.includes('Lakh')) return 5000000;
+            return 100000;
+          };
+          return parseVal(b.grantAmount) - parseVal(a.grantAmount);
+        }
+        if (sortBy === 'deadline') {
+          return a.deadline.localeCompare(b.deadline);
+        }
+        if (sortBy === 'alpha') {
+          return a.title.localeCompare(b.title);
+        }
+        return 0; // recommended order
+      });
+  }, [opportunities, searchQuery, selectedCategory, sortBy, showSavedOnly, savedIds]);
+
+  // Ecosystem summary statistics
+  const metrics = useMemo(() => {
+    const total = opportunities.length;
+    const grantsCount = opportunities.filter(o => o.category.includes('Grant') || o.isEquityFree).length;
+    const vcCount = opportunities.filter(o => o.category.includes('Seed') || o.category.includes('Cohort')).length;
+    return { total, grantsCount, vcCount };
+  }, [opportunities]);
 
   const handleCopyLink = (opp: Opportunity, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -293,74 +373,190 @@ const StartupOpportunities: React.FC = () => {
     }
   };
 
+  const handleAskCFO = (opp: Opportunity, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onConsultCFO) {
+      const prompt = `I would like to apply for the "${opp.title}" organized by ${opp.provider}.
+Grant/Capital value: ${opp.grantAmount || 'Standard cohort funding'}.
+Can you provide:
+1. Complete statutory eligibility criteria (DPIIT status, incorporation age, shareholding caps).
+2. Key compliance considerations (Section 56(2)(viib) angel tax safety, instrument structure like iSAFE/CCDs vs direct grant).
+3. Strategic preparation roadmap for our executive pitch?`;
+      onConsultCFO(prompt);
+    }
+  };
+
   const isDeadlineRolling = (deadline: string) => {
-    return deadline.toLowerCase().includes('rolling') || deadline.toLowerCase().includes('ongoing');
+    const d = deadline.toLowerCase();
+    return d.includes('rolling') || d.includes('ongoing') || d.includes('continuous');
   };
 
   return (
-    <div id="startup-opportunities-panel" className="space-y-4 max-w-5xl mx-auto">
-      {/* ECOSYSTEM STATUS HEADER */}
-      <div className="flex items-center justify-end text-xs px-1 select-none flex-wrap gap-2 pt-1">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => fetchOpportunities(true)}
-            disabled={isRefreshing}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-slate-700 dark:text-neutral-200 text-[11px] font-semibold transition-all border border-slate-200/80 dark:border-neutral-700 disabled:opacity-50 cursor-pointer"
-            title="Refresh database records"
-          >
-            <RefreshCw size={12} className={isRefreshing ? 'animate-spin text-amber-500' : ''} />
-            <span>{isRefreshing ? 'Syncing...' : 'Refresh'}</span>
-          </button>
-          <span className="text-slate-500 dark:text-neutral-400 font-semibold text-[11px] px-2 py-1 bg-slate-100 dark:bg-neutral-850 rounded-lg border border-slate-200 dark:border-neutral-800">
-            {filteredOpportunities.length} Available
-          </span>
+    <div id="startup-opportunities-panel" className="space-y-4 sm:space-y-6 max-w-5xl mx-auto pb-8">
+      {/* 1. EXECUTIVE HERO & LIVE ECOSYSTEM BANNER */}
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-neutral-900 border border-neutral-800 text-white p-4 sm:p-6 shadow-xl">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full -mr-28 -mt-28 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-amber-600/5 rounded-full -ml-24 -mb-24 blur-3xl pointer-events-none" />
+
+        <div className="relative z-10 space-y-4">
+          {/* Header Row: Title & Sync Controls */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] sm:text-xs font-mono font-bold tracking-widest text-amber-400 uppercase">
+                  DPIIT & Venture Capital Desk
+                </span>
+                <span className="text-neutral-600 dark:text-neutral-500">·</span>
+                <span className="text-[10px] sm:text-xs text-neutral-400 font-mono">
+                  India Portal 2026-27
+                </span>
+              </div>
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-black tracking-tight text-white">
+                Startup Opportunities Hub
+              </h1>
+              <p className="text-xs sm:text-sm text-neutral-300 max-w-2xl leading-relaxed">
+                Autonomous tracking of Central & State government seed schemes, equity-free grants, and premier institutional venture cohorts.
+              </p>
+            </div>
+
+            {/* Sync Status & Refresh */}
+            <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+              <button
+                onClick={() => fetchOpportunities(true)}
+                disabled={isRefreshing}
+                className="h-9 px-3 rounded-xl bg-neutral-800 hover:bg-neutral-750 text-neutral-200 text-xs font-semibold transition-all border border-neutral-700 flex items-center gap-2 disabled:opacity-50 cursor-pointer active:scale-98"
+                title="Sync live opportunities database"
+              >
+                <RefreshCw size={13} className={isRefreshing ? 'animate-spin text-amber-400' : 'text-neutral-400'} />
+                <span className="hidden sm:inline">{isRefreshing ? 'Syncing...' : 'Sync Database'}</span>
+                <span className="sm:hidden">{isRefreshing ? 'Syncing' : 'Sync'}</span>
+              </button>
+
+              <button
+                onClick={() => setShowSavedOnly(!showSavedOnly)}
+                className={`h-9 px-3 rounded-xl text-xs font-semibold transition-all border flex items-center gap-1.5 cursor-pointer active:scale-98 ${
+                  showSavedOnly 
+                    ? 'bg-amber-400 text-neutral-950 border-amber-300 font-bold shadow-xs' 
+                    : 'bg-neutral-800 hover:bg-neutral-750 text-neutral-300 border-neutral-700'
+                }`}
+                title="View saved shortlisted opportunities"
+              >
+                <Bookmark size={13} className={showSavedOnly ? 'fill-neutral-950 text-neutral-950' : 'text-neutral-400'} />
+                <span>Saved ({savedIds.length})</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Metric Bento Cards (Responsive 2x2 on Mobile, 4 Columns on Desktop) */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 pt-2">
+            <div className="p-3 sm:p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-between">
+              <span className="text-[10px] font-mono uppercase text-neutral-400 tracking-wider">
+                Total Tracked
+              </span>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-lg sm:text-2xl font-black text-white">{metrics.total}</span>
+                <span className="text-[10px] text-amber-400 font-medium">Active Programs</span>
+              </div>
+            </div>
+
+            <div className="p-3 sm:p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-between">
+              <span className="text-[10px] font-mono uppercase text-neutral-400 tracking-wider">
+                Govt Grants
+              </span>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-lg sm:text-2xl font-black text-emerald-400">{metrics.grantsCount}</span>
+                <span className="text-[10px] text-neutral-400 font-medium">Non-Dilutive</span>
+              </div>
+            </div>
+
+            <div className="p-3 sm:p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-between">
+              <span className="text-[10px] font-mono uppercase text-neutral-400 tracking-wider">
+                VC Accelerators
+              </span>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-lg sm:text-2xl font-black text-sky-400">{metrics.vcCount}</span>
+                <span className="text-[10px] text-neutral-400 font-medium">Top Tier</span>
+              </div>
+            </div>
+
+            <div className="p-3 sm:p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-between">
+              <span className="text-[10px] font-mono uppercase text-neutral-400 tracking-wider">
+                Max Capital Size
+              </span>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-base sm:text-xl font-black text-amber-300">₹25 Cr+</span>
+                <span className="text-[10px] text-neutral-400 font-medium">($3M USD)</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* FILTER & SEARCH CONTROLS */}
-      <div className="space-y-2.5">
-        <div className="relative">
-          <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-neutral-500">
-            <Search size={16} />
-          </span>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search opportunities by title, incubator, grant value, or scope..."
-            className="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-xl text-sm placeholder-slate-400 dark:placeholder-neutral-500 text-slate-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all shadow-xs"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+      {/* 2. SEARCH & RESPONSIVE FILTER CONTROLS */}
+      <div className="space-y-3 bg-white dark:bg-neutral-900/90 border border-slate-200 dark:border-neutral-800 rounded-2xl p-3 sm:p-4 shadow-xs">
+        {/* Search Row & Sort Dropdown */}
+        <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+          <div className="relative flex-1">
+            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-neutral-500">
+              <Search size={16} />
+            </span>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by grant name, incubator, ministry, or keyword..."
+              className="w-full pl-10 pr-9 py-2.5 bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 rounded-xl text-xs sm:text-sm placeholder-slate-400 dark:placeholder-neutral-500 text-slate-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-neutral-200 cursor-pointer"
+                title="Clear search"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+
+          {/* Sort Select */}
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-xs text-slate-500 dark:text-neutral-400 font-medium hidden md:inline">Sort:</span>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="w-full sm:w-auto px-3 py-2.5 bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 rounded-xl text-xs font-semibold text-slate-700 dark:text-neutral-200 focus:outline-none focus:border-amber-500 cursor-pointer"
             >
-              <X size={15} />
-            </button>
-          )}
+              <option value="recommended">Featured / Recommended</option>
+              <option value="value">Highest Capital Value</option>
+              <option value="deadline">Application Deadline</option>
+              <option value="alpha">Program Title (A-Z)</option>
+            </select>
+          </div>
         </div>
 
-        {/* CATEGORY PILLS */}
-        <div className="flex flex-wrap gap-1.5 items-center">
+        {/* Category Segmented Scrollable Control (Zero-Pill, Mobile Swipe Friendly) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 scrollbar-none scroll-smooth">
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat;
             const count = cat === 'All' 
               ? opportunities.length 
               : opportunities.filter(o => o.category === cat).length;
-            
+
             return (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer shrink-0 ${
                   isSelected
-                    ? 'bg-amber-500 text-neutral-950 border-amber-500 shadow-xs font-bold'
-                    : 'bg-white dark:bg-neutral-900 border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-neutral-850'
+                    ? 'bg-amber-500 text-neutral-950 border-amber-500 font-bold shadow-xs'
+                    : 'bg-white dark:bg-neutral-950 border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-neutral-850'
                 }`}
               >
                 <span>{cat}</span>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                  isSelected ? 'bg-black/15 text-neutral-950 font-bold' : 'bg-slate-100 dark:bg-neutral-800 text-slate-500 dark:text-neutral-400'
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-md ${
+                  isSelected 
+                    ? 'bg-black/15 text-neutral-950 font-bold' 
+                    : 'bg-slate-100 dark:bg-neutral-800 text-slate-500 dark:text-neutral-400'
                 }`}>
                   {count}
                 </span>
@@ -370,205 +566,265 @@ const StartupOpportunities: React.FC = () => {
         </div>
       </div>
 
-      {/* ERROR PANEL */}
+      {/* ERROR NOTICE */}
       {error && (
-        <div className="p-3.5 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30 rounded-2xl flex items-start gap-3 text-rose-800 dark:text-rose-300 text-xs">
+        <div className="p-3.5 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 rounded-2xl flex items-start gap-3 text-amber-800 dark:text-amber-300 text-xs">
           <AlertCircle size={16} className="shrink-0 mt-0.5" />
           <p className="leading-relaxed">{error}</p>
         </div>
       )}
 
-      {/* LOADING STATE */}
+      {/* 3. OPPORTUNITY CARDS STREAM */}
       {isLoading ? (
-        <div className="py-20 flex flex-col items-center justify-center text-center">
+        <div className="py-24 flex flex-col items-center justify-center text-center">
           <div className="w-10 h-10 rounded-full border-2 border-amber-500/20 border-t-amber-500 animate-spin mb-3" />
           <p className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-neutral-200">
-            Connecting to Supabase Database...
+            Synchronizing Opportunities Repository...
           </p>
           <p className="text-[11px] text-slate-500 dark:text-neutral-400 mt-1 max-w-xs leading-relaxed">
-            Retrieving synchronized opportunities repository
+            Querying live DPIIT registry & venture capital pipelines
           </p>
         </div>
       ) : filteredOpportunities.length === 0 ? (
-        <div className="text-center py-16 bg-slate-50/50 dark:bg-neutral-900/40 rounded-2xl border border-dashed border-slate-200 dark:border-neutral-800">
-          <Compass size={32} className="mx-auto text-amber-500/40 mb-2.5" />
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300">
-            No matching opportunities found
-          </p>
-          <p className="text-xs text-slate-500 dark:text-neutral-400 mt-1">
-            Try adjusting your search terms or selecting 'All' categories.
-          </p>
+        <div className="text-center py-16 px-4 bg-white dark:bg-neutral-900 rounded-2xl border border-dashed border-slate-200 dark:border-neutral-800 space-y-3">
+          <Compass size={36} className="mx-auto text-amber-500/40" />
+          <div className="space-y-1">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              No Opportunities Found
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-neutral-400 max-w-sm mx-auto">
+              {showSavedOnly 
+                ? "You haven't bookmarked any opportunities yet. Click the bookmark icon on any opportunity card to save it."
+                : "No matching opportunities match your current filters. Try searching for a different keyword or resetting filters."}
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              setSearchQuery('');
+              setSelectedCategory('All');
+              setShowSavedOnly(false);
+            }}
+            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-750 text-slate-800 dark:text-neutral-200 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+          >
+            Reset All Filters
+          </button>
         </div>
       ) : (
-        /* OPPORTUNITY CARDS LIST */
-        <div className="space-y-3.5">
+        <div className="space-y-4">
           {filteredOpportunities.map((opp) => {
             const isExpanded = activeDetailsId === opp.id;
-            const catBadge = getCategoryBadge(opp.category);
-            const src = getSourceDetails(opp.sourceType);
+            const isSaved = savedIds.includes(opp.id);
             const isRolling = opp.deadline ? isDeadlineRolling(opp.deadline) : false;
+            const oppChecks = readinessChecks[opp.id] || {};
+            const completedChecksCount = READINESS_CRITERIA.filter(c => oppChecks[c.id]).length;
 
             return (
               <div
                 key={opp.id}
-                className={`group bg-white dark:bg-[#121212] border rounded-2xl transition-all duration-200 overflow-hidden ${
+                className={`bg-white dark:bg-neutral-900 border rounded-2xl sm:rounded-3xl transition-all duration-200 overflow-hidden shadow-xs ${
                   isExpanded
-                    ? 'border-amber-500/50 shadow-md ring-1 ring-amber-500/20'
-                    : 'border-slate-200/90 dark:border-neutral-800/90 hover:border-amber-500/30 hover:shadow-xs'
+                    ? 'border-amber-500/50 ring-1 ring-amber-500/20 shadow-md'
+                    : 'border-slate-200/90 dark:border-neutral-800 hover:border-amber-500/30'
                 }`}
               >
-                {/* PRIMARY CARD CONTAINER */}
-                <div className="p-4 sm:p-5 space-y-3.5">
-                  {/* METADATA BAR */}
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {/* Category Badge */}
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[10px] font-bold uppercase tracking-wider ${catBadge.color}`}>
-                        {catBadge.icon}
-                        <span>{opp.category}</span>
+                {/* CARD BODY */}
+                <div className="p-4 sm:p-6 space-y-4">
+                  {/* Clean Unboxed Metadata Header (Zero-Pill Rule) */}
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-neutral-400 flex-wrap">
+                      <span className="font-bold text-amber-600 dark:text-amber-400">
+                        {opp.provider}
                       </span>
-
-                      {/* Source Badge */}
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[10px] font-bold ${src.badgeClass}`}>
-                        {src.icon}
-                        <span>{src.label}</span>
+                      <span aria-hidden="true" className="text-slate-300 dark:text-neutral-700">·</span>
+                      <span className="font-medium text-slate-700 dark:text-neutral-300">
+                        {opp.category}
                       </span>
-
-                      {/* Deadline Status Badge */}
-                      {opp.deadline && (
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[10px] font-bold ${
-                          isRolling
-                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                            : 'bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-neutral-400 border-slate-200 dark:border-neutral-700'
-                        }`}>
-                          <Clock size={11} className={isRolling ? 'text-emerald-500' : 'text-slate-400'} />
-                          <span>Deadline: {opp.deadline}</span>
-                        </span>
+                      {opp.stage && (
+                        <>
+                          <span aria-hidden="true" className="text-slate-300 dark:text-neutral-700">·</span>
+                          <span>{opp.stage}</span>
+                        </>
                       )}
+                      <span aria-hidden="true" className="text-slate-300 dark:text-neutral-700">·</span>
+                      <span className="flex items-center gap-1">
+                        <span className={`w-1.5 h-1.5 rounded-full ${isRolling ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+                        <span>{opp.deadline}</span>
+                      </span>
                     </div>
 
-                    {/* Quick Share / Copy Action */}
-                    <div className="flex items-center gap-1">
+                    {/* Bookmark & Share Actions */}
+                    <div className="flex items-center gap-1 shrink-0 ml-auto">
+                      <button
+                        onClick={(e) => toggleBookmark(opp.id, e)}
+                        className={`p-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                          isSaved 
+                            ? 'text-amber-500 bg-amber-500/10 hover:bg-amber-500/20' 
+                            : 'text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800'
+                        }`}
+                        title={isSaved ? "Remove from saved shortlist" : "Save to shortlist"}
+                        aria-label="Bookmark opportunity"
+                      >
+                        <Bookmark size={16} className={isSaved ? "fill-amber-500 text-amber-500" : ""} />
+                      </button>
+
                       {opp.applyUri && (
                         <button
                           onClick={(e) => handleCopyLink(opp, e)}
-                          className="px-2 py-1 rounded-lg text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer"
-                          title="Copy official link"
+                          className="p-2 rounded-xl text-slate-400 dark:text-neutral-500 hover:text-slate-700 dark:hover:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                          title="Copy official application link"
+                          aria-label="Copy link"
                         >
                           {copiedId === opp.id ? (
-                            <>
-                              <Check size={12} className="text-emerald-500" />
-                              <span className="text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">Copied!</span>
-                            </>
+                            <Check size={16} className="text-emerald-500" />
                           ) : (
-                            <>
-                              <Copy size={12} />
-                              <span className="text-[10px] hidden sm:inline">Share</span>
-                            </>
+                            <Copy size={16} />
                           )}
                         </button>
                       )}
                     </div>
                   </div>
 
-                  {/* TITLE & PROVIDER */}
-                  <div className="space-y-1">
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-snug group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                  {/* Title & Primary Description */}
+                  <div className="space-y-1.5">
+                    <h2 className="text-base sm:text-lg lg:text-xl font-display font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
                       {opp.title}
-                    </h3>
-                    <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-semibold tracking-wide uppercase">
-                      <span>Organized by {opp.provider}</span>
-                    </div>
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-300 leading-relaxed font-normal">
+                      {opp.description}
+                    </p>
                   </div>
 
-                  {/* CAPITAL / GRANT VALUE HIGHLIGHT CALLOUT */}
+                  {/* High-Contrast Capital / Grant Financial Block */}
                   {opp.grantAmount && (
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
-                        Grant / Investment Value:
-                      </span>
-                      <span className="text-xs font-black text-amber-700 dark:text-amber-300">
-                        {opp.grantAmount}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* SUMMARY PARAGRAPH */}
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-300 leading-relaxed font-normal">
-                    {opp.description}
-                  </p>
-
-                  {/* EXPANDABLE SECTION */}
-                  {isExpanded && (
-                    <div className="pt-3 border-t border-slate-200 dark:border-neutral-850 space-y-3.5 animate-fade-in">
-                      {/* CA CURATOR STRATEGY ADVISORY */}
-                      {opp.curatorNotes && (
-                        <div className="bg-slate-900 dark:bg-black border border-amber-500/30 rounded-xl p-3.5 space-y-1.5 shadow-xs">
-                          <div className="flex items-center gap-2 text-amber-400">
-                            <Lightbulb size={14} className="shrink-0 text-amber-400" />
-                            <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">
-                              CFO & VC Strategy Advisory Board
-                            </span>
-                          </div>
-                          <p className="text-xs text-neutral-300 leading-relaxed font-medium">
-                            {opp.curatorNotes}
-                          </p>
-                        </div>
-                      )}
-
-                      {/* STATUTORY PREPARATION CHECKLIST */}
-                      <div className="bg-slate-50 dark:bg-neutral-900/80 border border-slate-200/80 dark:border-neutral-800 rounded-xl p-3.5 space-y-2.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400 block">
-                          Statutory Prerequisites & Readiness
+                    <div className="flex items-center justify-between p-3 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 flex-wrap gap-2">
+                      <div className="space-y-0.5">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-neutral-400 block">
+                          Grant / Capital Allocation
                         </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                          <div className="flex items-center gap-2 text-slate-700 dark:text-neutral-300">
-                            <CheckCircle size={14} className="text-emerald-500 shrink-0" />
-                            <span>Private Limited Incorporation</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-slate-700 dark:text-neutral-300">
-                            <CheckCircle size={14} className="text-amber-500 shrink-0" />
-                            <span>DPIIT Recognition Certificate</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-slate-700 dark:text-neutral-300">
-                            <CheckCircle size={14} className="text-amber-500 shrink-0" />
-                            <span>Statutory Compliance & Audit Ready</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-slate-700 dark:text-neutral-300">
-                            <CheckCircle size={14} className="text-amber-500 shrink-0" />
-                            <span>Financial Pitch Model & Deck</span>
-                          </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm sm:text-base font-black text-slate-900 dark:text-amber-300 font-display">
+                            {opp.grantAmount}
+                          </span>
+                          {opp.isEquityFree && (
+                            <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">
+                              (100% Non-Dilutive)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Readiness Progress Indicator */}
+                      <div className="text-right">
+                        <span className="text-[10px] font-mono text-slate-400 dark:text-neutral-500 uppercase">
+                          Prerequisites
+                        </span>
+                        <div className="text-xs font-semibold text-slate-700 dark:text-neutral-300">
+                          {completedChecksCount} / {READINESS_CRITERIA.length} Ready
                         </div>
                       </div>
                     </div>
                   )}
 
-                  {/* BOTTOM ACTION BAR */}
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-neutral-850 gap-2 flex-wrap">
-                    {/* Expand / Collapse Toggle */}
+                  {/* EXPANDABLE SECTION: STRATEGY & READINESS */}
+                  {isExpanded && (
+                    <div className="pt-4 border-t border-slate-200 dark:border-neutral-800 space-y-4 animate-fade-in">
+                      {/* CFO & VC Strategic Advisory */}
+                      {opp.curatorNotes && (
+                        <div className="p-4 rounded-xl bg-neutral-950 border border-amber-500/30 text-white space-y-2">
+                          <div className="flex items-center gap-2 text-amber-400">
+                            <Lightbulb size={16} className="text-amber-400 shrink-0" />
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-amber-300 font-display">
+                              Executive CFO Advisory Insights
+                            </h3>
+                          </div>
+                          <p className="text-xs text-neutral-300 leading-relaxed font-normal">
+                            {opp.curatorNotes}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Interactive Statutory Readiness Checklist */}
+                      <div className="p-4 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider font-display flex items-center gap-1.5">
+                            <FileCheck2 size={15} className="text-amber-500" />
+                            Statutory Prerequisites Tracker
+                          </span>
+                          <span className="text-[11px] text-slate-500 dark:text-neutral-400 font-mono">
+                            {completedChecksCount === READINESS_CRITERIA.length ? 'All verified' : 'Click to verify items'}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                          {READINESS_CRITERIA.map(criterion => {
+                            const isChecked = !!oppChecks[criterion.id];
+                            return (
+                              <button
+                                key={criterion.id}
+                                type="button"
+                                onClick={() => toggleReadinessCheck(opp.id, criterion.id)}
+                                className={`p-2.5 rounded-xl border text-left text-xs transition-all flex items-center gap-2.5 cursor-pointer ${
+                                  isChecked
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-medium'
+                                    : 'bg-white dark:bg-neutral-900 border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:border-slate-300'
+                                }`}
+                              >
+                                <div className={`w-4 h-4 rounded-md flex items-center justify-center shrink-0 border ${
+                                  isChecked 
+                                    ? 'bg-emerald-600 border-emerald-600 text-white' 
+                                    : 'border-slate-300 dark:border-neutral-700 bg-white dark:bg-neutral-850'
+                                }`}>
+                                  {isChecked && <Check size={12} strokeWidth={3} />}
+                                </div>
+                                <span className="leading-snug">{criterion.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* RESPONSIVE CARD ACTIONS (Mobile Friendly: minimum 44px touch targets) */}
+                  <div className="pt-3 border-t border-slate-200/90 dark:border-neutral-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                    {/* Strategy Guide Toggle */}
                     <button
                       type="button"
                       onClick={() => setActiveDetailsId(isExpanded ? null : opp.id)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-neutral-800 hover:bg-slate-200 dark:hover:bg-neutral-750 text-slate-700 dark:text-neutral-200 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="h-11 sm:h-10 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-750 text-slate-800 dark:text-neutral-200 text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer active:scale-98"
                     >
-                      <span>{isExpanded ? 'Hide Strategy Guide' : 'View Strategy Guide'}</span>
-                      <span className="text-[10px] text-slate-400">
-                        {isExpanded ? '▲' : '▼'}
-                      </span>
+                      <span>{isExpanded ? 'Hide Strategy Guide' : 'Strategy Guide & Prerequisites'}</span>
+                      {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                     </button>
 
-                    {/* Outbound Official Link */}
-                    {opp.applyUri && (
-                      <a
-                        href={opp.applyUri}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold tracking-wide transition-all shadow-xs flex items-center gap-1.5 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer ml-auto"
-                      >
-                        <span>{src.buttonText}</span>
-                        <ArrowUpRight size={14} />
-                      </a>
-                    )}
+                    {/* Right Action Cluster */}
+                    <div className="flex items-center gap-2 flex-1 sm:flex-initial">
+                      {/* Consult CFO button */}
+                      {onConsultCFO && (
+                        <button
+                          type="button"
+                          onClick={(e) => handleAskCFO(opp, e)}
+                          className="h-11 sm:h-10 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-neutral-800/80 dark:hover:bg-neutral-800 text-slate-700 dark:text-neutral-300 border border-slate-200 dark:border-neutral-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer flex-1 sm:flex-initial active:scale-98"
+                          title="Ask Personal CA to evaluate statutory eligibility"
+                        >
+                          <MessageSquare size={14} className="text-amber-500" />
+                          <span>Ask CFO</span>
+                        </button>
+                      )}
+
+                      {/* Outbound Official Portal Link */}
+                      {opp.applyUri && (
+                        <a
+                          href={opp.applyUri}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="h-11 sm:h-10 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-500 text-neutral-950 text-xs font-bold tracking-wide transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer flex-1 sm:flex-initial"
+                        >
+                          <span>Apply on Official Portal</span>
+                          <ArrowUpRight size={15} />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

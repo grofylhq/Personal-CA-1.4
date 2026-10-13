@@ -194,21 +194,21 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
   const hasLoggedTransactions = (profile.transactions || []).length > 0;
 
   return (
-    <div className="bg-white dark:bg-[#0c0c0c] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-white/10 shadow-sm space-y-6 relative overflow-hidden transition-all">
+    <div className="bg-white dark:bg-[#0c0c0c] rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 dark:border-white/10 shadow-sm space-y-4 sm:space-y-6 relative overflow-hidden transition-all">
       {/* Glow background accent */}
       <div className="absolute top-0 right-0 w-72 h-72 bg-brand-500/5 dark:bg-brand-500/10 rounded-full -mr-36 -mt-36 blur-3xl pointer-events-none" />
 
       {/* Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 relative z-10">
         <div>
-          <div className="inline-flex items-center gap-1.5 bg-brand-50 dark:bg-brand-500/10 border border-brand-100 dark:border-brand-500/20 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest text-brand-600 dark:text-brand-400 mb-1">
-            <BarChart3 size={11} /> Historical Velocity Analytics
+          <div className="inline-flex items-center gap-1.5 text-xs text-brand-600 dark:text-brand-400 font-mono mb-1">
+            <BarChart3 size={13} /> <span>Historical Velocity Analytics</span>
           </div>
-          <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            Financial & Tax Velocity Trends
+          <h3 className="text-lg sm:text-xl font-display font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2 flex-wrap">
+            <span>Financial & Tax Velocity Trends</span>
             {hasLoggedTransactions && (
-              <span className="text-[9px] bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
-                {(profile.transactions || []).length} Verified Entries
+              <span className="text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-lg font-mono font-bold">
+                {(profile.transactions || []).length} Entries
               </span>
             )}
           </h3>
@@ -218,146 +218,150 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
         </div>
 
         {/* Action Controls & Filters Bar */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Quick Add Transaction Button */}
-          <button
-            onClick={() => setShowAddTxModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-brand-600 dark:bg-brand-500 text-white dark:text-black font-black text-[10px] uppercase tracking-wider hover:opacity-90 transition-all shadow-sm active:scale-95"
-          >
-            <Plus size={13} /> Log Transaction
-          </button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            {/* Quick Add Transaction Button */}
+            <button
+              onClick={() => setShowAddTxModal(true)}
+              className="h-10 px-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 dark:bg-brand-500 text-white dark:text-black font-bold text-xs uppercase tracking-wider transition-all shadow-xs active:scale-95 flex items-center justify-center gap-1.5 flex-1 sm:flex-initial cursor-pointer"
+            >
+              <Plus size={14} /> <span>Log Entry</span>
+            </button>
 
-          {/* Toggle Ledger Drawer */}
-          <button
-            onClick={() => setShowLedgerTable(!showLedgerTable)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-2xl border text-[10px] font-black uppercase tracking-wider transition-all ${
-              showLedgerTable
-                ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900 dark:border-white'
-                : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10'
-            }`}
-          >
-            <Receipt size={13} /> {showLedgerTable ? 'Hide Ledger' : 'View Ledger'}
-          </button>
+            {/* Toggle Ledger Drawer */}
+            <button
+              onClick={() => setShowLedgerTable(!showLedgerTable)}
+              className={`h-10 px-3.5 rounded-xl border text-xs font-semibold transition-all flex items-center justify-center gap-1.5 flex-1 sm:flex-initial cursor-pointer ${
+                showLedgerTable
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900 dark:border-white'
+                  : 'bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10'
+              }`}
+            >
+              <Receipt size={14} /> <span>{showLedgerTable ? 'Hide Ledger' : 'View Ledger'}</span>
+            </button>
+          </div>
 
-          {/* Time Range Selector */}
-          <div className="flex items-center bg-slate-100 dark:bg-white/5 p-1 rounded-2xl border border-slate-200/60 dark:border-white/5 text-[10px] font-bold">
-            {(['3m', '6m', '12m'] as const).map(range => (
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+            {/* Time Range Selector */}
+            <div className="flex items-center bg-slate-100 dark:bg-white/5 p-1 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold shrink-0">
+              {(['3m', '6m', '12m'] as const).map(range => (
+                <button
+                  key={range}
+                  onClick={() => setTimeRange(range)}
+                  className={`px-2.5 py-1 rounded-lg uppercase tracking-wider transition-all cursor-pointer ${
+                    timeRange === range
+                      ? 'bg-white dark:bg-white/10 text-slate-900 dark:text-white shadow-xs font-bold'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  {range}
+                </button>
+              ))}
+            </div>
+
+            {/* View Toggles */}
+            <div className="flex items-center bg-slate-100 dark:bg-white/5 p-1 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold shrink-0">
               <button
-                key={range}
-                onClick={() => setTimeRange(range)}
-                className={`px-3 py-1 rounded-xl uppercase tracking-wider transition-all ${
-                  timeRange === range
-                    ? 'bg-white dark:bg-white/10 text-slate-900 dark:text-white shadow-sm'
+                onClick={() => setMetricView('spending')}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  metricView === 'spending'
+                    ? 'bg-brand-500 text-white shadow-xs font-bold'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
-                {range}
+                <BarChart3 size={13} /> <span className="hidden sm:inline">Outflows</span><span className="sm:hidden">Spend</span>
               </button>
-            ))}
-          </div>
-
-          {/* View Toggles */}
-          <div className="flex items-center bg-slate-100 dark:bg-white/5 p-1 rounded-2xl border border-slate-200/60 dark:border-white/5 text-[10px] font-bold">
-            <button
-              onClick={() => setMetricView('spending')}
-              className={`flex items-center gap-1 px-3 py-1 rounded-xl transition-all ${
-                metricView === 'spending'
-                  ? 'bg-brand-500 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-              }`}
-            >
-              <BarChart3 size={12} /> Outflows
-            </button>
-            <button
-              onClick={() => setMetricView('tax')}
-              className={`flex items-center gap-1 px-3 py-1 rounded-xl transition-all ${
-                metricView === 'tax'
-                  ? 'bg-brand-500 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-              }`}
-            >
-              <Receipt size={12} /> Tax Liability
-            </button>
-            <button
-              onClick={() => setMetricView('cashflow')}
-              className={`flex items-center gap-1 px-3 py-1 rounded-xl transition-all ${
-                metricView === 'cashflow'
-                  ? 'bg-brand-500 text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-              }`}
-            >
-              <LineIcon size={12} /> Cash Flow
-            </button>
+              <button
+                onClick={() => setMetricView('tax')}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  metricView === 'tax'
+                    ? 'bg-brand-500 text-white shadow-xs font-bold'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                }`}
+              >
+                <Receipt size={13} /> <span className="hidden sm:inline">Tax Liability</span><span className="sm:hidden">Tax</span>
+              </button>
+              <button
+                onClick={() => setMetricView('cashflow')}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  metricView === 'cashflow'
+                    ? 'bg-brand-500 text-white shadow-xs font-bold'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                }`}
+              >
+                <LineIcon size={13} /> <span className="hidden sm:inline">Cash Flow</span><span className="sm:hidden">Flow</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Metric Cards Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 relative z-10">
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
-          <span className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest block">
-            {timeRange.toUpperCase()} Revenue Inflow
+      {/* Metric Cards Summary - Responsive 2x2 on Mobile, 4 Cols on Desktop */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 relative z-10">
+        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+          <span className="text-[10px] font-mono text-slate-500 dark:text-neutral-400 uppercase tracking-wider block truncate">
+            {timeRange.toUpperCase()} Inflow
           </span>
-          <span className="text-xl font-mono font-black text-slate-900 dark:text-white">
+          <span className="text-base sm:text-xl font-mono font-black text-slate-900 dark:text-white">
             ₹{(totalIncome / 100000).toFixed(2)}L
           </span>
-          <div className="flex items-center gap-1 text-[9px] text-emerald-600 dark:text-emerald-400 font-bold">
-            <ArrowUpRight size={12} /> Verified Income
+          <div className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-bold truncate">
+            <ArrowUpRight size={12} className="shrink-0" /> <span>Verified Income</span>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
-          <span className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest block">
-            {timeRange.toUpperCase()} Total Outflow
+        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+          <span className="text-[10px] font-mono text-slate-500 dark:text-neutral-400 uppercase tracking-wider block truncate">
+            {timeRange.toUpperCase()} Outflow
           </span>
-          <span className="text-xl font-mono font-black text-slate-900 dark:text-white">
+          <span className="text-base sm:text-xl font-mono font-black text-slate-900 dark:text-white">
             ₹{(totalSpending / 100000).toFixed(2)}L
           </span>
-          <div className="flex items-center gap-1 text-[9px] text-indigo-600 dark:text-indigo-400 font-bold">
-            <ArrowDownRight size={12} /> Avg ₹{(totalSpending / (historicalData.length || 1) / 1000).toFixed(0)}k/mo
+          <div className="flex items-center gap-1 text-[10px] text-indigo-600 dark:text-indigo-400 font-bold truncate">
+            <ArrowDownRight size={12} className="shrink-0" /> <span>Avg ₹{(totalSpending / (historicalData.length || 1) / 1000).toFixed(0)}k/mo</span>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
-          <span className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest block">
+        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+          <span className="text-[10px] font-mono text-slate-500 dark:text-neutral-400 uppercase tracking-wider block truncate">
             Tax Reserve
           </span>
-          <span className="text-xl font-mono font-black text-rose-600 dark:text-rose-400">
+          <span className="text-base sm:text-xl font-mono font-black text-rose-600 dark:text-rose-400">
             ₹{(totalTaxLiability / 100000).toFixed(2)}L
           </span>
-          <div className="flex items-center gap-1 text-[9px] text-rose-600 dark:text-rose-400 font-bold">
-            <ShieldAlert size={12} /> FY Statutory Estimate
+          <div className="flex items-center gap-1 text-[10px] text-rose-600 dark:text-rose-400 font-bold truncate">
+            <ShieldAlert size={12} className="shrink-0" /> <span>Statutory Estimate</span>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
-          <span className="text-[9px] font-black text-slate-600 dark:text-slate-400 uppercase tracking-widest block">
-            Net Surplus Wealth
+        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+          <span className="text-[10px] font-mono text-slate-500 dark:text-neutral-400 uppercase tracking-wider block truncate">
+            Net Surplus
           </span>
-          <span className="text-xl font-mono font-black text-emerald-600 dark:text-emerald-400">
+          <span className="text-base sm:text-xl font-mono font-black text-emerald-600 dark:text-emerald-400">
             ₹{(totalSurplus / 100000).toFixed(2)}L
           </span>
-          <div className="flex items-center gap-1 text-[9px] text-emerald-600 dark:text-emerald-400 font-bold">
-            <Zap size={12} /> {((totalSurplus / (totalIncome || 1)) * 100).toFixed(0)}% Savings Rate
+          <div className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-bold truncate">
+            <Zap size={12} className="shrink-0" /> <span>{((totalSurplus / (totalIncome || 1)) * 100).toFixed(0)}% Savings Rate</span>
           </div>
         </div>
       </div>
 
       {/* Main Recharts Area */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2 relative z-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 pt-2 relative z-10">
         {/* Main Chart Column (8 Cols) */}
-        <div className="lg:col-span-8 bg-slate-50/50 dark:bg-white/[0.01] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-white/5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
-              {metricView === 'spending' && <BarChart3 size={14} className="text-indigo-500" />}
-              {metricView === 'tax' && <Receipt size={14} className="text-rose-500" />}
-              {metricView === 'cashflow' && <LineIcon size={14} className="text-emerald-500" />}
-              {metricView === 'spending' ? 'Monthly Expense Breakdown by Category' : metricView === 'tax' ? 'Tax Liability vs Advances & TDS Paid' : 'Cash Flow Inflow & Outflow Velocity'}
+        <div className="lg:col-span-8 bg-slate-50/50 dark:bg-white/[0.01] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-white/5 space-y-3 sm:space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5 truncate">
+              {metricView === 'spending' && <BarChart3 size={14} className="text-indigo-500 shrink-0" />}
+              {metricView === 'tax' && <Receipt size={14} className="text-rose-500 shrink-0" />}
+              {metricView === 'cashflow' && <LineIcon size={14} className="text-emerald-500 shrink-0" />}
+              <span className="truncate">{metricView === 'spending' ? 'Monthly Expense Breakdown' : metricView === 'tax' ? 'Tax Liability vs Advances Paid' : 'Cash Flow Velocity'}</span>
             </h4>
 
             {/* Category Filter Dropdown */}
-            <div className="flex items-center gap-2">
-              <span className="text-[9px] font-bold text-slate-400 uppercase">Category:</span>
+            <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
+              <span className="text-[10px] font-mono text-slate-400 uppercase">Filter:</span>
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
@@ -372,13 +376,13 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
             </div>
           </div>
 
-          <div className="h-72 w-full">
+          <div className="h-64 sm:h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               {metricView === 'spending' ? (
-                <BarChart data={historicalData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <BarChart data={historicalData} margin={{ top: 10, right: 8, left: -24, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(200,200,200,0.15)" />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(val) => `₹${(val/1000).toFixed(0)}k`} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(val) => `₹${(val/1000).toFixed(0)}k`} width={48} />
                   <RechartsTooltip 
                     contentStyle={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', color: '#fff', fontSize: '11px', padding: '12px' }}
                     formatter={(val: number, name: string) => [`₹${val.toLocaleString('en-IN')}`, name]}
@@ -390,20 +394,20 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
                   <Bar dataKey="Investments" name="Investments / SIPs" stackId="a" fill="#10b981" radius={[4, 4, 0, 0]} />
                 </BarChart>
               ) : metricView === 'tax' ? (
-                <AreaChart data={historicalData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <AreaChart data={historicalData} margin={{ top: 10, right: 8, left: -24, bottom: 0 }}>
                   <defs>
                     <linearGradient id="taxGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
+                      <stop offset="95%" stopColor="#ef4444" stopOpacity={0.0}/>
                     </linearGradient>
                     <linearGradient id="paidGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.0}/>
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(200,200,200,0.15)" />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(val) => `₹${(val/1000).toFixed(0)}k`} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(val) => `₹${(val/1000).toFixed(0)}k`} width={48} />
                   <RechartsTooltip 
                     contentStyle={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', color: '#fff', fontSize: '11px', padding: '12px' }}
                     formatter={(val: number, name: string) => [`₹${val.toLocaleString('en-IN')}`, name]}
@@ -413,18 +417,18 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
                   <Area type="monotone" dataKey="TaxPaid" name="Advance Tax / TDS Paid" stroke="#10b981" fill="url(#paidGrad)" strokeWidth={2.5} />
                 </AreaChart>
               ) : (
-                <LineChart data={historicalData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <LineChart data={historicalData} margin={{ top: 10, right: 8, left: -24, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(200,200,200,0.15)" />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(val) => `₹${(val/1000).toFixed(0)}k`} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(val) => `₹${(val/1000).toFixed(0)}k`} width={48} />
                   <RechartsTooltip 
                     contentStyle={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', color: '#fff', fontSize: '11px', padding: '12px' }}
                     formatter={(val: number, name: string) => [`₹${val.toLocaleString('en-IN')}`, name]}
                   />
                   <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
-                  <Line type="monotone" dataKey="Income" name="Monthly Inflow (Credit)" stroke="#10b981" strokeWidth={3} dot={{ r: 4 }} />
-                  <Line type="monotone" dataKey="Spending" name="Monthly Outflow (Debit)" stroke="#ef4444" strokeWidth={2.5} strokeDasharray="5 5" dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="Surplus" name="Net Wealth Surplus" stroke="#6366f1" strokeWidth={2.5} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="Income" name="Monthly Inflow (Credit)" stroke="#10b981" strokeWidth={3} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="Spending" name="Monthly Outflow (Debit)" stroke="#ef4444" strokeWidth={2.5} strokeDasharray="5 5" dot={{ r: 2 }} />
+                  <Line type="monotone" dataKey="Surplus" name="Net Wealth Surplus" stroke="#6366f1" strokeWidth={2.5} dot={{ r: 2 }} />
                 </LineChart>
               )}
             </ResponsiveContainer>

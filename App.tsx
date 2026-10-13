@@ -1884,7 +1884,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                    </BorderBeam>
                 </div>
               ) : (
-                <div className="flex-1 flex flex-col overflow-hidden px-4 md:px-10 lg:px-6 relative">
+                <div className={`flex-1 flex flex-col overflow-hidden ${currentView === 'dashboard' ? 'px-2 sm:px-6 md:px-8' : 'px-4 md:px-10 lg:px-6'} relative`}>
                   <AnimatePresence mode="wait" initial={false}>
                     {currentView === 'chat' ? (
                       <motion.div

@@ -116,7 +116,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
       case 'depreciation_calculator': return <DepreciationCalculator initialData={toolData} />;
       case 'lease_vs_buy': return <LeaseVsBuyCalculator initialData={toolData} />;
       case 'goal_wizard': return <GoalWizard profile={profile} onUpdateProfile={onUpdateProfile} />;
-      case 'startup_opportunities': return <StartupOpportunities />;
+      case 'startup_opportunities': return <StartupOpportunities onConsultCFO={(prompt) => { onConsultPathway(prompt); onClose(); }} />;
       case 'document_auditor': return <DocumentAuditor />;
       default:
         return (
@@ -172,7 +172,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
               
               <div className="min-w-0">
                 <h2 className="font-display font-bold text-slate-900 dark:text-white text-base md:text-lg leading-tight uppercase tracking-tight truncate">
-                  {activeToolId === 'startup_opportunities' ? 'Ecosystem Opportunities Hub' : (activeToolId ? TOOLS.find(t => t.id === activeToolId)?.name : 'Financial Tools')}
+                  {activeToolId === 'startup_opportunities' ? 'Startup Hub · Opportunities' : (activeToolId ? TOOLS.find(t => t.id === activeToolId)?.name : 'Financial Tools')}
                 </h2>
                 {!activeToolId && <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">Select a utility to begin</p>}
               </div>
