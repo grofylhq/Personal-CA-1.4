@@ -1109,9 +1109,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
 
                             <div className="grid grid-cols-1 gap-3">
                                {AVAILABLE_AI_MODELS.map(m => {
-                                  const currentPref = (!localProfile.preferredModel || localProfile.preferredModel === 'inclusionai/ling-3.0-flash-fin') 
-                                    ? 'auto' 
-                                    : localProfile.preferredModel;
+                                  const currentPref = localProfile.preferredModel || 'inclusionai/ling-3.1-flash';
                                   const isSelected = currentPref === m.key;
                                   return (
                                      <button

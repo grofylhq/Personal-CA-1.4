@@ -356,6 +356,12 @@ export interface AIModelOption {
 
 export const AVAILABLE_AI_MODELS: AIModelOption[] = [
   { 
+    key: 'inclusionai/ling-3.1-flash', 
+    name: 'InclusionAI Ling 3.1 Flash', 
+    badge: 'Default',
+    description: 'High-speed reasoning model with ultra-low latency for financial and corporate calculations.'
+  },
+  { 
     key: 'auto', 
     name: 'Auto-Select (Best at Moment)', 
     badge: 'Dynamic Auto',
@@ -365,11 +371,6 @@ export const AVAILABLE_AI_MODELS: AIModelOption[] = [
     key: 'inclusionai/ling-3.0-flash-fin', 
     name: 'InclusionAI Ling 3.0 Fin', 
     description: 'Specialized finance reasoning model for Indian direct tax, GST regulations, and statutory drafting.'
-  },
-  { 
-    key: 'inclusionai/ling-3.1-flash', 
-    name: 'InclusionAI Ling 3.1 Flash', 
-    description: 'High-speed reasoning model with ultra-low latency for financial and corporate calculations.'
   },
   { 
     key: 'google/gemma-4-31b-it:free', 
@@ -402,5 +403,6 @@ export const AVAILABLE_AI_MODELS: AIModelOption[] = [
     description: 'Auto-routing statutory RAG cluster across top available foundation models.'
   }
 ];
+
 
 

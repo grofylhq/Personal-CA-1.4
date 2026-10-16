@@ -237,7 +237,7 @@ export function selectBestModelAtMoment(
   }
 
   return {
-    primaryModel: candidateList[0] || 'inclusionai/ling-3.0-flash-fin',
+    primaryModel: candidateList[0] || 'inclusionai/ling-3.1-flash',
     candidateList,
     taskType
   };

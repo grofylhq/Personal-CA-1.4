@@ -70,9 +70,9 @@ export const DEFAULT_COMMANDS: PromptBarCommand[] = [
 ];
 
 export const DEFAULT_MODELS: PromptBarModel[] = [
+  { key: 'inclusionai/ling-3.1-flash', name: 'InclusionAI Ling 3.1 Flash', tag: 'Default' },
   { key: 'auto', name: 'Auto-Select (Best at Moment)', tag: 'Smart' },
   { key: 'inclusionai/ling-3.0-flash-fin', name: 'InclusionAI Ling 3.0 Fin' },
-  { key: 'inclusionai/ling-3.1-flash', name: 'InclusionAI Ling 3.1 Flash' },
   { key: 'google/gemma-4-31b-it:free', name: 'Google Gemma 4 31B' },
   { key: 'nvidia/nemotron-3.5-lightning:free', name: 'Nvidia Nemotron 3.5' },
   { key: 'nvidia/nemotron-3-super-120b-a12b:free', name: 'Nvidia Nemotron 3 Super 120B' },
@@ -204,7 +204,7 @@ export default function PromptBar({
   sources = DEFAULT_SOURCES,
   commands = DEFAULT_COMMANDS,
   models = [],
-  defaultModel = 'auto',
+  defaultModel = 'inclusionai/ling-3.1-flash',
   onModelChange,
   efforts = DEFAULT_EFFORTS,
   defaultEffort = '',

@@ -468,9 +468,7 @@ const App: React.FC = () => {
     return (localStorage.getItem('theme') as 'light' | 'dark') || 'dark';
   });
   const [selectedModel, setSelectedModel] = useState<string>(() => {
-    return (currentUser?.profile?.preferredModel && currentUser.profile.preferredModel !== "inclusionai/ling-3.0-flash-fin") 
-      ? currentUser.profile.preferredModel 
-      : "auto";
+    return currentUser?.profile?.preferredModel || "inclusionai/ling-3.1-flash";
   });
   const [profileInitialTab, setProfileInitialTab] = useState<'personal' | 'finance' | 'intelligence' | 'vault' | 'bank' | 'settings'>('personal');
   
@@ -1331,7 +1329,7 @@ const App: React.FC = () => {
         controller.signal,
         draftMeta,
         undefined,
-        modelOverride || currentUser?.profile?.preferredModel || selectedModel || "auto"
+        modelOverride || currentUser?.profile?.preferredModel || selectedModel || "inclusionai/ling-3.1-flash"
       );
       
       let memoryFeedback = "";

@@ -1,23 +1,26 @@
 import fs from 'fs';
 import path from 'path';
 
-// Dynamic Auto-Selection: No model hardcoded as default; auto selects the best working model in real time
-export const DEFAULT_OPENROUTER_MODEL = "auto";
+// Primary default model: inclusionai/ling-3.1-flash
+export const DEFAULT_OPENROUTER_MODEL = "inclusionai/ling-3.1-flash";
 
 // Dedicated model strictly and exclusively for the "Read Aloud" feature
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
-// Normalize model slug to handle variations of Ling 3.0 Fin and Auto
+// Normalize model slug to handle variations of Ling 3.1 Flash, Ling 3.0 Fin, and Auto
 export const normalizeModelSlug = (model?: string): string => {
-  if (!model || model === "auto") return "auto";
+  if (!model) return "inclusionai/ling-3.1-flash";
   const m = model.trim().toLowerCase();
-  if (m === "auto" || m.includes("auto")) {
+  if (m === "auto") {
     return "auto";
+  }
+  if (m.includes("ling") && (m.includes("3.1") || m.includes("flash"))) {
+    return "inclusionai/ling-3.1-flash";
   }
   if (m.includes("ling") && m.includes("fin")) {
     return "inclusionai/ling-3.0-flash-fin";
   }
-  if (m.includes("ling") && (m.includes("3.1") || m.includes("flash"))) {
+  if (m === "inclusionai/ling-3.1-flash:free") {
     return "inclusionai/ling-3.1-flash";
   }
   if (m === "inclusionai/ling-3.0-flash-fin:free") {
@@ -26,10 +29,10 @@ export const normalizeModelSlug = (model?: string): string => {
   return model;
 };
 
-// ONLY Free tier & finance models from OpenRouter
+// ONLY Free tier & finance models from OpenRouter (Ling 3.1 Flash first)
 export const DEFAULT_OPENROUTER_MODELS = [
-  "inclusionai/ling-3.0-flash-fin",
   "inclusionai/ling-3.1-flash",
+  "inclusionai/ling-3.0-flash-fin",
   "google/gemma-4-31b-it:free",
   "nvidia/nemotron-3.5-lightning:free",
   "nvidia/nemotron-3-super-120b-a12b:free",

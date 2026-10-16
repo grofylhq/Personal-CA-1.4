@@ -27,6 +27,12 @@ export const FALLBACK_OPENROUTER_KEY = "sk-or-v1-abe0e1e9e24ff2729d78c5cdfc3c43c
 
 export const FREE_MODELS_LIST = [
   {
+    id: "inclusionai/ling-3.1-flash",
+    name: "InclusionAI Ling 3.1 Flash",
+    tag: "Default",
+    desc: "High-speed reasoning model tailored for statutory queries & instant answers"
+  },
+  {
     id: "auto",
     name: "Auto-Select (Best at Moment)",
     tag: "Dynamic Auto",
@@ -37,12 +43,6 @@ export const FREE_MODELS_LIST = [
     name: "InclusionAI Ling 3.0 Flash Fin",
     tag: "Financial Specialist",
     desc: "Domain-adapted financial & regulatory specialist model with instant latency"
-  },
-  {
-    id: "inclusionai/ling-3.1-flash",
-    name: "InclusionAI Ling 3.1 Flash",
-    tag: "Ultra Fast Free",
-    desc: "High-speed reasoning model tailored for statutory queries & instant answers"
   },
   {
     id: "openrouter/free",
@@ -96,8 +96,8 @@ export const getStoredOpenRouterKey = (): string => {
 };
 
 export const getStoredSelectedModel = (): string => {
-  if (typeof window === 'undefined') return 'auto';
-  return localStorage.getItem('personal_ca_selected_model') || 'auto';
+  if (typeof window === 'undefined') return 'inclusionai/ling-3.1-flash';
+  return localStorage.getItem('personal_ca_selected_model') || 'inclusionai/ling-3.1-flash';
 };
 
 interface OpenRouterKeyModalProps {
@@ -108,7 +108,7 @@ interface OpenRouterKeyModalProps {
 
 export const OpenRouterKeyModal: React.FC<OpenRouterKeyModalProps> = ({ isOpen, onClose, onSave }) => {
   const [apiKey, setApiKey] = useState('');
-  const [selectedModel, setSelectedModel] = useState('auto');
+  const [selectedModel, setSelectedModel] = useState('inclusionai/ling-3.1-flash');
   const [showKey, setShowKey] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);

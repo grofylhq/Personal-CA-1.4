@@ -138,7 +138,7 @@ export const fetchLiveVoiceConfig = async () => {
   }
 };
 
-export const DEFAULT_MODEL = "auto";
+export const DEFAULT_MODEL = "inclusionai/ling-3.1-flash";
 
 export const sendMessageToAI = async (
   message: string, 
