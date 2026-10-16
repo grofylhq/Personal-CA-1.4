@@ -32,6 +32,7 @@ import {
 import { getKnowledgeRAGContext, STRUCTURED_KNOWLEDGE_BASE } from "./server/knowledgeRAG.ts";
 import { statutorySemanticCache } from "./server/semanticCache.ts";
 import { generateStatutoryAdvisory, generateComprehensiveCFOThought, generateComprehensiveCAThought, extractDraftFromText, cleanDraftMarkdown } from "./services/statutoryEngine.ts";
+import { selectBestModelAtMoment, recordModelSuccess, recordModelFailure } from "./server/modelRouter.ts";
 
 const currentDirname = typeof __dirname !== "undefined" ? __dirname : process.cwd();
 
@@ -135,6 +136,7 @@ export {
 
 import {
   DEFAULT_OPENROUTER_MODEL,
+  READ_ALOUD_TTS_MODEL,
   normalizeModelSlug,
   DEFAULT_OPENROUTER_MODELS,
   isFreeModel,
@@ -290,10 +292,16 @@ const sendWithOpenRouterFallback = async (params: {
     let modelsToTry = (params.models && params.models.length > 0 ? params.models : DEFAULT_OPENROUTER_MODELS)
       .map(normalizeModelSlug)
       .filter(isFreeModel);
-    if (!modelsToTry.includes(DEFAULT_OPENROUTER_MODEL)) {
-      modelsToTry.unshift(DEFAULT_OPENROUTER_MODEL);
-    } else {
-      modelsToTry = [DEFAULT_OPENROUTER_MODEL, ...modelsToTry.filter(m => m !== DEFAULT_OPENROUTER_MODEL)];
+
+    // If auto is in list or modelsToTry is empty, expand auto to the dynamic best-at-moment candidates
+    if (modelsToTry.includes('auto') || modelsToTry.length === 0) {
+      const userText = params.messages.find(m => m.role === 'user')?.content;
+      const textStr = typeof userText === 'string' ? userText : JSON.stringify(userText || '');
+      const dynamicSelection = selectBestModelAtMoment(textStr, []);
+      modelsToTry = [
+        ...dynamicSelection.candidateList,
+        ...modelsToTry.filter(m => m !== 'auto' && !dynamicSelection.candidateList.includes(m))
+      ];
     }
 
     const messagesToSend = params.messages.map(m => ({
@@ -312,6 +320,8 @@ const sendWithOpenRouterFallback = async (params: {
     }
 
     for (const model of modelsToTry) {
+      if (model === 'auto') continue;
+      const callStartTime = Date.now();
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 16000);
@@ -339,6 +349,7 @@ const sendWithOpenRouterFallback = async (params: {
         clearTimeout(timeoutId);
 
         if (response.ok) {
+          recordModelSuccess(model, Date.now() - callStartTime);
           const data: any = await response.json();
           const choice = data.choices?.[0];
           const msg = choice?.message || {};
@@ -437,8 +448,11 @@ const sendWithOpenRouterFallback = async (params: {
               model
             };
           }
+        } else {
+          recordModelFailure(model, `HTTP ${response.status}`);
         }
       } catch (err: any) {
+        recordModelFailure(model, err?.message || 'timeout/network_error');
         // Try next candidate model
       }
     }
@@ -1498,15 +1512,10 @@ ${currentUserContent}`;
 
   messages.push({ role: "user", content: currentUserContent });
 
-  // Primary model explicitly set to Ling 3.0 Flash Fin (inclusionai/ling-3.0-flash-fin:free) or requested free model
-  const modelsToTry: string[] = [];
-  const primaryModel = requestedModel && isFreeModel(requestedModel) ? requestedModel : DEFAULT_OPENROUTER_MODEL;
-  modelsToTry.push(primaryModel);
-  for (const m of DEFAULT_OPENROUTER_MODELS) {
-    if (!modelsToTry.includes(m)) {
-      modelsToTry.push(m);
-    }
-  }
+  // Auto-select the model that works best at the moment based on query complexity, attachments, and live health
+  const modelSelection = selectBestModelAtMoment(cleanMessage, attachments, requestedModel);
+  const modelsToTry = modelSelection.candidateList;
+  console.log(`[ModelRouter] Query classified as: "${modelSelection.taskType}" | Dynamically auto-selected model: ${modelSelection.primaryModel}`);
 
   // Extract API key from request if supplied by client
   const authHeader = req.headers.authorization;

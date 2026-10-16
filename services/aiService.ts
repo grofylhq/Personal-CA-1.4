@@ -138,7 +138,7 @@ export const fetchLiveVoiceConfig = async () => {
   }
 };
 
-export const DEFAULT_MODEL = "inclusionai/ling-3.0-flash-fin";
+export const DEFAULT_MODEL = "auto";
 
 export const sendMessageToAI = async (
   message: string, 
@@ -264,17 +264,21 @@ export const sendMessageToAI = async (
     const clientKey = ((import.meta as any).env?.VITE_OPENROUTER_API_KEY || (import.meta as any).env?.OPENROUTER_API_KEY || "").trim();
     if (clientKey) {
       try {
-        const directRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${clientKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": typeof window !== 'undefined' ? window.location.origin : "https://personal-ca.app",
-            "X-Title": "Personal CA Platform"
-          },
-          body: JSON.stringify({
-            model: modelOverride || DEFAULT_MODEL,
-            messages: [
+        const effectiveModel = (!modelOverride || modelOverride === 'auto')
+          ? (/draft|deed|resolution|agreement/i.test(promptText) ? 'nvidia/nemotron-3-super-120b-a12b:free' : 'inclusionai/ling-3.0-flash-fin')
+          : modelOverride;
+
+          const directRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${clientKey}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": typeof window !== 'undefined' ? window.location.origin : "https://personal-ca.app",
+              "X-Title": "Personal CA Platform"
+            },
+            body: JSON.stringify({
+              model: effectiveModel,
+              messages: [
               { role: "system", content: getSystemInstruction(profile) },
               ...(customHistory || chatHistory || []).slice(-8).map(h => ({
                 role: h.role === "assistant" || h.role === "model" ? "assistant" : "user",

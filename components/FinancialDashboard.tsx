@@ -455,7 +455,11 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
       {/* 3. CORE FINANCIAL STATS ROW */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
         {/* Net Worth Card */}
-        <div className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-all">
+        <motion.div 
+          whileHover={{ y: -4, scale: 1.015 }}
+          transition={{ type: "spring", stiffness: 350, damping: 25 }}
+          className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-colors"
+        >
           <div className="flex items-start justify-between">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <Wallet size={20} />
@@ -478,10 +482,14 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             <span>Assets: ₹{(totalAssetsSum / 100000).toFixed(1)}L</span>
             <span className="text-rose-600 dark:text-rose-400">Debt: ₹{(totalLiabilities / 100000).toFixed(1)}L</span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Monthly Flow Card */}
-        <div className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-all">
+        <motion.div 
+          whileHover={{ y: -4, scale: 1.015 }}
+          transition={{ type: "spring", stiffness: 350, damping: 25 }}
+          className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-colors"
+        >
           <div className="flex items-start justify-between">
             <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
               <TrendingUp size={20} />
@@ -507,10 +515,14 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             <span>Inflow: ₹{(monthlyIncome / 1000).toFixed(0)}k</span>
             <span>Outflow: ₹{(monthlyExpenses / 1000).toFixed(0)}k</span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Milestones Card */}
-        <div className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-all">
+        <motion.div 
+          whileHover={{ y: -4, scale: 1.015 }}
+          transition={{ type: "spring", stiffness: 350, damping: 25 }}
+          className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-colors"
+        >
           <div className="flex items-start justify-between">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Target size={20} />
@@ -537,7 +549,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
               SIP Planner
             </button>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* 4. ADVISORY PROFILE INSIGHTS */}
@@ -637,9 +649,11 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                   </div>
 
                   <div className="w-full h-2 bg-slate-100 dark:bg-neutral-800 rounded-full overflow-hidden">
-                    <div 
-                      className={`h-full rounded-full transition-all duration-700 ${progress >= 70 ? 'bg-emerald-500' : progress >= 40 ? 'bg-brand-500' : 'bg-amber-500'}`}
-                      style={{ width: `${progress}%` }}
+                    <motion.div 
+                      initial={{ width: 0 }}
+                      animate={{ width: `${progress}%` }}
+                      transition={{ type: "spring", stiffness: 90, damping: 18 }}
+                      className={`h-full rounded-full ${progress >= 70 ? 'bg-emerald-500' : progress >= 40 ? 'bg-brand-500' : 'bg-amber-500'}`}
                     />
                   </div>
 
@@ -796,46 +810,37 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
 
         {/* Responsive Controls Toolbar */}
         <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800">
-          {/* Segmented View Mode Tabs */}
-          <div className="flex items-center bg-slate-200/60 dark:bg-neutral-900 p-1 rounded-xl">
-            <button
-              onClick={() => setProjectionViewMode('breakdown')}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                projectionViewMode === 'breakdown'
-                  ? 'bg-white dark:bg-neutral-800 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-neutral-400'
-              }`}
-            >
-              <Layers size={13} className="text-teal-500" />
-              <span>Breakdown</span>
-            </button>
-            <button
-              onClick={() => setProjectionViewMode('scenarios')}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                projectionViewMode === 'scenarios'
-                  ? 'bg-white dark:bg-neutral-800 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-neutral-400'
-              }`}
-            >
-              <Activity size={13} className="text-brand-500" />
-              <span>Scenarios</span>
-            </button>
-            <button
-              onClick={() => setProjectionViewMode('cashflow')}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                projectionViewMode === 'cashflow'
-                  ? 'bg-white dark:bg-neutral-800 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-neutral-400'
-              }`}
-            >
-              <BarChart3 size={13} className="text-indigo-500" />
-              <span>Velocity</span>
-            </button>
+          {/* Segmented View Mode Tabs with Apple Fluid Spring Pill */}
+          <div className="relative flex items-center bg-slate-200/70 dark:bg-neutral-900 p-1 rounded-xl">
+            {(['breakdown', 'scenarios', 'cashflow'] as const).map(mode => (
+              <button
+                key={mode}
+                onClick={() => setProjectionViewMode(mode)}
+                className={`relative z-10 flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer flex items-center justify-center gap-1.5 ${
+                  projectionViewMode === mode
+                    ? 'text-slate-900 dark:text-white'
+                    : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {projectionViewMode === mode && (
+                  <motion.div
+                    layoutId="projectionModePill"
+                    className="absolute inset-0 bg-white dark:bg-neutral-800 rounded-lg shadow-xs"
+                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-1.5">
+                  {mode === 'breakdown' && <><Layers size={13} className="text-teal-500" /><span>Breakdown</span></>}
+                  {mode === 'scenarios' && <><Activity size={13} className="text-brand-500" /><span>Scenarios</span></>}
+                  {mode === 'cashflow' && <><BarChart3 size={13} className="text-indigo-500" /><span>Velocity</span></>}
+                </span>
+              </button>
+            ))}
           </div>
 
           {/* Time Horizon Selector & Inflation Toggle */}
           <div className="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
-            <div className="flex items-center gap-1">
+            <div className="relative flex items-center bg-slate-200/70 dark:bg-neutral-900 p-1 rounded-xl">
               {[5, 10, 15, 20].map((horizon) => (
                 <button
                   key={horizon}
@@ -843,13 +848,20 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                     setProjectionHorizon(horizon);
                     setSelectedProjectionYear(currentYear + horizon);
                   }}
-                  className={`px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
+                  className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors duration-200 cursor-pointer ${
                     projectionHorizon === horizon
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-black shadow-xs'
-                      : 'bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400'
+                      ? 'text-slate-900 dark:text-white'
+                      : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
                   }`}
                 >
-                  {horizon}Y
+                  {projectionHorizon === horizon && (
+                    <motion.div
+                      layoutId="horizonPill"
+                      className="absolute inset-0 bg-white dark:bg-neutral-800 rounded-lg shadow-xs"
+                      transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                    />
+                  )}
+                  <span className="relative z-10">{horizon}Y</span>
                 </button>
               ))}
             </div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { UserAccount } from '../types';
 import { authAPI } from '../services/database';
 import { StructureFlowCollection } from "@designcodeio/threeui";
@@ -262,8 +263,13 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
         {/* Soft Ambient Halo behind Form Card */}
         <div className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-gradient-to-tr from-cyan-500/15 via-indigo-500/10 to-transparent pointer-events-none" />
 
-        {/* Form Card (Liquid Glass & Glassmorphism) */}
-        <div className="w-full backdrop-blur-2xl sm:backdrop-blur-3xl bg-white/75 dark:bg-white/[0.03] rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.2),inset_0_0_20px_0_rgba(255,255,255,0.02),0_30px_70px_rgba(0,0,0,0.7)] border border-white/60 dark:border-white/[0.12] hover:border-slate-300 dark:hover:border-white/20 relative overflow-hidden transition-all duration-300">
+        {/* Form Card (Liquid Glass & Glassmorphism with Apple Spring entrance) */}
+        <motion.div 
+          initial={{ opacity: 0, y: 24, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 320, damping: 28, mass: 0.9 }}
+          className="w-full backdrop-blur-2xl sm:backdrop-blur-3xl bg-white/75 dark:bg-white/[0.03] rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.2),inset_0_0_20px_0_rgba(255,255,255,0.02),0_30px_70px_rgba(0,0,0,0.7)] border border-white/60 dark:border-white/[0.12] hover:border-slate-300 dark:hover:border-white/20 relative overflow-hidden transition-all duration-300"
+        >
           {/* Liquid Glass Internal Highlight Sheen */}
           <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-white/10 to-transparent dark:from-white/[0.08] dark:via-white/[0.01] dark:to-transparent pointer-events-none rounded-[2rem]" />
 
@@ -275,41 +281,33 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             }}
           />
 
-          {/* Mode Switcher */}
+          {/* Mode Switcher with Apple Sliding Pill */}
           <div className="relative z-10 grid grid-cols-3 p-1 bg-slate-900/[0.04] dark:bg-white/[0.04] backdrop-blur-xl rounded-2xl mb-4 border border-slate-200/60 dark:border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] transition-colors">
-            <button 
-              type="button"
-              onClick={() => { if (!isLoading) { setAuthMode('signin'); setError(''); } }}
-              className={`py-2 text-[10px] font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
-                authMode === 'signin' 
-                  ? 'bg-white/95 dark:bg-white/15 text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-white/10 backdrop-blur-md' 
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Sign In
-            </button>
-            <button 
-              type="button"
-              onClick={() => { if (!isLoading) { setAuthMode('signup'); setError(''); } }}
-              className={`py-2 text-[10px] font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
-                authMode === 'signup' 
-                  ? 'bg-white/95 dark:bg-white/15 text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-white/10 backdrop-blur-md' 
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Register
-            </button>
-            <button 
-              type="button"
-              onClick={() => { if (!isLoading) { setAuthMode('forgot_password'); setError(''); } }}
-              className={`py-2 text-[10px] font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
-                authMode === 'forgot_password' 
-                  ? 'bg-white/95 dark:bg-white/15 text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-white/10 backdrop-blur-md' 
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Reset Key
-            </button>
+            {(['signin', 'signup', 'forgot_password'] as const).map((mode) => {
+              const isActive = authMode === mode;
+              const label = mode === 'signin' ? 'Sign In' : mode === 'signup' ? 'Register' : 'Reset Key';
+              return (
+                <button 
+                  key={mode}
+                  type="button"
+                  onClick={() => { if (!isLoading) { setAuthMode(mode); setError(''); } }}
+                  className={`relative z-10 py-2 text-[10px] font-mono font-bold uppercase tracking-wider rounded-xl transition-colors duration-200 cursor-pointer flex items-center justify-center ${
+                    isActive 
+                      ? 'text-slate-900 dark:text-white' 
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeAuthModeIndicator"
+                      className="absolute inset-0 bg-white/95 dark:bg-white/15 rounded-xl shadow-xs border border-slate-200/80 dark:border-white/10 backdrop-blur-md"
+                      transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                    />
+                  )}
+                  <span className="relative z-10">{label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Quick SSO with Auth0 */}
@@ -519,7 +517,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
             <Zap size={13} className="text-cyan-600 dark:text-cyan-400 shrink-0" />
             <span>Supabase Cloud Auth &amp; Row Level Security</span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Security & Token Info */}
         <div className="mt-6 text-center flex flex-col items-center gap-1.5">

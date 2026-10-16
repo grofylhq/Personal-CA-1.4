@@ -356,9 +356,14 @@ export interface AIModelOption {
 
 export const AVAILABLE_AI_MODELS: AIModelOption[] = [
   { 
+    key: 'auto', 
+    name: 'Auto-Select (Best at Moment)', 
+    badge: 'Dynamic Auto',
+    description: 'Intelligently analyzes query complexity and model health in real-time to auto-select the model that works best right now.'
+  },
+  { 
     key: 'inclusionai/ling-3.0-flash-fin', 
     name: 'InclusionAI Ling 3.0 Fin', 
-    badge: 'Default',
     description: 'Specialized finance reasoning model for Indian direct tax, GST regulations, and statutory drafting.'
   },
   { 
@@ -397,4 +402,5 @@ export const AVAILABLE_AI_MODELS: AIModelOption[] = [
     description: 'Auto-routing statutory RAG cluster across top available foundation models.'
   }
 ];
+
 

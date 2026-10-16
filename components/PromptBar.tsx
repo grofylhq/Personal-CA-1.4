@@ -70,6 +70,7 @@ export const DEFAULT_COMMANDS: PromptBarCommand[] = [
 ];
 
 export const DEFAULT_MODELS: PromptBarModel[] = [
+  { key: 'auto', name: 'Auto-Select (Best at Moment)', tag: 'Smart' },
   { key: 'inclusionai/ling-3.0-flash-fin', name: 'InclusionAI Ling 3.0 Fin' },
   { key: 'inclusionai/ling-3.1-flash', name: 'InclusionAI Ling 3.1 Flash' },
   { key: 'google/gemma-4-31b-it:free', name: 'Google Gemma 4 31B' },
@@ -203,7 +204,7 @@ export default function PromptBar({
   sources = DEFAULT_SOURCES,
   commands = DEFAULT_COMMANDS,
   models = [],
-  defaultModel = 'inclusionai/ling-3.0-flash-fin',
+  defaultModel = 'auto',
   onModelChange,
   efforts = DEFAULT_EFFORTS,
   defaultEffort = '',

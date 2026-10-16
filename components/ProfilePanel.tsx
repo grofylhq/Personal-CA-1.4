@@ -1109,7 +1109,10 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
 
                             <div className="grid grid-cols-1 gap-3">
                                {AVAILABLE_AI_MODELS.map(m => {
-                                  const isSelected = (localProfile.preferredModel || 'inclusionai/ling-3.0-flash-fin') === m.key;
+                                  const currentPref = (!localProfile.preferredModel || localProfile.preferredModel === 'inclusionai/ling-3.0-flash-fin') 
+                                    ? 'auto' 
+                                    : localProfile.preferredModel;
+                                  const isSelected = currentPref === m.key;
                                   return (
                                      <button
                                         key={m.key}
@@ -1133,7 +1136,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                                                  ? 'bg-brand-500 text-white border-brand-400' 
                                                  : 'bg-white dark:bg-black text-slate-500 border-slate-200 dark:border-white/10'
                                            }`}>
-                                              <Cpu size={18} />
+                                              {m.key === 'auto' ? <Sparkles size={18} className={isSelected ? 'animate-pulse' : ''} /> : <Cpu size={18} />}
                                            </div>
                                            <div className="min-w-0">
                                               <div className="flex items-center gap-2 flex-wrap">

@@ -27,6 +27,12 @@ export const FALLBACK_OPENROUTER_KEY = "sk-or-v1-abe0e1e9e24ff2729d78c5cdfc3c43c
 
 export const FREE_MODELS_LIST = [
   {
+    id: "auto",
+    name: "Auto-Select (Best at Moment)",
+    tag: "Dynamic Auto",
+    desc: "Intelligently auto-selects the fastest, highest-accuracy reasoning engine based on live health and query type"
+  },
+  {
     id: "inclusionai/ling-3.0-flash-fin",
     name: "InclusionAI Ling 3.0 Flash Fin",
     tag: "Financial Specialist",
@@ -90,8 +96,8 @@ export const getStoredOpenRouterKey = (): string => {
 };
 
 export const getStoredSelectedModel = (): string => {
-  if (typeof window === 'undefined') return 'openrouter/free';
-  return localStorage.getItem('personal_ca_selected_model') || 'openrouter/free';
+  if (typeof window === 'undefined') return 'auto';
+  return localStorage.getItem('personal_ca_selected_model') || 'auto';
 };
 
 interface OpenRouterKeyModalProps {
@@ -102,7 +108,7 @@ interface OpenRouterKeyModalProps {
 
 export const OpenRouterKeyModal: React.FC<OpenRouterKeyModalProps> = ({ isOpen, onClose, onSave }) => {
   const [apiKey, setApiKey] = useState('');
-  const [selectedModel, setSelectedModel] = useState('openrouter/free');
+  const [selectedModel, setSelectedModel] = useState('auto');
   const [showKey, setShowKey] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);

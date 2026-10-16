@@ -44,13 +44,18 @@
   display: flex;
   flex-direction: column;
   overflow: visible;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 10;
 }
 
+.prompt-bar:focus-within .prompt-bar__inner {
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3), 0 12px 35px -5px rgba(0, 0, 0, 0.35), 0 0 35px -5px rgba(56, 189, 248, 0.2);
+}
+
 .prompt-bar--spark-active .prompt-bar__inner {
-  border-color: rgba(179, 157, 255, 0.45);
-  box-shadow: 0 0 25px -5px rgba(179, 157, 255, 0.25), 0 10px 30px -5px rgba(0, 0, 0, 0.4);
+  border-color: rgba(179, 157, 255, 0.55);
+  box-shadow: 0 0 30px -4px rgba(179, 157, 255, 0.35), 0 10px 30px -5px rgba(0, 0, 0, 0.4);
 }
 
 /* Background canvas for sparks */

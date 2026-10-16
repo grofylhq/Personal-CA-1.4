@@ -33,6 +33,7 @@ import { PlasmaButtonShader } from './PlasmaButtonShader';
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { authAPI } from '../services/database';
+import { HeroExecutionGraphic } from './landing/HeroExecutionGraphic';
 
 export { Scene };
 
@@ -365,6 +366,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             </p>
           </motion.div>
 
+          {/* Apple-style Ambient Floating Badges */}
+          <motion.div
+            initial={{ opacity: 0, x: -24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="hidden xl:flex absolute left-2 top-48 items-center gap-2.5 px-3.5 py-1.5 rounded-full apple-glass shadow-lg border border-slate-200/80 dark:border-white/10 animate-float pointer-events-none select-none z-20"
+          >
+            <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+            <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-zinc-200">
+              100% Deterministic Engine
+            </span>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.5 }}
+            className="hidden xl:flex absolute right-2 top-40 items-center gap-2.5 px-3.5 py-1.5 rounded-full apple-glass shadow-lg border border-slate-200/80 dark:border-white/10 animate-float-reverse pointer-events-none select-none z-20"
+          >
+            <div className="w-2 h-2 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
+            <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-zinc-200">
+              CBDT &amp; Gazette Grounded
+            </span>
+          </motion.div>
+
           {/* Dual Call-to-Action - Mobile optimized column / desktop row */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
@@ -372,25 +398,39 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             transition={{ duration: 0.6, delay: 0.3 }}
             className="mt-8 sm:mt-12 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-sm sm:max-w-none mx-auto w-full px-2 sm:px-0"
           >
-            <button 
+            <motion.button 
+              whileHover={{ y: -2, scale: 1.01 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
               onClick={() => scrollToSection('thesis')}
               className="px-6 sm:px-7 py-3.5 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 transition-all duration-200 shadow-md flex items-center justify-center gap-2 cursor-pointer text-sm font-sans active:scale-98 min-h-[48px]"
             >
               <span>Read the Architectural Thesis</span>
               <span className="font-mono text-xs">↓</span>
-            </button>
+            </motion.button>
             <BorderBeam size="md" colorVariant="colorful" duration={3.5} borderWidth={2} borderRadius={16} className="rounded-2xl shadow-lg">
-              <button 
+              <motion.button 
+                whileHover={{ y: -2, scale: 1.01 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 400, damping: 25 }}
                 onClick={onGetStarted}
-                className="w-full px-6 sm:px-7 py-3.5 rounded-2xl backdrop-blur-xl bg-white dark:bg-white/[0.05] border border-slate-300 dark:border-white/15 text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.1] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-sm font-sans shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] active:scale-98 min-h-[48px]"
+                className="w-full px-6 sm:px-7 py-3.5 rounded-2xl backdrop-blur-xl bg-white dark:bg-white/[0.05] border border-slate-300 dark:border-white/15 text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.1] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-sm font-sans shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] min-h-[48px]"
               >
                 <span>Interact with v0.1 Sandbox</span>
                 <ArrowUpRight size={15} className="text-cyan-600 dark:text-cyan-400" />
-              </button>
+              </motion.button>
             </BorderBeam>
           </motion.div>
 
-
+          {/* Interactive Hero Execution Graphic with Apple Glass Container */}
+          <motion.div
+            initial={{ opacity: 0, y: 35, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: "spring", stiffness: 280, damping: 28, delay: 0.35 }}
+            className="mt-12 sm:mt-16 w-full max-w-5xl mx-auto"
+          >
+            <HeroExecutionGraphic onExplore={onGetStarted} />
+          </motion.div>
 
         </section>
 
@@ -421,16 +461,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             </p>
           </motion.div>
 
-          {/* 3-Column Monolith Grid */}
+          {/* 3-Column Monolith Grid with Apple Spring Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             
             {/* Monolith 1 */}
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4 }}
-              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20 transition-all duration-300 relative group overflow-hidden shadow-xs dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between"
+              initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={{ once: true, margin: "-40px" }}
+              whileHover={{ y: -6, scale: 1.015 }}
+              transition={{ type: "spring", stiffness: 350, damping: 24 }}
+              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-indigo-500/40 dark:hover:border-indigo-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
             >
               <div className="space-y-3 sm:space-y-4">
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
@@ -447,11 +488,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
 
             {/* Monolith 2 */}
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: 0.1 }}
-              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20 transition-all duration-300 relative group overflow-hidden shadow-xs dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between"
+              initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={{ once: true, margin: "-40px" }}
+              whileHover={{ y: -6, scale: 1.015 }}
+              transition={{ type: "spring", stiffness: 350, damping: 24, delay: 0.05 }}
+              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-cyan-500/40 dark:hover:border-cyan-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
             >
               <div className="space-y-3 sm:space-y-4">
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-cyan-700 dark:text-cyan-400 uppercase">
@@ -468,11 +510,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
 
             {/* Monolith 3 */}
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: 0.2 }}
-              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20 transition-all duration-300 relative group overflow-hidden shadow-xs dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between"
+              initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={{ once: true, margin: "-40px" }}
+              whileHover={{ y: -6, scale: 1.015 }}
+              transition={{ type: "spring", stiffness: 350, damping: 24, delay: 0.1 }}
+              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/40 dark:hover:border-violet-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
             >
               <div className="space-y-3 sm:space-y-4">
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-violet-600 dark:text-violet-400 uppercase">
@@ -523,13 +566,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             
             {/* Layer 01 (Top of Stack) */}
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={{ once: true, margin: "-40px" }}
+              whileHover={{ y: -4, scale: 1.008 }}
+              transition={{ type: "spring", stiffness: 350, damping: 25 }}
               onClick={() => setSelectedLayer(1)}
               className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
                 selectedLayer === 1
-                  ? 'bg-white dark:bg-white/[0.04] border-indigo-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(99,102,241,0.15)]'
+                  ? 'bg-white dark:bg-white/[0.04] border-indigo-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(99,102,241,0.15)] ring-1 ring-indigo-500/30'
                   : 'bg-white/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
               }`}
             >
@@ -573,13 +618,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
 
             {/* Layer 02 (Middle of Stack) */}
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={{ once: true, margin: "-40px" }}
+              whileHover={{ y: -4, scale: 1.008 }}
+              transition={{ type: "spring", stiffness: 350, damping: 25 }}
               onClick={() => setSelectedLayer(2)}
               className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
                 selectedLayer === 2
-                  ? 'bg-white dark:bg-white/[0.04] border-cyan-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(6,182,212,0.15)]'
+                  ? 'bg-white dark:bg-white/[0.04] border-cyan-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(6,182,212,0.15)] ring-1 ring-cyan-500/30'
                   : 'bg-white/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
               }`}
             >
@@ -623,13 +670,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
 
             {/* Layer 03 (Bottom of Stack) */}
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={{ once: true, margin: "-40px" }}
+              whileHover={{ y: -4, scale: 1.008 }}
+              transition={{ type: "spring", stiffness: 350, damping: 25 }}
               onClick={() => setSelectedLayer(3)}
               className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
                 selectedLayer === 3
-                  ? 'bg-white dark:bg-white/[0.04] border-violet-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(139,92,246,0.15)]'
+                  ? 'bg-white dark:bg-white/[0.04] border-violet-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(139,92,246,0.15)] ring-1 ring-violet-500/30'
                   : 'bg-white/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
               }`}
             >

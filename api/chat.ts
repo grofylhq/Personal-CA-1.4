@@ -10,6 +10,7 @@ import {
   normalizeModelSlug,
   readEnvKey
 } from "../server/chatConstants.ts";
+import { selectBestModelAtMoment } from "../server/modelRouter.ts";
 
 export default async function handler(req: any, res: any) {
   // CORS & Security Headers
@@ -87,11 +88,8 @@ export default async function handler(req: any, res: any) {
   // Try OpenRouter models first with timeout if key is configured
   if (OPENROUTER_API_KEY) {
     const requestedModel = req.body?.model;
-    const primaryModel = normalizeModelSlug(requestedModel || DEFAULT_OPENROUTER_MODELS[0]);
-    const modelsToTry = [
-      primaryModel,
-      ...DEFAULT_OPENROUTER_MODELS.filter(m => m !== primaryModel)
-    ];
+    const modelSelection = selectBestModelAtMoment(cleanMessage, [], requestedModel);
+    const modelsToTry = modelSelection.candidateList;
 
     for (const model of modelsToTry) {
       try {

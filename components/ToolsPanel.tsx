@@ -49,6 +49,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
   isOpen, activeToolId, onClose, onSelectTool, toolData, profile, onUpdateProfile, onConsultPathway, isConsultationSidebarOpen 
 }) => {
   const [isExpandedWidth, setIsExpandedWidth] = useState<boolean>(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   useEffect(() => {
     // Reset expand mode when opening tool panel
@@ -202,79 +203,128 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
             </div>
           </div>
 
+          {/* Category Filter Pills (Apple Segmented Style) */}
+          {!activeToolId && (
+            <div className="px-6 py-2.5 border-b border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-black/40 overflow-x-auto scrollbar-none flex items-center gap-1.5 shrink-0">
+              {['all', ...categories].map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`relative z-10 px-3 py-1.5 rounded-full text-xs font-mono font-medium capitalize whitespace-nowrap transition-colors duration-200 cursor-pointer ${
+                    selectedCategory === cat
+                      ? 'text-white dark:text-black font-bold'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {selectedCategory === cat && (
+                    <motion.div
+                      layoutId="activeToolsCategoryPill"
+                      className="absolute inset-0 bg-slate-900 dark:bg-white rounded-full shadow-xs"
+                      transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                    />
+                  )}
+                  <span className="relative z-10">{cat === 'all' ? 'All Utilities' : cat.replace('_', ' ')}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="flex-1 overflow-y-auto custom-scrollbar">
             {activeToolId ? (
               <div className="p-4 sm:p-6 md:p-8">
                 {renderActiveTool()}
               </div>
             ) : (
-              <div className="p-6 pb-20 space-y-8">
-                {/* UNIQUE STARTUP OPPORTUNITIES PROMO CARD */}
-                <div className="bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 rounded-2xl p-4 text-white shadow-xl relative overflow-hidden group border border-amber-500/30 dark:border-amber-500/20 animate-fade-in shrink-0">
-                  {/* Glowing amber/gold blur effects */}
-                  <div className="absolute -right-8 -bottom-8 w-36 h-36 bg-amber-500/10 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-700" />
-                  <div className="absolute -left-12 -top-12 w-28 h-28 bg-amber-600/5 rounded-full blur-2xl" />
-                  <div className="absolute top-0 right-0 w-full h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
-                  
-                  <div className="relative space-y-3.5">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 bg-amber-500/10 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-amber-500/20">
-                        <Sparkles size={10} className="animate-pulse text-amber-400" />
-                        <span className="text-[8px] font-black uppercase tracking-widest text-amber-300">Ecosystem Intelligence</span>
+              <div className="p-6 pb-20 space-y-6">
+                {/* UNIQUE STARTUP OPPORTUNITIES PROMO CARD with Apple Sheen */}
+                {(selectedCategory === 'all' || selectedCategory === 'business') && (
+                  <motion.div 
+                    whileHover={{ y: -3, scale: 1.01 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                    className="bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 rounded-2xl p-4 text-white shadow-xl relative overflow-hidden group border border-amber-500/30 dark:border-amber-500/20 animate-fade-in shrink-0 apple-sheen-sweep cursor-pointer"
+                  >
+                    {/* Glowing amber/gold blur effects */}
+                    <div className="absolute -right-8 -bottom-8 w-36 h-36 bg-amber-500/10 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-700" />
+                    <div className="absolute -left-12 -top-12 w-28 h-28 bg-amber-600/5 rounded-full blur-2xl" />
+                    <div className="absolute top-0 right-0 w-full h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
+                    
+                    <div className="relative space-y-3.5">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 bg-amber-500/10 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-amber-500/20">
+                          <Sparkles size={10} className="animate-pulse text-amber-400" />
+                          <span className="text-[8px] font-black uppercase tracking-widest text-amber-300">Ecosystem Intelligence</span>
+                        </div>
+                        <span className="text-[8px] bg-gradient-to-r from-amber-500 to-yellow-600 text-neutral-950 font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow-sm">
+                          India Portal
+                        </span>
                       </div>
-                      <span className="text-[8px] bg-gradient-to-r from-amber-500 to-yellow-600 text-neutral-950 font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow-sm animate-pulse">
-                        India Portal
-                      </span>
+
+                      <div className="space-y-1">
+                        <h3 className="font-display font-black text-base leading-tight uppercase tracking-tight text-white bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
+                          Startup Opportunities Hub
+                        </h3>
+                        <p className="text-[11px] text-neutral-300 leading-normal font-medium">
+                          Real-time DPIIT grants, elite accelerators, and premier VC programs.
+                        </p>
+                      </div>
+
+                      <button
+                        onClick={() => onSelectTool('startup_opportunities')}
+                        className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-350 hover:to-yellow-450 active:scale-98 text-neutral-950 font-black text-[11px] uppercase tracking-wider rounded-xl transition-all shadow-[0_3px_15px_rgba(245,158,11,0.2)] group/btn border border-amber-300/30 cursor-pointer"
+                      >
+                        <span className="text-neutral-950 font-black">Explore Opportunities</span>
+                        <ArrowRight size={12} className="text-neutral-950 group-hover/btn:translate-x-1 transition-transform" />
+                      </button>
                     </div>
+                  </motion.div>
+                )}
 
-                    <div className="space-y-1">
-                      <h3 className="font-display font-black text-base leading-tight uppercase tracking-tight text-white bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
-                        Startup Opportunities Hub
-                      </h3>
-                      <p className="text-[11px] text-neutral-300 leading-normal font-medium">
-                        Real-time DPIIT grants, elite accelerators, and premier VC programs.
-                      </p>
-                    </div>
-
-                    <button
-                      onClick={() => onSelectTool('startup_opportunities')}
-                      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-350 hover:to-yellow-450 active:scale-98 text-neutral-950 font-black text-[11px] uppercase tracking-wider rounded-xl transition-all shadow-[0_3px_15px_rgba(245,158,11,0.2)] group/btn border border-amber-300/30"
-                    >
-                      <span className="text-neutral-950 font-black">Explore Opportunities</span>
-                      <ArrowRight size={12} className="text-neutral-950 group-hover/btn:translate-x-1 transition-transform" />
-                    </button>
-                  </div>
-                </div>
-
-                {categories.map((cat, idx) => (
-                  <div key={cat} className="animate-slide-up" style={{ animationDelay: `${idx * 0.1}s` }}>
-                    <h3 className="text-[11px] font-bold uppercase tracking-[0.15em] text-slate-600 dark:text-slate-400 mb-4 px-2">
-                      {cat.replace('_', ' ')}
+                {categories
+                  .filter(cat => selectedCategory === 'all' || selectedCategory === cat)
+                  .map((cat, idx) => (
+                  <motion.div 
+                    key={cat} 
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.05, duration: 0.3 }}
+                    className="space-y-3"
+                  >
+                    <h3 className="text-[11px] font-mono font-bold uppercase tracking-[0.15em] text-slate-500 dark:text-zinc-400 px-2 flex items-center gap-2">
+                      <span>{cat.replace('_', ' ')}</span>
+                      <span className="h-[1px] flex-1 bg-slate-200 dark:bg-white/10" />
                     </h3>
                     
-                    <div className="space-y-3">
+                    <div className="space-y-2.5">
                       {TOOLS.filter(t => t.category === cat).map((tool) => (
-                        <button
+                        <motion.button
                           key={tool.id}
+                          whileHover={{ y: -3, scale: 1.012 }}
+                          whileTap={{ scale: 0.98 }}
+                          transition={{ type: "spring", stiffness: 380, damping: 25 }}
                           onClick={() => onSelectTool(tool.id)}
-                          className="w-full flex items-center p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-white/5 hover:bg-white dark:hover:bg-slate-850 hover:border-slate-300 dark:hover:border-slate-800 hover:shadow-md dark:hover:shadow-none transition-all duration-300 group text-left relative overflow-hidden"
+                          className="w-full flex items-center p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-zinc-900/60 border border-slate-200/80 dark:border-white/10 hover:border-brand-500/40 dark:hover:border-brand-400/30 shadow-xs hover:shadow-md transition-colors group text-left relative overflow-hidden cursor-pointer"
                         >
-                          <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform duration-300">
+                          <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center shadow-xs group-hover:scale-110 group-hover:bg-brand-500/10 dark:group-hover:bg-brand-500/15 transition-all duration-300 shrink-0">
                             {getIcon(tool.icon, false)}
                           </div>
                           
-                          <div className="ml-4 flex-1">
-                            <h4 className="font-display font-semibold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{tool.name}</h4>
-                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-1">{tool.description}</p>
+                          <div className="ml-3.5 flex-1 min-w-0">
+                            <h4 className="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
+                              {tool.name}
+                            </h4>
+                            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 line-clamp-1 font-medium">
+                              {tool.description}
+                            </p>
                           </div>
                           
-                          <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
-                             <ArrowRight size={14} className="text-slate-700 dark:text-slate-300" />
+                          <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shrink-0 ml-2">
+                             <ArrowRight size={13} className="text-slate-700 dark:text-zinc-300" />
                           </div>
-                        </button>
+                        </motion.button>
                       ))}
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             )}

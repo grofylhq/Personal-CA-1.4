@@ -1,16 +1,19 @@
 import fs from 'fs';
 import path from 'path';
 
-// Primary default model explicitly requested: inclusionai/ling-3.0-flash-fin
-export const DEFAULT_OPENROUTER_MODEL = "inclusionai/ling-3.0-flash-fin";
+// Dynamic Auto-Selection: No model hardcoded as default; auto selects the best working model in real time
+export const DEFAULT_OPENROUTER_MODEL = "auto";
 
 // Dedicated model strictly and exclusively for the "Read Aloud" feature
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
-// Normalize model slug to handle variations of Ling 3.0 Fin
+// Normalize model slug to handle variations of Ling 3.0 Fin and Auto
 export const normalizeModelSlug = (model?: string): string => {
-  if (!model) return "inclusionai/ling-3.0-flash-fin";
+  if (!model || model === "auto") return "auto";
   const m = model.trim().toLowerCase();
+  if (m === "auto" || m.includes("auto")) {
+    return "auto";
+  }
   if (m.includes("ling") && m.includes("fin")) {
     return "inclusionai/ling-3.0-flash-fin";
   }
@@ -36,9 +39,11 @@ export const DEFAULT_OPENROUTER_MODELS = [
   "thinkingmachines/inkling-small:free"
 ];
 
-// Ensure any model requested is free or user-approved Ling models
+// Ensure any model requested is free or user-approved Ling models or auto
 export const isFreeModel = (model: string): boolean => {
+  if (!model || model === 'auto') return true;
   const norm = normalizeModelSlug(model);
+  if (norm === 'auto') return true;
   return (
     norm.endsWith(":free") || 
     norm === "openrouter/free" || 
