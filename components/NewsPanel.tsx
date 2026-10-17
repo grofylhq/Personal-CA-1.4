@@ -839,12 +839,14 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
 
                         return (
                           <motion.div 
-                            key={item.id || idx} 
-                            whileHover={{ y: -3, scale: 1.008 }}
-                            transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                            key={item.id || idx}
+                            initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
+                            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                            whileHover={{ y: -3, scale: 1.006 }}
+                            transition={{ type: "spring", stiffness: 360, damping: 28, delay: Math.min(idx * 0.03, 0.25) }}
                             className="group" 
                           >
-                            <div className={`p-4 sm:p-5 rounded-3xl border bg-white dark:bg-[#0c0c0c] transition-colors duration-200 relative overflow-hidden shadow-xs hover:shadow-md ${
+                            <div className={`apple-card p-4 sm:p-5 rounded-3xl border bg-white dark:bg-[#0c0c0c] transition-colors duration-200 relative overflow-hidden shadow-xs hover:shadow-md ${
                               isExpanded 
                                 ? 'border-brand-500/50 dark:border-brand-500/40 ring-1 ring-brand-500/10' 
                                 : 'border-slate-200/80 dark:border-white/10 hover:border-brand-500/40'

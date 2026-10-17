@@ -33,7 +33,6 @@ import { PlasmaButtonShader } from './PlasmaButtonShader';
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { authAPI } from '../services/database';
-import { HeroExecutionGraphic } from './landing/HeroExecutionGraphic';
 
 export { Scene };
 
@@ -420,16 +419,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 <ArrowUpRight size={15} className="text-cyan-600 dark:text-cyan-400" />
               </motion.button>
             </BorderBeam>
-          </motion.div>
-
-          {/* Interactive Hero Execution Graphic with Apple Glass Container */}
-          <motion.div
-            initial={{ opacity: 0, y: 35, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 280, damping: 28, delay: 0.35 }}
-            className="mt-12 sm:mt-16 w-full max-w-5xl mx-auto"
-          >
-            <HeroExecutionGraphic onExplore={onGetStarted} />
           </motion.div>
 
         </section>
