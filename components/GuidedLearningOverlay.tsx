@@ -323,31 +323,21 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
 
               {/* Sub-Header Navigation & Search Bar */}
               <div className="mt-2 sm:mt-2.5 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
-                {/* Category Filter Tabs (Apple Segmented Control) */}
-                <div className="flex overflow-x-auto scrollbar-none gap-1 bg-slate-200/60 dark:bg-white/5 p-1 rounded-xl border border-slate-200 dark:border-white/5 shrink-0">
-                  {CATEGORIES.map((cat) => {
-                    const isSelected = activeCategory === cat;
-                    return (
-                      <button
-                        key={cat}
-                        onClick={() => setActiveCategory(cat)}
-                        className={`relative z-10 shrink-0 px-3 py-1 rounded-lg text-[11px] font-bold transition-colors duration-200 whitespace-nowrap cursor-pointer apple-tap ${
-                          isSelected
-                            ? 'text-white'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                        }`}
-                      >
-                        {isSelected && (
-                          <motion.div
-                            layoutId="guidedPathCategoryPill"
-                            className="absolute inset-0 bg-blue-600 rounded-lg shadow-xs"
-                            transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                          />
-                        )}
-                        <span className="relative z-10">{cat}</span>
-                      </button>
-                    );
-                  })}
+                {/* Category Filter Tabs */}
+                <div className="flex overflow-x-auto scrollbar-none gap-1 bg-slate-200/60 dark:bg-white/5 p-0.5 rounded-lg border border-slate-200 dark:border-white/5 shrink-0">
+                  {CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setActiveCategory(cat)}
+                      className={`shrink-0 px-2.5 py-1 rounded-md text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer ${
+                        activeCategory === cat
+                          ? 'bg-blue-600 text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
                 </div>
 
                 {/* Search Bar */}
@@ -650,11 +640,9 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                             key={path.id}
                             initial={{ opacity: 0, y: 12 }}
                             animate={{ opacity: 1, y: 0 }}
-                            whileHover={{ y: -4, scale: 1.012 }}
-                            whileTap={{ scale: 0.985 }}
-                            transition={{ type: "spring", stiffness: 360, damping: 26, delay: index * 0.03 }}
+                            transition={{ delay: index * 0.04 }}
                             onClick={() => setSelectedPathId(path.id)}
-                            className="group relative p-5 md:p-6 rounded-2xl bg-white dark:bg-[#111218] border border-slate-200/90 dark:border-white/10 hover:border-blue-500/50 dark:hover:border-blue-500/40 shadow-xs hover:shadow-xl dark:hover:shadow-blue-500/5 transition-colors duration-300 cursor-pointer flex flex-col justify-between overflow-hidden apple-sheen-sweep"
+                            className="group relative p-5 md:p-6 rounded-2xl bg-white dark:bg-[#111218] border border-slate-200/90 dark:border-white/10 hover:border-blue-500/50 dark:hover:border-blue-500/40 shadow-xs hover:shadow-xl dark:hover:shadow-blue-500/5 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden"
                           >
                             <div className={`absolute top-0 right-0 w-36 h-36 bg-gradient-to-br ${path.color} opacity-[0.04] group-hover:opacity-[0.10] rounded-full -mr-12 -mt-12 transition-opacity duration-300`} />
 
