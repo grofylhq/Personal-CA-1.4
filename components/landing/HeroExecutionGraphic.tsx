@@ -17,6 +17,8 @@ import {
   Cpu
 } from 'lucide-react';
 
+import { AppleSpotlightCard, APPLE_SPRING } from '../ui/apple-motion';
+
 export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onExplore }) => {
   const [activePipeline, setActivePipeline] = useState<'reconciliation' | 'statute' | 'legal'>('reconciliation');
   const [activeNode, setActiveNode] = useState<string>('symbolic');
@@ -57,7 +59,11 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
   const currentMode = pipelineModes[activePipeline];
 
   return (
-    <div className="w-full rounded-[1.5rem] border border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-white/[0.03] backdrop-blur-[20px] p-4 sm:p-6 shadow-xl dark:shadow-[0_25px_70px_rgba(0,0,0,0.7)] relative overflow-hidden text-left">
+    <AppleSpotlightCard
+      maxTilt={2.2}
+      spotlightColor="rgba(99, 102, 241, 0.14)"
+      className="w-full rounded-[1.5rem] border border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-white/[0.03] backdrop-blur-[28px] p-4 sm:p-6 shadow-xl dark:shadow-[0_25px_70px_rgba(0,0,0,0.7)] relative overflow-hidden text-left"
+    >
       {/* Top Ambient Glow */}
       <div 
         className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 blur-[80px] opacity-20 dark:opacity-30 pointer-events-none transition-all duration-700"
@@ -76,17 +82,24 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-full bg-slate-100 dark:bg-black/50 border border-slate-200 dark:border-white/10">
+        <div className="flex items-center gap-1 p-1 rounded-full bg-slate-100/90 dark:bg-black/60 border border-slate-200/80 dark:border-white/10 backdrop-blur-xl">
           {(['reconciliation', 'statute', 'legal'] as const).map((mode) => (
             <button
               key={mode}
               onClick={() => setActivePipeline(mode)}
-              className={`px-3 py-1 rounded-full text-[0.7rem] font-mono font-medium transition-all cursor-pointer ${
+              className={`relative px-3.5 py-1.5 rounded-full text-[0.7rem] font-mono font-medium transition-colors cursor-pointer z-10 ${
                 activePipeline === mode
-                  ? 'bg-[#6366F1] text-white shadow-[0_0_15px_rgba(99,102,241,0.45)]'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/5'
+                  ? 'text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
+              {activePipeline === mode && (
+                <motion.div
+                  layoutId="hero-pipeline-active-pill"
+                  transition={APPLE_SPRING.snappy}
+                  className="absolute inset-0 rounded-full bg-[#6366F1] shadow-[0_0_16px_rgba(99,102,241,0.5)] -z-10"
+                />
+              )}
               {mode === 'reconciliation' && 'Tax Mismatch'}
               {mode === 'statute' && 'Gazette Radar'}
               {mode === 'legal' && 'Legal Drafter'}
@@ -326,36 +339,45 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
         </div>
       </div>
 
-      {/* Bottom Live Execution HUD Feed */}
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {/* Metric 1 */}
-        <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 uppercase block">Active Ingestion Context</span>
-            <p className="text-xs font-semibold text-slate-800 dark:text-zinc-200 mt-0.5 truncate">{currentMode.input}</p>
+      {/* Bottom Live Execution HUD Feed with Apple Spring Transitions */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activePipeline}
+          initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          exit={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
+          transition={APPLE_SPRING.snappy}
+          className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3"
+        >
+          {/* Metric 1 */}
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between hover:border-violet-500/30 transition-colors">
+            <div>
+              <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 uppercase block">Active Ingestion Context</span>
+              <p className="text-xs font-semibold text-slate-800 dark:text-zinc-200 mt-0.5 truncate">{currentMode.input}</p>
+            </div>
           </div>
-        </div>
 
-        {/* Metric 2 */}
-        <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-mono text-violet-600 dark:text-violet-400 uppercase block">Verification Prover</span>
-            <p className="text-xs font-semibold text-slate-800 dark:text-zinc-200 mt-0.5 truncate">{currentMode.core}</p>
+          {/* Metric 2 */}
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between hover:border-emerald-500/30 transition-colors">
+            <div>
+              <span className="text-[10px] font-mono text-violet-600 dark:text-violet-400 uppercase block">Verification Prover</span>
+              <p className="text-xs font-semibold text-slate-800 dark:text-zinc-200 mt-0.5 truncate">{currentMode.core}</p>
+            </div>
+            <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 shrink-0">
+              {currentMode.accuracy}
+            </span>
           </div>
-          <span className="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 shrink-0">
-            {currentMode.accuracy}
-          </span>
-        </div>
 
-        {/* Metric 3 */}
-        <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 uppercase block">Statutory Citation Anchor</span>
-            <p className="text-xs font-semibold text-violet-700 dark:text-violet-300 mt-0.5 truncate">{currentMode.citation}</p>
+          {/* Metric 3 */}
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between hover:border-violet-500/30 transition-colors">
+            <div>
+              <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 uppercase block">Statutory Citation Anchor</span>
+              <p className="text-xs font-semibold text-violet-700 dark:text-violet-300 mt-0.5 truncate">{currentMode.citation}</p>
+            </div>
+            <ShieldCheck size={16} className="text-violet-600 dark:text-violet-400 shrink-0" />
           </div>
-          <ShieldCheck size={16} className="text-violet-600 dark:text-violet-400 shrink-0" />
-        </div>
-      </div>
-    </div>
+        </motion.div>
+      </AnimatePresence>
+    </AppleSpotlightCard>
   );
 };

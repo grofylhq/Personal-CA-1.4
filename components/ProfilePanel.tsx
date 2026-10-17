@@ -1200,17 +1200,24 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
 const NavButton = ({ active, onClick, icon, label }: any) => (
   <button 
     onClick={onClick} 
-    className={`w-auto md:w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all duration-300 group shrink-0 whitespace-nowrap ${
+    className={`relative z-10 w-auto md:w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-colors duration-200 group shrink-0 whitespace-nowrap cursor-pointer apple-tap ${
       active 
-        ? 'bg-white dark:bg-white/10 text-slate-900 dark:text-white shadow-sm' 
-        : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-700 dark:hover:text-slate-200'
+        ? 'text-slate-900 dark:text-white' 
+        : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-white/5 hover:text-slate-700 dark:hover:text-slate-200'
     }`}
   >
-    <div className={`${active ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'} transition-colors`}>
+    {active && (
+      <motion.div
+        layoutId="profileActiveNavPill"
+        className="absolute inset-0 bg-white dark:bg-white/10 rounded-xl shadow-sm border border-slate-200/70 dark:border-white/10"
+        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+      />
+    )}
+    <div className={`relative z-10 ${active ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'} transition-colors`}>
        {icon}
     </div>
-    <span className="uppercase tracking-wider">{label}</span>
-    {active && <div className="hidden md:block ml-auto w-1.5 h-1.5 rounded-full bg-brand-500"></div>}
+    <span className="relative z-10 uppercase tracking-wider">{label}</span>
+    {active && <div className="relative z-10 hidden md:block ml-auto w-1.5 h-1.5 rounded-full bg-brand-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]"></div>}
   </button>
 );
 
@@ -1223,8 +1230,8 @@ const SettingToggle = ({ title, desc, active = false, onToggle }: any) => (
         <p className="font-bold text-slate-900 dark:text-white text-sm mb-0.5">{title}</p>
         <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">{desc}</p>
      </div>
-     <div className={`w-10 h-6 rounded-full p-1 transition-all ${active ? 'bg-emerald-500 shadow-glow-sm' : 'bg-slate-200 dark:bg-slate-700'}`}>
-        <div className={`w-4 h-4 bg-white rounded-full shadow-md transform transition-transform ${active ? 'translate-x-4' : 'translate-x-0'}`} />
+     <div className={`w-11 h-6 rounded-full p-1 transition-colors duration-300 flex items-center ${active ? 'bg-emerald-500 shadow-glow-sm justify-end' : 'bg-slate-200 dark:bg-slate-700 justify-start'}`}>
+        <motion.div layout transition={{ type: "spring", stiffness: 500, damping: 32 }} className="w-4 h-4 bg-white rounded-full shadow-md" />
      </div>
   </div>
 );

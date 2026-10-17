@@ -32,6 +32,7 @@ import { Scene } from './Scene';
 import { PlasmaButtonShader } from './PlasmaButtonShader';
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { BorderBeam } from "@/components/ui/border-beam";
+import { AppleSpotlightCard, APPLE_SPRING } from "@/components/ui/apple-motion";
 import { authAPI } from '../services/database';
 import { HeroExecutionGraphic } from './landing/HeroExecutionGraphic';
 
@@ -65,10 +66,20 @@ interface LandingPageProps {
 export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, onToggleTheme }) => {
   // Mobile navigation drawer toggle
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   // Real signed-in community users and dynamic count
   const [communityUsers, setCommunityUsers] = useState<CommunityMember[]>(DEFAULT_REAL_MEMBERS);
   const [totalUserCount, setTotalUserCount] = useState<number>(DEFAULT_REAL_MEMBERS.length);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 36);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     // 1. Fetch real signed-in users from backend / Supabase
@@ -157,41 +168,54 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
         style={{ top: '70%', left: '-100px', width: '500px', height: '500px', opacity: 0.2, background: 'radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%)' }} 
       />
 
-      {/* 1. Floating Liquid Glass Navigation Bar */}
-      <header className="fixed top-3 sm:top-5 inset-x-0 mx-auto max-w-5xl z-50 px-3 sm:px-4">
-        <nav className="backdrop-blur-2xl bg-white/90 dark:bg-black/60 border border-slate-200 dark:border-white/10 px-4 sm:px-7 py-2.5 sm:py-3 rounded-full flex items-center justify-between shadow-xs dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] transition-all">
+      {/* 1. Floating Liquid Glass Dynamic Island Navigation Bar */}
+      <motion.header
+        initial={{ y: -24, opacity: 0, filter: 'blur(8px)' }}
+        animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+        transition={APPLE_SPRING.gentle}
+        className={`fixed top-3 sm:top-4 inset-x-0 mx-auto z-50 px-3 sm:px-4 transition-all duration-500 ${
+          isScrolled ? 'max-w-4xl' : 'max-w-5xl'
+        }`}
+      >
+        <nav className={`apple-glass px-4 sm:px-6 ${isScrolled ? 'py-2' : 'py-2.5 sm:py-3'} rounded-full flex items-center justify-between transition-all duration-500`}>
           
           {/* Left: Brand with Logo */}
           <div 
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="cursor-pointer group flex items-center gap-2.5 select-none min-h-[40px]"
+            className="cursor-pointer group flex items-center gap-2.5 select-none min-h-[40px] apple-tap"
           >
-            <Logo size={22} className="shrink-0" />
+            <Logo size={22} className="shrink-0 transition-transform duration-300 group-hover:scale-105" />
             <span className="text-xs font-mono font-bold tracking-[0.2em] sm:tracking-[0.25em] text-slate-900 dark:text-white uppercase group-hover:text-brand-600 dark:group-hover:text-zinc-200 transition-colors">
               PERSONAL CA
             </span>
           </div>
 
-          {/* Center: Desktop Navigation Links (Hidden on mobile) */}
-          <div className="hidden md:flex items-center gap-7">
-            <button 
-              onClick={() => scrollToSection('thesis')}
-              className="text-xs font-mono text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white transition-colors duration-200 cursor-pointer min-h-[36px] flex items-center"
-            >
-              Thesis
-            </button>
-            <button 
-              onClick={() => scrollToSection('architecture')}
-              className="text-xs font-mono text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white transition-colors duration-200 cursor-pointer min-h-[36px] flex items-center"
-            >
-              Architecture
-            </button>
-            <button 
-              onClick={() => scrollToSection('sandbox')}
-              className="text-xs font-mono text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white transition-colors duration-200 cursor-pointer min-h-[36px] flex items-center"
-            >
-              Research
-            </button>
+          {/* Center: Desktop Navigation Links with Apple Spring Hover Pill */}
+          <div
+            className="hidden md:flex items-center gap-1 p-1 rounded-full"
+            onMouseLeave={() => setHoveredNav(null)}
+          >
+            {[
+              { id: 'thesis', label: 'Thesis' },
+              { id: 'architecture', label: 'Architecture' },
+              { id: 'sandbox', label: 'Research' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                onClick={() => scrollToSection(item.id)}
+                onMouseEnter={() => setHoveredNav(item.id)}
+                className="relative px-4 py-1.5 rounded-full text-xs font-mono text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white transition-colors duration-200 cursor-pointer min-h-[34px] flex items-center apple-tap"
+              >
+                {hoveredNav === item.id && (
+                  <motion.span
+                    layoutId="landing-nav-pill"
+                    transition={APPLE_SPRING.pill}
+                    className="absolute inset-0 rounded-full bg-slate-900/5 dark:bg-white/10 border border-slate-300/50 dark:border-white/10"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            ))}
           </div>
 
           {/* Right: Actions (Desktop + Mobile) */}
@@ -292,7 +316,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             </motion.div>
           )}
         </AnimatePresence>
-      </header>
+      </motion.header>
 
       <main className="w-full relative z-10">
         
@@ -401,9 +425,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             <motion.button 
               whileHover={{ y: -2, scale: 1.01 }}
               whileTap={{ scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              transition={APPLE_SPRING.snappy}
               onClick={() => scrollToSection('thesis')}
-              className="px-6 sm:px-7 py-3.5 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 transition-all duration-200 shadow-md flex items-center justify-center gap-2 cursor-pointer text-sm font-sans active:scale-98 min-h-[48px]"
+              className="px-6 sm:px-7 py-3.5 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 transition-all duration-200 shadow-md flex items-center justify-center gap-2 cursor-pointer text-sm font-sans active:scale-98 min-h-[48px] apple-sheen-sweep"
             >
               <span>Read the Architectural Thesis</span>
               <span className="font-mono text-xs">↓</span>
@@ -412,7 +436,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               <motion.button 
                 whileHover={{ y: -2, scale: 1.01 }}
                 whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                transition={APPLE_SPRING.snappy}
                 onClick={onGetStarted}
                 className="w-full px-6 sm:px-7 py-3.5 rounded-2xl backdrop-blur-xl bg-white dark:bg-white/[0.05] border border-slate-300 dark:border-white/15 text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.1] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-sm font-sans shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] min-h-[48px]"
               >
@@ -461,7 +485,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             </p>
           </motion.div>
 
-          {/* 3-Column Monolith Grid with Apple Spring Cards */}
+          {/* 3-Column Monolith Grid with Apple Spotlight 3D Tilt Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             
             {/* Monolith 1 */}
@@ -469,21 +493,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
               whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               viewport={{ once: true, margin: "-40px" }}
-              whileHover={{ y: -6, scale: 1.015 }}
-              transition={{ type: "spring", stiffness: 350, damping: 24 }}
-              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-indigo-500/40 dark:hover:border-indigo-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
+              transition={APPLE_SPRING.fluid}
             >
-              <div className="space-y-3 sm:space-y-4">
-                <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
-                  01 / THE CONTEXT PROBLEM
+              <AppleSpotlightCard
+                maxTilt={4.5}
+                spotlightColor="rgba(99, 102, 241, 0.16)"
+                className="h-full p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-indigo-500/40 dark:hover:border-indigo-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
+              >
+                <div className="space-y-3 sm:space-y-4 relative z-10">
+                  <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
+                    01 / THE CONTEXT PROBLEM
+                  </div>
+                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
+                    The Information Exists. The Complete Context does not.
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
+                    Financial and legal information is spread across accounting systems softwares, invoices, filings, contracts, documents, regulations, judgments, and historical records. The challenge is not simply accessing the data - it is understanding the complete context required to make the right decision.
+                  </p>
                 </div>
-                <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
-                  The Information Exists. The Complete Context does not.
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
-                  Financial and legal information is spread across accounting systems softwares, invoices, filings, contracts, documents, regulations, judgments, and historical records. The challenge is not simply accessing the data - it is understanding the complete context required to make the right decision.
-                </p>
-              </div>
+              </AppleSpotlightCard>
             </motion.div>
 
             {/* Monolith 2 */}
@@ -491,21 +519,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
               whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               viewport={{ once: true, margin: "-40px" }}
-              whileHover={{ y: -6, scale: 1.015 }}
-              transition={{ type: "spring", stiffness: 350, damping: 24, delay: 0.05 }}
-              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-cyan-500/40 dark:hover:border-cyan-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
+              transition={{ ...APPLE_SPRING.fluid, delay: 0.06 }}
             >
-              <div className="space-y-3 sm:space-y-4">
-                <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-cyan-700 dark:text-cyan-400 uppercase">
-                  02 / THE REASONING PROBLEM
+              <AppleSpotlightCard
+                maxTilt={4.5}
+                spotlightColor="rgba(6, 182, 212, 0.16)"
+                className="h-full p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-cyan-500/40 dark:hover:border-cyan-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
+              >
+                <div className="space-y-3 sm:space-y-4 relative z-10">
+                  <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-cyan-700 dark:text-cyan-400 uppercase">
+                    02 / THE REASONING PROBLEM
+                  </div>
+                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
+                    Rules can be found. Applying them to reality is harder.
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
+                    Real-world financial and legal problems specifically the complex indian statues rarely fit neatly into predefined workflows. They require reasoning across facts, laws, exceptions, dates, calculations, precedents, and business circumstances to determine what actually applies when multiple laws are applicable and what should happen next.
+                  </p>
                 </div>
-                <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
-                  Rules can be found. Applying them to reality is harder.
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
-                  Real-world financial and legal problems specifically the complex indian statues rarely fit neatly into predefined workflows. They require reasoning across facts, laws, exceptions, dates, calculations, precedents, and business circumstances to determine what actually applies when multiple laws are applicable and what should happen next.
-                </p>
-              </div>
+              </AppleSpotlightCard>
             </motion.div>
 
             {/* Monolith 3 */}
@@ -513,21 +545,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
               whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               viewport={{ once: true, margin: "-40px" }}
-              whileHover={{ y: -6, scale: 1.015 }}
-              transition={{ type: "spring", stiffness: 350, damping: 24, delay: 0.1 }}
-              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/40 dark:hover:border-violet-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
+              transition={{ ...APPLE_SPRING.fluid, delay: 0.12 }}
             >
-              <div className="space-y-3 sm:space-y-4">
-                <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-violet-600 dark:text-violet-400 uppercase">
-                  03 / THE VERIFICATION PROBLEM
+              <AppleSpotlightCard
+                maxTilt={4.5}
+                spotlightColor="rgba(139, 92, 246, 0.16)"
+                className="h-full p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/40 dark:hover:border-violet-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
+              >
+                <div className="space-y-3 sm:space-y-4 relative z-10">
+                  <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-violet-600 dark:text-violet-400 uppercase">
+                    03 / THE VERIFICATION PROBLEM
+                  </div>
+                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
+                    In high-stakes finance and law, even 1% hallucination can have consequences.
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
+                    An incorrect provision, calculation, interpretation, or fact can lead to penalties, financial loss, or legal exposure. High-stakes intelligence therefore cannot simply produce an answer - it must be grounded in authoritative sources, accurate calculations, supporting evidence, and a traceable basis for its conclusion.
+                  </p>
                 </div>
-                <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
-                  In high-stakes finance and law, even 1% hallucination can have consequences.
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
-                  An incorrect provision, calculation, interpretation, or fact can lead to penalties, financial loss, or legal exposure. High-stakes intelligence therefore cannot simply produce an answer - it must be grounded in authoritative sources, accurate calculations, supporting evidence, and a traceable basis for its conclusion.
-                </p>
-              </div>
+              </AppleSpotlightCard>
             </motion.div>
 
           </div>
@@ -570,15 +606,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               viewport={{ once: true, margin: "-40px" }}
               whileHover={{ y: -4, scale: 1.008 }}
-              transition={{ type: "spring", stiffness: 350, damping: 25 }}
+              transition={APPLE_SPRING.fluid}
               onClick={() => setSelectedLayer(1)}
-              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
+              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer apple-card ${
                 selectedLayer === 1
                   ? 'bg-white dark:bg-white/[0.04] border-indigo-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(99,102,241,0.15)] ring-1 ring-indigo-500/30'
                   : 'bg-white/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
               }`}
             >
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6 relative z-10">
                 <div className="space-y-2 sm:space-y-3 max-w-xl">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[10px] sm:text-[11px] font-mono text-indigo-700 dark:text-indigo-300 font-bold uppercase tracking-wider">
                     <span>LAYER 01 / THE FOUNDATION</span>
@@ -600,7 +636,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               </div>
 
               {/* Layer 01 Technical Specs */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5 relative z-10">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold uppercase text-[10px] block">Dataset Corpus</span>
                   <span>A curated corpus spanning decades of Indian jurisprudence and statutory material - including Supreme Court and High Court decisions, ITAT orders, MCA notifications, CBDT/GST materials, and ICAI accounting frameworks.</span>
@@ -622,15 +658,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               viewport={{ once: true, margin: "-40px" }}
               whileHover={{ y: -4, scale: 1.008 }}
-              transition={{ type: "spring", stiffness: 350, damping: 25 }}
+              transition={APPLE_SPRING.fluid}
               onClick={() => setSelectedLayer(2)}
-              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
+              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer apple-card ${
                 selectedLayer === 2
                   ? 'bg-white dark:bg-white/[0.04] border-cyan-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(6,182,212,0.15)] ring-1 ring-cyan-500/30'
                   : 'bg-white/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
               }`}
             >
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6 relative z-10">
                 <div className="space-y-2 sm:space-y-3 max-w-xl">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[10px] sm:text-[11px] font-mono text-cyan-700 dark:text-cyan-300 font-bold uppercase tracking-wider">
                     <span>LAYER 02 / THE LOGIC CORE</span>
@@ -652,7 +688,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               </div>
 
               {/* Layer 02 Technical Specs */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5 relative z-10">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 01 — Arithmetic Isolation</span>
                   <span>Language models never perform authoritative tax computation. Mathematical execution is isolated in deterministic systems.</span>
@@ -674,15 +710,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               viewport={{ once: true, margin: "-40px" }}
               whileHover={{ y: -4, scale: 1.008 }}
-              transition={{ type: "spring", stiffness: 350, damping: 25 }}
+              transition={APPLE_SPRING.fluid}
               onClick={() => setSelectedLayer(3)}
-              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
+              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer apple-card ${
                 selectedLayer === 3
                   ? 'bg-white dark:bg-white/[0.04] border-violet-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(139,92,246,0.15)] ring-1 ring-violet-500/30'
                   : 'bg-white/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
               }`}
             >
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6 relative z-10">
                 <div className="space-y-2 sm:space-y-3 max-w-xl">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-[10px] sm:text-[11px] font-mono text-violet-700 dark:text-violet-300 font-bold uppercase tracking-wider">
                     <span>LAYER 03 / THE ACTION FABRIC</span>
@@ -704,7 +740,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               </div>
 
               {/* Layer 03 Technical Specs */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5 relative z-10">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-violet-600 dark:text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 01 — Ingestion</span>
                   <span>Document-parsing engines ingest bank feeds, GST returns, invoices, receipts, and other unstructured financial records while preserving cross-document context.</span>
@@ -727,45 +763,51 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
         {/* Transparent Disclaimer & Framing: The v0.1 Sandbox */}
         <section id="sandbox" className="py-16 sm:py-20 px-4 sm:px-6 max-w-4xl mx-auto scroll-mt-20">
           <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             viewport={{ once: true }}
-            className="backdrop-blur-2xl bg-white dark:bg-zinc-950/80 border border-slate-200 dark:border-white/15 p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_20px_50px_rgba(0,0,0,0.6)]"
+            transition={APPLE_SPRING.fluid}
           >
-            {/* Header */}
-            <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-2 pb-4 sm:pb-6 border-b border-slate-200 dark:border-white/10">
-              <span className="text-xs font-mono font-bold text-cyan-700 dark:text-cyan-400 tracking-wider">
-                // ABOUT THE V0.1 RESEARCH PREVIEW
-              </span>
-              <span className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-zinc-500 font-semibold">
-                RELEASE: SANDBOX-PUBLIC
-              </span>
-            </div>
-
-            {/* Body Text */}
-            <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-4 text-xs sm:text-base text-slate-700 dark:text-[#8F9098] leading-relaxed">
-              <p>
-                The prototype hosted on this domain today is not the final platform. It is an experimental v0.1 sandbox—a conversational wrapper paired with prototype calculators to test workflows and gather qualitative feedback directly in public.
-              </p>
-              <p>
-                We do not sell premature promises. We do not claim certified SEBI advisory or autonomous government filing today. We are building foundational technology for the long term. If you test our sandbox today, you are helping build the feedback loops that train India&apos;s sovereign financial intelligence.
-              </p>
-            </div>
-
-            {/* Interactive CTA */}
-            <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="text-[11px] sm:text-xs font-mono text-slate-600 dark:text-zinc-400 font-medium">
-                Live sandbox includes real statutory tools &amp; document drafts.
+            <AppleSpotlightCard
+              maxTilt={2.5}
+              spotlightColor="rgba(6, 182, 212, 0.14)"
+              className="backdrop-blur-2xl bg-white dark:bg-zinc-950/80 border border-slate-200 dark:border-white/15 p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_20px_50px_rgba(0,0,0,0.6)]"
+            >
+              {/* Header */}
+              <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-2 pb-4 sm:pb-6 border-b border-slate-200 dark:border-white/10 relative z-10">
+                <span className="text-xs font-mono font-bold text-cyan-700 dark:text-cyan-400 tracking-wider">
+                  // ABOUT THE V0.1 RESEARCH PREVIEW
+                </span>
+                <span className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-zinc-500 font-semibold">
+                  RELEASE: SANDBOX-PUBLIC
+                </span>
               </div>
 
-              <button
-                onClick={onGetStarted}
-                className="w-full sm:w-auto px-5 sm:px-6 py-3 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-gradient-to-r dark:from-cyan-500/20 dark:to-indigo-500/20 dark:hover:from-cyan-500/30 dark:hover:to-indigo-500/30 border border-slate-900 dark:border-cyan-400/40 dark:text-cyan-200 font-mono text-xs font-bold tracking-wider uppercase transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-md dark:shadow-[0_0_20px_rgba(6,182,212,0.2)] active:scale-95 min-h-[44px]"
-              >
-                <span>Launch Sandbox Mode (v0.1)</span>
-                <ArrowRight size={14} />
-              </button>
-            </div>
+              {/* Body Text */}
+              <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-4 text-xs sm:text-base text-slate-700 dark:text-[#8F9098] leading-relaxed relative z-10">
+                <p>
+                  The prototype hosted on this domain today is not the final platform. It is an experimental v0.1 sandbox—a conversational wrapper paired with prototype calculators to test workflows and gather qualitative feedback directly in public.
+                </p>
+                <p>
+                  We do not sell premature promises. We do not claim certified SEBI advisory or autonomous government filing today. We are building foundational technology for the long term. If you test our sandbox today, you are helping build the feedback loops that train India&apos;s sovereign financial intelligence.
+                </p>
+              </div>
+
+              {/* Interactive CTA */}
+              <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
+                <div className="text-[11px] sm:text-xs font-mono text-slate-600 dark:text-zinc-400 font-medium">
+                  Live sandbox includes real statutory tools &amp; document drafts.
+                </div>
+
+                <button
+                  onClick={onGetStarted}
+                  className="w-full sm:w-auto px-5 sm:px-6 py-3 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-gradient-to-r dark:from-cyan-500/20 dark:to-indigo-500/20 dark:hover:from-cyan-500/30 dark:hover:to-indigo-500/30 border border-slate-900 dark:border-cyan-400/40 dark:text-cyan-200 font-mono text-xs font-bold tracking-wider uppercase transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-md dark:shadow-[0_0_20px_rgba(6,182,212,0.2)] active:scale-95 min-h-[44px] apple-sheen-sweep"
+                >
+                  <span>Launch Sandbox Mode (v0.1)</span>
+                  <ArrowRight size={14} />
+                </button>
+              </div>
+            </AppleSpotlightCard>
           </motion.div>
         </section>
 

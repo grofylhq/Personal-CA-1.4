@@ -566,12 +566,15 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            {insights.map(insight => (
-              <div 
-                key={insight.id} 
-                className="bg-white dark:bg-neutral-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-neutral-800 shadow-xs space-y-2.5"
+            {insights.map((insight, idx) => (
+              <motion.div 
+                key={insight.id}
+                initial={{ opacity: 0, y: 14, filter: 'blur(4px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ delay: idx * 0.05, type: "spring", stiffness: 320, damping: 28 }}
+                className="bg-white dark:bg-neutral-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-neutral-800 shadow-xs space-y-2.5 apple-card"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 relative z-10">
                   <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${insight.color}`}>
                     {insight.icon}
                   </div>
@@ -584,10 +587,10 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                     </h3>
                   </div>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-neutral-300 leading-relaxed font-normal">
+                <p className="text-xs text-slate-600 dark:text-neutral-300 leading-relaxed font-normal relative z-10">
                   {insight.description}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -619,9 +622,9 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             return (
               <div 
                 key={goal.id} 
-                className="bg-white dark:bg-neutral-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-neutral-800 shadow-xs space-y-3 flex flex-col justify-between"
+                className="bg-white dark:bg-neutral-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-neutral-800 shadow-xs space-y-3 flex flex-col justify-between apple-card"
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 relative z-10">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-neutral-800 flex items-center justify-center text-slate-700 dark:text-neutral-300 shrink-0">
                       {getGoalIcon(goal.category)}
@@ -640,7 +643,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                   </span>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 relative z-10">
                   <div className="flex justify-between items-baseline text-xs">
                     <span className="text-slate-500 dark:text-neutral-400">Progress</span>
                     <span className="font-mono font-bold text-slate-900 dark:text-white">
@@ -668,7 +671,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                     setShowGoalContributionModal(goal);
                     setContributionAmount('');
                   }}
-                  className="h-10 w-full rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-750 text-slate-800 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 transition-colors flex items-center justify-center gap-1.5 cursor-pointer active:scale-98"
+                  className="h-10 w-full rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-neutral-800 dark:hover:bg-neutral-750 text-slate-800 dark:text-neutral-200 border border-slate-200 dark:border-neutral-700 transition-colors flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 relative z-10"
                 >
                   <Plus size={14} />
                   <span>Log Contribution</span>
@@ -679,7 +682,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
 
           <button 
             onClick={() => onLaunchTool('goal_wizard')}
-            className="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-slate-200 dark:border-neutral-800 hover:border-brand-500 dark:hover:border-brand-500/50 transition-all text-slate-500 dark:text-neutral-400 hover:text-brand-600 dark:hover:text-brand-400 cursor-pointer min-h-[160px] bg-slate-50/50 dark:bg-neutral-900/50"
+            className="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-slate-200 dark:border-neutral-800 hover:border-brand-500 dark:hover:border-brand-500/50 transition-all text-slate-500 dark:text-neutral-400 hover:text-brand-600 dark:hover:text-brand-400 cursor-pointer min-h-[160px] bg-slate-50/50 dark:bg-neutral-900/50 apple-card"
           >
             <PlusCircle size={28} className="mb-2 text-slate-400 dark:text-neutral-500" />
             <span className="text-xs font-bold uppercase tracking-wider">Set New Financial Goal</span>
@@ -691,8 +694,8 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
       {/* 7. ASSET DISTRIBUTION & CASH FLOW RATIO */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Asset Distribution Card */}
-        <div className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs space-y-4">
-          <div>
+        <div className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs space-y-4 apple-card">
+          <div className="relative z-10">
             <h3 className="text-base font-display font-bold text-slate-900 dark:text-white uppercase tracking-tight">
               Asset Allocation Breakdown
             </h3>
@@ -701,7 +704,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             </p>
           </div>
 
-          <div className="h-56 sm:h-64 relative">
+          <div className="h-56 sm:h-64 relative z-10">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie 
@@ -727,7 +730,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
           </div>
 
           {/* Asset list chips for mobile readability */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-neutral-800">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-neutral-800 relative z-10">
             {assetData.slice(0, 6).map(asset => (
               <div key={asset.name} className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-neutral-400">
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: asset.color }} />
@@ -739,8 +742,8 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
         </div>
 
         {/* Monthly Cash Flow Ratio Card */}
-        <div className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs flex flex-col justify-between space-y-4">
-          <div className="space-y-1.5">
+        <div className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs flex flex-col justify-between space-y-4 apple-card">
+          <div className="space-y-1.5 relative z-10">
             <h3 className="text-base font-display font-bold text-slate-900 dark:text-white uppercase tracking-tight">
               Inflow vs Outflow Efficiency
             </h3>
@@ -749,15 +752,15 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             </p>
           </div>
 
-          <div className="space-y-4 pt-2">
+          <div className="space-y-4 pt-2 relative z-10">
             <div>
               <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-neutral-400 mb-1.5">
                 <span>Expenses ({((monthlyExpenses / (monthlyIncome || 1)) * 100).toFixed(0)}%)</span>
                 <span>Surplus ({savingsRate.toFixed(0)}%)</span>
               </div>
               <div className="w-full h-3.5 bg-slate-100 dark:bg-neutral-800 rounded-full overflow-hidden flex">
-                <div className="h-full bg-rose-500" style={{ width: `${Math.min(100, (monthlyExpenses / (monthlyIncome || 1)) * 100)}%` }} />
-                <div className="h-full bg-emerald-500" style={{ width: `${Math.max(0, savingsRate)}%` }} />
+                <div className="h-full bg-rose-500 transition-all duration-500" style={{ width: `${Math.min(100, (monthlyExpenses / (monthlyIncome || 1)) * 100)}%` }} />
+                <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${Math.max(0, savingsRate)}%` }} />
               </div>
             </div>
 
@@ -776,9 +779,9 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
       </div>
 
       {/* 8. COMPOUND TRAJECTORY & FIRE SIMULATION ENGINE */}
-      <div className="bg-white dark:bg-neutral-900 p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs space-y-6">
+      <div className="bg-white dark:bg-neutral-900 p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs space-y-6 apple-card">
         {/* Top Header & Inspected Year Card */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-neutral-800">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-neutral-800 relative z-10">
           <div className="space-y-1.5 flex-1">
             <div className="flex items-center gap-2 text-xs text-brand-600 dark:text-brand-400 font-mono">
               <Sparkles size={13} />
@@ -809,7 +812,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
         </div>
 
         {/* Responsive Controls Toolbar */}
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 relative z-10">
           {/* Segmented View Mode Tabs with Apple Fluid Spring Pill */}
           <div className="relative flex items-center bg-slate-200/70 dark:bg-neutral-900 p-1 rounded-xl">
             {(['breakdown', 'scenarios', 'cashflow'] as const).map(mode => (
@@ -882,7 +885,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
         </div>
 
         {/* Dynamic CAGR Slider & Preset Strategy Buttons */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 space-y-3">
+        <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 space-y-3 relative z-10">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <Sliders size={14} className="text-brand-500" />
@@ -895,36 +898,30 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             </div>
 
             <div className="flex items-center gap-1.5 flex-wrap">
-              <button
-                onClick={() => setCustomGrowthRate(8)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-all cursor-pointer ${
-                  customGrowthRate === 8
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-white dark:bg-neutral-900 text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800'
-                }`}
-              >
-                8% FD/Debt
-              </button>
-              <button
-                onClick={() => setCustomGrowthRate(12)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-all cursor-pointer ${
-                  customGrowthRate === 12
-                    ? 'bg-teal-600 text-white'
-                    : 'bg-white dark:bg-neutral-900 text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800'
-                }`}
-              >
-                12% Nifty
-              </button>
-              <button
-                onClick={() => setCustomGrowthRate(15)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-all cursor-pointer ${
-                  customGrowthRate === 15
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-white dark:bg-neutral-900 text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800'
-                }`}
-              >
-                15% Alpha
-              </button>
+              {[
+                { rate: 8, label: '8% FD/Debt', activeBg: 'bg-indigo-600' },
+                { rate: 12, label: '12% Nifty', activeBg: 'bg-teal-600' },
+                { rate: 15, label: '15% Alpha', activeBg: 'bg-emerald-600' },
+              ].map((preset) => (
+                <button
+                  key={preset.rate}
+                  onClick={() => setCustomGrowthRate(preset.rate)}
+                  className={`relative z-10 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-colors cursor-pointer ${
+                    customGrowthRate === preset.rate
+                      ? 'text-white'
+                      : 'bg-white dark:bg-neutral-900 text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-800'
+                  }`}
+                >
+                  {customGrowthRate === preset.rate && (
+                    <motion.div
+                      layoutId="dashboardYieldPresetPill"
+                      className={`absolute inset-0 rounded-lg ${preset.activeBg} shadow-xs -z-10`}
+                      transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                    />
+                  )}
+                  {preset.label}
+                </button>
+              ))}
             </div>
           </div>
 
