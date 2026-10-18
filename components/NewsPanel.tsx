@@ -54,19 +54,19 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
     const text = `${item.title} ${item.summary} ${item.category} ${item.authority} ${item.caTake || ''}`.toLowerCase();
     
     if (text.includes('gst') || text.includes('gstr') || text.includes('itc') || text.includes('cbic')) {
-      return { toolId: 'gst-calc', toolName: 'GST Calculator' };
+      return { toolId: 'gst_calculator', toolName: 'GST Calculator' };
     }
     if (text.includes('capital gain') || text.includes('equity') || text.includes('ltcg') || text.includes('stcg') || text.includes('mutual fund') || text.includes('demat')) {
-      return { toolId: 'capital-gains', toolName: 'Capital Gains Calc' };
+      return { toolId: 'capital_gains_calculator', toolName: 'Capital Gains Calc' };
     }
     if (text.includes('deadline') || text.includes('compliance') || text.includes('filing') || text.includes('form 10-iea') || text.includes('calendar')) {
-      return { toolId: 'compliance-calendar', toolName: 'Compliance Calendar' };
+      return { toolId: 'compliance_calendar', toolName: 'Compliance Calendar' };
     }
     if (text.includes('income tax') || text.includes('standard deduction') || text.includes('87a') || text.includes('slab') || text.includes('regime') || text.includes('tds')) {
-      return { toolId: 'tax-estimator', toolName: 'Tax Estimator' };
+      return { toolId: 'income_tax_estimator', toolName: 'Tax Estimator' };
     }
     if (text.includes('nps') || text.includes('80ccd')) {
-      return { toolId: 'nps-calc', toolName: 'NPS Estimator' };
+      return { toolId: 'nps_calculator', toolName: 'NPS Estimator' };
     }
     return null;
   };
@@ -839,14 +839,12 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
 
                         return (
                           <motion.div 
-                            key={item.id || idx}
-                            initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
-                            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                            whileHover={{ y: -3, scale: 1.006 }}
-                            transition={{ type: "spring", stiffness: 360, damping: 28, delay: Math.min(idx * 0.03, 0.25) }}
+                            key={item.id || idx} 
+                            whileHover={{ y: -3, scale: 1.008 }}
+                            transition={{ type: "spring", stiffness: 350, damping: 25 }}
                             className="group" 
                           >
-                            <div className={`apple-card p-4 sm:p-5 rounded-3xl border bg-white dark:bg-[#0c0c0c] transition-colors duration-200 relative overflow-hidden shadow-xs hover:shadow-md ${
+                            <div className={`p-4 sm:p-5 rounded-3xl border bg-white dark:bg-[#0c0c0c] transition-colors duration-200 relative overflow-hidden shadow-xs hover:shadow-md ${
                               isExpanded 
                                 ? 'border-brand-500/50 dark:border-brand-500/40 ring-1 ring-brand-500/10' 
                                 : 'border-slate-200/80 dark:border-white/10 hover:border-brand-500/40'

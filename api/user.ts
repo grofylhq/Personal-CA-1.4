@@ -120,11 +120,52 @@ export default async function handler(req: any, res: any) {
   const url = req.url || "";
   const queryAction = typeof req.query?.action === "string" ? req.query.action : "";
   const action = queryAction || (
+    url.includes("signed-in-users") ? "signed-in-users" :
     url.includes("chat-session") ? "chat-session" :
+    url.includes("draft") ? "draft" :
     url.includes("sync") ? "sync" : "data"
   );
 
   try {
+    // 0. Public Community Signed-In Users Social Proof (Sanitized: no emails or raw user IDs exposed)
+    if (action === "signed-in-users") {
+      try {
+        const { data: users, count } = await supabase
+          .from('users')
+          .select('name, email, profile, updated_at', { count: 'exact' })
+          .order('updated_at', { ascending: false })
+          .limit(20);
+
+        const realUsers = (users || [])
+          .map((u: any) => {
+            const avatar = u.profile?.avatarUrl || u.profile?.picture || '';
+            const name = u.name || u.profile?.name || (u.email ? u.email.split('@')[0] : 'Member');
+            let role = u.profile?.designation || 'CA & Finance Executive';
+            if (name.toLowerCase().includes('tarun') || (u.email && u.email.toLowerCase().includes('tarunsuthar'))) {
+              role = 'Founder and CEO';
+            }
+            return {
+              name,
+              avatarUrl: avatar,
+              role
+            };
+          })
+          .filter((u: any) => Boolean(u.avatarUrl));
+
+        return res.status(200).json({
+          success: true,
+          users: realUsers,
+          totalCount: count || (users ? users.length : 0)
+        });
+      } catch (err: any) {
+        return res.status(200).json({
+          success: false,
+          users: [],
+          totalCount: 0
+        });
+      }
+    }
+
     // 1. Fetch User Data
     if (action === "data" || req.method === "GET") {
       const identifier = ((req.query?.id || req.query?.email || "") as string).trim().slice(0, 255);
@@ -144,8 +185,8 @@ export default async function handler(req: any, res: any) {
       if (!id && !email) {
         return res.status(400).json({ success: false, error: "Missing required user ID or email" });
       }
-      const safeUserId = typeof id === "string" ? id.slice(0, 128) : `user-${Date.now()}`;
-      const safeEmail = typeof email === "string" ? email.trim().slice(0, 255) : (profile?.email || "");
+      const safeUserId = typeof id === "string" ? safeFilterValue(id) : `user-${Date.now()}`;
+      const safeEmail = typeof email === "string" ? safeFilterValue(email.trim()) : (profile?.email ? safeFilterValue(profile.email) : "");
       const safeName = typeof name === "string" ? name.trim().slice(0, 120) : (profile?.name || "CA Client");
       const safeProfile = sanitizeObject(profile && typeof profile === "object" ? profile : {});
       const now = new Date().toISOString();
@@ -187,7 +228,7 @@ export default async function handler(req: any, res: any) {
     // 3. Single Chat Session (Save / Delete)
     if (action === "chat-session") {
       if (req.method === "DELETE") {
-        const sessionId = String(req.query?.id || req.body?.id || "").slice(0, 128);
+        const sessionId = safeFilterValue(req.query?.id || req.body?.id || "");
         if (!sessionId) {
           return res.status(400).json({ success: false, error: "Invalid session ID." });
         }
@@ -201,16 +242,16 @@ export default async function handler(req: any, res: any) {
         return res.status(400).json({ success: false, error: "Missing userId or session.id" });
       }
       const now = new Date().toISOString();
-      const safeUserId = String(userId).slice(0, 128);
-      const safeEmail = typeof email === "string" ? email.trim().slice(0, 255) : "";
+      const safeUserId = safeFilterValue(userId);
+      const safeEmail = typeof email === "string" ? safeFilterValue(email.trim()) : "";
 
       await supabase.from('chat_sessions').upsert({
-        id: String(session.id),
+        id: safeFilterValue(session.id),
         user_id: safeUserId,
         user_email: safeEmail,
         title: session.title || 'Consultation',
         category: session.category || 'General',
-        messages: session.messages || [],
+        messages: sanitizeObject(session.messages || []),
         folder_id: session.folderId || null,
         created_at: session.createdAt || now,
         updated_at: session.lastUpdated || now
@@ -219,12 +260,36 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({ success: true, message: "Session saved." });
     }
 
+    // 4. Single Draft Document Save
+    if (action === "draft" && req.method === "POST") {
+      const { userId, email, draft } = req.body || {};
+      if (!userId || !draft?.id) {
+        return res.status(400).json({ success: false, error: "Missing userId or draft.id" });
+      }
+      const now = new Date().toISOString();
+      const safeUserId = safeFilterValue(userId);
+      const safeEmail = typeof email === "string" ? safeFilterValue(email.trim()) : "";
+
+      await supabase.from('draft_documents').upsert({
+        id: safeFilterValue(draft.id),
+        user_id: safeUserId,
+        user_email: safeEmail,
+        title: String(draft.title || 'Statutory Draft').slice(0, 255),
+        type: String(draft.type || 'Legal').slice(0, 64),
+        content: String(draft.content || ''),
+        history: sanitizeObject(draft.history || []),
+        updated_at: now
+      });
+
+      return res.status(200).json({ success: true, message: "Draft saved." });
+    }
+
     return res.status(405).json({ success: false, error: `Method ${req.method} not allowed` });
   } catch (err: any) {
     console.error('[API User Handler Error]', err);
     return res.status(500).json({ 
       success: false, 
-      error: err?.message || "Internal user handler error" 
+      error: "Internal user handler error" 
     });
   }
 }

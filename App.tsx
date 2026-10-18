@@ -21,7 +21,6 @@ import { TextToSpeechButton } from './components/TextToSpeechButton';
 import { InlineVoiceAssistant } from './components/InlineVoiceAssistant';
 import { Logo } from './components/Logo';
 import { BorderBeam } from './components/ui/border-beam';
-import { AppleGlobalEffectsObserver, APPLE_SPRING } from './components/ui/apple-motion';
 import { FileThumbnail } from './components/FileThumbnail';
 import PromptBar from './components/PromptBar';
 import { Attachment01Icon, Globe02Icon, ChartLineData01Icon, File02Icon, Mail01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
@@ -823,14 +822,21 @@ const App: React.FC = () => {
   // Listen for Auth0 OAuth popup authentication responses
   useEffect(() => {
     const handleAuthMessage = async (event: MessageEvent) => {
-      // Validate trusted origins
-      if (
-        event.origin !== window.location.origin &&
-        !event.origin.includes('personalca') &&
-        !event.origin.includes('vercel.app') &&
-        !event.origin.includes('localhost') &&
-        !event.origin.includes('run.app')
-      ) {
+      // Validate trusted origins strictly via URL hostname parsing
+      try {
+        const parsedOrigin = new URL(event.origin);
+        const host = parsedOrigin.hostname.toLowerCase();
+        const isTrustedOrigin =
+          event.origin === window.location.origin ||
+          host === 'localhost' ||
+          host === '127.0.0.1' ||
+          host === 'personalca.vercel.app' ||
+          host.endsWith('.vercel.app') ||
+          host.endsWith('.run.app');
+        if (!isTrustedOrigin) {
+          return;
+        }
+      } catch {
         return;
       }
 
@@ -1033,6 +1039,7 @@ const App: React.FC = () => {
     const existingDrafts = currentUser.profile.drafts || [];
     const updatedDrafts = existingDrafts.filter(d => d.id !== draftId);
     updateProfile({ ...currentUser.profile, drafts: updatedDrafts });
+    fetch(`/api/user/draft/${encodeURIComponent(draftId)}`, { method: 'DELETE' }).catch(() => {});
     try {
       Promise.resolve(supabase.from('draft_documents').delete().eq('id', draftId)).catch(() => {});
     } catch (_) {}
@@ -1594,15 +1601,14 @@ Our premium shared statutory AI engine is currently experiencing high query volu
   if (!currentUser) {
     return (
       <>
-        <AppleGlobalEffectsObserver />
         <LandingPage 
           onGetStarted={handleLaunchPrototype} 
           theme={theme} 
           onToggleTheme={toggleTheme} 
         />
         {(auth0Loading || auth0Error) && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 apple-backdrop">
-            <div className="relative w-full max-w-sm p-6 rounded-3xl apple-glass apple-sheet text-center">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
+            <div className="relative w-full max-w-sm p-6 rounded-3xl bg-white dark:bg-[#0c0d12] border border-slate-200 dark:border-white/10 shadow-2xl text-center">
               {auth0Loading ? (
                 <div className="flex flex-col items-center py-2">
                   <div className="w-12 h-12 rounded-full border-3 border-cyan-500/20 border-t-cyan-500 animate-spin mb-4" />
@@ -1661,20 +1667,19 @@ Our premium shared statutory AI engine is currently experiencing high query volu
 
   return (
     <div className="flex h-[100dvh] font-sans text-slate-900 dark:text-slate-100 relative bg-[#f8fafc] dark:bg-black overflow-hidden transition-colors duration-300">
-      <AppleGlobalEffectsObserver />
-      <aside className={`fixed inset-y-0 left-0 z-50 apple-glass transform transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] border-r border-slate-200/80 dark:border-white/10 flex flex-col shadow-2xl lg:shadow-none w-72 ${showHistory ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 pointer-events-none'}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 bg-white dark:bg-[#0a0a0a] transform transition-transform duration-500 ease-out border-r border-slate-200 dark:border-white/5 backdrop-blur-xl flex flex-col shadow-2xl lg:shadow-none w-72 ${showHistory ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 pointer-events-none'}`}>
         <div className="flex-1 flex flex-col w-72 overflow-hidden">
           <div className="h-[72px] px-6 border-b border-slate-200 dark:border-slate-850 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2.5 apple-tap" onClick={() => { setMessages([]); setHasStarted(false); setActiveDraft(null); }} style={{cursor: 'pointer'}}>
+            <div className="flex items-center gap-2.5" onClick={() => { setMessages([]); setHasStarted(false); setActiveDraft(null); }} style={{cursor: 'pointer'}}>
               <Logo size={28} />
               <h2 className="font-display font-bold text-slate-900 dark:text-white uppercase tracking-tight text-sm">Personal CFO</h2>
             </div>
-            <button onClick={() => setShowHistory(false)} className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors apple-tap">
+            <button onClick={() => setShowHistory(false)} className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
                <PanelLeftClose size={20} />
             </button>
           </div>
           <div className="p-4">
-            <button onClick={createNewSession} className="w-full flex items-center justify-center gap-2 bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:text-white py-3 rounded-xl font-display font-bold text-xs uppercase tracking-widest transition-all shadow-md border border-slate-900 dark:border-slate-700 active:scale-[0.97] apple-sheen-sweep">
+            <button onClick={createNewSession} className="w-full flex items-center justify-center gap-2 bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:text-white py-3 rounded-xl font-display font-bold text-xs uppercase tracking-widest transition-all shadow-md border border-slate-900 dark:border-slate-700 active:scale-[0.98]">
               <Plus size={16} /> New Consultation
             </button>
           </div>
@@ -1816,7 +1821,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
           </div>
 
           <div className="p-4 bg-slate-50/50 dark:bg-black/50 border-t border-slate-200 dark:border-white/5 flex flex-col gap-4">
-            <button onClick={() => setShowProfile(true)} className="w-full group flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-all text-left border border-transparent apple-tap">
+            <button onClick={() => setShowProfile(true)} className="w-full group flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-all text-left border border-transparent">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10 overflow-hidden">
                      {currentUser.profile.avatarUrl ? (
@@ -1835,12 +1840,12 @@ Our premium shared statutory AI engine is currently experiencing high query volu
         </div>
       </aside>
 
-      <main className={`flex flex-col relative min-w-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] h-full ${showHistory ? 'lg:pl-72' : 'lg:pl-0'} ${isCanvasActive ? (isDraftFullscreen ? 'md:w-[320px] lg:w-[380px]' : 'md:w-1/2') : 'flex-1'}`}>
-          <header className={`fixed top-0 left-0 z-30 h-[72px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${showHistory ? 'lg:left-72' : 'lg:left-0'} ${hasStarted ? 'apple-glass border-b border-slate-200/80 dark:border-white/10' : ''} ${isCanvasActive ? (isDraftFullscreen ? 'md:right-[calc(100%-320px)] lg:right-[calc(100%-380px)]' : 'md:right-1/2') : 'right-0'}`}>
+      <main className={`flex flex-col relative min-w-0 transition-all duration-500 h-full ${showHistory ? 'lg:pl-72' : 'lg:pl-0'} ${isCanvasActive ? (isDraftFullscreen ? 'md:w-[320px] lg:w-[380px]' : 'md:w-1/2') : 'flex-1'}`}>
+          <header className={`fixed top-0 left-0 z-30 h-[72px] transition-all duration-500 ${showHistory ? 'lg:left-72' : 'lg:left-0'} ${hasStarted ? 'bg-white/95 dark:bg-[#050505]/80 backdrop-blur-xl border-b border-slate-200 dark:border-white/10 shadow-xs' : ''} ${isCanvasActive ? (isDraftFullscreen ? 'md:right-[calc(100%-320px)] lg:right-[calc(100%-380px)]' : 'md:right-1/2') : 'right-0'}`}>
             <div className="h-full w-full flex items-center justify-between px-6">
               <div className="flex items-center gap-3">
                 {!showHistory && (
-                  <button onClick={() => setShowHistory(true)} className="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-850 transition-colors apple-tap"> 
+                  <button onClick={() => setShowHistory(true)} className="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-850 transition-colors"> 
                     <PanelLeft size={20} />
                   </button>
                 )}
@@ -1854,30 +1859,9 @@ Our premium shared statutory AI engine is currently experiencing high query volu
               </div>
               <div className="flex items-center gap-2">
                 {hasStarted && (
-                  <div className="flex bg-slate-100/90 dark:bg-white/[0.06] p-1 rounded-xl mr-2 scale-90 sm:scale-100 border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-md">
-                    {(['chat', 'dashboard'] as const).map((view) => {
-                      const active = currentView === view;
-                      return (
-                        <button
-                          key={view}
-                          onClick={() => setCurrentView(view)}
-                          className={`relative z-10 px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors duration-200 cursor-pointer apple-tap ${
-                            active
-                              ? 'text-slate-900 dark:text-white'
-                              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                          }`}
-                        >
-                          {active && (
-                            <motion.div
-                              layoutId="headerViewSegmentedControl"
-                              className="absolute inset-0 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200/60 dark:border-white/10"
-                              transition={APPLE_SPRING.snappy}
-                            />
-                          )}
-                          <span className="relative z-10">{view === 'chat' ? 'Chat' : 'Dash'}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="flex bg-slate-100 dark:bg-white/5 p-1 rounded-xl mr-2 scale-90 sm:scale-100 border border-slate-200 dark:border-white/10 shadow-xs">
+                    <button onClick={() => setCurrentView('chat')} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'chat' ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'}`}>Chat</button>
+                    <button onClick={() => setCurrentView('dashboard')} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${currentView === 'dashboard' ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'}`}>Dash</button>
                   </div>
                 )}
                 {!isOnline && (
@@ -1887,8 +1871,8 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                   </div>
                 )}
                 <div className="flex items-center gap-1.5">
-                  <motion.button whileHover={{ y: -1, scale: 1.04 }} whileTap={{ scale: 0.94 }} transition={APPLE_SPRING.snappy} onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors shadow-xs cursor-pointer" title="Calculators & Statutory Tools"><LayoutGrid size={16} /></motion.button>
-                  <motion.button whileHover={{ y: -1, scale: 1.04 }} whileTap={{ scale: 0.94 }} transition={APPLE_SPRING.snappy} onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors shadow-xs cursor-pointer" title="Market & Statutory Intelligence"><Bell size={16} /></motion.button>
+                  <button onClick={() => setShowTools(!showTools)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs" title="Calculators & Statutory Tools"><LayoutGrid size={16} /></button>
+                  <button onClick={() => setShowNews(!showNews)} className="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs" title="Market & Statutory Intelligence"><Bell size={16} /></button>
                 </div>
               </div>
             </div>
@@ -1896,32 +1880,27 @@ Our premium shared statutory AI engine is currently experiencing high query volu
 
           <div className={`flex-1 w-full ${currentView === 'dashboard' ? 'max-w-6xl' : 'max-w-4xl'} mx-auto relative overflow-hidden flex flex-col pt-[72px] transition-all duration-300`}>
               {!hasStarted ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.97, filter: 'blur(6px)' }}
-                  animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                  transition={APPLE_SPRING.fluid}
-                  className="flex-1 flex flex-col items-center justify-center px-6 md:px-10 pb-12"
-                >
+                <div className="flex-1 flex flex-col items-center justify-center px-6 md:px-10 animate-fade-in pb-12">
                    <div className="mb-8 relative">
-                     <div className="absolute inset-0 bg-brand-400/20 dark:bg-brand-400/15 rounded-full blur-3xl scale-150 animate-apple-glow"></div>
+                     <div className="absolute inset-0 bg-brand-400/20 dark:bg-brand-400/10 rounded-full blur-3xl scale-150"></div>
                      <div className="w-24 h-24 relative z-10 animate-float"> <Logo size={96} className="shadow-2xl rounded-3xl" /> </div>
                    </div>
                    <h2 className="text-3xl md:text-5xl font-display font-bold text-slate-900 dark:text-white mb-2 text-center tracking-tight">Personal CFO</h2>
                    <p className="text-slate-600 dark:text-slate-400 text-center max-w-md mb-10 text-base font-normal">Executive Financial Strategy & Statutory Advisory.</p>
                    <BorderBeam size="sm" colorVariant="colorful" duration={2.8} borderRadius={16} className="rounded-2xl shadow-xl">
-                     <motion.button whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.96 }} transition={APPLE_SPRING.snappy} onClick={() => setHasStarted(true)} className="flex items-center gap-2 bg-slate-900 text-white dark:bg-slate-100 dark:text-black hover:bg-slate-800 dark:hover:bg-slate-200 px-7 py-3 rounded-2xl font-display font-bold shadow-lg uppercase tracking-widest text-xs transition-colors apple-sheen-sweep cursor-pointer">Start Consult <ChevronRight size={16} /></motion.button>
+                     <button onClick={() => setHasStarted(true)} className="flex items-center gap-2 bg-slate-900 text-white dark:bg-slate-100 dark:text-black hover:bg-slate-800 dark:hover:bg-slate-200 px-7 py-3 rounded-2xl font-display font-bold shadow-lg uppercase tracking-widest text-xs transition-all active:scale-95">Start Consult <ChevronRight size={16} /></button>
                    </BorderBeam>
-                </motion.div>
+                </div>
               ) : (
                 <div className={`flex-1 flex flex-col overflow-hidden ${currentView === 'dashboard' ? 'px-2 sm:px-6 md:px-8' : 'px-4 md:px-10 lg:px-6'} relative`}>
                   <AnimatePresence mode="wait" initial={false}>
                     {currentView === 'chat' ? (
                       <motion.div
                         key="chat"
-                        initial={{ x: -60, scale: 0.975, opacity: 0, filter: 'blur(6px)' }}
-                        animate={{ x: 0, scale: 1, opacity: 1, filter: 'blur(0px)' }}
-                        exit={{ x: -60, scale: 0.975, opacity: 0, filter: 'blur(6px)' }}
-                        transition={APPLE_SPRING.sheet}
+                        initial={{ x: -100, scale: 0.97, opacity: 0 }}
+                        animate={{ x: 0, scale: 1, opacity: 1 }}
+                        exit={{ x: -100, scale: 0.97, opacity: 0 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 38, mass: 0.9 }}
                         className="flex-1 flex flex-col overflow-hidden w-full h-full"
                       >
                         <div 
@@ -1956,12 +1935,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                           </div>
                         )}
                         {messages.length === 0 ? (
-                          <motion.div
-                            initial={{ opacity: 0, y: 16, scale: 0.98, filter: 'blur(6px)' }}
-                            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                            transition={APPLE_SPRING.fluid}
-                            className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center space-y-4 sm:space-y-6 px-4 pb-20 sm:pb-24"
-                          >
+                          <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center animate-fade-in space-y-4 sm:space-y-6 px-4 pb-20 sm:pb-24">
                             <div className="space-y-2">
                               <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
                                 {greeting.headline}
@@ -1970,19 +1944,13 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                 {greeting.subtitle}
                               </p>
                             </div>
-                          </motion.div>
+                          </div>
                         ) : (
                           messages.map((msg, idx) => (
-                              <motion.div
-                                key={msg.id}
-                                initial={{ opacity: 0, y: 16, scale: 0.985, filter: 'blur(4px)' }}
-                                animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                                transition={APPLE_SPRING.fluid}
-                                className={`group flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'} relative`}
-                              >
+                              <div key={msg.id} className={`group flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'} animate-slide-up relative`}>
                                 {msg.role === 'user' ? (
                                   <div className="flex flex-col items-end gap-2 max-w-[85%]">
-                                    <div className="message-bubble-user text-white px-4 py-3 rounded-2xl rounded-tr-md shadow-md text-sm break-words border border-slate-800 dark:border-white/10 relative group/userbubble pr-10"> 
+                                    <div className="bg-slate-900 text-white dark:bg-slate-800 dark:text-white px-4 py-3 rounded-2xl rounded-tr-md shadow-md text-sm break-words border border-slate-800 dark:border-white/10 relative group/userbubble pr-10"> 
                                       {msg.content}
                                       <button 
                                         onClick={() => handleCopyMessage(msg.id, msg.content)}
@@ -2378,7 +2346,7 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                     </div>
                                   </div>
                                 )}
-                              </motion.div>
+                              </div>
                           ))
                         )}
                         </div>
@@ -2386,10 +2354,10 @@ Please format this beautifully, reference appropriate statutory provisions (like
                     ) : (
                       <motion.div
                         key="dashboard"
-                        initial={{ x: 60, scale: 0.985, opacity: 0, filter: 'blur(8px)' }}
-                        animate={{ x: 0, scale: 1, opacity: 1, filter: 'blur(0px)' }}
-                        exit={{ x: 60, scale: 0.985, opacity: 0, filter: 'blur(6px)' }}
-                        transition={APPLE_SPRING.sheet}
+                        initial={{ x: 100, scale: 1.03, opacity: 0 }}
+                        animate={{ x: 0, scale: 1, opacity: 1 }}
+                        exit={{ x: 100, scale: 1.03, opacity: 0 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 38, mass: 0.9 }}
                         className="flex-1 flex flex-col overflow-hidden w-full h-full"
                       >
                         <div className="flex-1 overflow-y-auto custom-scrollbar pb-20">
@@ -2428,58 +2396,51 @@ Please format this beautifully, reference appropriate statutory provisions (like
 
                       <div className="relative w-full">
                         {/* Strategic Options Popup - Positioned Cleanly Above Prompt Bar with Merged Upload Files */}
-                        <AnimatePresence>
-                          {showQuickActions && (
-                            <motion.div 
-                              initial={{ opacity: 0, scale: 0.92, y: 12, filter: 'blur(6px)' }}
-                              animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-                              exit={{ opacity: 0, scale: 0.94, y: 8, filter: 'blur(4px)' }}
-                              transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                              className="absolute bottom-[calc(100%+14px)] left-2 w-72 apple-glass rounded-2xl shadow-2xl p-2 z-50 origin-bottom-left"
+                        {showQuickActions && (
+                          <div 
+                            ref={quickActionsRef}
+                            className="absolute bottom-[calc(100%+14px)] left-2 w-72 bg-white dark:bg-[#1a1a1a] border border-slate-200/90 dark:border-white/10 rounded-2xl shadow-2xl p-2 z-50 animate-scale-in backdrop-blur-xl space-y-1"
+                          >
+                            <button 
+                              onClick={() => { fileInputRef.current?.click(); setShowQuickActions(false); }} 
+                              className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer"
                             >
-                              <div ref={quickActionsRef} className="space-y-1">
-                                <button 
-                                  onClick={() => { fileInputRef.current?.click(); setShowQuickActions(false); }} 
-                                  className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer apple-tap"
-                                >
-                                  <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                    <Paperclip size={15}/>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs font-bold text-slate-900 dark:text-white">Upload Files</p>
-                                    <p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Financial sheets, notices, PDFs & images</p>
-                                  </div>
-                                </button>
-
-                                <button 
-                                  onClick={() => { setShowGuidedLearning(true); setShowQuickActions(false); }} 
-                                  className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer apple-tap"
-                                >
-                                  <div className="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                    <HelpCircle size={15}/>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs font-bold text-slate-900 dark:text-white">Pathways</p>
-                                    <p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Guided financial intelligence</p>
-                                  </div>
-                                </button>
-
-                                <button 
-                                  onClick={() => { handleInitiateDraftFlow(); setShowQuickActions(false); }} 
-                                  className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer apple-tap"
-                                >
-                                  <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                    <FilePlus size={15}/>
-                                  </div>
-                                  <div>
-                                    <p className="text-xs font-bold text-slate-900 dark:text-white">Statutory Draft</p>
-                                    <p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Legal contracts & notice responses</p>
-                                  </div>
-                                </button>
+                              <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <Paperclip size={15}/>
                               </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                              <div>
+                                <p className="text-xs font-bold text-slate-900 dark:text-white">Upload Files</p>
+                                <p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Financial sheets, notices, PDFs & images</p>
+                              </div>
+                            </button>
+
+                            <button 
+                              onClick={() => { setShowGuidedLearning(true); setShowQuickActions(false); }} 
+                              className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer"
+                            >
+                              <div className="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <HelpCircle size={15}/>
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-slate-900 dark:text-white">Pathways</p>
+                                <p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Guided financial intelligence</p>
+                              </div>
+                            </button>
+
+                            <button 
+                              onClick={() => { handleInitiateDraftFlow(); setShowQuickActions(false); }} 
+                              className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer"
+                            >
+                              <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <FilePlus size={15}/>
+                              </div>
+                              <div>
+                                <p className="text-xs font-bold text-slate-900 dark:text-white">Statutory Draft</p>
+                                <p className="text-[9px] text-slate-600 dark:text-slate-400 font-medium">Legal contracts & notice responses</p>
+                              </div>
+                            </button>
+                          </div>
+                        )}
 
                         <input type="file" ref={fileInputRef} className="hidden" multiple onChange={onFilesSelected} accept="*/*" />
                         <BorderBeam 
@@ -2577,36 +2538,28 @@ Please format this beautifully, reference appropriate statutory provisions (like
           </div>
       </main>
 
-      <AnimatePresence>
-        {activeDraft && (
-          <motion.div
-            initial={{ x: '100%', opacity: 0.6 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: '100%', opacity: 0 }}
-            transition={APPLE_SPRING.sheet}
-            className={`fixed inset-0 z-50 md:relative md:z-auto transition-all duration-500 h-full ${isDraftFullscreen ? 'md:w-[calc(100%-320px)] lg:w-[calc(100%-380px)]' : 'md:w-1/2'}`}
-          >
-             <DocumentCanvas 
-                draft={activeDraft} 
-                onClose={() => { setActiveDraft(null); setIsDraftFullscreen(false); }} 
-                isFullscreen={isDraftFullscreen}
-                onToggleFullscreen={() => setIsDraftFullscreen(!isDraftFullscreen)}
-                onSave={(updatedDraft) => {
-                  setActiveDraft(updatedDraft);
-                  setMessages(prev => prev.map(m => m.draft?.id === updatedDraft.id ? { ...m, draft: updatedDraft } : m));
-                  if (currentUser) {
-                    const existingDrafts = currentUser.profile.drafts || [];
-                    const updatedDrafts = existingDrafts.map(d => d.id === updatedDraft.id ? updatedDraft : d);
-                    if (!existingDrafts.some(d => d.id === updatedDraft.id)) {
-                      updatedDrafts.unshift(updatedDraft);
-                    }
-                    updateProfile({ ...currentUser.profile, drafts: updatedDrafts.slice(0, 50) });
+      {activeDraft && (
+        <div className={`fixed inset-0 z-50 md:relative md:z-auto animate-slide-up transition-all duration-500 h-full ${isDraftFullscreen ? 'md:w-[calc(100%-320px)] lg:w-[calc(100%-380px)]' : 'md:w-1/2'}`}>
+           <DocumentCanvas 
+              draft={activeDraft} 
+              onClose={() => { setActiveDraft(null); setIsDraftFullscreen(false); }} 
+              isFullscreen={isDraftFullscreen}
+              onToggleFullscreen={() => setIsDraftFullscreen(!isDraftFullscreen)}
+              onSave={(updatedDraft) => {
+                setActiveDraft(updatedDraft);
+                setMessages(prev => prev.map(m => m.draft?.id === updatedDraft.id ? { ...m, draft: updatedDraft } : m));
+                if (currentUser) {
+                  const existingDrafts = currentUser.profile.drafts || [];
+                  const updatedDrafts = existingDrafts.map(d => d.id === updatedDraft.id ? updatedDraft : d);
+                  if (!existingDrafts.some(d => d.id === updatedDraft.id)) {
+                    updatedDrafts.unshift(updatedDraft);
                   }
-                }}
-             />
-          </motion.div>
-        )}
-      </AnimatePresence>
+                  updateProfile({ ...currentUser.profile, drafts: updatedDrafts.slice(0, 50) });
+                }
+              }}
+           />
+        </div>
+      )}
 
       <ToolsPanel 
         isOpen={showTools} 
@@ -2656,53 +2609,39 @@ Please format this beautifully, reference appropriate statutory provisions (like
       <GuidedLearningOverlay isOpen={showGuidedLearning} onClose={() => setShowGuidedLearning(false)} onSelectPath={(prompt) => handleSend(prompt)} />
       {showHistory && <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[45] lg:hidden" onClick={() => setShowHistory(false)} />}
 
-      <AnimatePresence>
-        {sessionToDelete && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md"
-          >
-            <motion.div
-              initial={{ scale: 0.92, y: 12, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.94, y: 8, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 400, damping: 28 }}
-              className="apple-glass rounded-3xl p-6 max-w-sm w-full shadow-2xl"
-            >
-              <div className="flex items-center gap-3 text-rose-500 mb-3">
-                <AlertTriangle size={24} />
-                <h3 className="text-sm font-black uppercase tracking-wider text-slate-800 dark:text-white">Delete Consultation</h3>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
-                Are you sure you want to permanently delete this consultation history? This action cannot be undone.
-              </p>
-              <div className="flex items-center justify-end gap-2">
-                <button
-                  onClick={() => setSessionToDelete(null)}
-                  className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-all apple-tap cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => {
-                    if (sessionToDelete) {
-                      const mockEvent = { stopPropagation: () => {} } as React.MouseEvent;
-                      deleteSession(mockEvent, sessionToDelete);
-                      setSessionToDelete(null);
-                    }
-                  }}
-                  className="px-4 py-2 text-[10px] font-black uppercase tracking-widest bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition-all shadow-sm apple-tap cursor-pointer"
-                >
-                  Delete
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {sessionToDelete && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white dark:bg-[#0c0c0c] border border-slate-200 dark:border-white/10 rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-scale-in">
+            <div className="flex items-center gap-3 text-rose-500 mb-3">
+              <AlertTriangle size={24} />
+              <h3 className="text-sm font-black uppercase tracking-wider text-slate-800 dark:text-white">Delete Consultation</h3>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+              Are you sure you want to permanently delete this consultation history? This action cannot be undone.
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                onClick={() => setSessionToDelete(null)}
+                className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 rounded-xl transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  if (sessionToDelete) {
+                    const mockEvent = { stopPropagation: () => {} } as React.MouseEvent;
+                    deleteSession(mockEvent, sessionToDelete);
+                    setSessionToDelete(null);
+                  }
+                }}
+                className="px-4 py-2 text-[10px] font-black uppercase tracking-widest bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition-all shadow-sm"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

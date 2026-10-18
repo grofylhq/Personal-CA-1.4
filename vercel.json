@@ -41,6 +41,10 @@
       "destination": "/api/auth"
     },
     {
+      "source": "/api/community/signed-in-users",
+      "destination": "/api/user?action=signed-in-users"
+    },
+    {
       "source": "/api/user/chat-session/:id",
       "destination": "/api/user?action=chat-session&id=:id"
     },

@@ -186,6 +186,10 @@ export const sendMessageToAI = async (
       "Content-Type": "application/json"
     };
 
+    const customClientKey = typeof window !== 'undefined'
+      ? (localStorage.getItem('personal_ca_openrouter_key') || localStorage.getItem('openrouter_api_key') || '').trim()
+      : '';
+
     const response = await fetch("/api/chat", {
       method: "POST",
       headers,
@@ -196,7 +200,7 @@ export const sendMessageToAI = async (
         attachments,
         mode,
         model: modelOverride || DEFAULT_MODEL,
-        apiKey: (import.meta as any).env?.VITE_OPENROUTER_API_KEY || (import.meta as any).env?.OPENROUTER_API_KEY
+        ...(customClientKey ? { apiKey: customClientKey } : {})
       }),
       signal
     });
@@ -260,8 +264,10 @@ export const sendMessageToAI = async (
     }
     console.warn("Server /api/chat unavailable, attempting client fallback:", error.message || error);
 
-    // Direct browser fallback if client has VITE_OPENROUTER_API_KEY
-    const clientKey = ((import.meta as any).env?.VITE_OPENROUTER_API_KEY || (import.meta as any).env?.OPENROUTER_API_KEY || "").trim();
+    // Direct browser fallback only if user explicitly stored their own OpenRouter key in localStorage
+    const clientKey = typeof window !== 'undefined'
+      ? (localStorage.getItem('personal_ca_openrouter_key') || localStorage.getItem('openrouter_api_key') || "").trim()
+      : "";
     if (clientKey) {
       try {
         const effectiveModel = (!modelOverride || modelOverride === 'auto')

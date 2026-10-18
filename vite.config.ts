@@ -15,10 +15,6 @@ export default defineConfig(({ mode }) => {
         '@vercel/speed-insights/next': '@vercel/speed-insights/react',
       }
     },
-    define: {
-      // Explicitly define process.env.API_KEY to ensure it gets replaced during build
-      'process.env.API_KEY': JSON.stringify(env.API_KEY)
-    },
     esbuild: {
       target: 'esnext'
     },
