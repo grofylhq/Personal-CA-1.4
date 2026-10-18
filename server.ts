@@ -3081,7 +3081,7 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
           <p>${errMsg.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
           <script>
             if (window.opener) {
-              window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(errMsg)} }, window.location.origin);
+              window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(errMsg)} }, '*');
               setTimeout(function() { window.close(); }, 2000);
             }
           </script>
@@ -3152,7 +3152,7 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
                   const user = syncData.user || { id: sub || ('auth0-' + Date.now()), email, name, avatarUrl };
 
                   if (window.opener) {
-                    window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', user: user }, window.location.origin);
+                    window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', user: user }, '*');
                     statusEl.innerText = 'Authentication verified! Closing window...';
                     setTimeout(function() { window.close(); }, 600);
                   } else {
@@ -3165,7 +3165,7 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
                 window.location.href = '/';
               } catch (err) {
                 if (window.opener) {
-                  window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: err.message }, window.location.origin);
+                  window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: err.message }, '*');
                 }
                 statusEl.innerText = 'Authentication error: ' + err.message;
                 setTimeout(function() { window.close(); }, 3000);
@@ -3262,7 +3262,7 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
             </div>
             <script>
               if (window.opener) {
-                window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(failureNotice)} }, window.location.origin);
+                window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(failureNotice)} }, '*');
                 setTimeout(function() { window.close(); }, 8000);
               }
             </script>
@@ -3299,7 +3299,7 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
             (function() {
               var userObj = ${safeUserJson};
               if (window.opener) {
-                window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: userObj }, window.location.origin);
+                window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: userObj }, '*');
                 setTimeout(function() { window.close(); }, 500);
               } else {
                 try {
@@ -3420,6 +3420,7 @@ app.get("/api/community/signed-in-users", generalLimiter, async (req, res) => {
           role = 'Founder and CEO';
         }
         return {
+          id: u.id,
           name,
           avatarUrl: avatar,
           role

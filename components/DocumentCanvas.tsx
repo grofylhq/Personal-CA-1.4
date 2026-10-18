@@ -1,9 +1,9 @@
 
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { X, FileText, Download, Printer, Sparkles, ChevronDown, ChevronLeft, ChevronRight, History, Copy, Check, Pencil } from 'lucide-react';
+import { X, FileText, Download, Printer, Sparkles, ChevronDown, ChevronLeft, ChevronRight, History, Copy, Check } from 'lucide-react';
 import { marked } from 'marked';
 import { DraftDocument } from '../types';
-import { secureSanitize, escapeHtml, sanitizeFilename } from '../utils/security';
+import { secureSanitize } from '../utils/security';
 import { cleanDraftMarkdown, markdownToCleanText } from '../services/statutoryEngine';
 
 interface Props {
@@ -102,6 +102,11 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
   };
 
   const handleCancelEdit = () => {
+    if (hasChanges) {
+      if (!window.confirm("Unsaved changes will be lost. Are you sure you want to cancel?")) {
+        return;
+      }
+    }
     setEditedTitle(draft.title);
     setEditedContent(draft.content);
     setIsEditing(false);
@@ -195,8 +200,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
   const handleExportWord = () => {
     if (!draft) return;
     setShowExportMenu(false);
-    const safeTitle = escapeHtml(currentDisplayedDraft.title || 'Document');
-    const header = `<!DOCTYPE html><html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${safeTitle}</title><style>
+    const header = `<!DOCTYPE html><html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${currentDisplayedDraft.title}</title><style>
       body { font-family: 'Times New Roman', serif; padding: 40px; line-height: 1.6; color: #111; font-size: 12pt; }
       h1 { font-size: 16pt; text-align: center; text-transform: uppercase; font-weight: bold; margin-bottom: 12pt; padding-bottom: 6pt; border-bottom: 1.5pt solid #000; }
       h2, h3 { font-size: 13pt; text-transform: uppercase; font-weight: bold; margin-top: 14pt; margin-bottom: 6pt; }
@@ -208,14 +212,14 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
     const footer = "</body></html>";
     marked.setOptions({ gfm: true, breaks: true });
     const cleaned = cleanDraftMarkdown(currentDisplayedDraft.content);
-    const formattedContent = secureSanitize(marked.parse(cleaned) as string);
+    const formattedContent = marked.parse(cleaned) as string;
     const sourceHTML = header + formattedContent + footer;
     
     const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
     const fileDownload = window.document.createElement("a");
     window.document.body.appendChild(fileDownload);
     fileDownload.href = source;
-    fileDownload.download = `${sanitizeFilename(currentDisplayedDraft.title)}.doc`;
+    fileDownload.download = `${currentDisplayedDraft.title.replace(/[^\w\s]/gi, '').replace(/\s+/g, '_')}.doc`;
     fileDownload.click();
     window.document.body.removeChild(fileDownload);
   };
@@ -302,17 +306,6 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                   </button>
                 </div>
               )}
-              <button 
-                onClick={() => {
-                  setEditedTitle(currentDisplayedDraft.title);
-                  setEditedContent(currentDisplayedDraft.content);
-                  setIsEditing(true);
-                }}
-                className="h-10 px-3.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-white/10 shadow-sm transition-all border border-slate-200 dark:border-white/10"
-                title="Edit Document"
-              >
-                <Pencil size={13} /> Edit
-              </button>
               <div className="relative" ref={exportMenuRef}>
                 <button 
                   onClick={() => setShowExportMenu(!showExportMenu)}

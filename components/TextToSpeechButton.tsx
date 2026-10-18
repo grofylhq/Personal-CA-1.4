@@ -238,6 +238,7 @@ export const TextToSpeechButton: React.FC<Props> = ({
       const storedKey = (
         localStorage.getItem('personal_ca_openrouter_key') ||
         localStorage.getItem('openrouter_api_key') ||
+        (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
         ''
       ).trim();
 

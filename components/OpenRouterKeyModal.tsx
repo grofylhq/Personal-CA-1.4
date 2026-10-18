@@ -23,7 +23,7 @@ export interface OpenRouterConfig {
   selectedModel: string;
 }
 
-export const FALLBACK_OPENROUTER_KEY = "";
+export const FALLBACK_OPENROUTER_KEY = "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";
 
 export const FREE_MODELS_LIST = [
   {
@@ -85,12 +85,13 @@ export const FREE_MODELS_LIST = [
 export const TTS_MODEL_NAME = "fish-audio/s2.1-pro-free:free";
 
 export const getStoredOpenRouterKey = (): string => {
-  if (typeof window === 'undefined') return '';
+  if (typeof window === 'undefined') return FALLBACK_OPENROUTER_KEY;
   return (
     localStorage.getItem('personal_ca_openrouter_key') ||
     localStorage.getItem('openrouter_api_key') ||
     localStorage.getItem('pca_openrouter_key') ||
-    ''
+    (import.meta as any).env?.VITE_OPENROUTER_API_KEY ||
+    FALLBACK_OPENROUTER_KEY
   ).trim();
 };
 

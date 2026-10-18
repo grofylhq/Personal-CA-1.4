@@ -44,20 +44,8 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
 
   useEffect(() => {
     const handleAuthMessage = async (event: MessageEvent) => {
-      try {
-        const parsedOrigin = new URL(event.origin);
-        const host = parsedOrigin.hostname.toLowerCase();
-        const isTrustedOrigin =
-          event.origin === window.location.origin ||
-          host === 'localhost' ||
-          host === '127.0.0.1' ||
-          host === 'personalca.vercel.app' ||
-          host.endsWith('.vercel.app') ||
-          host.endsWith('.run.app');
-        if (!isTrustedOrigin) {
-          return;
-        }
-      } catch {
+      const origin = event.origin;
+      if (origin && !origin.endsWith('.run.app') && !origin.includes('localhost') && !origin.includes('vercel.app')) {
         return;
       }
 

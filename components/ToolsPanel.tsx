@@ -97,62 +97,28 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
 
   const renderActiveTool = () => {
     switch (activeToolId) {
-      case 'gst_calculator':
-      case 'gst-calc':
-        return <GSTCalculator initialData={toolData} />;
-      case 'sip_planner':
-      case 'sip_calculator':
-        return <SIPCalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} onConsultPathway={onConsultPathway} />;
-      case 'income_tax_estimator':
-      case 'tax-estimator':
-      case 'corporate_tax_calculator':
-        return <IncomeTaxEstimator initialData={toolData} profile={profile} />;
-      case 'hra_calculator':
-        return <HRACalculator initialData={toolData} />;
-      case 'loan_emi':
-      case 'loan_emi_calculator':
-        return <LoanEMICalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} />;
-      case 'startup_runway':
-        return <StartupRunway initialData={toolData} />;
-      case 'cagr_calculator':
-        return <CAGRCalculator initialData={toolData} />;
-      case 'margin_calculator':
-        return <MarginCalculator initialData={toolData} />;
-      case 'break_even':
-      case 'breakeven_calculator':
-      case 'break_even_calculator':
-        return <BreakEvenCalculator initialData={toolData} />;
-      case 'inflation_calculator':
-        return <InflationCalculator initialData={toolData} />;
-      case 'compliance_calendar':
-      case 'compliance_tracker':
-      case 'compliance-calendar':
-        return <ComplianceCalendar profile={profile} onUpdateProfile={onUpdateProfile} />;
-      case 'capital_gains_calculator':
-      case 'capital-gains':
-        return <CapitalGainsCalculator initialData={toolData} profile={profile} />;
-      case 'nps_calculator':
-      case 'nps-calc':
-        return <NPSCalculator initialData={toolData} />;
-      case 'gratuity_calculator':
-        return <GratuityCalculator initialData={toolData} />;
-      case 'fd_calculator':
-        return <FDCalculator initialData={toolData} />;
-      case 'elss_calculator':
-        return <ELSSCalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} />;
-      case 'tax_minimizer':
-      case 'llp_pvt_comparator':
-        return <TaxMinimizer initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} />;
-      case 'depreciation_calculator':
-        return <DepreciationCalculator initialData={toolData} />;
-      case 'lease_vs_buy':
-        return <LeaseVsBuyCalculator initialData={toolData} />;
-      case 'goal_wizard':
-        return <GoalWizard profile={profile} onUpdateProfile={onUpdateProfile} />;
-      case 'startup_opportunities':
-        return <StartupOpportunities onConsultCFO={(prompt) => { onConsultPathway(prompt); onClose(); }} />;
-      case 'document_auditor':
-        return <DocumentAuditor />;
+      case 'gst_calculator': return <GSTCalculator initialData={toolData} />;
+      case 'sip_planner': return <SIPCalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} onConsultPathway={onConsultPathway} />;
+      case 'income_tax_estimator': return <IncomeTaxEstimator initialData={toolData} profile={profile} />;
+      case 'hra_calculator': return <HRACalculator initialData={toolData} />;
+      case 'loan_emi': return <LoanEMICalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} />;
+      case 'startup_runway': return <StartupRunway initialData={toolData} />;
+      case 'cagr_calculator': return <CAGRCalculator initialData={toolData} />;
+      case 'margin_calculator': return <MarginCalculator initialData={toolData} />;
+      case 'break_even': return <BreakEvenCalculator initialData={toolData} />;
+      case 'inflation_calculator': return <InflationCalculator initialData={toolData} />;
+      case 'compliance_calendar': return <ComplianceCalendar profile={profile} onUpdateProfile={onUpdateProfile} />;
+      case 'capital_gains_calculator': return <CapitalGainsCalculator initialData={toolData} profile={profile} />;
+      case 'nps_calculator': return <NPSCalculator initialData={toolData} />;
+      case 'gratuity_calculator': return <GratuityCalculator initialData={toolData} />;
+      case 'fd_calculator': return <FDCalculator initialData={toolData} />;
+      case 'elss_calculator': return <ELSSCalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} />;
+      case 'tax_minimizer': return <TaxMinimizer initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} />;
+      case 'depreciation_calculator': return <DepreciationCalculator initialData={toolData} />;
+      case 'lease_vs_buy': return <LeaseVsBuyCalculator initialData={toolData} />;
+      case 'goal_wizard': return <GoalWizard profile={profile} onUpdateProfile={onUpdateProfile} />;
+      case 'startup_opportunities': return <StartupOpportunities onConsultCFO={(prompt) => { onConsultPathway(prompt); onClose(); }} />;
+      case 'document_auditor': return <DocumentAuditor />;
       default:
         return (
           <div className="flex flex-col items-center justify-center h-96 text-center px-6 animate-fade-in">
@@ -264,104 +230,120 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
           )}
 
           <div className="flex-1 overflow-y-auto custom-scrollbar">
-            {activeToolId ? (
-              <div className="p-4 sm:p-6 md:p-8">
-                {renderActiveTool()}
-              </div>
-            ) : (
-              <div className="p-6 pb-20 space-y-6">
-                {/* UNIQUE STARTUP OPPORTUNITIES PROMO CARD with Apple Sheen */}
-                {(selectedCategory === 'all' || selectedCategory === 'business') && (
-                  <motion.div 
-                    whileHover={{ y: -3, scale: 1.01 }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={{ type: "spring", stiffness: 350, damping: 25 }}
-                    className="bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 rounded-2xl p-4 text-white shadow-xl relative overflow-hidden group border border-amber-500/30 dark:border-amber-500/20 animate-fade-in shrink-0 apple-sheen-sweep cursor-pointer"
-                  >
-                    {/* Glowing amber/gold blur effects */}
-                    <div className="absolute -right-8 -bottom-8 w-36 h-36 bg-amber-500/10 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-700" />
-                    <div className="absolute -left-12 -top-12 w-28 h-28 bg-amber-600/5 rounded-full blur-2xl" />
-                    <div className="absolute top-0 right-0 w-full h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
-                    
-                    <div className="relative space-y-3.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 bg-amber-500/10 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-amber-500/20">
-                          <Sparkles size={10} className="animate-pulse text-amber-400" />
-                          <span className="text-[8px] font-black uppercase tracking-widest text-amber-300">Ecosystem Intelligence</span>
+            <AnimatePresence mode="wait" initial={false}>
+              {activeToolId ? (
+                <motion.div
+                  key={`tool-${activeToolId}`}
+                  initial={{ opacity: 0, x: 28, scale: 0.985, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, x: 28, scale: 0.985, filter: 'blur(6px)' }}
+                  transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}
+                  className="p-4 sm:p-6 md:p-8"
+                >
+                  {renderActiveTool()}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="tools-index"
+                  initial={{ opacity: 0, x: -24, scale: 0.985, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, x: -24, scale: 0.985, filter: 'blur(6px)' }}
+                  transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}
+                  className="p-6 pb-20 space-y-6"
+                >
+                  {/* UNIQUE STARTUP OPPORTUNITIES PROMO CARD with Apple Sheen */}
+                  {(selectedCategory === 'all' || selectedCategory === 'business') && (
+                    <motion.div 
+                      whileHover={{ y: -3, scale: 1.01 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                      className="bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 rounded-2xl p-4 text-white shadow-xl relative overflow-hidden group border border-amber-500/30 dark:border-amber-500/20 animate-fade-in shrink-0 apple-sheen-sweep cursor-pointer"
+                    >
+                      {/* Glowing amber/gold blur effects */}
+                      <div className="absolute -right-8 -bottom-8 w-36 h-36 bg-amber-500/10 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-700" />
+                      <div className="absolute -left-12 -top-12 w-28 h-28 bg-amber-600/5 rounded-full blur-2xl" />
+                      <div className="absolute top-0 right-0 w-full h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
+                      
+                      <div className="relative space-y-3.5">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5 bg-amber-500/10 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-amber-500/20">
+                            <Sparkles size={10} className="animate-pulse text-amber-400" />
+                            <span className="text-[8px] font-black uppercase tracking-widest text-amber-300">Ecosystem Intelligence</span>
+                          </div>
+                          <span className="text-[8px] bg-gradient-to-r from-amber-500 to-yellow-600 text-neutral-950 font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow-sm">
+                            India Portal
+                          </span>
                         </div>
-                        <span className="text-[8px] bg-gradient-to-r from-amber-500 to-yellow-600 text-neutral-950 font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow-sm">
-                          India Portal
-                        </span>
-                      </div>
 
-                      <div className="space-y-1">
-                        <h3 className="font-display font-black text-base leading-tight uppercase tracking-tight text-white bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
-                          Startup Opportunities Hub
-                        </h3>
-                        <p className="text-[11px] text-neutral-300 leading-normal font-medium">
-                          Real-time DPIIT grants, elite accelerators, and premier VC programs.
-                        </p>
-                      </div>
+                        <div className="space-y-1">
+                          <h3 className="font-display font-black text-base leading-tight uppercase tracking-tight text-white bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
+                            Startup Opportunities Hub
+                          </h3>
+                          <p className="text-[11px] text-neutral-300 leading-normal font-medium">
+                            Real-time DPIIT grants, elite accelerators, and premier VC programs.
+                          </p>
+                        </div>
 
-                      <button
-                        onClick={() => onSelectTool('startup_opportunities')}
-                        className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-350 hover:to-yellow-450 active:scale-98 text-neutral-950 font-black text-[11px] uppercase tracking-wider rounded-xl transition-all shadow-[0_3px_15px_rgba(245,158,11,0.2)] group/btn border border-amber-300/30 cursor-pointer"
-                      >
-                        <span className="text-neutral-950 font-black">Explore Opportunities</span>
-                        <ArrowRight size={12} className="text-neutral-950 group-hover/btn:translate-x-1 transition-transform" />
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-
-                {categories
-                  .filter(cat => selectedCategory === 'all' || selectedCategory === cat)
-                  .map((cat, idx) => (
-                  <motion.div 
-                    key={cat} 
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.05, duration: 0.3 }}
-                    className="space-y-3"
-                  >
-                    <h3 className="text-[11px] font-mono font-bold uppercase tracking-[0.15em] text-slate-500 dark:text-zinc-400 px-2 flex items-center gap-2">
-                      <span>{cat.replace('_', ' ')}</span>
-                      <span className="h-[1px] flex-1 bg-slate-200 dark:bg-white/10" />
-                    </h3>
-                    
-                    <div className="space-y-2.5">
-                      {TOOLS.filter(t => t.category === cat).map((tool) => (
-                        <motion.button
-                          key={tool.id}
-                          whileHover={{ y: -3, scale: 1.012 }}
-                          whileTap={{ scale: 0.98 }}
-                          transition={{ type: "spring", stiffness: 380, damping: 25 }}
-                          onClick={() => onSelectTool(tool.id)}
-                          className="w-full flex items-center p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-zinc-900/60 border border-slate-200/80 dark:border-white/10 hover:border-brand-500/40 dark:hover:border-brand-400/30 shadow-xs hover:shadow-md transition-colors group text-left relative overflow-hidden cursor-pointer"
+                        <button
+                          onClick={() => onSelectTool('startup_opportunities')}
+                          className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-350 hover:to-yellow-450 active:scale-98 text-neutral-950 font-black text-[11px] uppercase tracking-wider rounded-xl transition-all shadow-[0_3px_15px_rgba(245,158,11,0.2)] group/btn border border-amber-300/30 cursor-pointer"
                         >
-                          <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center shadow-xs group-hover:scale-110 group-hover:bg-brand-500/10 dark:group-hover:bg-brand-500/15 transition-all duration-300 shrink-0">
-                            {getIcon(tool.icon, false)}
-                          </div>
-                          
-                          <div className="ml-3.5 flex-1 min-w-0">
-                            <h4 className="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
-                              {tool.name}
-                            </h4>
-                            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 line-clamp-1 font-medium">
-                              {tool.description}
-                            </p>
-                          </div>
-                          
-                          <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shrink-0 ml-2">
-                             <ArrowRight size={13} className="text-slate-700 dark:text-zinc-300" />
-                          </div>
-                        </motion.button>
-                      ))}
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            )}
+                          <span className="text-neutral-950 font-black">Explore Opportunities</span>
+                          <ArrowRight size={12} className="text-neutral-950 group-hover/btn:translate-x-1 transition-transform" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {categories
+                    .filter(cat => selectedCategory === 'all' || selectedCategory === cat)
+                    .map((cat, idx) => (
+                    <motion.div 
+                      key={cat} 
+                      initial={{ opacity: 0, y: 15 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.05, duration: 0.3 }}
+                      className="space-y-3"
+                    >
+                      <h3 className="text-[11px] font-mono font-bold uppercase tracking-[0.15em] text-slate-500 dark:text-zinc-400 px-2 flex items-center gap-2">
+                        <span>{cat.replace('_', ' ')}</span>
+                        <span className="h-[1px] flex-1 bg-slate-200 dark:bg-white/10" />
+                      </h3>
+                      
+                      <div className="space-y-2.5">
+                        {TOOLS.filter(t => t.category === cat).map((tool) => (
+                          <motion.button
+                            key={tool.id}
+                            whileHover={{ y: -3, scale: 1.012 }}
+                            whileTap={{ scale: 0.98 }}
+                            transition={{ type: "spring", stiffness: 380, damping: 25 }}
+                            onClick={() => onSelectTool(tool.id)}
+                            className="w-full flex items-center p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-zinc-900/60 border border-slate-200/80 dark:border-white/10 hover:border-brand-500/40 dark:hover:border-brand-400/30 shadow-xs hover:shadow-md transition-colors group text-left relative overflow-hidden cursor-pointer apple-card"
+                          >
+                            <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center shadow-xs group-hover:scale-110 group-hover:bg-brand-500/10 dark:group-hover:bg-brand-500/15 transition-all duration-300 shrink-0 relative z-10">
+                              {getIcon(tool.icon, false)}
+                            </div>
+                            
+                            <div className="ml-3.5 flex-1 min-w-0 relative z-10">
+                              <h4 className="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
+                                {tool.name}
+                              </h4>
+                              <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 line-clamp-1 font-medium">
+                                {tool.description}
+                              </p>
+                            </div>
+                            
+                            <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shrink-0 ml-2 relative z-10">
+                               <ArrowRight size={13} className="text-slate-700 dark:text-zinc-300" />
+                            </div>
+                          </motion.button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </motion.div>
