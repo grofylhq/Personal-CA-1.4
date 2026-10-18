@@ -326,7 +326,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                 </button>
 
                 {showExportMenu && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1a1a1a] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl p-2 z-[70] animate-scale-in">
+                  <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl p-2 z-[70] animate-scale-in">
                     <button onClick={handleExportWord} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
                       <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Download size={16}/></div>
                       <div>
@@ -363,7 +363,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
           
           <button 
             onClick={onClose} 
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-[#1a1111] text-slate-500 dark:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-all border border-slate-200 dark:border-rose-500/20"
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-[#141414] text-slate-500 dark:text-rose-500 hover:bg-rose-50 dark:hover:bg-[#1f1f1f] transition-all border border-slate-200 dark:border-white/10"
           >
              <X size={20} />
           </button>
@@ -403,7 +403,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
             </div>
           )}
 
-          <div className="bg-white dark:bg-[#0c0c0c] min-h-[1000px] shadow-2xl dark:shadow-none border border-slate-200 dark:border-white/5 rounded-3xl overflow-hidden print:border-none print:shadow-none print:rounded-none transition-colors duration-500">
+          <div className="bg-white dark:bg-[#0a0a0a] min-h-[1000px] shadow-2xl dark:shadow-none border border-slate-200 dark:border-white/10 rounded-3xl overflow-hidden print:border-none print:shadow-none print:rounded-none transition-colors duration-500">
             
             <div className="h-2 bg-gradient-to-r from-brand-600 via-indigo-500 to-brand-600" />
             
@@ -429,7 +429,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                      <textarea
                        value={editedContent}
                        onChange={(e) => setEditedContent(e.target.value)}
-                       className="w-full min-h-[600px] bg-slate-50 dark:bg-black/40 text-slate-800 dark:text-slate-200 font-mono text-sm leading-relaxed p-4 rounded-2xl border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500 transition-all resize-y custom-scrollbar"
+                       className="w-full min-h-[600px] bg-slate-50 dark:bg-[#141414] text-slate-800 dark:text-slate-200 font-mono text-sm leading-relaxed p-4 rounded-2xl border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-brand-500/30 focus:border-brand-500 transition-all resize-y custom-scrollbar"
                        placeholder="Start drafting in Markdown..."
                      />
                    </div>

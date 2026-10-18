@@ -15,7 +15,7 @@
           var isDark = saved ? saved === 'dark' : true;
           if (isDark) {
             document.documentElement.classList.add('dark');
-            document.documentElement.style.backgroundColor = '#030305';
+            document.documentElement.style.backgroundColor = '#000000';
           } else {
             document.documentElement.classList.remove('dark');
             document.documentElement.style.backgroundColor = '#f8fafc';
@@ -47,7 +47,7 @@
               'serif-thought': ['Lora', 'serif'],
             },
             colors: {
-              darkbg: '#0B0B0C',
+              darkbg: '#000000',
               ink: '#FFFFFF',
               accent: {
                 DEFAULT: '#A855F7',
@@ -70,8 +70,22 @@
                 950: '#172554',
               },
               slate: {
-                750: '#262626',
-                800: '#1a1a1a',
+                750: '#1f1f1f',
+                800: '#141414',
+                850: '#111111',
+                900: '#0a0a0a',
+                950: '#000000',
+              },
+              zinc: {
+                750: '#1f1f1f',
+                800: '#141414',
+                850: '#111111',
+                900: '#0a0a0a',
+                950: '#000000',
+              },
+              neutral: {
+                750: '#1f1f1f',
+                800: '#141414',
                 850: '#111111',
                 900: '#0a0a0a',
                 950: '#000000',
@@ -183,12 +197,15 @@
       }
 
       .dark:root, .dark {
-        --background: 240 10% 3.9%;
-        --foreground: 0 0% 98%;
-        --bg: #030305;
-        --ink: #F4F4F6;
+        --background: 0 0% 0%;
+        --foreground: 0 0% 96%;
+        --bg: #000000;
+        --ink: #F5F5F5;
         --accent: #6366F1;
         --card-bg: #0a0a0a;
+        --surface-1: #0a0a0a;
+        --surface-2: #141414;
+        --surface-3: #1f1f1f;
         --border: rgba(255, 255, 255, 0.08);
       }
 
@@ -203,11 +220,11 @@
       }
 
       .dark .apple-glass {
-        background: rgba(14, 15, 20, 0.75);
-        backdrop-filter: blur(28px) saturate(180%);
-        -webkit-backdrop-filter: blur(28px) saturate(180%);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.4), inset 0 1px 1px 0 rgba(255, 255, 255, 0.15);
+        background: rgba(10, 10, 10, 0.85);
+        backdrop-filter: blur(24px) saturate(140%);
+        -webkit-backdrop-filter: blur(24px) saturate(140%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
       }
 
       .apple-card {
@@ -218,7 +235,7 @@
         box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(99, 102, 241, 0.18);
       }
       .dark .apple-card:hover {
-        box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.18);
+        box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.14);
       }
 
       .apple-tap {
@@ -282,7 +299,8 @@
       }
 
       .dark .hero-gradient {
-        background: radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, rgba(6, 182, 212, 0.1) 40%, transparent 70%);
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, rgba(14, 165, 233, 0.08) 40%, transparent 70%);
+        opacity: 0.45;
       }
 
       .nav-link { 
@@ -314,7 +332,7 @@
         color: white; 
       }
       .dark ::selection { 
-        background: #6366f1; 
+        background: #262626; 
         color: white; 
       }
 
@@ -333,7 +351,7 @@
         text-size-adjust: 100%;
       }
       html.dark {
-        background-color: #030305;
+        background-color: #000000;
       }
       body { 
         font-family: 'Geist', 'Inter', sans-serif; 
@@ -360,8 +378,8 @@
       }
       
       .dark body {
-        background-color: #030305;
-        color: #F4F4F6;
+        background-color: #000000;
+        color: #F5F5F5;
       }
       
       .mesh-bg {
@@ -381,10 +399,8 @@
       }
 
       .dark .mesh-bg {
-        background-color: #030305;
-        background-image: 
-          radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
-          radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 40%);
+        background-color: #000000;
+        background-image: none;
       }
       
       .mesh-bg::after {
@@ -395,7 +411,32 @@
       }
 
       .dark .mesh-bg::after {
-        background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.01'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      }
+
+      /* Neutralize colored dark mode background tints across cards, callouts, and calculators */
+      .dark [class*="dark:bg-indigo-950"],
+      .dark [class*="dark:bg-indigo-900"],
+      .dark [class*="dark:bg-teal-950"],
+      .dark [class*="dark:bg-teal-900"],
+      .dark [class*="dark:bg-brand-950"],
+      .dark [class*="dark:bg-brand-900"],
+      .dark [class*="dark:bg-emerald-950"],
+      .dark [class*="dark:bg-emerald-900"],
+      .dark [class*="dark:bg-amber-950"],
+      .dark [class*="dark:bg-amber-900"],
+      .dark [class*="dark:bg-rose-950"],
+      .dark [class*="dark:bg-rose-900"],
+      .dark [class*="dark:bg-purple-950"],
+      .dark [class*="dark:bg-purple-900"],
+      .dark [class*="dark:bg-violet-950"],
+      .dark [class*="dark:bg-violet-900"],
+      .dark [class*="dark:bg-blue-950"],
+      .dark [class*="dark:bg-blue-900"],
+      .dark [class*="dark:bg-sky-950"],
+      .dark [class*="dark:bg-cyan-950"] {
+        background-color: #0a0a0a !important;
+        background-image: none !important;
       }
 
       /* Custom scrollbar - Ultra Sleek */
@@ -418,13 +459,13 @@
         border-radius: 3px;
       }
       .dark ::-webkit-scrollbar-thumb {
-        background: #262626;
+        background: #1f1f1f;
       }
       ::-webkit-scrollbar-thumb:hover {
         background: #94a3b8;
       }
       .dark ::-webkit-scrollbar-thumb:hover {
-        background: #404040;
+        background: #333333;
       }
       
       .glass-panel {
@@ -436,7 +477,7 @@
       }
 
       .dark .glass-panel {
-        background: rgba(10, 10, 10, 0.85);
+        background: rgba(10, 10, 10, 0.88);
         border: 1px solid rgba(255, 255, 255, 0.08);
         box-shadow: none;
       }
@@ -447,8 +488,8 @@
       }
 
       .dark .message-bubble-user {
-        background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
-        border: 1px solid rgba(255,255,255,0.05);
+        background: #141414;
+        border: 1px solid rgba(255, 255, 255, 0.1);
       }
 
       /* Typing Cursor */
@@ -468,9 +509,9 @@
 
       /* Markdown Styles Override */
       .prose { color: #1e293b; }
-      .dark .prose { color: #f1f5f9; }
+      .dark .prose { color: #f5f5f5; }
       .prose p { color: #334155; line-height: 1.7; }
-      .dark .prose p { color: #cbd5e1; }
+      .dark .prose p { color: #d4d4d4; }
       .prose strong { color: #0f172a; font-weight: 600; }
       .dark .prose strong { color: #ffffff; }
       .prose table { 
@@ -482,18 +523,18 @@
         font-size: 0.9em; 
         box-shadow: 0 2px 10px rgba(0,0,0,0.02); 
       }
-      .dark .prose table { border: 1px solid #262626; }
+      .dark .prose table { border: 1px solid rgba(255, 255, 255, 0.1); background: #0a0a0a; }
       .prose thead { background: #f1f5f9; }
-      .dark .prose thead { background: #0a0a0a; }
+      .dark .prose thead { background: #141414; }
       .prose th { padding: 12px 16px; text-align: left; font-size: 0.8em; text-transform: uppercase; color: #64748b; font-weight: 700; letter-spacing: 0.05em; border-bottom: 2px solid #e2e8f0; }
-      .dark .prose th { color: #a3a3a3; border-bottom: 2px solid #1a1a1a; }
+      .dark .prose th { color: #a3a3a3; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
       .prose td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; color: #334155; }
-      .dark .prose td { border-bottom: 1px solid #1a1a1a; color: #d4d4d4; }
+      .dark .prose td { border-bottom: 1px solid rgba(255, 255, 255, 0.06); color: #d4d4d4; }
       .prose tr:last-child td { border-bottom: none; }
       .prose code { background: #f1f5f9; padding: 2px 6px; border-radius: 6px; color: #0f766e; font-weight: 500; font-family: 'JetBrains Mono', monospace; font-size: 0.85em; border: 1px solid #e2e8f0; }
-      .dark .prose code { background: #1a1a1a; color: #5eead4; border: 1px solid #262626; }
+      .dark .prose code { background: #141414; color: #e5e5e5; border: 1px solid rgba(255, 255, 255, 0.1); }
       .prose pre { background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
-      .dark .prose pre { background: #050505; color: #f5f5f5; border: 1px solid #1a1a1a; }
+      .dark .prose pre { background: #0a0a0a; color: #f5f5f5; border: 1px solid rgba(255, 255, 255, 0.08); }
       .prose ul > li::marker { color: #14b8a6; }
       .prose h1, .prose h2, .prose h3 { font-family: 'Plus Jakarta Sans', sans-serif; color: #0f172a; letter-spacing: -0.02em; }
       .dark .prose h1, .dark .prose h2, .dark .prose h3 { color: #ffffff; }
@@ -503,7 +544,7 @@
       .prose :where(h2):not(:where([class~="not-prose"], [class~="not-prose"] *)) { font-size: 1.25em; margin-top: 1.2em; margin-bottom: 0.4em; }
       .prose :where(h3):not(:where([class~="not-prose"], [class~="not-prose"] *)) { font-size: 1.1em; margin-top: 1em; margin-bottom: 0.3em; }
       .prose :where(blockquote):not(:where([class~="not-prose"], [class~="not-prose"] *)) { border-left-color: #14b8a6; font-style: italic; color: #64748b; background: rgba(20, 184, 166, 0.05); padding: 0.5em 1em; border-radius: 0 0.5rem 0.5rem 0; }
-      .dark .prose :where(blockquote):not(:where([class~="not-prose"], [class~="not-prose"] *)) { color: #94a3b8; background: rgba(20, 184, 166, 0.1); }
+      .dark .prose :where(blockquote):not(:where([class~="not-prose"], [class~="not-prose"] *)) { border-left-color: rgba(255, 255, 255, 0.25); color: #a3a3a3; background: #0a0a0a; }
 
       /* Viewport setup: enable page scrolling for landing page */
       html, body {
@@ -519,7 +560,7 @@
       }
     </style>
 </head>
-  <body class="bg-[#f8fafc] text-slate-900 dark:bg-[#030305] dark:text-[#f4f4f6] selection:bg-brand-500 selection:text-white">
+  <body class="bg-[#f8fafc] text-slate-900 dark:bg-[#000000] dark:text-[#f5f5f5] selection:bg-brand-500 selection:text-white">
     <div class="mesh-bg"></div>
     <div id="root"></div>
     

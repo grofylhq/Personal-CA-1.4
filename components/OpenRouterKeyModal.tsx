@@ -193,9 +193,9 @@ export const OpenRouterKeyModal: React.FC<OpenRouterKeyModalProps> = ({ isOpen, 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
       <div 
-        className="relative w-full max-w-xl max-h-[92vh] overflow-y-auto custom-scrollbar rounded-3xl bg-white dark:bg-[#0c0d12] border border-slate-200 dark:border-white/10 shadow-2xl p-6 md:p-8 text-left transition-all"
+        className="relative w-full max-w-xl max-h-[92vh] overflow-y-auto custom-scrollbar rounded-3xl bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 shadow-2xl p-6 md:p-8 text-left transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -261,7 +261,7 @@ export const OpenRouterKeyModal: React.FC<OpenRouterKeyModalProps> = ({ isOpen, 
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="sk-or-v1-xxxxxxxxxxxxxxxx..."
-                className="w-full bg-slate-50 dark:bg-black/50 border border-slate-200 dark:border-white/10 rounded-2xl px-4 py-3 text-xs font-mono text-slate-900 dark:text-white pr-24 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all"
+                className="w-full bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-2xl px-4 py-3 text-xs font-mono text-slate-900 dark:text-white pr-24 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all"
               />
               <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
                 <button
@@ -310,8 +310,8 @@ export const OpenRouterKeyModal: React.FC<OpenRouterKeyModalProps> = ({ isOpen, 
                   onClick={() => setSelectedModel(model.id)}
                   className={`flex items-start justify-between p-3 rounded-2xl border text-left transition-all cursor-pointer ${
                     selectedModel === model.id
-                      ? 'bg-amber-500/10 border-amber-500/40 shadow-xs'
-                      : 'bg-slate-50 dark:bg-black/30 border-slate-200 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/15'
+                      ? 'bg-amber-500/10 dark:bg-[#1f1f1f] border-amber-500/40 shadow-xs'
+                      : 'bg-slate-50 dark:bg-[#141414] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/15'
                   }`}
                 >
                   <div className="flex-1 pr-3">
@@ -344,7 +344,7 @@ export const OpenRouterKeyModal: React.FC<OpenRouterKeyModalProps> = ({ isOpen, 
           </div>
 
           {/* Voice Model Highlight */}
-          <div className="p-3.5 rounded-2xl bg-indigo-500/5 border border-indigo-500/20 flex items-center justify-between">
+          <div className="p-3.5 rounded-2xl bg-indigo-500/5 dark:bg-[#141414] border border-indigo-500/20 dark:border-white/[0.08] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-500">
                 <Volume2 size={15} />
@@ -360,7 +360,7 @@ export const OpenRouterKeyModal: React.FC<OpenRouterKeyModalProps> = ({ isOpen, 
           </div>
 
           {/* Vercel Environment Variable Instructions */}
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/10 space-y-2.5">
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Server size={13} className="text-slate-500" />

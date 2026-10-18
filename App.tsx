@@ -634,7 +634,7 @@ const App: React.FC = () => {
   useEffect(() => {
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
-      document.documentElement.style.backgroundColor = '#030305';
+      document.documentElement.style.backgroundColor = '#000000';
     } else {
       document.documentElement.classList.remove('dark');
       document.documentElement.style.backgroundColor = '#f8fafc';
@@ -2014,7 +2014,7 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                                         <div className={`rounded-2xl rounded-tl-sm p-1 transition-colors relative group/bubble overflow-visible break-words ${msg.isError ? 'bg-rose-50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-900/20' : ''}`}>
 
                                           {activeDraftingSession && msg.id === activeDraftingSession.messageId ? (
-                                            <div className="w-full p-4 bg-slate-50 dark:bg-black/30 border border-slate-200/50 dark:border-white/10 rounded-2xl space-y-4 max-w-[550px] animate-fade-in no-print text-slate-800 dark:text-slate-200">
+                                            <div className="w-full p-4 bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200/50 dark:border-white/10 rounded-2xl space-y-4 max-w-[550px] animate-fade-in no-print text-slate-800 dark:text-slate-200">
                                               <div className="flex items-center gap-2 pb-2 border-b border-slate-200/50 dark:border-white/5">
                                                 <FileText size={18} className="text-brand-500 animate-pulse" />
                                                 <span className="text-[11px] font-black uppercase tracking-widest text-slate-900 dark:text-white">Statutory Draft Builder</span>
@@ -2286,7 +2286,7 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                            {msg.draft && (
                                              <div className="mt-5 animate-scale-in origin-top space-y-3 no-print max-w-2xl">
                                                {/* Sleek, Compact Document Card */}
-                                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-white/[0.02] p-4 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm">
+                                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-[#0a0a0a] p-4 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm">
                                                  <div className="flex items-center gap-3 min-w-0">
                                                    <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center shrink-0">
                                                      <FileText size={20} />
@@ -2324,7 +2324,7 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                                          [msg.id]: !prev[msg.id]
                                                        }));
                                                      }}
-                                                     className="flex-1 sm:flex-initial justify-center px-3.5 py-2 bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-white/10 active:scale-95 transition-all flex items-center gap-1.5"
+                                                     className="flex-1 sm:flex-initial justify-center px-3.5 py-2 bg-slate-100 dark:bg-[#141414] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-[#1f1f1f] active:scale-95 transition-all flex items-center gap-1.5"
                                                    >
                                                      {expandedPreviews[msg.id] ? (
                                                        <>Hide Preview</>
@@ -2337,7 +2337,7 @@ Please format this beautifully, reference appropriate statutory provisions (like
 
                                                {/* Collapsible Full Document Sheet */}
                                                {expandedPreviews[msg.id] && (
-                                                 <div className="border border-slate-200 dark:border-white/10 rounded-2xl bg-white dark:bg-[#0c0c0c] overflow-hidden shadow-md animate-scale-in origin-top">
+                                                 <div className="border border-slate-200 dark:border-white/10 rounded-2xl bg-white dark:bg-[#0a0a0a] overflow-hidden shadow-md animate-scale-in origin-top">
                                                    <div className="h-1.5 bg-gradient-to-r from-brand-600 via-indigo-500 to-brand-600" />
                                                    <div className="p-5 md:p-8 max-h-[500px] overflow-y-auto custom-scrollbar">
                                                      <div 
@@ -2558,9 +2558,9 @@ Please format this beautifully, reference appropriate statutory provisions (like
                               fileInputRef.current?.click();
                               return [];
                             }}
-                            background={theme === 'dark' ? '#141417' : '#ffffff'}
+                            background={theme === 'dark' ? '#0a0a0a' : '#ffffff'}
                             color={theme === 'dark' ? '#f5f5f5' : '#0f172a'}
-                            menuBackground={theme === 'dark' ? '#1e1e24' : '#ffffff'}
+                            menuBackground={theme === 'dark' ? '#141414' : '#ffffff'}
                             sparkColor="#a78bfa"
                             sparkBoost={1.2}
                             width="100%"

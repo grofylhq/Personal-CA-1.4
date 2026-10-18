@@ -156,13 +156,13 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
             transition={{ type: "spring", stiffness: 350, damping: 36, mass: 1 }}
             className={`fixed inset-y-0 right-0 z-50 w-full ${getPanelWidthClass()} bg-white dark:bg-black shadow-2xl transition-all duration-300`}
           >
-            <div className="h-full flex flex-col bg-white dark:bg-black transition-colors">
-          <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-850 flex justify-between items-center bg-white/90 dark:bg-black/80 backdrop-blur-md sticky top-0 z-10">
+            <div className="h-full flex flex-col bg-white dark:bg-black border-l border-slate-200 dark:border-white/[0.08] transition-colors">
+          <div className="px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] flex justify-between items-center bg-white/90 dark:bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-10">
             <div className="flex items-center gap-3 min-w-0">
               {activeToolId ? (
                 <button 
                   onClick={() => onSelectTool('')} 
-                  className="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-850 text-slate-600 dark:text-slate-400 transition-colors shrink-0"
+                  className="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-[#141414] text-slate-600 dark:text-slate-400 transition-colors shrink-0"
                   title="Back to financial tools list"
                 >
                   <ChevronLeft size={20} />
@@ -182,7 +182,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => setIsExpandedWidth(!isExpandedWidth)}
-                className="hidden md:flex items-center justify-center w-8 h-8 rounded-full text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-850 transition-all border border-slate-200 dark:border-slate-800"
+                className="hidden md:flex items-center justify-center w-8 h-8 rounded-full text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#141414] transition-all border border-slate-200 dark:border-white/10"
                 title={isExpandedWidth ? "Compact view" : "Expand to 100% desktop view"}
                 aria-label={isExpandedWidth ? "Compact view" : "Expand to 100% desktop view"}
               >
@@ -195,7 +195,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
               
               <button 
                 onClick={onClose} 
-                className="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-850 transition-all"
+                className="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#141414] transition-all"
                 title="Close panel"
               >
                 <X size={20} />
@@ -205,7 +205,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
 
           {/* Category Filter Pills (Apple Segmented Style) */}
           {!activeToolId && (
-            <div className="px-6 py-2.5 border-b border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-black/40 overflow-x-auto scrollbar-none flex items-center gap-1.5 shrink-0">
+            <div className="px-6 py-2.5 border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#0a0a0a] overflow-x-auto scrollbar-none flex items-center gap-1.5 shrink-0">
               {['all', ...categories].map((cat) => (
                 <button
                   key={cat}
@@ -318,9 +318,9 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
                             whileTap={{ scale: 0.98 }}
                             transition={{ type: "spring", stiffness: 380, damping: 25 }}
                             onClick={() => onSelectTool(tool.id)}
-                            className="w-full flex items-center p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-zinc-900/60 border border-slate-200/80 dark:border-white/10 hover:border-brand-500/40 dark:hover:border-brand-400/30 shadow-xs hover:shadow-md transition-colors group text-left relative overflow-hidden cursor-pointer apple-card"
+                            className="w-full flex items-center p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#0a0a0a] border border-slate-200/80 dark:border-white/[0.08] hover:border-brand-500/40 dark:hover:border-white/20 shadow-xs hover:shadow-md transition-colors group text-left relative overflow-hidden cursor-pointer apple-card"
                           >
-                            <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center shadow-xs group-hover:scale-110 group-hover:bg-brand-500/10 dark:group-hover:bg-brand-500/15 transition-all duration-300 shrink-0 relative z-10">
+                            <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#141414] border border-slate-200 dark:border-white/10 flex items-center justify-center shadow-xs group-hover:scale-110 group-hover:bg-brand-500/10 dark:group-hover:bg-[#1f1f1f] transition-all duration-300 shrink-0 relative z-10">
                               {getIcon(tool.icon, false)}
                             </div>
                             
@@ -333,7 +333,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
                               </p>
                             </div>
                             
-                            <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shrink-0 ml-2 relative z-10">
+                            <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-[#141414] flex items-center justify-center opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shrink-0 ml-2 relative z-10">
                                <ArrowRight size={13} className="text-slate-700 dark:text-zinc-300" />
                             </div>
                           </motion.button>

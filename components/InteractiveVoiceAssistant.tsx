@@ -350,8 +350,8 @@ export const InteractiveVoiceAssistant: React.FC<Props> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-lg bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl overflow-hidden p-6 md:p-8 flex flex-col items-center text-center space-y-6">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
+      <div className="relative w-full max-w-lg bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl overflow-hidden p-6 md:p-8 flex flex-col items-center text-center space-y-6">
         
         {/* Top Header Bar */}
         <div className="w-full flex items-center justify-between border-b border-slate-200 dark:border-white/5 pb-4">
@@ -518,7 +518,7 @@ export const InteractiveVoiceAssistant: React.FC<Props> = ({
           )}
 
           {modelTranscript && (
-            <div className="w-full bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/20 rounded-2xl p-3.5 text-left max-h-32 overflow-y-auto custom-scrollbar animate-scale-in">
+            <div className="w-full bg-indigo-50/70 dark:bg-[#141414] border border-indigo-200 dark:border-white/10 rounded-2xl p-3.5 text-left max-h-32 overflow-y-auto custom-scrollbar animate-scale-in">
               <p className="text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-1 flex items-center gap-1">
                 <Sparkles size={10} /> Senior CA Response:
               </p>

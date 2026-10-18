@@ -476,12 +476,12 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 350, damping: 36, mass: 1 }}
-            className={`fixed inset-y-0 right-0 z-50 w-full ${getPanelWidthClass()} bg-white dark:bg-[#080808] shadow-2xl border-l border-slate-200/80 dark:border-white/10 transition-all duration-300`}
+            className={`fixed inset-y-0 right-0 z-50 w-full ${getPanelWidthClass()} bg-white dark:bg-black shadow-2xl border-l border-slate-200/80 dark:border-white/[0.08] transition-all duration-300`}
           >
-            <div className="h-full flex flex-col bg-white dark:bg-[#080808] transition-colors">
+            <div className="h-full flex flex-col bg-white dark:bg-black transition-colors">
               
               {/* Header */}
-              <div className="px-4 sm:px-6 py-4 border-b border-slate-200/80 dark:border-white/10 flex justify-between items-center bg-white/95 dark:bg-[#080808]/95 backdrop-blur-md sticky top-0 z-20">
+              <div className="px-4 sm:px-6 py-4 border-b border-slate-200/80 dark:border-white/[0.08] flex justify-between items-center bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md sticky top-0 z-20">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-black flex items-center justify-center shadow-md shrink-0">
                     <ShieldCheck size={22} />
@@ -554,7 +554,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.25, ease: "easeInOut" }}
-                      className="overflow-hidden border-b border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-white/[0.03]"
+                      className="overflow-hidden border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/90 dark:bg-[#0a0a0a]"
                     >
                       <form onSubmit={handleSavePreferences} className="p-4 sm:p-6 space-y-4">
                         <div className="flex items-center justify-between">
@@ -589,7 +589,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                             <select
                               value={prefPersonType}
                               onChange={(e) => setPrefPersonType(e.target.value)}
-                              className="w-full h-9 px-3 bg-white dark:bg-[#121212] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none"
+                              className="w-full h-9 px-3 bg-white dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none"
                             >
                               {personTypeOptions.map(pt => (
                                 <option key={pt} value={pt}>{pt}</option>
@@ -605,7 +605,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                             <select
                               value={prefIndustry}
                               onChange={(e) => setPrefIndustry(e.target.value)}
-                              className="w-full h-9 px-3 bg-white dark:bg-[#121212] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none"
+                              className="w-full h-9 px-3 bg-white dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none"
                             >
                               {industryOptions.map(ind => (
                                 <option key={ind} value={ind}>{ind}</option>
@@ -623,7 +623,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                               value={prefCompanyName}
                               onChange={(e) => setPrefCompanyName(e.target.value)}
                               placeholder="e.g. Acme Enterprises"
-                              className="w-full h-9 px-3 bg-white dark:bg-[#121212] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none placeholder:text-slate-400"
+                              className="w-full h-9 px-3 bg-white dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none placeholder:text-slate-400"
                             />
                           </div>
 
@@ -637,7 +637,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                               value={prefGstin}
                               onChange={(e) => setPrefGstin(e.target.value)}
                               placeholder="e.g. 07AAAAA0000A1Z5"
-                              className="w-full h-9 px-3 bg-white dark:bg-[#121212] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none placeholder:text-slate-400 font-mono uppercase"
+                              className="w-full h-9 px-3 bg-white dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none placeholder:text-slate-400 font-mono uppercase"
                             />
                           </div>
                         </div>
@@ -658,7 +658,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                                   className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-all flex items-center gap-1.5 cursor-pointer ${
                                     active 
                                       ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900 dark:border-white shadow-xs' 
-                                      : 'bg-white dark:bg-[#121212] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:border-slate-300'
+                                      : 'bg-white dark:bg-[#141414] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:border-slate-300'
                                   }`}
                                 >
                                   {active && <Check size={12} />}
@@ -700,7 +700,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
 
                 {/* Metrics Summary Dashboard */}
                 <div className="px-4 sm:px-6 mt-4 grid grid-cols-3 gap-2.5">
-                  <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 flex flex-col justify-between">
+                  <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200/60 dark:border-white/[0.08] flex flex-col justify-between">
                     <div className="flex items-center gap-1 text-slate-400 dark:text-slate-500">
                       <Layers size={13} />
                       <span className="text-[9px] font-black uppercase tracking-wider">Circulars</span>
@@ -711,7 +711,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 flex flex-col justify-between">
+                  <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200/60 dark:border-white/[0.08] flex flex-col justify-between">
                     <div className="flex items-center gap-1 text-amber-500">
                       <Clock size={13} />
                       <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Deadlines</span>
@@ -722,7 +722,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 flex flex-col justify-between">
+                  <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0a0a0a] border border-slate-200/60 dark:border-white/[0.08] flex flex-col justify-between">
                     <div className="flex items-center gap-1 text-indigo-500">
                       <Bookmark size={13} />
                       <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Pinned</span>
@@ -749,7 +749,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                         }
                       }}
                       placeholder="Search live CBDT, GST, MCA, RBI circulars or section references..."
-                      className="w-full h-11 pl-11 pr-10 bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 rounded-2xl text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all placeholder:text-slate-400"
+                      className="w-full h-11 pl-11 pr-10 bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-2xl text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all placeholder:text-slate-400"
                     />
                     {searchQuery && (
                       <button 
@@ -860,29 +860,29 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                             transition={{ type: "spring", stiffness: 360, damping: 28, delay: Math.min(idx * 0.03, 0.25) }}
                             className="group" 
                           >
-                            <div className={`apple-card p-4 sm:p-5 rounded-3xl border bg-white dark:bg-[#0c0c0c] transition-colors duration-200 relative overflow-hidden shadow-xs hover:shadow-md ${
+                            <div className={`apple-card p-4 sm:p-5 rounded-3xl border bg-white dark:bg-[#0a0a0a] transition-colors duration-200 relative overflow-hidden shadow-xs hover:shadow-md ${
                               isExpanded 
-                                ? 'border-brand-500/50 dark:border-brand-500/40 ring-1 ring-brand-500/10' 
-                                : 'border-slate-200/80 dark:border-white/10 hover:border-brand-500/40'
+                                ? 'border-brand-500/50 dark:border-white/20 ring-1 ring-brand-500/10' 
+                                : 'border-slate-200/80 dark:border-white/[0.08] hover:border-brand-500/40 dark:hover:border-white/20'
                             }`}>
                               
                               {/* Header Badges */}
                               <div className="flex items-start justify-between gap-2.5 mb-2.5">
                                 <div className="flex items-center flex-wrap gap-1.5 min-w-0">
                                   {/* Authority Pill */}
-                                  <span className="text-[9px] font-black text-brand-700 dark:text-brand-300 uppercase tracking-wider bg-brand-50 dark:bg-brand-950/40 px-2.5 py-1 rounded-lg border border-brand-200 dark:border-brand-900/50 flex items-center gap-1 whitespace-nowrap">
+                                  <span className="text-[9px] font-black text-brand-700 dark:text-brand-300 uppercase tracking-wider bg-brand-50 dark:bg-[#141414] px-2.5 py-1 rounded-lg border border-brand-200 dark:border-white/10 flex items-center gap-1 whitespace-nowrap">
                                     <Building2 size={11} /> {item.authority || item.category}
                                   </span>
 
                                   {/* Verified Govt Shield Badge */}
-                                  <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800/40 flex items-center gap-1 whitespace-nowrap">
+                                  <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-[#141414] px-2 py-1 rounded-lg border border-emerald-200 dark:border-white/10 flex items-center gap-1 whitespace-nowrap">
                                     <ShieldCheck size={11} className="text-emerald-600 dark:text-emerald-400" />
                                     <span>Verified Source</span>
                                   </span>
 
                                   {/* Circular Number */}
                                   {item.circularNumber && (
-                                    <span className="text-[9px] font-mono font-bold text-slate-600 dark:text-slate-400 px-2 py-1 bg-slate-100 dark:bg-white/5 rounded-lg whitespace-nowrap">
+                                    <span className="text-[9px] font-mono font-bold text-slate-600 dark:text-slate-400 px-2 py-1 bg-slate-100 dark:bg-[#141414] rounded-lg whitespace-nowrap">
                                       {item.circularNumber}
                                     </span>
                                   )}
@@ -892,7 +892,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                                   {/* Bookmark Pin */}
                                   <button 
                                     onClick={(e) => handleToggleBookmark(item, e)}
-                                    className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors shrink-0 cursor-pointer"
+                                    className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-[#141414] transition-colors shrink-0 cursor-pointer"
                                     title={isBookmarked(item.id) ? "Remove Pin" : "Pin Circular"}
                                   >
                                     <Star size={14} fill={isBookmarked(item.id) ? "currentColor" : "none"} className={isBookmarked(item.id) ? "text-amber-500" : ""} />
@@ -927,7 +927,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                                 <div className="space-y-3 mt-3 animate-fade-in">
                                   {/* Senior CA Action Strategy */}
                                   {item.caTake && (
-                                    <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5">
+                                    <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/[0.08]">
                                       <p className="text-[9px] text-brand-600 dark:text-brand-400 font-black uppercase tracking-wider mb-0.5 flex items-center gap-1">
                                         <Sparkles size={11} /> Action Strategy
                                       </p>

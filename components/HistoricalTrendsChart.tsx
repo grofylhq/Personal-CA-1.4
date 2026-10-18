@@ -194,9 +194,9 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
   const hasLoggedTransactions = (profile.transactions || []).length > 0;
 
   return (
-    <div className="bg-white dark:bg-[#0c0c0c] rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 dark:border-white/10 shadow-sm space-y-4 sm:space-y-6 relative overflow-hidden transition-all">
+    <div className="bg-white dark:bg-[#0a0a0a] rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4 sm:space-y-6 relative overflow-hidden transition-all">
       {/* Glow background accent */}
-      <div className="absolute top-0 right-0 w-72 h-72 bg-brand-500/5 dark:bg-brand-500/10 rounded-full -mr-36 -mt-36 blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-72 h-72 bg-brand-500/5 dark:bg-white/[0.02] rounded-full -mr-36 -mt-36 blur-3xl pointer-events-none" />
 
       {/* Header & Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 relative z-10">
@@ -298,7 +298,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
 
       {/* Metric Cards Summary - Responsive 2x2 on Mobile, 4 Cols on Desktop */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 relative z-10">
-        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/[0.08] space-y-1">
           <span className="text-[10px] font-mono text-slate-500 dark:text-neutral-400 uppercase tracking-wider block truncate">
             {timeRange.toUpperCase()} Inflow
           </span>
@@ -310,7 +310,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/[0.08] space-y-1">
           <span className="text-[10px] font-mono text-slate-500 dark:text-neutral-400 uppercase tracking-wider block truncate">
             {timeRange.toUpperCase()} Outflow
           </span>
@@ -322,7 +322,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/[0.08] space-y-1">
           <span className="text-[10px] font-mono text-slate-500 dark:text-neutral-400 uppercase tracking-wider block truncate">
             Tax Reserve
           </span>
@@ -334,7 +334,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
           </div>
         </div>
 
-        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
+        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/[0.08] space-y-1">
           <span className="text-[10px] font-mono text-slate-500 dark:text-neutral-400 uppercase tracking-wider block truncate">
             Net Surplus
           </span>
@@ -350,7 +350,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
       {/* Main Recharts Area */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 pt-2 relative z-10">
         {/* Main Chart Column (8 Cols) */}
-        <div className="lg:col-span-8 bg-slate-50/50 dark:bg-white/[0.01] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-white/5 space-y-3 sm:space-y-4">
+        <div className="lg:col-span-8 bg-slate-50/50 dark:bg-[#141414] p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-white/[0.08] space-y-3 sm:space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5 truncate">
               {metricView === 'spending' && <BarChart3 size={14} className="text-indigo-500 shrink-0" />}
@@ -365,7 +365,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-2.5 py-1 text-[10px] font-bold text-slate-800 dark:text-slate-200 focus:outline-none"
+                className="bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-xl px-2.5 py-1 text-[10px] font-bold text-slate-800 dark:text-slate-200 focus:outline-none"
               >
                 <option value="All">All Categories</option>
                 <option value="Business">Business & Office</option>
@@ -436,7 +436,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
         </div>
 
         {/* Category Pie & Insight Column (4 Cols) */}
-        <div className="lg:col-span-4 bg-slate-50/50 dark:bg-white/[0.01] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-white/5 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-4 bg-slate-50/50 dark:bg-[#141414] p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-white/[0.08] flex flex-col justify-between space-y-4">
           <div>
             <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">
               Outflow Allocation Mix
@@ -458,7 +458,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
                     ))}
                   </Pie>
                   <RechartsTooltip 
-                    contentStyle={{ backgroundColor: '#0f172a', borderRadius: '10px', color: '#fff', fontSize: '10px', border: 'none' }}
+                    contentStyle={{ backgroundColor: '#0a0a0a', borderRadius: '10px', color: '#fff', fontSize: '10px', border: '1px solid rgba(255,255,255,0.1)' }}
                     formatter={(val: number) => [`₹${val.toLocaleString('en-IN')}`, 'Amount']}
                   />
                 </PieChart>
@@ -480,7 +480,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
             </div>
           </div>
 
-          <div className="p-3 bg-brand-50/50 dark:bg-brand-500/10 rounded-xl border border-brand-100 dark:border-brand-500/20 text-[10px] text-brand-700 dark:text-brand-300 font-medium leading-relaxed">
+          <div className="p-3 bg-brand-50/50 dark:bg-[#0a0a0a] rounded-xl border border-brand-100 dark:border-white/10 text-[10px] text-brand-700 dark:text-slate-300 font-medium leading-relaxed">
             💡 <span className="font-bold">CA Velocity Insight:</span> Maintaining a statutory tax advance ratio over <span className="font-bold">85%</span> eliminates interest surcharges u/s 234B & 234C.
           </div>
         </div>
@@ -563,7 +563,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
       {/* LOG TRANSACTION MODAL */}
       {showAddTxModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-[#0c0c0c] border border-slate-200 dark:border-white/10 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5 animate-scale-in relative">
+          <div className="bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5 animate-scale-in relative">
             <button
               onClick={() => setShowAddTxModal(false)}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
@@ -588,7 +588,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
                   <select
                     value={txType}
                     onChange={(e) => setTxType(e.target.value as any)}
-                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    className="w-full bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
                   >
                     <option value="Debit">Debit (Outflow / Expense)</option>
                     <option value="Credit">Credit (Inflow / Income)</option>
@@ -620,7 +620,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
                         setTxAmount(String(clampSafe(parsed, 0, LIMITS.CURRENCY_MAX)));
                       }
                     }}
-                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
+                    className="w-full bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
                   />
                 </div>
               </div>
@@ -633,7 +633,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
                   placeholder="e.g. Monthly Office Rent / Client Retainer"
                   value={txDescription}
                   onChange={(e) => setTxDescription(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                  className="w-full bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
                 />
               </div>
 
@@ -643,7 +643,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
                   <select
                     value={txCategory}
                     onChange={(e) => setTxCategory(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    className="w-full bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
                   >
                     <option value="Living & Personal">Living & Personal</option>
                     <option value="Business & Office">Business & Office</option>
@@ -660,7 +660,7 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
                     required
                     value={txDate}
                     onChange={(e) => setTxDate(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    className="w-full bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
                   />
                 </div>
               </div>

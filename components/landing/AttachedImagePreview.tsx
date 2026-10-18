@@ -53,8 +53,8 @@ export const AttachedImagePreview: React.FC<AttachedImagePreviewProps> = ({ onLa
         </p>
       </div>
 
-      {/* 3. The Attached Image Mockup Window (Pixel-Perfect Recreation with Blur Effect) */}
-      <div className="relative rounded-2xl sm:rounded-[2rem] border border-slate-300/80 dark:border-white/15 bg-[#0A0A0E]/95 backdrop-blur-2xl shadow-2xl dark:shadow-[0_20px_70px_rgba(0,0,0,0.85)] overflow-hidden">
+      {/* 3. The Attached Image Mockup Window (Pixel-Perfect Recreation with Liquid Glass Effect) */}
+      <div className="relative rounded-2xl sm:rounded-[2rem] border border-white/20 bg-white/[0.04] backdrop-blur-3xl saturate-180 shadow-[0_20px_70px_rgba(0,0,0,0.85),inset_0_1px_1px_rgba(255,255,255,0.2)] overflow-hidden">
         
         {/* Subtle Frosted Header Bar */}
         <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-white/10 bg-white/[0.02]">
@@ -83,7 +83,7 @@ export const AttachedImagePreview: React.FC<AttachedImagePreviewProps> = ({ onLa
         <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[560px]">
           
           {/* Left Sidebar (240px equivalent) */}
-          <div className="hidden lg:flex lg:col-span-3 border-r border-white/10 bg-[#07080B] p-4 flex-col justify-between">
+          <div className="hidden lg:flex lg:col-span-3 border-r border-white/10 bg-[#0a0a0a] p-4 flex-col justify-between">
             <div className="space-y-6">
               {/* App Brand */}
               <div className="flex items-center justify-between">
@@ -170,9 +170,9 @@ export const AttachedImagePreview: React.FC<AttachedImagePreviewProps> = ({ onLa
           </div>
 
           {/* Main Stage (Center Advisory View) */}
-          <div className="lg:col-span-9 bg-[#08090C] p-6 sm:p-10 flex flex-col justify-between relative">
+          <div className="lg:col-span-9 bg-[#000000] p-6 sm:p-10 flex flex-col justify-between relative">
             {/* Ambient Radial Spotlight inside canvas */}
-            <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[#6366F1]/10 rounded-full blur-[100px] pointer-events-none" />
+            <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/[0.02] rounded-full blur-[100px] pointer-events-none" />
 
             {/* Mobile Sidebar Trigger Notice */}
             <div className="lg:hidden flex items-center justify-between pb-4 border-b border-white/5 mb-4 text-xs font-mono text-zinc-400">
@@ -199,7 +199,7 @@ export const AttachedImagePreview: React.FC<AttachedImagePreviewProps> = ({ onLa
                 {/* Card 1 */}
                 <div 
                   onClick={onLaunch}
-                  className="p-4 rounded-2xl bg-[#121318] hover:bg-[#181920] border border-white/10 hover:border-white/20 transition-all cursor-pointer group shadow-sm"
+                  className="p-4 rounded-2xl bg-[#0a0a0a] hover:bg-[#141414] border border-white/10 hover:border-white/20 transition-all cursor-pointer group shadow-sm"
                 >
                   <h3 className="text-sm font-bold text-white group-hover:text-[#6366F1] transition-colors">
                     Founders Agreement
@@ -212,7 +212,7 @@ export const AttachedImagePreview: React.FC<AttachedImagePreviewProps> = ({ onLa
                 {/* Card 2 */}
                 <div 
                   onClick={onLaunch}
-                  className="p-4 rounded-2xl bg-[#121318] hover:bg-[#181920] border border-white/10 hover:border-white/20 transition-all cursor-pointer group shadow-sm"
+                  className="p-4 rounded-2xl bg-[#0a0a0a] hover:bg-[#141414] border border-white/10 hover:border-white/20 transition-all cursor-pointer group shadow-sm"
                 >
                   <h3 className="text-sm font-bold text-white group-hover:text-[#6366F1] transition-colors">
                     Draft Notice Response
@@ -225,7 +225,7 @@ export const AttachedImagePreview: React.FC<AttachedImagePreviewProps> = ({ onLa
                 {/* Card 3 */}
                 <div 
                   onClick={onLaunch}
-                  className="p-4 rounded-2xl bg-[#121318] hover:bg-[#181920] border border-white/10 hover:border-white/20 transition-all cursor-pointer group shadow-sm"
+                  className="p-4 rounded-2xl bg-[#0a0a0a] hover:bg-[#141414] border border-white/10 hover:border-white/20 transition-all cursor-pointer group shadow-sm"
                 >
                   <h3 className="text-sm font-bold text-white group-hover:text-[#6366F1] transition-colors">
                     Capital Gains Tax
@@ -238,7 +238,7 @@ export const AttachedImagePreview: React.FC<AttachedImagePreviewProps> = ({ onLa
                 {/* Card 4 (Teal Accent as in attached screenshot) */}
                 <div 
                   onClick={onLaunch}
-                  className="p-4 rounded-2xl bg-[#121318] hover:bg-[#181920] border border-white/10 hover:border-emerald-500/30 transition-all cursor-pointer group shadow-sm"
+                  className="p-4 rounded-2xl bg-[#0a0a0a] hover:bg-[#141414] border border-white/10 hover:border-emerald-500/30 transition-all cursor-pointer group shadow-sm"
                 >
                   <h3 className="text-sm font-bold text-[#2DD4BF] group-hover:text-[#5EEAD4] transition-colors">
                     Board Resolution
@@ -273,7 +273,7 @@ export const AttachedImagePreview: React.FC<AttachedImagePreviewProps> = ({ onLa
               {/* Capsule Input Bar as in attached screenshot */}
               <div 
                 onClick={onLaunch}
-                className="w-full rounded-full bg-[#13141A] border border-white/10 px-5 py-3.5 flex items-center justify-between gap-3 shadow-inner hover:border-white/20 transition-all cursor-pointer"
+                className="w-full rounded-full bg-[#0a0a0a] border border-white/10 px-5 py-3.5 flex items-center justify-between gap-3 shadow-inner hover:border-white/20 transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-3 text-zinc-400 text-sm overflow-hidden">
                   <Plus size={16} className="text-zinc-500 shrink-0" />

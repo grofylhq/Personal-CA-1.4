@@ -101,10 +101,10 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ isOpen, onClose, 
         whileHover={{ y: -6, transition: { duration: 0.2 } }}
         className={`relative p-6 md:p-8 rounded-3xl border transition-all duration-300 flex flex-col h-full ${
           popular
-            ? 'bg-gradient-to-b from-slate-900 to-slate-950 text-white border-slate-800 shadow-2xl scale-[1.03] lg:scale-105 z-10'
+            ? 'bg-[#141414] text-white border-white/15 shadow-2xl scale-[1.03] lg:scale-105 z-10'
             : isCurrent
-              ? 'bg-white dark:bg-slate-950 border-brand-500/40 dark:border-brand-500/30 text-slate-900 dark:text-white shadow-md'
-              : 'bg-white dark:bg-slate-950 border-slate-200/80 dark:border-slate-800/80 text-slate-900 dark:text-white shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700'
+              ? 'bg-white dark:bg-[#0a0a0a] border-brand-500/40 dark:border-brand-500/30 text-slate-900 dark:text-white shadow-md'
+              : 'bg-white dark:bg-[#0a0a0a] border-slate-200/80 dark:border-white/[0.08] text-slate-900 dark:text-white shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-white/20'
         }`}
       >
         {popular && (
@@ -114,7 +114,7 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ isOpen, onClose, 
         )}
 
         <div className="flex justify-between items-start mb-4">
-          <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${popular ? 'bg-white/10 text-white' : 'bg-brand-50 dark:bg-brand-950/40'}`}>
+          <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${popular ? 'bg-white/10 text-white' : 'bg-brand-50 dark:bg-[#141414]'}`}>
             <Icon size={22} className={color} />
           </div>
           {isCurrent && (
@@ -201,7 +201,7 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ isOpen, onClose, 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-slate-950/70 backdrop-blur-md"
+          className="fixed inset-0 bg-black/80 backdrop-blur-md"
           onClick={onClose}
         />
 
@@ -211,23 +211,23 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ isOpen, onClose, 
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ type: "spring", duration: 0.5, bounce: 0.12 }}
-          className="relative w-full max-w-6xl bg-slate-50 dark:bg-[#0b0c10] rounded-[2.5rem] shadow-3xl overflow-hidden flex flex-col max-h-[92vh] my-4 md:my-8 border border-slate-200/50 dark:border-slate-800/50"
+          className="relative w-full max-w-6xl bg-slate-50 dark:bg-[#0a0a0a] rounded-[2.5rem] shadow-3xl overflow-hidden flex flex-col max-h-[92vh] my-4 md:my-8 border border-slate-200/50 dark:border-white/10"
         >
           {/* Floating Close Button */}
           <button
             onClick={onClose}
-            className="p-2.5 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-all text-slate-500 hover:text-slate-900 dark:hover:text-white absolute top-5 right-5 z-30 shadow-sm"
+            className="p-2.5 bg-white/80 dark:bg-[#141414] backdrop-blur-md border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-[#1f1f1f] rounded-full transition-all text-slate-500 hover:text-slate-900 dark:hover:text-white absolute top-5 right-5 z-30 shadow-sm"
             aria-label="Close Pricing Modal"
           >
             <X size={20} />
           </button>
 
           {/* Scrollable Content */}
-          <div className="flex-1 overflow-y-auto p-6 md:p-10 pt-12 md:pt-12 custom-scrollbar space-y-12 bg-slate-50/50 dark:bg-[#08090d]">
+          <div className="flex-1 overflow-y-auto p-6 md:p-10 pt-12 md:pt-12 custom-scrollbar space-y-12 bg-slate-50/50 dark:bg-black">
             
             {/* Real-time Free Tier limit indicator */}
             {currentTier === 'free' ? (
-              <div className="max-w-4xl mx-auto w-full bg-gradient-to-r from-brand-500/10 to-indigo-500/10 dark:from-brand-500/5 dark:to-indigo-500/5 border border-brand-500/20 dark:border-brand-500/10 rounded-2xl p-4 md:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="max-w-4xl mx-auto w-full bg-gradient-to-r from-brand-500/10 to-indigo-500/10 dark:bg-[#0a0a0a] dark:bg-none border border-brand-500/20 dark:border-white/10 rounded-2xl p-4 md:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                   <div className="p-2.5 bg-brand-500/20 text-brand-500 dark:text-brand-400 rounded-xl shrink-0">
                     <Sparkles size={20} className="animate-pulse" />
@@ -400,10 +400,10 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ isOpen, onClose, 
             </div>
 
             {/* Security and Trust section */}
-            <div className="border-t border-slate-200/60 dark:border-slate-800/50 pt-10">
+            <div className="border-t border-slate-200/60 dark:border-white/[0.08] pt-10">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white dark:bg-[#050608] border border-slate-150 dark:border-slate-850/40 shadow-sm">
-                  <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-xl shrink-0">
+                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white dark:bg-[#0a0a0a] border border-slate-150 dark:border-white/[0.08] shadow-sm">
+                  <div className="p-2.5 bg-emerald-50 dark:bg-[#141414] text-emerald-600 dark:text-emerald-400 rounded-xl shrink-0">
                     <Lock size={18} />
                   </div>
                   <div>
@@ -414,8 +414,8 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ isOpen, onClose, 
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white dark:bg-[#050608] border border-slate-150 dark:border-slate-850/40 shadow-sm">
-                  <div className="p-2.5 bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 rounded-xl shrink-0">
+                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white dark:bg-[#0a0a0a] border border-slate-150 dark:border-white/[0.08] shadow-sm">
+                  <div className="p-2.5 bg-brand-50 dark:bg-[#141414] text-brand-600 dark:text-brand-400 rounded-xl shrink-0">
                     <Calendar size={18} />
                   </div>
                   <div>
@@ -426,8 +426,8 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ isOpen, onClose, 
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white dark:bg-[#050608] border border-slate-150 dark:border-slate-850/40 shadow-sm">
-                  <div className="p-2.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-xl shrink-0">
+                <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white dark:bg-[#0a0a0a] border border-slate-150 dark:border-white/[0.08] shadow-sm">
+                  <div className="p-2.5 bg-indigo-50 dark:bg-[#141414] text-indigo-600 dark:text-indigo-400 rounded-xl shrink-0">
                     <Landmark size={18} />
                   </div>
                   <div>
@@ -449,7 +449,7 @@ const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ isOpen, onClose, 
                 </p>
               </div>
 
-              <div className="bg-white dark:bg-[#050608] border border-slate-200/60 dark:border-slate-800/50 rounded-2xl p-6 md:p-8 space-y-1 shadow-sm">
+              <div className="bg-white dark:bg-[#0a0a0a] border border-slate-200/60 dark:border-white/[0.08] rounded-2xl p-6 md:p-8 space-y-1 shadow-sm">
                 <FAQItem
                   question="How is my free message limit tracked?"
                   answer="Each newly registered account begins on our Free Starter plan, which grants 10 AI queries to try out the chat assistant. Your usage is updated in real-time. Once the 10-message quota is met, upgrading to any tier instantly unlocks unlimited high-speed chats."

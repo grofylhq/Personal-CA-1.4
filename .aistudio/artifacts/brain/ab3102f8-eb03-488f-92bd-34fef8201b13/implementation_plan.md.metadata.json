@@ -1,6 +1,6 @@
 {
-  "summary": "Implementation plan to (1) fix the chat bug where asking about latest circulars or clicking Ask CA Impact shows the model's raw thinking process instead of the final CFO advisory output, and (2) remove the Live Market, RBI & Tax Policy Pulse widget from the Financial Dashboard.",
-  "updatedAt": "2026-10-18T10:31:22.377299568Z",
+  "summary": "Implementation plan for unifying dark mode across the entire application using a pure black (#000000) base canvas, neutral shades of black (#0a0a0a, #141414, #1f1f1f) for elevated surfaces, and crisp hairline white borders while neutralizing navy/indigo/teal background tints.",
+  "updatedAt": "2026-10-18T12:27:52.664467937Z",
   "requestFeedback": true,
   "userFacing": true
 }

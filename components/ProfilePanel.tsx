@@ -248,11 +248,11 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
             animate={{ y: 0, scale: 1, opacity: 1 }}
             exit={{ y: 50, scale: 0.95, opacity: 0 }}
             transition={{ type: "spring", stiffness: 320, damping: 32, mass: 0.85 }}
-            className="relative w-full h-full md:h-[90vh] md:w-[90vw] md:max-w-6xl bg-white dark:bg-[#080808] md:rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden"
+            className="relative w-full h-full md:h-[90vh] md:w-[90vw] md:max-w-6xl bg-white dark:bg-black md:rounded-[2.5rem] border border-slate-200 dark:border-white/10 shadow-2xl flex flex-col overflow-hidden"
           >
             <div className="flex h-full flex-col md:flex-row">
               {/* Responsive Sidebar / Top Nav */}
-              <div className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-slate-200 dark:border-white/5 flex flex-col bg-slate-50/50 dark:bg-white/[0.02]">
+              <div className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-slate-200 dark:border-white/[0.08] flex flex-col bg-slate-50/50 dark:bg-[#0a0a0a]">
                 <div className="p-4 md:p-6 flex flex-col gap-4 md:gap-0 overflow-hidden shrink-0 h-auto md:h-full">
               {/* Header */}
               <div className="flex items-center justify-between mb-0 md:mb-10 px-2 shrink-0">
@@ -456,13 +456,13 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                            />
                         </div>
 
-                        <div className="p-6 bg-brand-50/50 dark:bg-brand-900/10 rounded-[2rem] border border-brand-100 dark:border-brand-500/20 flex items-start gap-4">
-                           <div className="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+                        <div className="p-6 bg-brand-50/50 dark:bg-[#0a0a0a] rounded-[2rem] border border-brand-100 dark:border-white/10 flex items-start gap-4">
+                           <div className="w-10 h-10 rounded-xl bg-brand-100 dark:bg-[#141414] text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
                               <ShieldCheck size={20}/>
                            </div>
                            <div>
-                              <h4 className="font-bold text-brand-900 dark:text-brand-100 text-sm">Identity Verification</h4>
-                              <p className="text-xs text-brand-700 dark:text-brand-300/70 mt-0.5 leading-relaxed">Your professional credentials and business domicile are used to personalize statutory documents and compliance drafting. These fields are encrypted at rest.</p>
+                              <h4 className="font-bold text-brand-900 dark:text-white text-sm">Identity Verification</h4>
+                              <p className="text-xs text-brand-700 dark:text-slate-300 mt-0.5 leading-relaxed">Your professional credentials and business domicile are used to personalize statutory documents and compliance drafting. These fields are encrypted at rest.</p>
                            </div>
                         </div>
                      </div>
@@ -470,7 +470,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
 
                    {activeTab === 'finance' && (
                      <div className="space-y-8 animate-fade-in">
-                        <div className="relative group overflow-hidden rounded-[2rem] bg-slate-900 dark:bg-black border border-slate-200 dark:border-white/10 p-8 text-white shadow-xl">
+                        <div className="relative group overflow-hidden rounded-[2rem] bg-slate-900 dark:bg-[#141414] border border-slate-200 dark:border-white/10 p-8 text-white shadow-xl">
                            <div className="absolute top-0 right-0 p-8 opacity-5 scale-150 pointer-events-none">
                               <Activity size={200} />
                            </div>
@@ -821,14 +821,14 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                       return (
                         <div className="space-y-6 animate-fade-in">
                           {/* Header Block */}
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-indigo-50 dark:bg-indigo-950/20 rounded-[2rem] border border-indigo-100 dark:border-indigo-500/10">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-indigo-50 dark:bg-[#141414] rounded-[2rem] border border-indigo-100 dark:border-white/10">
                             <div className="flex items-center gap-3">
-                              <div className="w-11 h-11 rounded-xl bg-indigo-100 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-200 dark:border-indigo-500/20">
+                              <div className="w-11 h-11 rounded-xl bg-indigo-100 dark:bg-[#1f1f1f] text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-200 dark:border-white/10">
                                 <Shield size={20} className="animate-pulse" />
                               </div>
                               <div>
-                                <h3 className="font-bold text-indigo-950 dark:text-indigo-100 text-base">Secure Vault</h3>
-                                <p className="text-[10px] text-indigo-600 dark:text-indigo-400 uppercase font-bold tracking-widest mt-0.5">Confidential Records Ledger</p>
+                                <h3 className="font-bold text-indigo-950 dark:text-white text-base">Secure Vault</h3>
+                                <p className="text-[10px] text-indigo-600 dark:text-slate-400 uppercase font-bold tracking-widest mt-0.5">Confidential Records Ledger</p>
                               </div>
                             </div>
                             <button 
@@ -1037,7 +1037,7 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                     })()}
                    {activeTab === 'bank' && (
                      <div className="space-y-8 animate-fade-in">
-                        <div className="bg-slate-900 dark:bg-[#050505] rounded-[2rem] p-8 text-white relative border border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div className="bg-slate-900 dark:bg-[#141414] rounded-[2rem] p-8 text-white relative border border-slate-800 dark:border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                            <div className="flex items-center gap-4">
                               <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center text-brand-400"><Cpu size={24}/></div>
                               <div>
@@ -1293,7 +1293,7 @@ const CompactInput = ({ label, value, onChange, icon }: any) => {
   const unitBadge = currentNum > 0 ? formatIndianUnits(currentNum) : null;
 
   return (
-    <div className="group relative bg-slate-50/50 dark:bg-white/[0.03] p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500 transition-all">
+    <div className="group relative bg-slate-50/50 dark:bg-[#141414] p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500 transition-all">
        <div className="flex justify-between items-center mb-1">
           <label className="text-[10px] font-bold text-slate-500 dark:text-slate-300 uppercase tracking-widest truncate mr-2">
             <FinancialTooltip term={label} iconOnly={true}>{label}</FinancialTooltip>
@@ -1330,7 +1330,7 @@ const CompactInput = ({ label, value, onChange, icon }: any) => {
 };
 
 const IdentityInput = ({ label, value, onChange, icon, placeholder, disabled = false }: any) => (
-  <div className={`group bg-slate-50/50 dark:bg-white/[0.03] p-4 rounded-2xl border border-slate-200 dark:border-white/10 transition-all ${disabled ? 'opacity-80' : 'hover:border-slate-300 dark:hover:border-slate-700 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500'}`}>
+  <div className={`group bg-slate-50/50 dark:bg-[#141414] p-4 rounded-2xl border border-slate-200 dark:border-white/10 transition-all ${disabled ? 'opacity-80' : 'hover:border-slate-300 dark:hover:border-white/20 focus-within:ring-1 focus-within:ring-brand-500 focus-within:border-brand-500'}`}>
      <div className="flex justify-between items-center mb-1.5">
         <label className="text-[9px] font-bold text-slate-500 dark:text-slate-300 uppercase tracking-[0.15em]">{label}</label>
         <div className="text-slate-400 dark:text-slate-400 group-focus-within:text-brand-500 transition-colors">{icon}</div>

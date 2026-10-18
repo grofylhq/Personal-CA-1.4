@@ -165,7 +165,7 @@ export const SymbolicMathProverSVG: React.FC = () => {
     <div className="w-full h-44 rounded-xl bg-slate-950 dark:bg-black/60 border border-slate-200 dark:border-white/5 relative overflow-hidden flex items-center justify-center p-2">
       <svg className="w-full h-full" viewBox="0 0 320 160" fill="none">
         {/* Left: Probabilistic Neural Cloud */}
-        <rect x="25" y="45" width="70" height="70" rx="8" fill="#18181B" stroke="#8B5CF6" strokeWidth="1.5" />
+        <rect x="25" y="45" width="70" height="70" rx="8" fill="#0a0a0a" stroke="#8B5CF6" strokeWidth="1.5" />
         <text x="60" y="70" fill="#C4B5FD" fontSize="8" textAnchor="middle" fontFamily="monospace" fontWeight="bold">LLM TOKENS</text>
         <text x="60" y="85" fill="#71717A" fontSize="7.5" textAnchor="middle" fontFamily="monospace">≈ Probable ₹</text>
         <circle cx="60" cy="100" r="3" fill="#8B5CF6" />
@@ -176,7 +176,7 @@ export const SymbolicMathProverSVG: React.FC = () => {
         {/* Center: Symbolic Prover Gate (Audit Shield shape) */}
         <path
           d="M 160 40 L 195 55 L 195 95 C 195 115 160 125 160 125 C 160 125 125 115 125 95 L 125 55 Z"
-          fill="#1E1B4B"
+          fill="#141414"
           stroke="#6366F1"
           strokeWidth="2"
         />
@@ -188,7 +188,7 @@ export const SymbolicMathProverSVG: React.FC = () => {
         <path d="M 195 80 L 230 80" stroke="#10B981" strokeWidth="2" />
 
         {/* Right: Deterministic Exact Integer */}
-        <rect x="230" y="45" width="70" height="70" rx="8" fill="#064E3B" stroke="#10B981" strokeWidth="1.5" />
+        <rect x="230" y="45" width="70" height="70" rx="8" fill="#0a0a0a" stroke="#10B981" strokeWidth="1.5" />
         <text x="265" y="70" fill="#6EE7B7" fontSize="8" textAnchor="middle" fontFamily="monospace" fontWeight="bold">EXACT FIGURE</text>
         <text x="265" y="86" fill="white" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="monospace">₹1,44,000</text>
         <text x="265" y="100" fill="#A7F3D0" fontSize="7" textAnchor="middle" fontFamily="monospace">0% ERROR</text>
@@ -207,14 +207,14 @@ export const DocumentShieldSVG: React.FC = () => {
     <div className="w-full h-44 rounded-xl bg-slate-950 dark:bg-black/60 border border-slate-200 dark:border-white/5 relative overflow-hidden flex items-center justify-center p-2">
       <svg className="w-full h-full" viewBox="0 0 320 160" fill="none">
         {/* Document Parchment Sheet */}
-        <rect x="75" y="20" width="170" height="120" rx="6" fill="#18181B" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
+        <rect x="75" y="20" width="170" height="120" rx="6" fill="#0a0a0a" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
         
         {/* Document Header lines */}
-        <rect x="95" y="32" width="130" height="6" rx="2" fill="#3F3F46" />
-        <rect x="95" y="44" width="90" height="4" rx="1.5" fill="#27272A" />
-        <rect x="95" y="54" width="130" height="3" rx="1" fill="#27272A" />
-        <rect x="95" y="62" width="120" height="3" rx="1" fill="#27272A" />
-        <rect x="95" y="70" width="100" height="3" rx="1" fill="#27272A" />
+        <rect x="95" y="32" width="130" height="6" rx="2" fill="#262626" />
+        <rect x="95" y="44" width="90" height="4" rx="1.5" fill="#141414" />
+        <rect x="95" y="54" width="130" height="3" rx="1" fill="#141414" />
+        <rect x="95" y="62" width="120" height="3" rx="1" fill="#141414" />
+        <rect x="95" y="70" width="100" height="3" rx="1" fill="#141414" />
 
         {/* Laser Scan Line moving across document */}
         <motion.line 
@@ -231,14 +231,14 @@ export const DocumentShieldSVG: React.FC = () => {
 
         {/* Statutory Official Seal Badge */}
         <g transform="translate(180, 80)">
-          <circle cx="25" cy="25" r="22" fill="#064E3B" stroke="#10B981" strokeWidth="1.5" strokeDasharray="3 3" />
+          <circle cx="25" cy="25" r="22" fill="#141414" stroke="#10B981" strokeWidth="1.5" strokeDasharray="3 3" />
           <circle cx="25" cy="25" r="18" fill="none" stroke="#34D399" strokeWidth="1" />
           <text x="25" y="24" fill="white" fontSize="6.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">INDIAN LAW</text>
           <text x="25" y="32" fill="#6EE7B7" fontSize="5.5" textAnchor="middle" fontFamily="monospace">VALIDATED</text>
         </g>
 
         {/* Clause verified pill */}
-        <rect x="95" y="86" width="75" height="16" rx="3" fill="#312E81" stroke="#6366F1" strokeWidth="0.8" />
+        <rect x="95" y="86" width="75" height="16" rx="3" fill="#141414" stroke="#6366F1" strokeWidth="0.8" />
         <text x="132" y="97" fill="#C7D2FE" fontSize="6.5" textAnchor="middle" fontFamily="monospace" fontWeight="bold">
           SEC 10(13A) VERIFIED
         </text>

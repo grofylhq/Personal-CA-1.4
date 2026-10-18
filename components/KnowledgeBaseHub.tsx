@@ -237,9 +237,9 @@ export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) =
   };
 
   return (
-    <div className="w-full bg-slate-50 dark:bg-[#070707] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-white/10 shadow-sm space-y-8 relative overflow-hidden my-4">
+    <div className="w-full bg-slate-50 dark:bg-[#0a0a0a] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-white/10 shadow-sm space-y-8 relative overflow-hidden my-4">
       {/* Background Ambient Glow */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-brand-500/5 dark:bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-brand-500/5 dark:bg-white/[0.02] rounded-full blur-3xl pointer-events-none" />
 
       {/* Header Section */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
@@ -257,7 +257,7 @@ export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) =
         </div>
 
         {/* Sync Status Badge */}
-        <div className="flex items-center gap-3 bg-white dark:bg-white/5 p-2 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-sm">
+        <div className="flex items-center gap-3 bg-white dark:bg-[#0a0a0a] p-2 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm">
           <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 rounded-xl text-emerald-600 dark:text-emerald-400 text-xs font-bold">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
             <span>Firestore Synced</span>
@@ -268,7 +268,7 @@ export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) =
           <button
             onClick={handleSyncNow}
             disabled={isSyncing}
-            className="p-2 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 rounded-xl transition-all text-slate-600 dark:text-slate-300"
+            className="p-2 bg-slate-100 dark:bg-[#141414] hover:bg-slate-200 dark:hover:bg-[#1f1f1f] rounded-xl transition-all text-slate-600 dark:text-slate-300"
             title="Re-synchronize Knowledge Index"
           >
             <RefreshCw size={14} className={isSyncing ? 'animate-spin text-brand-500' : ''} />
@@ -277,9 +277,9 @@ export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) =
       </div>
 
       {/* Search & Level Filters */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative z-10 border-b border-slate-200 dark:border-white/10 pb-6">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 relative z-10 border-b border-slate-200 dark:border-white/[0.08] pb-6">
         {/* Apple Morphing Category Tabs */}
-        <div className="flex flex-wrap items-center gap-1 bg-white dark:bg-white/[0.04] p-1.5 rounded-2xl border border-slate-200/80 dark:border-white/10 text-xs font-bold shadow-xs">
+        <div className="flex flex-wrap items-center gap-1 bg-white dark:bg-[#0a0a0a] p-1.5 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] text-xs font-bold shadow-xs">
           {[
             { id: 'all', label: 'All Tiers', activeClass: 'bg-slate-900 dark:bg-white text-white dark:text-black' },
             { id: 'statutory', label: 'Tier 1: Statutory', activeClass: 'bg-rose-600 text-white' },
@@ -319,7 +319,7 @@ export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) =
             placeholder="Search acts, codes, rules..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl pl-9 pr-4 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all"
+            className="w-full bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-2xl pl-9 pr-4 py-2 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/50 transition-all"
           />
         </div>
       </div>
@@ -357,7 +357,7 @@ export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) =
                     initial={{ opacity: 0, y: 14, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{ ...APPLE_SPRING.snappy, delay: idx * 0.04 }}
-                    className="apple-card bg-white dark:bg-[#0f0f0f] p-5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-sm hover:border-brand-500/50 transition-all space-y-3 group flex flex-col justify-between"
+                    className="apple-card bg-white dark:bg-[#0a0a0a] p-5 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:border-brand-500/50 dark:hover:border-white/20 transition-all space-y-3 group flex flex-col justify-between"
                   >
                     <div className="space-y-2 relative z-10">
                       <div className="flex items-start justify-between gap-2">
@@ -388,13 +388,13 @@ export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) =
                       </p>
                     </div>
 
-                    <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-white/5 relative z-10">
+                    <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-white/[0.08] relative z-10">
                       {/* Tags */}
                       <div className="flex flex-wrap gap-1">
                         {node.tags.map((t, tidx) => (
                           <span 
                             key={tidx}
-                            className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-[9px] font-bold text-slate-600 dark:text-slate-400"
+                            className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#141414] text-[9px] font-bold text-slate-600 dark:text-slate-400"
                           >
                             #{t}
                           </span>
@@ -404,7 +404,7 @@ export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) =
                       {/* Trigger Sample Query Button */}
                       <button
                         onClick={() => handleTriggerQuery(node.sampleQuery)}
-                        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] hover:bg-brand-50 dark:hover:bg-brand-500/10 border border-slate-200/60 dark:border-white/5 hover:border-brand-200 dark:hover:border-brand-500/20 text-slate-700 dark:text-slate-300 hover:text-brand-700 dark:hover:text-brand-300 transition-all text-left group/btn apple-tap cursor-pointer"
+                        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#141414] hover:bg-brand-50 dark:hover:bg-[#1f1f1f] border border-slate-200/60 dark:border-white/[0.08] hover:border-brand-200 dark:hover:border-white/15 text-slate-700 dark:text-slate-300 hover:text-brand-700 dark:hover:text-white transition-all text-left group/btn apple-tap cursor-pointer"
                       >
                         <div className="flex items-center gap-2 overflow-hidden">
                           <Sparkles size={12} className="text-brand-500 shrink-0" />
@@ -427,7 +427,7 @@ export const KnowledgeBaseHub: React.FC<Props> = ({ profile, onSelectPrompt }) =
       </AnimatePresence>
 
       {/* Maintenance & Update Protocol Footer */}
-      <div className="bg-slate-900 text-white p-6 rounded-2xl space-y-3 border border-slate-800">
+      <div className="bg-[#0a0a0a] text-white p-6 rounded-2xl space-y-3 border border-white/[0.08]">
         <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-brand-400">
           <GitBranch size={14} /> Knowledge Maintenance & Governance Protocol
         </div>

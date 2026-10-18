@@ -302,7 +302,7 @@ export const ModulePathway: React.FC<ModulePathwayProps> = ({ toolId, toolName, 
     <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 pb-16">
       
       {/* Intro Header */}
-      <div className="bg-gradient-to-br from-brand-500/10 to-indigo-500/10 dark:from-brand-500/5 dark:to-indigo-500/5 p-4 rounded-2xl border border-brand-500/10 dark:border-white/5 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-brand-500/10 to-indigo-500/10 dark:bg-[#0a0a0a] dark:bg-none p-4 rounded-2xl border border-brand-500/10 dark:border-white/[0.08] relative overflow-hidden">
         <div className="absolute top-0 right-0 w-24 h-24 bg-brand-500/10 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none" />
         <div className="flex items-center gap-2 mb-2">
           <BookOpen className="text-brand-500 w-4 h-4" />

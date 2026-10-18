@@ -61,15 +61,9 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
   return (
     <AppleSpotlightCard
       maxTilt={2.2}
-      spotlightColor="rgba(99, 102, 241, 0.14)"
-      className="w-full rounded-[1.5rem] border border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-white/[0.03] backdrop-blur-[28px] p-4 sm:p-6 shadow-xl dark:shadow-[0_25px_70px_rgba(0,0,0,0.7)] relative overflow-hidden text-left"
+      spotlightColor="rgba(255, 255, 255, 0.06)"
+      className="w-full rounded-[1.5rem] border border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#0a0a0a] backdrop-blur-[28px] p-4 sm:p-6 shadow-xl dark:shadow-[0_25px_70px_rgba(0,0,0,0.85)] relative overflow-hidden text-left"
     >
-      {/* Top Ambient Glow */}
-      <div 
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 blur-[80px] opacity-20 dark:opacity-30 pointer-events-none transition-all duration-700"
-        style={{ background: currentMode.statusColor }}
-      />
-
       {/* Interactive Mode Switcher Bar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-200 dark:border-white/10 relative z-10">
         <div className="flex items-center gap-2">
@@ -82,7 +76,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
           </span>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-full bg-slate-100/90 dark:bg-black/60 border border-slate-200/80 dark:border-white/10 backdrop-blur-xl">
+        <div className="flex items-center gap-1 p-1 rounded-full bg-slate-100/90 dark:bg-[#141414] border border-slate-200/80 dark:border-white/10 backdrop-blur-xl">
           {(['reconciliation', 'statute', 'legal'] as const).map((mode) => (
             <button
               key={mode}
@@ -109,7 +103,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
       </div>
 
       {/* Primary SVG Animated Architecture Graphic */}
-      <div className="relative w-full h-[320px] sm:h-[380px] bg-black/50 rounded-xl border border-white/5 overflow-hidden flex items-center justify-center">
+      <div className="relative w-full h-[320px] sm:h-[380px] bg-black rounded-xl border border-white/10 overflow-hidden flex items-center justify-center">
         {/* Animated Background Grid & Flowing Matrix */}
         <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
           <defs>
@@ -242,7 +236,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
         {/* Left Side: Dynamic Source Conduits (HTML overlays aligned to SVG paths) */}
         <div className="absolute left-4 sm:left-6 flex flex-col justify-between h-[250px] z-10">
           {/* Node 1: Bank Statements */}
-          <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#11121d]/90 border border-white/10 backdrop-blur-md shadow-lg max-w-[200px] hover:border-violet-500/40 transition-all">
+          <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#0a0a0a]/95 border border-white/10 backdrop-blur-md shadow-lg max-w-[200px] hover:border-white/25 transition-all">
             <div className="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
               <Database size={16} />
             </div>
@@ -253,7 +247,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
           </div>
 
           {/* Node 2: Live Government Portals */}
-          <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#11121d]/90 border border-violet-500/40 backdrop-blur-md shadow-lg max-w-[200px] ring-1 ring-violet-500/20">
+          <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#141414]/95 border border-white/20 backdrop-blur-md shadow-lg max-w-[200px]">
             <div className="w-8 h-8 rounded-lg bg-violet-500/20 border border-violet-500/40 flex items-center justify-center text-violet-300 shrink-0">
               <Zap size={16} className="animate-pulse" />
             </div>
@@ -264,7 +258,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
           </div>
 
           {/* Node 3: Legal Contracts */}
-          <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#11121d]/90 border border-white/10 backdrop-blur-md shadow-lg max-w-[200px] hover:border-violet-500/40 transition-all">
+          <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#0a0a0a]/95 border border-white/10 backdrop-blur-md shadow-lg max-w-[200px] hover:border-white/25 transition-all">
             <div className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
               <Layers size={16} />
             </div>
@@ -279,7 +273,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
         <div className="relative z-10 flex flex-col items-center justify-center text-center p-4">
           <motion.div 
             whileHover={{ scale: 1.05 }}
-            className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-violet-600/30 via-indigo-950 to-black border-2 border-violet-400/60 shadow-[0_0_40px_rgba(139,92,246,0.6)] flex flex-col items-center justify-center relative cursor-pointer group"
+            className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#0a0a0a] border-2 border-white/25 shadow-[0_0_40px_rgba(0,0,0,0.9)] flex flex-col items-center justify-center relative cursor-pointer group"
           >
             {/* Glowing Ashoka Chakra Geometric Accent */}
             <div className="absolute inset-0 flex items-center justify-center opacity-30 group-hover:opacity-60 transition-opacity pointer-events-none">
@@ -296,7 +290,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
           </motion.div>
 
           {/* Central Active Pill */}
-          <div className="mt-3 px-3 py-1 rounded-full bg-black/80 border border-violet-500/30 text-[10px] font-mono text-violet-300 backdrop-blur-md shadow-md flex items-center gap-1.5">
+          <div className="mt-3 px-3 py-1 rounded-full bg-[#0a0a0a] border border-white/15 text-[10px] font-mono text-violet-300 backdrop-blur-md shadow-md flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-ping" />
             <span>{currentMode.statuteBadge}</span>
           </div>
@@ -305,7 +299,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
         {/* Right Side: Deterministic Execution Conduits */}
         <div className="absolute right-4 sm:right-6 flex flex-col justify-between h-[250px] z-10">
           {/* Node 1: Zero Hallucination Draft */}
-          <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#11121d]/90 border border-emerald-500/30 backdrop-blur-md shadow-lg max-w-[210px]">
+          <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#0a0a0a]/95 border border-emerald-500/30 backdrop-blur-md shadow-lg max-w-[210px]">
             <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
               <CheckCircle2 size={16} />
             </div>
@@ -316,7 +310,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
           </div>
 
           {/* Node 2: Court-Tested Documents */}
-          <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#11121d]/90 border border-white/10 backdrop-blur-md shadow-lg max-w-[210px] hover:border-emerald-500/40 transition-all">
+          <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#0a0a0a]/95 border border-white/10 backdrop-blur-md shadow-lg max-w-[210px] hover:border-white/25 transition-all">
             <div className="w-8 h-8 rounded-lg bg-teal-500/20 border border-teal-500/30 flex items-center justify-center text-teal-400 shrink-0">
               <FileCheck size={16} />
             </div>
@@ -327,7 +321,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
           </div>
 
           {/* Node 3: Statutory Defense Brief */}
-          <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#11121d]/90 border border-white/10 backdrop-blur-md shadow-lg max-w-[210px] hover:border-emerald-500/40 transition-all">
+          <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#0a0a0a]/95 border border-white/10 backdrop-blur-md shadow-lg max-w-[210px] hover:border-white/25 transition-all">
             <div className="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
               <Scale size={16} />
             </div>
@@ -350,7 +344,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
           className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3"
         >
           {/* Metric 1 */}
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between hover:border-violet-500/30 transition-colors">
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 flex items-center justify-between hover:border-white/20 transition-colors">
             <div>
               <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 uppercase block">Active Ingestion Context</span>
               <p className="text-xs font-semibold text-slate-800 dark:text-zinc-200 mt-0.5 truncate">{currentMode.input}</p>
@@ -358,7 +352,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
           </div>
 
           {/* Metric 2 */}
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between hover:border-emerald-500/30 transition-colors">
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 flex items-center justify-between hover:border-white/20 transition-colors">
             <div>
               <span className="text-[10px] font-mono text-violet-600 dark:text-violet-400 uppercase block">Verification Prover</span>
               <p className="text-xs font-semibold text-slate-800 dark:text-zinc-200 mt-0.5 truncate">{currentMode.core}</p>
@@ -369,7 +363,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
           </div>
 
           {/* Metric 3 */}
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/5 flex items-center justify-between hover:border-violet-500/30 transition-colors">
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 flex items-center justify-between hover:border-white/20 transition-colors">
             <div>
               <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-500 uppercase block">Statutory Citation Anchor</span>
               <p className="text-xs font-semibold text-violet-700 dark:text-violet-300 mt-0.5 truncate">{currentMode.citation}</p>

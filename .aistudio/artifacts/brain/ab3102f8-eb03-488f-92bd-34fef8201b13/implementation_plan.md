@@ -1,97 +1,103 @@
-# Fix Chat Thinking-Text Leak on Circular Queries & Remove Dashboard Market Pulse
+# Unified Pure Black & Neutral Monochrome Dark Mode Architecture
 
-This plan resolves two issues:
-1. **Chat Showing Thinking Process Instead of Advisory Output**: Fixes the AI chat pipeline so queries about latest circulars or "Ask CA Impact" always return a structured executive CFO advisory rather than raw internal chain-of-thought reasoning.
-2. **Remove "Live Market, RBI & Tax Policy Pulse" from Dashboard**: Removes the `LiveMarketPulse` strip from the Financial Dashboard view to keep the dashboard clean and focused.
-
----
+This plan standardizes the dark mode visual system across the entire Personal CFO application, replacing inconsistent navy, slate, zinc, and colored background tints with a disciplined pure black (`#000000`) canvas and calibrated shades of black (`#0a0a0a`, `#141414`, `#1f1f1f`) for elevated cards, panels, modals, and interactive surfaces.
 
 ## User Review & Critical Decisions
 
 > [!IMPORTANT]
-> **Root Cause of the "Thinking Process" Bug**:
-> 1. **Reasoning Fallback Bug (`if (!text && reasoning) text = reasoning`)**: In both `server.ts` and `api/chat.ts`, when an OpenRouter reasoning model spent its token budget generating internal reasoning (`msg.reasoning` / `msg.reasoning_content`) and returned an empty `msg.content`, the server explicitly copied `reasoning` into `text`—causing the raw internal thinking monologue to be displayed as the chat answer.
-> 2. **Unclosed `<think>` / `<thought>` Tags & Duplicate Context Bloat**: `dynamicRAGContext` was being injected twice into the prompt alongside live `treg` context, causing models to hit token limits mid-thought with unclosed `<think>` tags that bypassed the closing-tag regex.
-> 3. **Semantic Cache Pollution**: Once a thinking-only response was produced, it was saved into `statutorySemanticCache`, causing subsequent circular queries to immediately return the cached thinking text.
+> The following design decisions have been confirmed and will govern the dark mode transformation across all views:
 
-- **Decision 1**: Never promote `reasoning` into `text`. Strip both closed and unclosed `<think>` / `<thought>` blocks, remove duplicate RAG context injection, clear polluted semantic cache entries, and synthesize a structured CFO Regulatory Advisory from live `treg` circulars whenever a model fails to produce final output.
-- **Decision 2**: Remove the `LiveMarketPulse` component from `FinancialDashboard.tsx` while keeping live `treg` regulatory search in AI Chat, Intel Hub, and calculators.
+- **Confirmed Shade Hierarchy**: Pure black (`#000000`) base canvas paired with neutral `#0a0a0a` primary elevated containers, `#141414` secondary interactive cards/inputs, and `#1f1f1f` active/hover states.
+- **Confirmed Tint & Glass Neutralization**: All navy (`#030305`, `#0f172a`), indigo, and teal background tints, ambient radial plasma glows, and blue-tinted glassmorphism (`rgba(14, 15, 20, 0.75)`) in dark mode will be neutralized into pure neutral black translucency (`rgba(10, 10, 10, 0.85)`) with crisp hairline borders (`rgba(255, 255, 255, 0.08)` to `rgba(255, 255, 255, 0.14)`).
+- **Confirmed Full-Application Scope**: Unification applies across the entire application—including the Landing Page, Main Chat Workspace, Prompt Bar, Financial Dashboard, 22 Statutory & Financial Calculators, Intel Hub, Knowledge Base, Document Canvas, and Profile/Subscription Modals.
 
 ---
 
 ## 1. Overview & Core Concept
 
-- **What It Does**:
-  - Ensures every chat consultation about latest CBDT, GST, MCA, RBI, or SEBI circulars (or triggered via "Ask CA Impact") renders a clean, structured **Executive Summary**, **Statutory & Circular Analysis**, **Financial Impact**, and **CFO Action Items** in the message body—keeping any reasoning strictly inside the collapsible thought drawer.
-  - Removes the **Live Market, RBI & Tax Policy Pulse** section from the **Financial Dashboard**.
-- **Target Audience / Persona**: Founders, business owners, and taxpayers consulting Personal CA for real-time regulatory impact and wealth tracking.
-- **Key Value**: Clean, executive-ready answers in AI chat and a streamlined Financial Dashboard.
+- **What It Does**: Establishes a cohesive, zero-tint monochrome dark theme so every screen, drawer, calculator, and floating surface shares an intentional, high-contrast obsidian-and-black elevation hierarchy.
+- **Target Audience / Persona**: Executive finance users, founders, and Chartered Accountants using Personal CFO in low-light or extended desktop sessions who expect institutional-grade visual clarity without fatiguing blue/purple background casts.
+- **Key Value**: Eliminates visual fragmentation between views (such as jumping from a `#030305` landing page to a `#000000` chat view with `#27272a` prompt bars and blue-slate calculator cards) while improving tabular numeric legibility and perceived craftsmanship.
 
 ---
 
 ## 2. User Experience & Visual Design
 
-- **Key User Flows**:
-  1. **Asking Chat About Latest Circulars / Impact**: The user asks about a circular (e.g., *"What are the latest CBDT circulars?"* or clicks **Analyze Impact with CA** in Intel Hub / Calculators). The chat streams and renders the formatted markdown CFO advisory with clickable official source badges below the message, while internal reasoning stays neatly tucked inside the collapsible thought header.
-  2. **Financial Dashboard**: Opens directly from the Executive Action & Status Bar into the **Financial Vitality Score** and **Quick Reconciliations** bento grid without the "Live Market, RBI & Tax Policy Pulse" banner.
-- **Visual Identity & Theme**:
-  - Maintains the existing Personal CA design system, typography, and dark/light theme tokens.
+### Visual Identity & Dark Mode Surface Tokens
+- **Aesthetic Direction**: Utilitarian executive precision—deep OLED black foundation with razor-sharp 1px structural hairline borders and zero muddied colored background washes.
+- **60-30-10 Monochrome Surface Allocation**:
+  - **60% Dominant Base Canvas (`#000000`)**: Root viewport, main chat scroll container, dashboard backdrop, landing page background, and full-screen workspace shells.
+  - **30% Structural Surfaces (`#0a0a0a` & `#141414`)**:
+    - **Level 1 Surface (`#0a0a0a`)**: Sidebars, primary dashboard cards, calculator shells, slide-over drawers (Tools, News/Intel, Profile), Document Canvas, and floating glass headers (`rgba(10, 10, 10, 0.82)` with `backdrop-filter: blur(24px)`).
+    - **Level 2 Surface (`#141414`)**: Prompt Bar input container, nested metric tiles, form inputs, segmented control tracks, code blocks, and popover menus.
+    - **Level 3 Interactive / Hover Surface (`#1f1f1f`)**: Selected pills, active segmented tabs, table row hover states, and button hover backgrounds.
+  - **10% Semantic & Action Accents**: Reserved strictly for foreground text, icons, chart series, and primary CTA buttons—never used as large ambient background washes in dark mode.
+- **Border & Divider Discipline**:
+  - Default structural border: `rgba(255, 255, 255, 0.08)` (`border-white/[0.08]` or `#171717`).
+  - Elevated/interactive border: `rgba(255, 255, 255, 0.14)` (`border-white/[0.14]` or `#262626`).
+  - Removal of thick colored left-border callout stripes in favor of clean all-around hairline borders and subtle `#0a0a0a` / `#141414` surface contrast.
+- **Typography & Tabular Hierarchy**:
+  - Primary ink: Crisp off-white (`#f5f5f5`) for headlines and primary values.
+  - Secondary body prose: Neutral silver (`#a3a3a3`) for comfortable long-form reading.
+  - Muted metadata: Neutral gray (`#737373`) for timestamps, units, and labels.
+  - Financial metrics, calculators, and charts enforce `tabular-nums` alignment against pure `#0a0a0a` cards.
 
 ---
 
 ## 3. Key Product Decisions & Trade-Offs
 
-- **Decision 1: Strict Separation of `thought` vs. `text` in `/api/chat`**
-  - *Chosen Approach*:
-    - Remove `if (!text && reasoning) { text = reasoning; }` in `server.ts` and `api/chat.ts`.
-    - Add a sanitizer that strips both closed (`<think>...</think>`, `<thought>...</thought>`) and unclosed/truncated (`<think>...$`, `<thought>...$`) reasoning blocks from `text`.
-    - If a model returns only reasoning and empty `text`, reject that model attempt and move to the next candidate model.
-    - Eliminate duplicate `getKnowledgeRAGContext` injection so models have ample token budget to complete their final output.
-    - If all models time out on a live `treg` query, synthesize a structured CFO advisory directly from the fetched `treg` regulatory snippets so live circular facts are always presented in full markdown format.
-  - *Why*: Guarantees raw thinking text can never leak into the visible chat response or pollute the semantic cache.
-
-- **Decision 2: Remove `LiveMarketPulse` from `FinancialDashboard.tsx`**
-  - *Chosen Approach*: Remove `<LiveMarketPulse ... />` from `FinancialDashboard.tsx` and clean up its unused import and prop wiring in `FinancialDashboard.tsx` and `App.tsx`.
-  - *Why*: Directly fulfills your request to remove the "Live Market, RBI & Tax Policy Pulse" section from the dashboard.
+- **Decision 1: Centralizing Dark Palette Overrides at Both Token and Utility Levels**
+  - *Chosen Approach*: Remap Tailwind's `slate`, `zinc`, and custom surface tokens in `index.html` alongside CSS custom properties (`--bg`, `--card-bg`, `--pb-bg`, `.apple-glass`, `.glass-panel`, `.mesh-bg`) while cleaning up hardcoded hex/tint classes across components.
+  - *Why*: Updating both the global CSS/Tailwind scale and component-level hardcoded backgrounds ensures 100% consistency even in deeply nested calculator views and dynamic modals.
+  - *Alternatives Considered*: Only editing individual component classes (prone to missing edge-case hover utilities) or only using a global CSS filter (which distorts semantic chart and status colors).
+- **Decision 2: Neutralizing Dark Mode Ambient Glows & Colored Card Washes**
+  - *Chosen Approach*: Replace dark-mode colored radial blurs (`hero-gradient`, indigo/cyan `mesh-bg` gradients, and `dark:bg-indigo-950/30` or `dark:bg-teal-950/20` card backgrounds) with neutral `#0a0a0a` / `#141414` surfaces and subtle white luminance hairlines, while keeping light mode untouched.
+  - *Why*: Directly fulfills the requirement to eliminate navy, indigo, and teal background casts so dark mode reads as true black and shades of black.
 
 ---
 
-## 4. Technical Architecture & Data Strategy *(Technical Reference)*
+## 4. Technical Architecture & Data Strategy
 
-### Architecture & Chat Response Sanitization Flow
+### Architecture & Surface Elevation Diagram
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                    User Prompt / Circular Consultation                  │
-└───────────────────────────────────┬─────────────────────────────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│             Smart Treg Grounding + Single RAG Context Pass              │
-│   (Bypasses static semantic cache when live circular intent triggered)  │
-└───────────────────────────────────┬─────────────────────────────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│                 LLM Execution & Output Separation Guard                 │
-│  1. Extract <think>/<thought> (closed & unclosed) into `thought` only   │
-│  2. Reject empty `text` (never fallback `text = reasoning`)             │
-│  3. If LLM fails, synthesize structured CFO markdown from live treg     │
-└───────────────────────────────────┬─────────────────────────────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│                     Clean Executive CFO Chat Output                     │
-│  • Main Bubble: Structured Markdown Advisory + Verified Source Badges   │
-│  • Collapsible Drawer: Internal CFO Reasoning (`thought`)               │
-└─────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                   GLOBAL THEME ENGINE & CSS TOKEN LAYER                     │
+│  • Root Dark Canvas: #000000 (--bg, html.dark, body.dark, .dark .mesh-bg)   │
+│  • Neutral Palette Scale: 950=#000000 │ 900=#0a0a0a │ 850=#111111           │
+│                           800=#141414 │ 750=#1f1f1f │ 700=#262626           │
+│  • Glass Surfaces (.dark .apple-glass / .glass-panel): rgba(10,10,10,0.85)  │
+└──────────────────────────────────────┬──────────────────────────────────────┘
+                                       │
+       ┌───────────────────────────────┼───────────────────────────────┐
+       ▼                               ▼                               ▼
+┌──────────────────────┐   ┌───────────────────────┐   ┌──────────────────────┐
+│  LANDING & AUTH      │   │  CORE CFO WORKSPACE   │   │  DRAWERS & MODALS    │
+│  • Landing Hero &    │   │  • Sidebar (#0a0a0a)  │   │  • Tools Drawer      │
+│    Bento Cards       │   │  • Chat Viewport      │   │  • Intel / News Hub  │
+│    (#000000/#0a0a0a) │   │    (#000000)          │   │  • Profile & Vault   │
+│  • Neutral Vignettes │   │  • PromptBar          │   │  • Subscription &    │
+│  • Auth & Onboarding │   │    (#0a0a0a/#141414)  │   │    Key Modals        │
+│    Sheets (#0a0a0a)  │   │  • Document Canvas    │   │    (#0a0a0a/#141414) │
+└──────────────────────┘   └───────────┬───────────┘   └──────────┬───────────┘
+                                       │                          │
+                                       ▼                          ▼
+                           ┌──────────────────────────────────────────────────┐
+                           │     DASHBOARD, INTEL HUB & 22 CALCULATORS        │
+                           │  • Primary Containers: #0a0a0a + border-white/8  │
+                           │  • Nested Inputs / Stat Tiles: #141414           │
+                           │  • Interactive Hover / Active Tabs: #1f1f1f      │
+                           │  • Recharts Tooltips & Grids: #0a0a0a / #1f1f1f  │
+                           └──────────────────────────────────────────────────┘
 ```
 
 ### Interactive Component & State Mapping
-- **Chat Pipeline (`server.ts` & `api/chat.ts`)**:
-  - Bypass `statutorySemanticCache.lookup` when `tregIntent.trigger` is true so live regulatory queries always use fresh data and never return stale/polluted cache entries.
-  - Clear any existing dynamic cache entries on startup/update and prevent caching responses that lack structured advisory content.
-  - Update Gemini fallback model identifiers to valid production models (`gemini-2.5-flash`) and strip all `<thought>` / `<think>` blocks reliably.
-  - Add `synthesizeLiveTregAdvisory(cleanMessage, tregSnippets, profile)` in `server/tregService.ts` as a guaranteed structured fallback when live `treg` snippets are available.
-- **Financial Dashboard (`components/FinancialDashboard.tsx` & `App.tsx`)**:
-  - Remove `<LiveMarketPulse defaultCategory="all" contextLabel="Live Market, RBI & Tax Policy Pulse" onConsultCA={onConsultCA} />` from `FinancialDashboard.tsx`.
+- **Theme Initialization & Toggle (`light` ↔ `dark`)**:
+  - Switching to dark mode immediately sets `document.documentElement.style.backgroundColor = '#000000'` and applies `.dark` class tokens without any flash of `#030305` navy.
+  - Light mode (`#f8fafc` canvas, `#ffffff` cards) remains completely intact and responsive to the theme toggle.
+- **Prompt Bar & Popover Menus**:
+  - Updates dark mode `--pb-bg` from zinc `#27272a` to `#0a0a0a` (with `#141414` interactive pills and `#141414` popover menus bordered by `rgba(255, 255, 255, 0.12)`).
+  - Focus state transitions smoothly to a crisp neutral-white/subtle accent border without muddying the background fill.
+- **Financial Dashboard, Charts & 22 Calculators**:
+  - Standardizes all dark card containers to `#0a0a0a`, inner stat boxes/inputs to `#141414`, and dark-mode banner/insight cards (previously using `bg-slate-900`, `dark:bg-indigo-950/20`, `dark:bg-teal-950/20`, etc.) to `#0a0a0a` and `#141414` with subtle white borders.
+  - Chart tooltips, legends, and grid lines use `#0a0a0a` backgrounds and `#1f1f1f` grid strokes for clear data legibility.

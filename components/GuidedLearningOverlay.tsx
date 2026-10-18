@@ -290,11 +290,11 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 16 }}
           transition={{ type: "spring", duration: 0.4, bounce: 0.08 }}
-          className="relative w-full max-w-5xl bg-white dark:bg-[#0c0d12] rounded-2xl md:rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[94vh] sm:max-h-[90vh] my-auto border border-slate-200/90 dark:border-white/10"
+          className="relative w-full max-w-5xl bg-white dark:bg-[#0a0a0a] rounded-2xl md:rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[94vh] sm:max-h-[90vh] my-auto border border-slate-200/90 dark:border-white/10"
         >
           {/* Header & Category Controls (Grid View) */}
           {!selectedPathId && (
-            <div className="px-3.5 py-2.5 sm:px-6 sm:py-3 md:px-8 md:py-3.5 bg-slate-50/90 dark:bg-[#0f1017]/95 border-b border-slate-200/80 dark:border-white/10 shrink-0 backdrop-blur-md">
+            <div className="px-3.5 py-2.5 sm:px-6 sm:py-3 md:px-8 md:py-3.5 bg-slate-50/90 dark:bg-[#0a0a0a]/95 border-b border-slate-200/80 dark:border-white/[0.08] shrink-0 backdrop-blur-md">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -374,7 +374,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
           )}
 
           {/* Scrollable Modal Content */}
-          <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 md:p-7 custom-scrollbar space-y-4 md:space-y-6 bg-slate-50/50 dark:bg-[#090a0f]">
+          <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 md:p-7 custom-scrollbar space-y-4 md:space-y-6 bg-slate-50/50 dark:bg-black">
             <AnimatePresence mode="wait">
               {selectedPathId && activePathStatic && activePathDetail ? (
                 /* DETAIL CURRICULUM VIEW */
@@ -390,7 +390,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                   <div className="flex items-center justify-between">
                     <button 
                       onClick={() => { setSelectedPathId(null); setSelectedFaq(null); }}
-                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#111218] border border-slate-200/90 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 transition-all shadow-xs cursor-pointer"
+                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#0a0a0a] border border-slate-200/90 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 transition-all shadow-xs cursor-pointer"
                     >
                       <ArrowLeft size={15} />
                       Back to All Pathways
@@ -403,7 +403,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                       </div>
                       <button 
                         onClick={onClose}
-                        className="p-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
+                        className="p-1.5 rounded-xl bg-white dark:bg-[#0a0a0a] border border-slate-200/80 dark:border-white/10 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
                         aria-label="Close Modal"
                       >
                         <X size={16} />
@@ -412,8 +412,8 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                   </div>
 
                   {/* Hero Course Overview Card */}
-                  <div className="bg-gradient-to-br from-slate-900 via-[#0e1017] to-slate-950 text-white p-4 sm:p-6 md:p-7 rounded-xl sm:rounded-2xl border border-slate-800 shadow-xl relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+                  <div className="bg-[#0a0a0a] text-white p-4 sm:p-6 md:p-7 rounded-xl sm:rounded-2xl border border-white/10 shadow-xl relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/[0.02] rounded-full blur-3xl pointer-events-none" />
                     <div className="relative z-10 space-y-3">
                       <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                         <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br ${activePathStatic.color} text-white flex items-center justify-center shadow-md shrink-0`}>
@@ -459,7 +459,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                     const progressPercent = Math.round((completedCount / totalSteps) * 100);
 
                     return (
-                      <div className="bg-white dark:bg-[#111218] p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-white/10 shadow-xs space-y-2">
+                      <div className="bg-white dark:bg-[#0a0a0a] p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-xs space-y-2">
                         <div className="flex justify-between items-center text-xs md:text-sm font-bold">
                           <span className="text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                             <ListTodo size={14} className="text-blue-500" /> 
@@ -480,7 +480,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                           </div>
                         </div>
 
-                        <div className="w-full h-1.5 sm:h-2 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 sm:h-2 bg-slate-100 dark:bg-[#141414] rounded-full overflow-hidden">
                           <div 
                             className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full transition-all duration-500"
                             style={{ width: `${progressPercent}%` }}
@@ -505,8 +505,8 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                             key={idx}
                             className={`p-5 rounded-2xl border transition-all duration-300 space-y-3 ${
                               isDone 
-                                ? 'bg-blue-500/[0.04] dark:bg-blue-950/20 border-blue-500/30 dark:border-blue-500/25 shadow-xs' 
-                                : 'bg-white dark:bg-[#111218] border-slate-200/90 dark:border-white/10 hover:border-blue-500/40 shadow-xs'
+                                ? 'bg-blue-500/[0.04] dark:bg-[#141414] border-blue-500/30 dark:border-blue-500/30 shadow-xs' 
+                                : 'bg-white dark:bg-[#0a0a0a] border-slate-200/90 dark:border-white/[0.08] hover:border-blue-500/40 shadow-xs'
                             }`}
                           >
                             <div className="flex items-start gap-3.5">
@@ -527,14 +527,14 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
 
                               <div className="flex-1 space-y-2">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-[10px] font-black bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                                  <span className="text-[10px] font-black bg-blue-50 dark:bg-[#141414] text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-white/10 px-2 py-0.5 rounded-md uppercase tracking-wider">
                                     Step 0{idx + 1}
                                   </span>
                                   <h5 className="font-bold text-slate-900 dark:text-white text-base tracking-tight">
                                     {step.title}
                                   </h5>
                                   {step.statutoryRef && (
-                                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10 px-2 py-0.5 rounded bg-slate-50 dark:bg-white/5 font-mono">
+                                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10 px-2 py-0.5 rounded bg-slate-50 dark:bg-[#141414] font-mono">
                                       {step.statutoryRef}
                                     </span>
                                   )}
@@ -545,7 +545,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                                 </p>
 
                                 {/* CA Pro-Tip / Key Takeaway */}
-                                <div className="mt-2.5 bg-slate-50 dark:bg-[#0c0d12] p-3 rounded-xl border border-slate-200/60 dark:border-white/5 text-xs flex items-start gap-2.5 font-medium text-slate-700 dark:text-slate-300">
+                                <div className="mt-2.5 bg-slate-50 dark:bg-[#141414] p-3 rounded-xl border border-slate-200/60 dark:border-white/[0.08] text-xs flex items-start gap-2.5 font-medium text-slate-700 dark:text-slate-300">
                                   <Sparkles size={13} className="text-blue-500 mt-0.5 shrink-0" />
                                   <span>
                                     <strong className="text-slate-900 dark:text-white font-bold">CA Best Practice:</strong> {step.keyTakeaway}
@@ -566,7 +566,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                         <HelpCircle size={13} className="text-blue-500" /> Statutory Q&A
                       </h4>
 
-                      <div className="bg-white dark:bg-[#111218] border border-slate-200/90 dark:border-white/10 rounded-2xl p-4 md:p-6 space-y-1 shadow-xs">
+                      <div className="bg-white dark:bg-[#0a0a0a] border border-slate-200/90 dark:border-white/[0.08] rounded-2xl p-4 md:p-6 space-y-1 shadow-xs">
                         {activePathDetail.faqs.map((faq, idx) => (
                           <div 
                             key={idx}
@@ -654,7 +654,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                             whileTap={{ scale: 0.985 }}
                             transition={{ type: "spring", stiffness: 360, damping: 26, delay: index * 0.03 }}
                             onClick={() => setSelectedPathId(path.id)}
-                            className="group relative p-5 md:p-6 rounded-2xl bg-white dark:bg-[#111218] border border-slate-200/90 dark:border-white/10 hover:border-blue-500/50 dark:hover:border-blue-500/40 shadow-xs hover:shadow-xl dark:hover:shadow-blue-500/5 transition-colors duration-300 cursor-pointer flex flex-col justify-between overflow-hidden apple-sheen-sweep"
+                            className="group relative p-5 md:p-6 rounded-2xl bg-white dark:bg-[#0a0a0a] border border-slate-200/90 dark:border-white/[0.08] hover:border-blue-500/50 dark:hover:border-white/20 shadow-xs hover:shadow-xl transition-colors duration-300 cursor-pointer flex flex-col justify-between overflow-hidden apple-sheen-sweep"
                           >
                             <div className={`absolute top-0 right-0 w-36 h-36 bg-gradient-to-br ${path.color} opacity-[0.04] group-hover:opacity-[0.10] rounded-full -mr-12 -mt-12 transition-opacity duration-300`} />
 
@@ -666,10 +666,10 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                                 </div>
 
                                 <div className="flex items-center gap-1.5">
-                                  <span className="text-[10px] font-bold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-white/10 font-mono">
+                                  <span className="text-[10px] font-bold bg-slate-100 dark:bg-[#141414] text-slate-600 dark:text-slate-400 px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-white/10 font-mono">
                                     {detail?.timeEstimate || '8 Mins'}
                                   </span>
-                                  <span className="text-[10px] font-bold bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 px-2.5 py-0.5 rounded-full border border-blue-200/70 dark:border-blue-500/20 uppercase tracking-wider">
+                                  <span className="text-[10px] font-bold bg-blue-50 dark:bg-[#141414] text-blue-600 dark:text-blue-400 px-2.5 py-0.5 rounded-full border border-blue-200/70 dark:border-white/10 uppercase tracking-wider">
                                     {detail?.difficulty || 'Beginner'}
                                   </span>
                                 </div>
@@ -694,7 +694,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                                   {detail.coreConcepts.slice(0, 3).map((concept, cIdx) => (
                                     <span 
                                       key={cIdx} 
-                                      className="text-[10px] font-medium bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/5 px-2 py-0.5 rounded-md"
+                                      className="text-[10px] font-medium bg-slate-100 dark:bg-[#141414] text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/[0.08] px-2 py-0.5 rounded-md"
                                     >
                                       {concept}
                                     </span>
@@ -704,7 +704,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                             </div>
 
                             {/* Footer Progress & CTA */}
-                            <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-white/5 flex items-center justify-between relative z-10 text-xs">
+                            <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between relative z-10 text-xs">
                               <div className="text-slate-500 dark:text-slate-400 font-medium">
                                 {completedCount > 0 ? (
                                   <span className="text-blue-600 dark:text-blue-400 font-semibold flex items-center gap-1">
@@ -725,7 +725,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                       })}
                     </div>
                   ) : (
-                    <div className="text-center py-12 bg-white dark:bg-[#111218] rounded-2xl border border-slate-200/90 dark:border-white/10 space-y-2.5">
+                    <div className="text-center py-12 bg-white dark:bg-[#0a0a0a] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] space-y-2.5">
                       <HelpCircle size={26} className="mx-auto text-slate-400" />
                       <h4 className="font-bold text-slate-900 dark:text-white text-base">No matching pathways found</h4>
                       <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -735,7 +735,7 @@ Please analyze my profile, provide a personalized statutory tax-saving strategy,
                   )}
 
                   {/* Bespoke Pathway Architect (Custom Pathway Generator) */}
-                  <div className="bg-white dark:bg-[#111218] rounded-2xl border border-slate-200/90 dark:border-white/10 p-5 md:p-7 space-y-5 shadow-xs">
+                  <div className="bg-white dark:bg-[#0a0a0a] rounded-2xl border border-slate-200/90 dark:border-white/[0.08] p-5 md:p-7 space-y-5 shadow-xs">
                     <div className="flex items-center gap-3 pb-3.5 border-b border-slate-100 dark:border-white/5">
                       <div className="p-2.5 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-xl shrink-0">
                         <Sliders size={18} />

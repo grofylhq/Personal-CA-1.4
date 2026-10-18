@@ -73,7 +73,7 @@ export const HallucinationTrapIllustration: React.FC = () => {
         <path d="M 100 80 C 130 80, 160 125, 220 125" stroke="#EF4444" strokeWidth="1.5" strokeDasharray="4 4" />
 
         {/* Statutory Brick Pillars */}
-        <rect x="235" y="30" width="60" height="95" rx="4" fill="#18181B" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
+        <rect x="235" y="30" width="60" height="95" rx="4" fill="#0a0a0a" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
         <line x1="235" y1="60" x2="295" y2="60" stroke="rgba(255,255,255,0.08)" />
         <line x1="235" y1="90" x2="295" y2="90" stroke="rgba(255,255,255,0.08)" />
 
@@ -113,25 +113,25 @@ export const FragmentedSilosIllustration: React.FC = () => {
         <circle cx="240" cy="110" r="40" fill="#8B5CF6" fillOpacity="0.08" />
 
         {/* Island 1: Bank Statements */}
-        <rect x="40" y="30" width="70" height="42" rx="6" fill="#18181B" stroke="#6366F1" strokeWidth="1.5" />
+        <rect x="40" y="30" width="70" height="42" rx="6" fill="#0a0a0a" stroke="#6366F1" strokeWidth="1.5" />
         <circle cx="55" cy="45" r="4" fill="#6366F1" />
         <rect x="65" y="42" width="35" height="5" rx="1" fill="#71717A" />
         <text x="75" y="62" fill="#E4E4E7" fontSize="8" textAnchor="middle" fontFamily="monospace" fontWeight="bold">BANK PDF</text>
 
         {/* Island 2: GSTN Portal */}
-        <rect x="210" y="30" width="70" height="42" rx="6" fill="#18181B" stroke="#EC4899" strokeWidth="1.5" />
+        <rect x="210" y="30" width="70" height="42" rx="6" fill="#0a0a0a" stroke="#EC4899" strokeWidth="1.5" />
         <circle cx="225" cy="45" r="4" fill="#EC4899" />
         <rect x="235" y="42" width="35" height="5" rx="1" fill="#71717A" />
         <text x="245" y="62" fill="#E4E4E7" fontSize="8" textAnchor="middle" fontFamily="monospace" fontWeight="bold">GSTR-3B</text>
 
         {/* Island 3: Contracts & Drive */}
-        <rect x="50" y="95" width="70" height="42" rx="6" fill="#18181B" stroke="#3B82F6" strokeWidth="1.5" />
+        <rect x="50" y="95" width="70" height="42" rx="6" fill="#0a0a0a" stroke="#3B82F6" strokeWidth="1.5" />
         <circle cx="65" cy="110" r="4" fill="#3B82F6" />
         <rect x="75" y="107" width="35" height="5" rx="1" fill="#71717A" />
         <text x="85" y="127" fill="#E4E4E7" fontSize="8" textAnchor="middle" fontFamily="monospace" fontWeight="bold">CONTRACTS</text>
 
         {/* Island 4: Excel Ledger */}
-        <rect x="200" y="95" width="70" height="42" rx="6" fill="#18181B" stroke="#10B981" strokeWidth="1.5" />
+        <rect x="200" y="95" width="70" height="42" rx="6" fill="#0a0a0a" stroke="#10B981" strokeWidth="1.5" />
         <circle cx="215" cy="110" r="4" fill="#10B981" />
         <rect x="225" y="107" width="35" height="5" rx="1" fill="#71717A" />
         <text x="235" y="127" fill="#E4E4E7" fontSize="8" textAnchor="middle" fontFamily="monospace" fontWeight="bold">EXCEL SHEET</text>
@@ -146,7 +146,7 @@ export const FragmentedSilosIllustration: React.FC = () => {
         <circle cx="160" cy="116" r="3" fill="#EF4444" />
 
         {/* Center Disconnect Symbol */}
-        <circle cx="160" cy="84" r="12" fill="#27272A" stroke="#52525B" strokeWidth="1" />
+        <circle cx="160" cy="84" r="12" fill="#141414" stroke="#52525B" strokeWidth="1" />
         <line x1="154" y1="78" x2="166" y2="90" stroke="#71717A" strokeWidth="1.5" strokeLinecap="round" />
         <line x1="166" y1="78" x2="154" y2="90" stroke="#71717A" strokeWidth="1.5" strokeLinecap="round" />
 

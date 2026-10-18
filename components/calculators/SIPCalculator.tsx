@@ -607,19 +607,19 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
                     <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDarkMode ? '#1f2937' : '#f1f5f9'} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDarkMode ? '#1a1a1a' : '#f1f5f9'} />
                 <XAxis dataKey="year" stroke="#888888" fontSize={9} tickLine={false} axisLine={false} />
                 <YAxis stroke="#888888" fontSize={9} tickLine={false} axisLine={false} tickFormatter={(val) => `₹${(val / 100000).toFixed(0)}L`} />
                 <Tooltip 
-                  contentStyle={{ backgroundColor: isDarkMode ? '#0f172a' : '#fff', borderRadius: '12px', border: isDarkMode ? '1px solid #1e293b' : '1px solid #e2e8f0', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
+                  contentStyle={{ backgroundColor: isDarkMode ? '#0a0a0a' : '#fff', borderRadius: '12px', border: isDarkMode ? '1px solid #1a1a1a' : '1px solid #e2e8f0', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
                   formatter={(value: number) => [`₹${value.toLocaleString()}`]}
-                  labelStyle={{ color: isDarkMode ? '#94a3b8' : '#64748b', fontSize: '10px', textTransform: 'uppercase' }}
+                  labelStyle={{ color: isDarkMode ? '#a3a3a3' : '#64748b', fontSize: '10px', textTransform: 'uppercase' }}
                 />
                 <Area type="monotone" dataKey="postTaxValue" name="Post-Tax Corpus" stroke="#14b8a6" strokeWidth={3} fill="url(#colorPostTax)" animationDuration={1000} />
                 {adjustInflation && (
                   <Area type="monotone" dataKey="realValue" name="Real Purchasing Power" stroke="#6366f1" strokeWidth={2} strokeDasharray="3 3" fill="url(#colorReal)" />
                 )}
-                <Area type="monotone" dataKey="invested" name="Principal Capital" stroke={isDarkMode ? '#475569' : '#94a3b8'} strokeWidth={1.5} strokeDasharray="4 4" fill="none" />
+                <Area type="monotone" dataKey="invested" name="Principal Capital" stroke={isDarkMode ? '#525252' : '#94a3b8'} strokeWidth={1.5} strokeDasharray="4 4" fill="none" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -642,7 +642,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
                   ))}
                 </Pie>
                 <Tooltip 
-                  contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px' }} 
+                  contentStyle={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }} 
                   itemStyle={{ color: '#fff', fontSize: '11px', fontWeight: 'bold' }} 
                   formatter={(value: number) => [`₹${value.toLocaleString()}`]}
                 />

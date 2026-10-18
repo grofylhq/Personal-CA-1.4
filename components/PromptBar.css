@@ -1,13 +1,13 @@
 /* PromptBar.css - React Bits Animated Prompt Bar Component */
 
 .prompt-bar {
-  --pb-bg: #27272a;
+  --pb-bg: #0a0a0a;
   --pb-color: #f5f5f5;
-  --pb-menu-bg: #323236;
+  --pb-menu-bg: #141414;
   --pb-spark: #b39dff;
   --pb-radius: 16px;
-  --pb-border: rgba(255, 255, 255, 0.1);
-  --pb-border-hover: rgba(255, 255, 255, 0.2);
+  --pb-border: rgba(255, 255, 255, 0.08);
+  --pb-border-hover: rgba(255, 255, 255, 0.16);
   --pb-item-hover: rgba(255, 255, 255, 0.08);
   --pb-item-active: rgba(255, 255, 255, 0.14);
   --pb-muted: rgba(255, 255, 255, 0.5);
@@ -40,7 +40,7 @@
   color: var(--pb-color);
   border-radius: var(--pb-radius);
   border: 1px solid var(--pb-border);
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--pb-border);
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--pb-border);
   display: flex;
   flex-direction: column;
   overflow: visible;
@@ -49,8 +49,8 @@
 }
 
 .prompt-bar:focus-within .prompt-bar__inner {
-  border-color: rgba(56, 189, 248, 0.45);
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3), 0 12px 35px -5px rgba(0, 0, 0, 0.35), 0 0 35px -5px rgba(56, 189, 248, 0.2);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 12px 35px -5px rgba(0, 0, 0, 0.65);
 }
 
 .prompt-bar--spark-active .prompt-bar__inner {

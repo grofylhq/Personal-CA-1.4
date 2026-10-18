@@ -130,35 +130,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#f8fafc] text-slate-900 dark:bg-[#030305] dark:text-[#F4F4F6] font-sans selection:bg-brand-500 selection:text-white relative overflow-x-hidden transition-colors duration-200">
+    <div className="min-h-screen w-full bg-[#f8fafc] text-slate-900 dark:bg-black dark:text-[#F5F5F5] font-sans selection:bg-brand-500 selection:text-white relative overflow-x-hidden transition-colors duration-200">
       
       {/* 3D Portal Field Shader Background */}
       <div 
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-55 dark:opacity-85 transition-opacity duration-700" 
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-65 dark:opacity-85 transition-opacity duration-700" 
         aria-hidden="true"
       >
         <Scene />
-        {/* Atmospheric vignette ensuring optimal legibility of typography & cards */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#f8fafc]/40 via-transparent to-[#f8fafc]/80 dark:from-[#030305]/40 dark:via-transparent dark:to-[#030305]/80 pointer-events-none" />
+        {/* Atmospheric vignette ensuring optimal legibility of typography & liquid glass cards */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#f8fafc]/35 via-transparent to-[#f8fafc]/75 dark:from-black/40 dark:via-transparent dark:to-black/80 pointer-events-none" />
       </div>
 
-      {/* Dynamic Subsurface Luminescent Plasma Orbs (Clamped to avoid mobile width distortion) */}
+      {/* Dynamic Subsurface Luminescent Plasma Orbs for Liquid Glass Refraction */}
       <div 
         className="hero-gradient pointer-events-none max-w-[90vw]" 
-        style={{ top: '-140px', left: '10%', opacity: 0.35 }} 
+        style={{ top: '-140px', left: '10%', opacity: 0.45, background: 'radial-gradient(circle, rgba(13, 148, 136, 0.16) 0%, rgba(99, 102, 241, 0.12) 40%, transparent 70%)' }} 
       />
       <div 
         className="hero-gradient pointer-events-none max-w-[85vw]" 
-        style={{ top: '35%', right: '-80px', width: '550px', height: '550px', opacity: 0.25, background: 'radial-gradient(circle, rgba(6, 182, 212, 0.15) 0%, rgba(139, 92, 246, 0.1) 40%, transparent 70%)' }} 
+        style={{ top: '35%', right: '-80px', width: '550px', height: '550px', opacity: 0.35, background: 'radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, rgba(139, 92, 246, 0.14) 40%, transparent 70%)' }} 
       />
       <div 
         className="hero-gradient pointer-events-none max-w-[85vw]" 
-        style={{ top: '70%', left: '-100px', width: '500px', height: '500px', opacity: 0.2, background: 'radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%)' }} 
+        style={{ top: '70%', left: '-100px', width: '500px', height: '500px', opacity: 0.3, background: 'radial-gradient(circle, rgba(99, 102, 241, 0.16) 0%, rgba(6, 182, 212, 0.08) 45%, transparent 70%)' }} 
       />
 
       {/* 1. Floating Liquid Glass Navigation Bar */}
       <header className="fixed top-3 sm:top-5 inset-x-0 mx-auto max-w-5xl z-50 px-3 sm:px-4">
-        <nav className="backdrop-blur-2xl bg-white/90 dark:bg-black/60 border border-slate-200 dark:border-white/10 px-4 sm:px-7 py-2.5 sm:py-3 rounded-full flex items-center justify-between shadow-xs dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] transition-all">
+        <nav className="backdrop-blur-2xl saturate-180 bg-white/65 dark:bg-white/[0.04] border border-white/60 dark:border-white/[0.14] px-4 sm:px-7 py-2.5 sm:py-3 rounded-full flex items-center justify-between shadow-[0_8px_32px_0_rgba(31,38,135,0.07),inset_0_1px_1px_0_rgba(255,255,255,0.7)] dark:shadow-[0_12px_40px_0_rgba(0,0,0,0.65),inset_0_1px_1px_0_rgba(255,255,255,0.22),inset_0_-1px_1px_0_rgba(255,255,255,0.05)] transition-all">
           
           {/* Left: Brand with Logo */}
           <div 
@@ -166,7 +166,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             className="cursor-pointer group flex items-center gap-2.5 select-none min-h-[40px]"
           >
             <Logo size={22} className="shrink-0" />
-            <span className="text-xs font-mono font-bold tracking-[0.2em] sm:tracking-[0.25em] text-slate-900 dark:text-white uppercase group-hover:text-brand-600 dark:group-hover:text-zinc-200 transition-colors">
+            <span className="text-xs font-mono font-bold tracking-[0.2em] sm:tracking-[0.25em] text-slate-900 dark:text-white uppercase group-hover:text-brand-600 dark:group-hover:text-cyan-300 transition-colors">
               PERSONAL CA
             </span>
           </div>
@@ -198,7 +198,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             {/* Launch CTA with 3D WebGL Canvas Shader */}
             <button
               onClick={onGetStarted}
-              className="relative text-xs px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-mono flex items-center gap-1.5 cursor-pointer overflow-hidden transition-all duration-[220ms] ease-[cubic-bezier(0.34,1.4,0.5,1)] hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.98] min-h-[36px] bg-[#050b1a] text-white border border-cyan-400/40 shadow-[0_0_20px_rgba(0,210,255,0.25)] hover:shadow-[0_0_28px_rgba(0,210,255,0.45)] hover:border-cyan-300/70 group"
+              className="relative text-xs px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-mono flex items-center gap-1.5 cursor-pointer overflow-hidden transition-all duration-[220ms] ease-[cubic-bezier(0.34,1.4,0.5,1)] hover:-translate-y-0.5 active:translate-y-0.5 active:scale-[0.98] min-h-[36px] bg-[#050b1a]/85 backdrop-blur-xl text-white border border-cyan-400/40 shadow-[0_0_20px_rgba(0,210,255,0.25),inset_0_1px_1px_rgba(255,255,255,0.25)] hover:shadow-[0_0_28px_rgba(0,210,255,0.45)] hover:border-cyan-300/70 group"
             >
               {/* Native 3D WebGL Canvas Shader (Without 3P "AETHER DRIVE" text) */}
               <div 
@@ -227,7 +227,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="md:hidden flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer active:scale-90"
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-full backdrop-blur-xl bg-white/60 dark:bg-white/[0.06] border border-white/60 dark:border-white/15 text-slate-700 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] transition-colors cursor-pointer active:scale-90"
             >
               {mobileMenuOpen ? <X size={17} /> : <Menu size={17} />}
             </button>
@@ -242,7 +242,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="md:hidden mt-2 backdrop-blur-3xl bg-white/95 dark:bg-[#08080C]/95 border border-slate-200 dark:border-white/15 rounded-3xl p-5 shadow-2xl dark:shadow-[0_20px_40px_rgba(0,0,0,0.8)] flex flex-col gap-2 overflow-hidden"
+              className="md:hidden mt-2 backdrop-blur-3xl saturate-180 bg-white/80 dark:bg-black/65 border border-white/60 dark:border-white/20 rounded-3xl p-5 shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.25)] flex flex-col gap-2 overflow-hidden"
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
                 <span className="text-[11px] font-mono uppercase tracking-widest text-cyan-600 dark:text-cyan-400 font-bold">Navigation Index</span>
@@ -285,13 +285,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 </button>
               </div>
 
-              <div className="pt-3 border-t border-slate-200 dark:border-white/10 mt-1">
+              <div className="pt-3 border-t border-slate-200/60 dark:border-white/10 mt-1">
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
                     onGetStarted();
                   }}
-                  className="w-full py-3 px-4 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-gradient-to-r dark:from-cyan-500/20 dark:to-indigo-500/20 dark:border dark:border-cyan-400/30 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md dark:shadow-[0_0_20px_rgba(6,182,212,0.15)] min-h-[44px] active:scale-95"
+                  className="w-full py-3 px-4 rounded-xl backdrop-blur-xl bg-slate-900/90 text-white hover:bg-slate-800 dark:bg-gradient-to-r dark:from-cyan-500/20 dark:to-indigo-500/20 dark:border dark:border-cyan-400/35 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md dark:shadow-[0_0_20px_rgba(6,182,212,0.18),inset_0_1px_1px_rgba(255,255,255,0.2)] min-h-[44px] active:scale-95"
                 >
                   <span>Launch Sandbox Mode (v0.1)</span>
                   <ArrowUpRight size={14} className="text-cyan-400 dark:text-cyan-300" />
@@ -325,7 +325,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                       src={user.avatarUrl}
                       alt={displayName}
                       title={`${displayName} — ${displayRole}`}
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-white dark:ring-[#08080C] shadow-xs cursor-pointer hover:scale-115 hover:z-20 transition-all duration-200"
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-white dark:ring-black shadow-xs cursor-pointer hover:scale-115 hover:z-20 transition-all duration-200"
                       loading="eager"
                       referrerPolicy="no-referrer"
                       onError={(e) => {
@@ -374,15 +374,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             </p>
           </motion.div>
 
-          {/* Apple-style Ambient Floating Badges */}
+          {/* Apple-style Liquid Glass Ambient Floating Badges */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="hidden xl:flex absolute left-2 top-48 items-center gap-2.5 px-3.5 py-1.5 rounded-full apple-glass shadow-lg border border-slate-200/80 dark:border-white/10 animate-float pointer-events-none select-none z-20"
+            className="hidden xl:flex absolute left-2 top-48 items-center gap-2.5 px-4 py-2 rounded-full backdrop-blur-2xl saturate-180 bg-white/65 dark:bg-white/[0.05] border border-white/70 dark:border-white/[0.16] shadow-[0_8px_32px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.22)] animate-float pointer-events-none select-none z-20"
           >
             <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-            <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-zinc-200">
+            <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-zinc-100">
               100% Deterministic Engine
             </span>
           </motion.div>
@@ -391,10 +391,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             initial={{ opacity: 0, x: 24 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
-            className="hidden xl:flex absolute right-2 top-40 items-center gap-2.5 px-3.5 py-1.5 rounded-full apple-glass shadow-lg border border-slate-200/80 dark:border-white/10 animate-float-reverse pointer-events-none select-none z-20"
+            className="hidden xl:flex absolute right-2 top-40 items-center gap-2.5 px-4 py-2 rounded-full backdrop-blur-2xl saturate-180 bg-white/65 dark:bg-white/[0.05] border border-white/70 dark:border-white/[0.16] shadow-[0_8px_32px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.22)] animate-float-reverse pointer-events-none select-none z-20"
           >
             <div className="w-2 h-2 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
-            <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-zinc-200">
+            <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-zinc-100">
               CBDT &amp; Gazette Grounded
             </span>
           </motion.div>
@@ -411,7 +411,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               whileTap={{ scale: 0.97 }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
               onClick={() => scrollToSection('thesis')}
-              className="px-6 sm:px-7 py-3.5 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 transition-all duration-200 shadow-md flex items-center justify-center gap-2 cursor-pointer text-sm font-sans active:scale-98 min-h-[48px]"
+              className="px-6 sm:px-7 py-3.5 rounded-2xl backdrop-blur-2xl bg-slate-900/90 text-white hover:bg-slate-800 dark:bg-white/90 dark:text-black dark:hover:bg-white transition-all duration-200 shadow-[0_10px_30px_rgba(0,0,0,0.2),inset_0_1px_1px_rgba(255,255,255,0.35)] flex items-center justify-center gap-2 cursor-pointer text-sm font-sans active:scale-98 min-h-[48px]"
             >
               <span>Read the Architectural Thesis</span>
               <span className="font-mono text-xs">↓</span>
@@ -422,7 +422,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 400, damping: 25 }}
                 onClick={onGetStarted}
-                className="w-full px-6 sm:px-7 py-3.5 rounded-2xl backdrop-blur-xl bg-white dark:bg-white/[0.05] border border-slate-300 dark:border-white/15 text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.1] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-sm font-sans shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] min-h-[48px]"
+                className="w-full px-6 sm:px-7 py-3.5 rounded-2xl backdrop-blur-2xl saturate-180 bg-white/65 dark:bg-white/[0.06] border border-white/70 dark:border-white/20 text-slate-800 dark:text-white hover:bg-white/85 dark:hover:bg-white/[0.12] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-sm font-sans shadow-[0_8px_32px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.28)] min-h-[48px]"
               >
                 <span>Interact with v0.1 Sandbox</span>
                 <ArrowUpRight size={15} className="text-cyan-600 dark:text-cyan-400" />
@@ -459,7 +459,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             </p>
           </motion.div>
 
-          {/* 3-Column Monolith Grid with Apple Spring Cards */}
+          {/* 3-Column Liquid Glass Monolith Grid with Apple Spring Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             
             {/* Monolith 1 */}
@@ -469,7 +469,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               viewport={{ once: true, margin: "-40px" }}
               whileHover={{ y: -6, scale: 1.015 }}
               transition={{ type: "spring", stiffness: 350, damping: 24 }}
-              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-indigo-500/40 dark:hover:border-indigo-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
+              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-2xl saturate-180 bg-gradient-to-br from-white/75 via-white/55 to-white/40 dark:from-white/[0.07] dark:via-white/[0.03] dark:to-white/[0.015] border border-white/70 dark:border-white/[0.14] hover:border-indigo-500/45 dark:hover:border-indigo-400/45 transition-all duration-300 relative group overflow-hidden shadow-[0_8px_32px_rgba(31,38,135,0.06),inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.22),inset_0_-1px_1px_0_rgba(255,255,255,0.04),0_20px_40px_rgba(0,0,0,0.6)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
             >
               <div className="space-y-3 sm:space-y-4">
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
@@ -478,7 +478,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
                   The Information Exists. The Complete Context does not.
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
                   Financial and legal information is spread across accounting systems softwares, invoices, filings, contracts, documents, regulations, judgments, and historical records. The challenge is not simply accessing the data - it is understanding the complete context required to make the right decision.
                 </p>
               </div>
@@ -491,7 +491,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               viewport={{ once: true, margin: "-40px" }}
               whileHover={{ y: -6, scale: 1.015 }}
               transition={{ type: "spring", stiffness: 350, damping: 24, delay: 0.05 }}
-              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-cyan-500/40 dark:hover:border-cyan-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
+              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-2xl saturate-180 bg-gradient-to-br from-white/75 via-white/55 to-white/40 dark:from-white/[0.07] dark:via-white/[0.03] dark:to-white/[0.015] border border-white/70 dark:border-white/[0.14] hover:border-cyan-500/45 dark:hover:border-cyan-400/45 transition-all duration-300 relative group overflow-hidden shadow-[0_8px_32px_rgba(31,38,135,0.06),inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.22),inset_0_-1px_1px_0_rgba(255,255,255,0.04),0_20px_40px_rgba(0,0,0,0.6)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
             >
               <div className="space-y-3 sm:space-y-4">
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-cyan-700 dark:text-cyan-400 uppercase">
@@ -500,7 +500,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
                   Rules can be found. Applying them to reality is harder.
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
                   Real-world financial and legal problems specifically the complex indian statues rarely fit neatly into predefined workflows. They require reasoning across facts, laws, exceptions, dates, calculations, precedents, and business circumstances to determine what actually applies when multiple laws are applicable and what should happen next.
                 </p>
               </div>
@@ -513,7 +513,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               viewport={{ once: true, margin: "-40px" }}
               whileHover={{ y: -6, scale: 1.015 }}
               transition={{ type: "spring", stiffness: 350, damping: 24, delay: 0.1 }}
-              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] hover:border-violet-500/40 dark:hover:border-violet-400/30 transition-colors duration-300 relative group overflow-hidden shadow-xs hover:shadow-xl dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.1),0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
+              className="p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl backdrop-blur-2xl saturate-180 bg-gradient-to-br from-white/75 via-white/55 to-white/40 dark:from-white/[0.07] dark:via-white/[0.03] dark:to-white/[0.015] border border-white/70 dark:border-white/[0.14] hover:border-violet-500/45 dark:hover:border-violet-400/45 transition-all duration-300 relative group overflow-hidden shadow-[0_8px_32px_rgba(31,38,135,0.06),inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.22),inset_0_-1px_1px_0_rgba(255,255,255,0.04),0_20px_40px_rgba(0,0,0,0.6)] flex flex-col justify-between apple-sheen-sweep cursor-pointer"
             >
               <div className="space-y-3 sm:space-y-4">
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-violet-600 dark:text-violet-400 uppercase">
@@ -522,7 +522,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
                   In high-stakes finance and law, even 1% hallucination can have consequences.
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
                   An incorrect provision, calculation, interpretation, or fact can lead to penalties, financial loss, or legal exposure. High-stakes intelligence therefore cannot simply produce an answer - it must be grounded in authoritative sources, accurate calculations, supporting evidence, and a traceable basis for its conclusion.
                 </p>
               </div>
@@ -570,10 +570,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               whileHover={{ y: -4, scale: 1.008 }}
               transition={{ type: "spring", stiffness: 350, damping: 25 }}
               onClick={() => setSelectedLayer(1)}
-              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
+              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl saturate-180 border transition-all duration-300 relative overflow-hidden cursor-pointer ${
                 selectedLayer === 1
-                  ? 'bg-white dark:bg-white/[0.04] border-indigo-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(99,102,241,0.15)] ring-1 ring-indigo-500/30'
-                  : 'bg-white/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
+                  ? 'bg-gradient-to-br from-white/85 via-white/70 to-indigo-50/40 dark:from-white/[0.08] dark:via-white/[0.04] dark:to-indigo-500/[0.06] border-indigo-500/50 dark:border-indigo-400/45 shadow-[0_12px_40px_rgba(99,102,241,0.12),inset_0_1px_1px_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.25),0_20px_50px_rgba(0,0,0,0.65)]'
+                  : 'bg-white/55 dark:bg-white/[0.03] border-white/60 dark:border-white/[0.10] hover:bg-white/75 dark:hover:bg-white/[0.05] hover:border-slate-300 dark:hover:border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.05),inset_0_1px_1px_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.45)]'
               }`}
             >
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
@@ -584,13 +584,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                   <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-slate-900 dark:text-white">
                     Sovereign Domain Small Language Model
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
                     A Finance-Legal domain-specialized model engineered specifically for Indian finance, taxation, accounting, and legal reasoning.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 text-xs font-mono text-slate-600 dark:text-zinc-400">
-                  <div className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 flex items-center gap-1.5 shadow-xs">
+                <div className="flex items-center gap-3 text-xs font-mono text-slate-600 dark:text-zinc-300">
+                  <div className="px-3 py-1.5 rounded-lg backdrop-blur-md bg-white/70 dark:bg-white/[0.06] border border-white/70 dark:border-white/15 flex items-center gap-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]">
                     <Cpu size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
                     <span>Domain SLM</span>
                   </div>
@@ -598,7 +598,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               </div>
 
               {/* Layer 01 Technical Specs */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200/70 dark:border-white/10">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold uppercase text-[10px] block">Dataset Corpus</span>
                   <span>A curated corpus spanning decades of Indian jurisprudence and statutory material - including Supreme Court and High Court decisions, ITAT orders, MCA notifications, CBDT/GST materials, and ICAI accounting frameworks.</span>
@@ -622,10 +622,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               whileHover={{ y: -4, scale: 1.008 }}
               transition={{ type: "spring", stiffness: 350, damping: 25 }}
               onClick={() => setSelectedLayer(2)}
-              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
+              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl saturate-180 border transition-all duration-300 relative overflow-hidden cursor-pointer ${
                 selectedLayer === 2
-                  ? 'bg-white dark:bg-white/[0.04] border-cyan-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(6,182,212,0.15)] ring-1 ring-cyan-500/30'
-                  : 'bg-white/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
+                  ? 'bg-gradient-to-br from-white/85 via-white/70 to-cyan-50/40 dark:from-white/[0.08] dark:via-white/[0.04] dark:to-cyan-500/[0.06] border-cyan-500/50 dark:border-cyan-400/45 shadow-[0_12px_40px_rgba(6,182,212,0.12),inset_0_1px_1px_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.25),0_20px_50px_rgba(0,0,0,0.65)]'
+                  : 'bg-white/55 dark:bg-white/[0.03] border-white/60 dark:border-white/[0.10] hover:bg-white/75 dark:hover:bg-white/[0.05] hover:border-slate-300 dark:hover:border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.05),inset_0_1px_1px_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.45)]'
               }`}
             >
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
@@ -636,13 +636,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                   <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-slate-900 dark:text-white">
                     Deterministic Verification &amp; Symbolic Math Engine
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
                     A rule-execution layer that separates statutory computation from probabilistic language generation.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 text-xs font-mono text-slate-600 dark:text-zinc-400">
-                  <div className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 flex items-center gap-1.5 shadow-xs">
+                <div className="flex items-center gap-3 text-xs font-mono text-slate-600 dark:text-zinc-300">
+                  <div className="px-3 py-1.5 rounded-lg backdrop-blur-md bg-white/70 dark:bg-white/[0.06] border border-white/70 dark:border-white/15 flex items-center gap-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]">
                     <Binary size={14} className="text-cyan-600 dark:text-cyan-400 shrink-0" />
                     <span>Symbolic Rule Prover</span>
                   </div>
@@ -650,7 +650,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               </div>
 
               {/* Layer 02 Technical Specs */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200/70 dark:border-white/10">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 01 — Arithmetic Isolation</span>
                   <span>Language models never perform authoritative tax computation. Mathematical execution is isolated in deterministic systems.</span>
@@ -674,10 +674,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               whileHover={{ y: -4, scale: 1.008 }}
               transition={{ type: "spring", stiffness: 350, damping: 25 }}
               onClick={() => setSelectedLayer(3)}
-              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl border transition-all duration-300 relative overflow-hidden cursor-pointer ${
+              className={`p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl backdrop-blur-2xl saturate-180 border transition-all duration-300 relative overflow-hidden cursor-pointer ${
                 selectedLayer === 3
-                  ? 'bg-white dark:bg-white/[0.04] border-violet-500 shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_20px_50px_rgba(139,92,246,0.15)] ring-1 ring-violet-500/30'
-                  : 'bg-white/70 dark:bg-white/[0.02] border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20'
+                  ? 'bg-gradient-to-br from-white/85 via-white/70 to-violet-50/40 dark:from-white/[0.08] dark:via-white/[0.04] dark:to-violet-500/[0.06] border-violet-500/50 dark:border-violet-400/45 shadow-[0_12px_40px_rgba(139,92,246,0.12),inset_0_1px_1px_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.25),0_20px_50px_rgba(0,0,0,0.65)]'
+                  : 'bg-white/55 dark:bg-white/[0.03] border-white/60 dark:border-white/[0.10] hover:bg-white/75 dark:hover:bg-white/[0.05] hover:border-slate-300 dark:hover:border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.05),inset_0_1px_1px_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.45)]'
               }`}
             >
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
@@ -688,13 +688,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                   <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-slate-900 dark:text-white">
                     Autonomous Execution &amp; Verification Fabric
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#8F9098] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
                     The execution layer that turns financial and statutory understanding into reconciled, auditable outputs.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 text-xs font-mono text-slate-600 dark:text-zinc-400">
-                  <div className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 flex items-center gap-1.5 shadow-xs">
+                <div className="flex items-center gap-3 text-xs font-mono text-slate-600 dark:text-zinc-300">
+                  <div className="px-3 py-1.5 rounded-lg backdrop-blur-md bg-white/70 dark:bg-white/[0.06] border border-white/70 dark:border-white/15 flex items-center gap-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]">
                     <Workflow size={14} className="text-violet-600 dark:text-violet-400 shrink-0" />
                     <span>Agent Runtime</span>
                   </div>
@@ -702,7 +702,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               </div>
 
               {/* Layer 03 Technical Specs */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200/70 dark:border-white/10">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-violet-600 dark:text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 01 — Ingestion</span>
                   <span>Document-parsing engines ingest bank feeds, GST returns, invoices, receipts, and other unstructured financial records while preserving cross-document context.</span>
@@ -728,20 +728,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="backdrop-blur-2xl bg-white dark:bg-zinc-950/80 border border-slate-200 dark:border-white/15 p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-md dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_20px_50px_rgba(0,0,0,0.6)]"
+            className="backdrop-blur-3xl saturate-180 bg-gradient-to-br from-white/75 via-white/60 to-white/45 dark:from-white/[0.07] dark:via-white/[0.035] dark:to-white/[0.015] border border-white/70 dark:border-white/[0.15] p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-[0_12px_40px_rgba(31,38,135,0.08),inset_0_1px_1px_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(255,255,255,0.05),0_20px_50px_rgba(0,0,0,0.65)]"
           >
             {/* Header */}
-            <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-2 pb-4 sm:pb-6 border-b border-slate-200 dark:border-white/10">
+            <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-2 pb-4 sm:pb-6 border-b border-slate-200/70 dark:border-white/10">
               <span className="text-xs font-mono font-bold text-cyan-700 dark:text-cyan-400 tracking-wider">
-                // ABOUT THE V0.1 RESEARCH PREVIEW
+                03. ABOUT THE V0.1 RESEARCH PREVIEW
               </span>
-              <span className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-zinc-500 font-semibold">
+              <span className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-zinc-400 font-semibold">
                 RELEASE: SANDBOX-PUBLIC
               </span>
             </div>
 
             {/* Body Text */}
-            <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-4 text-xs sm:text-base text-slate-700 dark:text-[#8F9098] leading-relaxed">
+            <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-4 text-xs sm:text-base text-slate-700 dark:text-zinc-300 leading-relaxed">
               <p>
                 The prototype hosted on this domain today is not the final platform. It is an experimental v0.1 sandbox—a conversational wrapper paired with prototype calculators to test workflows and gather qualitative feedback directly in public.
               </p>
@@ -751,14 +751,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             </div>
 
             {/* Interactive CTA */}
-            <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200/70 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="text-[11px] sm:text-xs font-mono text-slate-600 dark:text-zinc-400 font-medium">
                 Live sandbox includes real statutory tools &amp; document drafts.
               </div>
 
               <button
                 onClick={onGetStarted}
-                className="w-full sm:w-auto px-5 sm:px-6 py-3 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-gradient-to-r dark:from-cyan-500/20 dark:to-indigo-500/20 dark:hover:from-cyan-500/30 dark:hover:to-indigo-500/30 border border-slate-900 dark:border-cyan-400/40 dark:text-cyan-200 font-mono text-xs font-bold tracking-wider uppercase transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-md dark:shadow-[0_0_20px_rgba(6,182,212,0.2)] active:scale-95 min-h-[44px]"
+                className="w-full sm:w-auto px-5 sm:px-6 py-3 rounded-xl backdrop-blur-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-gradient-to-r dark:from-cyan-500/20 dark:to-indigo-500/20 dark:hover:from-cyan-500/30 dark:hover:to-indigo-500/30 border border-slate-900 dark:border-cyan-400/40 dark:text-cyan-200 font-mono text-xs font-bold tracking-wider uppercase transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-md dark:shadow-[0_0_20px_rgba(6,182,212,0.2),inset_0_1px_1px_rgba(255,255,255,0.2)] active:scale-95 min-h-[44px]"
               >
                 <span>Launch Sandbox Mode (v0.1)</span>
                 <ArrowRight size={14} />
@@ -791,7 +791,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
           </motion.div>
 
           {/* Institutional Disclaimer */}
-          <div className="max-w-3xl mx-auto mb-8 sm:mb-12 p-3.5 sm:p-4 rounded-xl bg-slate-100/90 dark:bg-black/40 border border-slate-200 dark:border-white/5 text-[10px] sm:text-[11px] text-slate-600 dark:text-zinc-500 leading-relaxed font-sans text-center">
+          <div className="max-w-3xl mx-auto mb-8 sm:mb-12 p-3.5 sm:p-4 rounded-xl backdrop-blur-xl bg-white/60 dark:bg-white/[0.03] border border-white/60 dark:border-white/[0.12] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] text-[10px] sm:text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed font-sans text-center">
             Personal CA is an AI research initiative and productivity software in active MVP testing. It does not provide registered legal advice or SEBI-certified investment advisory. Statutory filings require verification by qualified Chartered Accountants and advocates.
           </div>
 
