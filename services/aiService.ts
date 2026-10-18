@@ -213,10 +213,42 @@ export const sendMessageToAI = async (
       throw new Error(data?.error || "Failed to communicate with the statutory model.");
     }
 
-    const rawResultText = data.text || "";
+    let rawResultText = (data.text || "").trim();
+    let extractedInlineThought = "";
+    const closedThinkRegex = /<(?:think|thought|reasoning)>([\s\S]*?)<\/(?:think|thought|reasoning)>/gi;
+    let tm: RegExpExecArray | null;
+    while ((tm = closedThinkRegex.exec(rawResultText)) !== null) {
+      if (tm[1]?.trim()) extractedInlineThought += (extractedInlineThought ? "\n\n" : "") + tm[1].trim();
+    }
+    rawResultText = rawResultText.replace(closedThinkRegex, "").trim();
+
+    // Also guard against unclosed <think> or <thought> tags
+    const unclosedMatch = rawResultText.match(/<(?:think|thought|reasoning)>/i);
+    if (unclosedMatch && unclosedMatch.index !== undefined) {
+      const before = rawResultText.slice(0, unclosedMatch.index).trim();
+      const after = rawResultText.slice(unclosedMatch.index + unclosedMatch[0].length).trim();
+      const headingIdx = after.search(/(?:^|\n)#{2,3}\s+/);
+      if (headingIdx >= 0) {
+        extractedInlineThought += (extractedInlineThought ? "\n\n" : "") + after.slice(0, headingIdx).trim();
+        rawResultText = `${before}\n\n${after.slice(headingIdx).trim()}`.trim();
+      } else {
+        extractedInlineThought += (extractedInlineThought ? "\n\n" : "") + after;
+        rawResultText = before;
+      }
+    }
+
     const finalResultText = stripUnsolicitedFounderCredit(rawResultText, promptText);
-    const sources = data.sources || [];
-    const thought = data.thought || "";
+    const rawSources = Array.isArray(data.sources) ? data.sources : [];
+    const sources: { uri: string; title: string }[] = rawSources.map((s: any) => {
+      if (typeof s === "string") {
+        return { uri: "https://www.incometaxindia.gov.in", title: s };
+      }
+      return {
+        uri: String(s?.uri || s?.url || "https://www.incometaxindia.gov.in"),
+        title: String(s?.title || s?.authority || "Statutory Source")
+      };
+    });
+    const thought = (data.thought || extractedInlineThought || "").trim();
 
     if (onStream) {
       onStream(finalResultText, sources, thought);
@@ -427,7 +459,11 @@ export const optimizeFinancialPrompt = async (
 
 export const sendMessageToOpenRouter = sendMessageToAI;
 
-export const fetchRealTimeIntel = async (profileOrQuery?: UserProfile | string, queryOrCategory?: string): Promise<NewsItem[]> => {
+export const fetchRealTimeIntel = async (
+  profileOrQuery?: UserProfile | string,
+  queryOrCategory?: string,
+  live?: boolean
+): Promise<NewsItem[]> => {
   let query = '';
   if (typeof profileOrQuery === 'string') {
     query = profileOrQuery;
@@ -435,10 +471,13 @@ export const fetchRealTimeIntel = async (profileOrQuery?: UserProfile | string, 
     query = queryOrCategory;
   }
 
-  // Tier 1: Try the server API endpoint
+  // Tier 1: Try the server API endpoint (with optional live treg lookup)
   try {
     const params = new URLSearchParams();
     if (query) params.append("query", query);
+    if (live || Boolean(query && query.trim().length >= 2)) {
+      params.append("live", "true");
+    }
     const queryString = params.toString() ? `?${params.toString()}` : "";
 
     const response = await fetch(`/api/intel${queryString}`);

@@ -224,7 +224,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
     }
     setErrorMessage(null);
     try {
-      const updates = await fetchRealTimeIntel(profile);
+      const updates = await fetchRealTimeIntel(profile, searchQuery, isManual);
       const fetchedItems = updates.length > 0 ? updates : (news.length > 0 ? news : MOCK_NEWS);
       
       setNews(prevNews => {
@@ -232,37 +232,45 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
         const oldUnique = prevNews.filter(item => !newIds.has(item.id));
         const combined = [...fetchedItems, ...oldUnique].slice(0, 100);
         
-        localStorage.setItem('intel_hub_news', JSON.stringify(combined));
-        localStorage.setItem('intel_hub_last_fetch', String(now));
+        try {
+          localStorage.setItem('intel_hub_news', JSON.stringify(combined.slice(0, 40)));
+          localStorage.setItem('intel_hub_last_fetch', String(now));
+        } catch (_) {}
         return combined;
       });
 
       if (isManual) {
-        setSuccessMessage(`Synchronized ${fetchedItems.length} statutory circulars from Supabase Cloud!`);
+        setSuccessMessage(`Synchronized ${fetchedItems.length} live CBDT/GST/MCA/RBI bulletins via treg & Supabase Cloud.`);
         setTimeout(() => setSuccessMessage(null), 3500);
       }
     } catch (err) {
       console.warn('Error refreshing intel news:', err);
       if (news.length === 0) {
         setNews(MOCK_NEWS as NewsItem[]);
-        localStorage.setItem('intel_hub_news', JSON.stringify(MOCK_NEWS));
-        localStorage.setItem('intel_hub_last_fetch', String(now));
+        try {
+          localStorage.setItem('intel_hub_news', JSON.stringify(MOCK_NEWS));
+          localStorage.setItem('intel_hub_last_fetch', String(now));
+        } catch (_) {}
       }
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Live Query from official portals via Regulatory Intelligence Engine
+  // Live Query from official portals via treg Regulatory Intelligence Engine
   const handleLiveAIGovQuery = async () => {
     if (!searchQuery.trim()) return;
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const updates = await fetchRealTimeIntel(profile, searchQuery);
+      const updates = await fetchRealTimeIntel(profile, searchQuery, true);
       if (updates && updates.length > 0) {
-        setNews(updates);
-        setSuccessMessage(`Retrieved ${updates.length} circulars matching "${searchQuery}"`);
+        setNews(prevNews => {
+          const newIds = new Set(updates.map(item => item.id));
+          const oldUnique = prevNews.filter(item => !newIds.has(item.id));
+          return [...updates, ...oldUnique].slice(0, 100);
+        });
+        setSuccessMessage(`Retrieved ${updates.length} live statutory circulars matching "${searchQuery}"`);
         setTimeout(() => setSuccessMessage(null), 4000);
       } else {
         setErrorMessage("No fresh circulars found matching that query.");
@@ -734,7 +742,13 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search statutory circulars, section references, notifications..."
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && searchQuery.trim().length > 1) {
+                          e.preventDefault();
+                          handleLiveAIGovQuery();
+                        }
+                      }}
+                      placeholder="Search live CBDT, GST, MCA, RBI circulars or section references..."
                       className="w-full h-11 pl-11 pr-10 bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 rounded-2xl text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all placeholder:text-slate-400"
                     />
                     {searchQuery && (
@@ -747,14 +761,14 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                     )}
                   </div>
 
-                  {searchQuery.trim().length > 2 && (
+                  {searchQuery.trim().length > 1 && (
                     <button 
                       onClick={handleLiveAIGovQuery}
                       disabled={isLoading}
                       className="w-full mt-2.5 h-10 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-black text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                     >
                       <Sparkles size={13} className="text-amber-400 dark:text-brand-600" />
-                      Search Live Portals for "{searchQuery}"
+                      Search Live CBDT / GST / MCA Portals for "{searchQuery}"
                     </button>
                   )}
                 </div>

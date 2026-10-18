@@ -10,6 +10,7 @@ import {
 import { UserProfile } from '../../types';
 import { formatIndianUnits, clampSafe, LIMITS } from '../../utils/numberLimits';
 import { SafeNumberInput } from '../common/SafeNumberInput';
+import { LiveMarketPulse } from '../LiveMarketPulse';
 
 interface SIPCalculatorProps {
   initialData?: any;
@@ -784,6 +785,14 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Live Equities, SIP & RBI Rate Pulse via treg */}
+      <LiveMarketPulse
+        defaultCategory="Equities"
+        compact={true}
+        contextLabel="Live Equities, SIP & Macro Benchmarks"
+        onConsultCA={onConsultPathway}
+      />
 
     </div>
   );

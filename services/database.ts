@@ -103,6 +103,174 @@ function deepHydrate(obj: any, seen = new WeakSet()): any {
   return result;
 }
 
+/**
+ * Purges non-essential cache keys when localStorage approaches quota limits
+ */
+function purgeTransientLocalCaches(): void {
+  try {
+    localStorage.removeItem(DB_KEY_USERS);
+    localStorage.removeItem('intel_hub_news');
+    localStorage.removeItem('startup_opportunities_data');
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('personal_ca_autosave_') || k.startsWith('pca_intel_news_cache'))) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+  } catch (_) {}
+}
+
+/**
+ * Compacts a UserAccount clone strictly for browser localStorage caching
+ * while leaving in-memory React state and Supabase Cloud payloads 100% untouched.
+ */
+function buildCompactedSessionAccount(account: UserAccount, aggressive = false): UserAccount {
+  const p = account.profile || ({} as UserProfile);
+  const activeSessionId = p.currentSessionId;
+  const maxSessions = aggressive ? 8 : 25;
+  const maxMessagesPerSession = aggressive ? 15 : 40;
+
+  const compactedSessions = Array.isArray(p.chatSessions)
+    ? p.chatSessions.slice(0, maxSessions).map((s, sIdx) => {
+        const isActive = s.id === activeSessionId || sIdx === 0;
+        const msgs = Array.isArray(s.messages) ? s.messages : [];
+        const slicedMsgs = msgs.slice(-(isActive ? maxMessagesPerSession * 2 : maxMessagesPerSession));
+        return {
+          ...s,
+          messages: slicedMsgs.map((m, mIdx) => {
+            const isRecentActiveMsg = isActive && mIdx >= slicedMsgs.length - 4;
+            return {
+              ...m,
+              thought: !aggressive && isRecentActiveMsg ? m.thought : undefined,
+              draft: m.draft
+                ? {
+                    ...m.draft,
+                    history: undefined,
+                    content:
+                      aggressive && typeof m.draft.content === 'string' && m.draft.content.length > 15000
+                        ? m.draft.content.slice(0, 15000)
+                        : m.draft.content
+                  }
+                : undefined
+            };
+          })
+        };
+      })
+    : [];
+
+  const compactedDrafts = Array.isArray(p.drafts)
+    ? p.drafts.slice(0, aggressive ? 10 : 30).map(d => ({
+        ...d,
+        history: undefined,
+        content:
+          aggressive && typeof d.content === 'string' && d.content.length > 20000
+            ? d.content.slice(0, 20000)
+            : d.content
+      }))
+    : [];
+
+  const compactedDocs = Array.isArray(p.documents)
+    ? p.documents.slice(0, aggressive ? 15 : 40).map(doc => ({
+        ...doc,
+        content:
+          typeof doc.content === 'string' && doc.content.length > (aggressive ? 4000 : 25000)
+            ? doc.content.slice(0, aggressive ? 4000 : 25000)
+            : doc.content
+      }))
+    : [];
+
+  const compactedVault = Array.isArray(p.vault)
+    ? p.vault.map((v: any) => ({
+        ...v,
+        fileData: typeof v?.fileData === 'string' && v.fileData.length > 20000 ? undefined : v?.fileData,
+        content: typeof v?.content === 'string' && v.content.length > 20000 ? v.content.slice(0, 20000) : v?.content
+      }))
+    : [];
+
+  return {
+    ...account,
+    profile: {
+      ...p,
+      avatarUrl:
+        aggressive && typeof p.avatarUrl === 'string' && p.avatarUrl.startsWith('data:') && p.avatarUrl.length > 30000
+          ? ''
+          : p.avatarUrl,
+      chatSessions: compactedSessions,
+      drafts: compactedDrafts,
+      documents: compactedDocs,
+      vault: compactedVault
+    }
+  };
+}
+
+/**
+ * Quota-safe persistence for the active user session in browser localStorage.
+ * Eliminates duplicate `pca_users` storage and falls back to progressive compaction
+ * if the 5MB browser storage limit is reached.
+ */
+export function safeSaveSessionAccount(account: UserAccount): void {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+
+  try {
+    // Always remove legacy duplicate `pca_users` array to reclaim ~50% quota
+    localStorage.removeItem(DB_KEY_USERS);
+  } catch (_) {}
+
+  // Tier 1: Direct save if payload is within safe threshold (< 2.2 MB)
+  try {
+    const raw = JSON.stringify(account);
+    if (raw.length <= 2_200_000) {
+      localStorage.setItem(DB_KEY_SESSION, raw);
+      return;
+    }
+  } catch (_) {
+    // Proceed to Tier 2 compaction
+  }
+
+  // Tier 2: Purge transient caches & save standard compacted session
+  try {
+    purgeTransientLocalCaches();
+    const compacted = buildCompactedSessionAccount(account, false);
+    localStorage.setItem(DB_KEY_SESSION, JSON.stringify(compacted));
+    return;
+  } catch (_) {
+    // Proceed to Tier 3 aggressive compaction
+  }
+
+  // Tier 3: Aggressive compaction
+  try {
+    const aggressiveCompacted = buildCompactedSessionAccount(account, true);
+    localStorage.setItem(DB_KEY_SESSION, JSON.stringify(aggressiveCompacted));
+    return;
+  } catch (_) {
+    // Final fallback: Minimal core identity & financial numbers so session never breaks
+    try {
+      const minimalAccount: UserAccount = {
+        ...account,
+        profile: ensureProfileDefaults({
+          ...account.profile,
+          avatarUrl:
+            typeof account.profile?.avatarUrl === 'string' && account.profile.avatarUrl.startsWith('data:')
+              ? ''
+              : account.profile?.avatarUrl,
+          chatSessions: (account.profile?.chatSessions || []).slice(0, 2).map(s => ({
+            ...s,
+            messages: (s.messages || []).slice(-6).map(m => ({ ...m, thought: undefined, draft: undefined }))
+          })),
+          drafts: [],
+          documents: [],
+          vault: []
+        })
+      };
+      localStorage.setItem(DB_KEY_SESSION, JSON.stringify(minimalAccount));
+    } catch (finalErr) {
+      console.warn('[Storage] Browser localStorage is completely full; session remains active in memory & Supabase Cloud.', finalErr);
+    }
+  }
+}
+
 export const authAPI = {
   login: async (email: string, password: string): Promise<UserAccount> => {
     const cleanEmail = email.toLowerCase().trim();
@@ -143,7 +311,7 @@ export const authAPI = {
               profile: ensureProfileDefaults(data.user.profile)
             };
 
-            localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
+            safeSaveSessionAccount(userAccount);
             return deepHydrate(userAccount);
           }
         }
@@ -236,7 +404,7 @@ export const authAPI = {
         profile: userProfile
       };
 
-      localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
+      safeSaveSessionAccount(userAccount);
       return deepHydrate(userAccount);
     }
 
@@ -287,7 +455,7 @@ export const authAPI = {
               profile: ensureProfileDefaults(data.user.profile)
             };
 
-            localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
+            safeSaveSessionAccount(userAccount);
             return deepHydrate(userAccount);
           }
         }
@@ -346,7 +514,7 @@ export const authAPI = {
       console.warn('[Supabase Auth] Save profile error:', dbErr);
     }
 
-    localStorage.setItem(DB_KEY_SESSION, JSON.stringify(newAccount));
+    safeSaveSessionAccount(newAccount);
     return deepHydrate(newAccount);
   },
 
@@ -432,7 +600,7 @@ export const authAPI = {
               profile: ensureProfileDefaults(data.user.profile)
             };
 
-            localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
+            safeSaveSessionAccount(userAccount);
             return deepHydrate(userAccount);
           }
         }
@@ -507,7 +675,7 @@ export const authAPI = {
       profile: userProfile
     };
 
-    localStorage.setItem(DB_KEY_SESSION, JSON.stringify(userAccount));
+    safeSaveSessionAccount(userAccount);
     return deepHydrate(userAccount);
   },
 
@@ -556,7 +724,7 @@ export const authAPI = {
             email: cleanEmail
           })
         };
-        localStorage.setItem(DB_KEY_SESSION, JSON.stringify(account));
+        safeSaveSessionAccount(account);
         return deepHydrate(account);
       } else if (metadata) {
         // If user logged in with OAuth (e.g. Google) but row was not queried yet
@@ -571,7 +739,7 @@ export const authAPI = {
             email: cleanEmail
           })
         };
-        localStorage.setItem(DB_KEY_SESSION, JSON.stringify(newAccount));
+        safeSaveSessionAccount(newAccount);
         return deepHydrate(newAccount);
       }
     } catch (err) {
@@ -605,7 +773,7 @@ export const authAPI = {
           email: cleanEmail
         })
       };
-      localStorage.setItem(DB_KEY_SESSION, JSON.stringify(fullAccount));
+      safeSaveSessionAccount(fullAccount);
       return deepHydrate(fullAccount);
     }
 
@@ -629,7 +797,7 @@ export const authAPI = {
         email: cleanEmail
       })
     };
-    localStorage.setItem(DB_KEY_SESSION, JSON.stringify(fallbackAccount));
+    safeSaveSessionAccount(fallbackAccount);
     return deepHydrate(fallbackAccount);
   },
 
@@ -657,15 +825,21 @@ export const userAPI = {
       ).toLowerCase().trim();
       const currentName = updates.name || (activeSession && (activeSession.name || activeSession.profile?.name)) || 'CA Client';
 
-      const usersRaw = localStorage.getItem(DB_KEY_USERS);
-      const users: UserAccount[] = usersRaw ? JSON.parse(usersRaw) : [];
-      const idx = users.findIndex(u => u.id === accountId);
-
       let existingProfile = updates as UserProfile;
-      if (idx !== -1) {
-        existingProfile = users[idx].profile;
-      } else if (activeSession?.profile) {
+      if (activeSession?.profile && (!activeSession.id || activeSession.id === accountId)) {
         existingProfile = activeSession.profile;
+      } else {
+        try {
+          const usersRaw = localStorage.getItem(DB_KEY_USERS);
+          if (usersRaw) {
+            const users: UserAccount[] = JSON.parse(usersRaw);
+            const idx = users.findIndex(u => u.id === accountId);
+            if (idx !== -1 && users[idx]?.profile) {
+              existingProfile = users[idx].profile;
+            }
+            localStorage.removeItem(DB_KEY_USERS);
+          }
+        } catch (_) {}
       }
 
       const safeProfile = ensureProfileDefaults({
@@ -684,7 +858,7 @@ export const userAPI = {
         profile: safeProfile
       };
 
-      // 1. Direct client SDK upsert to Supabase
+      // 1. Direct client SDK upsert to Supabase (full uncompacted profile)
       try {
         await supabase.from('users').upsert({
           id: accountId,
@@ -697,7 +871,7 @@ export const userAPI = {
         console.warn('[Supabase Direct] Profile sync notice:', err);
       }
 
-      // 2. Server-side backend deep-sync to all tables
+      // 2. Server-side backend deep-sync to all tables (full uncompacted profile)
       try {
         await fetch('/api/user/sync', {
           method: 'POST',
@@ -713,14 +887,8 @@ export const userAPI = {
         console.warn('[Backend Supabase Proxy] Sync notice:', err);
       }
 
-      if (idx !== -1) {
-        users[idx] = updatedUser;
-      } else {
-        users.push(updatedUser);
-      }
-      localStorage.setItem(DB_KEY_USERS, JSON.stringify(users));
-      
-      localStorage.setItem(DB_KEY_SESSION, JSON.stringify(updatedUser));
+      // 3. Quota-safe local session persistence (eliminates duplicate pca_users storage)
+      safeSaveSessionAccount(updatedUser);
 
       syncService.publish('PROFILE_UPDATED', safeProfile, 'userAPI');
       return deepHydrate(updatedUser);

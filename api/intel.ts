@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { fetchLiveRegulatorySearch, mapRegulatorySnippetsToNewsItems } from '../server/tregService';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://hogwuxhdarcezbiwkklv.supabase.co';
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_rBhMrVgXUtwq1xiCyI38pQ_HLfP_1Db';
@@ -15,6 +16,11 @@ export default async function handler(req: any, res: any) {
   try {
     const rawQuery = ((req.query?.q || req.query?.query || req.body?.query || "") as string).trim();
     const rawCategory = (req.query?.category || req.body?.category) as string | undefined;
+    const wantLive =
+      Boolean(rawQuery && rawQuery.length >= 2) ||
+      req.query?.live === "true" ||
+      req.query?.live === "1" ||
+      Boolean(req.body?.live);
 
     const safeCategory = rawCategory ? String(rawCategory).replace(/[^a-zA-Z0-9\s&_-]/g, '').trim().slice(0, 50) : '';
     const safeQuery = rawQuery ? String(rawQuery).replace(/[^a-zA-Z0-9\s._-]/g, '').trim().slice(0, 80) : '';
@@ -27,18 +33,32 @@ export default async function handler(req: any, res: any) {
       queryBuilder = queryBuilder.or(`title.ilike.%${safeQuery}%,summary.ilike.%${safeQuery}%,caTake.ilike.%${safeQuery}%`);
     }
 
-    const { data, error } = await queryBuilder;
-    if (!error && Array.isArray(data) && data.length > 0) {
+    const [{ data, error }, liveRes] = await Promise.all([
+      queryBuilder,
+      wantLive ? fetchLiveRegulatorySearch(rawQuery, safeCategory) : Promise.resolve({ snippets: [], cacheHit: false })
+    ]);
+
+    const liveNews = liveRes.snippets.length > 0 ? mapRegulatorySnippetsToNewsItems(liveRes.snippets) : [];
+    const dbNews = !error && Array.isArray(data) ? data : [];
+
+    if (liveNews.length > 0 || dbNews.length > 0) {
+      const existingTitles = new Set(dbNews.map((item: any) => String(item.title || "").toLowerCase()));
+      const uniqueLive = liveNews.filter(item => !existingTitles.has(item.title.toLowerCase()));
+      const merged = [...uniqueLive, ...dbNews];
+
       return res.status(200).json({
         success: true,
-        news: data,
-        totalBulletins: data.length,
-        source: "supabase_cloud_table"
+        news: merged,
+        totalBulletins: merged.length,
+        liveBulletinsCount: uniqueLive.length,
+        tregCacheHit: liveRes.cacheHit,
+        source: uniqueLive.length > 0 ? "treg_live_and_supabase" : "supabase_cloud_table"
       });
     }
   } catch (err) {
     console.warn("Serverless intel fetch notice:", err);
   }
+
 
   const mockIntel = [
     {

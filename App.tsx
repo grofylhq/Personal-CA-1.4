@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Message, UserProfile, AppView, ChatSession, UserAccount, SubscriptionTier, DraftDocument, ChatFolder } from './types';
 import { sendMessageToAI, transcribeAudio, resetChatSession, clearChatSession, initializeAI, optimizeFinancialPrompt } from './services/aiService';
 import { generateComprehensiveCFOThought, extractDraftFromText, cleanDraftMarkdown, markdownToCleanText } from './services/statutoryEngine';
-import { authAPI, userAPI, ensureUserDefaults, ensureProfileDefaults } from './services/database';
+import { authAPI, userAPI, ensureUserDefaults, ensureProfileDefaults, safeSaveSessionAccount } from './services/database';
 import { supabase } from './utils/supabase';
 import { syncService } from './services/syncService';
 import ToolsPanel from './components/ToolsPanel';
@@ -738,7 +738,7 @@ const App: React.FC = () => {
             passwordHash: 'secured_session',
             profile: ensureProfileDefaults(data.user.profile)
           };
-          localStorage.setItem('pca_current_user', JSON.stringify(freshAccount));
+          safeSaveSessionAccount(freshAccount);
           setCurrentUser(freshAccount);
 
           const freshSessions = freshAccount.profile.chatSessions || [];
@@ -804,7 +804,7 @@ const App: React.FC = () => {
               passwordHash: 'secured_session',
               profile: ensureProfileDefaults(data.user.profile)
             };
-            localStorage.setItem('pca_current_user', JSON.stringify(freshAccount));
+            safeSaveSessionAccount(freshAccount);
             setCurrentUser(freshAccount);
             const freshSessions = freshAccount.profile.chatSessions || [];
             if (freshSessions.length > 0) {
@@ -2393,7 +2393,11 @@ Please format this beautifully, reference appropriate statutory provisions (like
                         className="flex-1 flex flex-col overflow-hidden w-full h-full"
                       >
                         <div className="flex-1 overflow-y-auto custom-scrollbar pb-20">
-                          <FinancialDashboard profile={currentUser.profile} onLaunchTool={handleToolCall} onUpdateProfile={updateProfile} />
+                          <FinancialDashboard
+                            profile={currentUser.profile}
+                            onLaunchTool={handleToolCall}
+                            onUpdateProfile={updateProfile}
+                          />
                         </div>
                       </motion.div>
                     )}

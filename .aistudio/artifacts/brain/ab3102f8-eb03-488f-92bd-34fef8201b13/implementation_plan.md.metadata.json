@@ -1,0 +1,6 @@
+{
+  "summary": "Implementation plan to (1) fix the chat bug where asking about latest circulars or clicking Ask CA Impact shows the model's raw thinking process instead of the final CFO advisory output, and (2) remove the Live Market, RBI & Tax Policy Pulse widget from the Financial Dashboard.",
+  "updatedAt": "2026-10-18T10:31:22.377299568Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

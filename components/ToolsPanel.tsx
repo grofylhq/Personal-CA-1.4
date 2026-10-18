@@ -108,7 +108,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
       case 'break_even': return <BreakEvenCalculator initialData={toolData} />;
       case 'inflation_calculator': return <InflationCalculator initialData={toolData} />;
       case 'compliance_calendar': return <ComplianceCalendar profile={profile} onUpdateProfile={onUpdateProfile} />;
-      case 'capital_gains_calculator': return <CapitalGainsCalculator initialData={toolData} profile={profile} />;
+      case 'capital_gains_calculator': return <CapitalGainsCalculator initialData={toolData} profile={profile} onConsultPathway={(prompt) => { onConsultPathway(prompt); onClose(); }} />;
       case 'nps_calculator': return <NPSCalculator initialData={toolData} />;
       case 'gratuity_calculator': return <GratuityCalculator initialData={toolData} />;
       case 'fd_calculator': return <FDCalculator initialData={toolData} />;

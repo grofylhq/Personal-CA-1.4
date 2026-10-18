@@ -11,6 +11,14 @@ import {
   readEnvKey
 } from "../server/chatConstants.ts";
 import { selectBestModelAtMoment } from "../server/modelRouter.ts";
+import {
+  shouldTriggerLiveTregLookup,
+  fetchLiveRegulatorySearch,
+  formatTregGroundingForPrompt,
+  extractReasoningAndCleanOutput,
+  synthesizeLiveTregAdvisory,
+  LiveRegulatorySnippet
+} from "../server/tregService.ts";
 
 export default async function handler(req: any, res: any) {
   // CORS & Security Headers
@@ -53,24 +61,30 @@ export default async function handler(req: any, res: any) {
     return res.status(200).json({ success: true, ...getSecurityRefusalPayload() });
   }
 
-  // 0c. Fast Semantic Cache Layer for Statutory Compliance Queries
-  const cachedAdvisory = statutorySemanticCache.lookup(cleanMessage, { profile });
-  if (cachedAdvisory && cachedAdvisory.hit) {
-    const responseText = sanitizeAIOutput(cachedAdvisory.text || "");
-    const finalThought = sanitizeAIOutput(cachedAdvisory.thought || "");
-    return res.status(200).json({
-      success: true,
-      text: responseText,
-      thought: finalThought,
-      functionCalls: cachedAdvisory.functionCalls || [],
-      sources: cachedAdvisory.sources || ["Income Tax Act, 1961", "Finance Act 2026", "Central GST Act, 2017"],
-      mode: "semantic_cache",
-      cacheHit: true,
-      cachedTopic: cachedAdvisory.topic,
-      similarityScore: cachedAdvisory.similarityScore,
-      latencySavedMs: cachedAdvisory.latencySavedMs,
-      model: "Personal CA Statutory Intelligence Core"
-    });
+  // 0c. Fast Semantic Cache Layer (bypass when live treg intent is triggered)
+  const tregIntent = shouldTriggerLiveTregLookup(cleanMessage, mode);
+  if (!tregIntent.trigger) {
+    const cachedAdvisory = statutorySemanticCache.lookup(cleanMessage, { profile });
+    if (cachedAdvisory && cachedAdvisory.hit) {
+      const cleanedCache = extractReasoningAndCleanOutput(cachedAdvisory.text || "", cachedAdvisory.thought || "");
+      if (cleanedCache.text && cleanedCache.text.length > 40) {
+        const responseText = sanitizeAIOutput(cleanedCache.text, cleanMessage);
+        const finalThought = sanitizeAIOutput(cleanedCache.reasoning, cleanMessage);
+        return res.status(200).json({
+          success: true,
+          text: responseText,
+          thought: finalThought,
+          functionCalls: cachedAdvisory.functionCalls || [],
+          sources: cachedAdvisory.sources || ["Income Tax Act, 1961", "Finance Act 2026", "Central GST Act, 2017"],
+          mode: "semantic_cache",
+          cacheHit: true,
+          cachedTopic: cachedAdvisory.topic,
+          similarityScore: cachedAdvisory.similarityScore,
+          latencySavedMs: cachedAdvisory.latencySavedMs,
+          model: "Personal CA Statutory Intelligence Core"
+        });
+      }
+    }
   }
 
   const authHeader = req.headers?.authorization;
@@ -84,6 +98,29 @@ export default async function handler(req: any, res: any) {
     readEnvKey('VITE_OPENROUTER_API_KEY') || 
     ""
   ).trim();
+
+  // 0d. Smart Intent-Based Live Treg Regulatory & Market Grounding
+  let tregGroundingContext = "";
+  let liveTregSources: Array<{ uri: string; title: string }> = [];
+  let liveTregSnippets: LiveRegulatorySnippet[] = [];
+
+  if (tregIntent.trigger) {
+    try {
+      const tregRes = await fetchLiveRegulatorySearch(cleanMessage);
+      if (tregRes.snippets.length > 0) {
+        liveTregSnippets = tregRes.snippets;
+        tregGroundingContext = formatTregGroundingForPrompt(tregRes.snippets);
+        liveTregSources = tregRes.snippets.slice(0, 5).map(s => ({
+          uri: s.url,
+          title: `${s.authority} · ${s.title.slice(0, 68)}`
+        }));
+      }
+    } catch (_) {}
+  }
+
+  const enrichedUserMessage = tregGroundingContext
+    ? `${cleanMessage}\n${tregGroundingContext}\nIMPORTANT: Output your final structured CFO advisory in Markdown starting with ### Executive Summary.`
+    : cleanMessage;
 
   // Try OpenRouter models first with timeout if key is configured
   if (OPENROUTER_API_KEY) {
@@ -102,10 +139,9 @@ export default async function handler(req: any, res: any) {
             content: `You are an elite Chief Financial Officer (CFO) and Senior Finance Advisor. You possess deep statutory expertise in corporate finance, direct taxation (Income Tax Act 1961, Finance Act 2026, Section 115BAC), indirect taxation (GST & ITC u/s 16/17(5)), capital allocation, corporate law (Companies Act 2013), and cross-border regulatory compliance (FEMA 1999, LRS).
 
 Your advisory principles:
-1. First, provide your dynamic, question-specific CFO reasoning enclosed strictly inside <thought>...</thought> tags.
-2. Outside the <thought> tags, provide your executive-grade advisory with markdown headers, tables, and prioritized action steps.
-3. COMPLETION MANDATE: Always provide complete, fully finalized answers without truncating or leaving sections unfinished.
-4. FOUNDER RESTRAINT: Do NOT append or mention "Founded & Developed by Tarun Suthar", creator credits, or LinkedIn links unless the user explicitly asks who created or founded this platform.
+1. Deliver your executive-grade CFO advisory directly in clean Markdown starting with ### Executive Summary, followed by statutory provisions, tables, and prioritized action steps. Do NOT output internal thinking process text in the main response.
+2. COMPLETION MANDATE: Always provide complete, fully finalized answers without truncating or leaving sections unfinished.
+3. FOUNDER RESTRAINT: Do NOT append or mention "Founded & Developed by Tarun Suthar", creator credits, or LinkedIn links unless the user explicitly asks who created or founded this platform.
 User name: ${profile?.name || "Client"}.`
           }
         ];
@@ -121,7 +157,7 @@ User name: ${profile?.name || "Client"}.`
           }
         }
 
-        messages.push({ role: "user", content: cleanMessage });
+        messages.push({ role: "user", content: enrichedUserMessage });
 
         const openRouterRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
@@ -134,7 +170,7 @@ User name: ${profile?.name || "Client"}.`
           body: JSON.stringify({
             model,
             messages,
-            max_tokens: 3500
+            max_tokens: 4096
           }),
           signal: controller.signal
         });
@@ -143,18 +179,12 @@ User name: ${profile?.name || "Client"}.`
 
         if (openRouterRes.ok) {
           const data: any = await openRouterRes.json();
-          let responseText = (data.choices?.[0]?.message?.content || "").trim();
-          let thought = (data.choices?.[0]?.message?.reasoning || "").trim();
+          const rawContent = (data.choices?.[0]?.message?.content || "").trim();
+          const rawReasoning = (data.choices?.[0]?.message?.reasoning || data.choices?.[0]?.message?.reasoning_content || "").trim();
 
-          const thinkMatch = responseText.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
-          if (thinkMatch) {
-            thought = thinkMatch[1].trim();
-            responseText = responseText.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
-          }
-
-          if (!responseText && thought) {
-            responseText = thought;
-          }
+          const extracted = extractReasoningAndCleanOutput(rawContent, rawReasoning);
+          const responseText = extracted.text;
+          const thought = extracted.reasoning;
 
           if (responseText && responseText.length > 0) {
             const sanitizedText = sanitizeAIOutput(responseText, cleanMessage);
@@ -171,7 +201,9 @@ User name: ${profile?.name || "Client"}.`
               text: sanitizedText,
               thought: sanitizedThought,
               functionCalls,
-              sources: ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013"],
+              sources: liveTregSources.length > 0
+                ? liveTregSources
+                : ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013"],
               mode: mode || "ai_advisory",
               model: "Personal CA Statutory Intelligence Core"
             });
@@ -193,7 +225,7 @@ User name: ${profile?.name || "Client"}.`
   ).trim();
 
   if (GEMINI_API_KEY) {
-    const candidateModels = ["gemini-3.5-flash-lite", "gemini-3.7-flash"];
+    const candidateModels = ["gemini-2.5-flash", "gemini-2.5-pro"];
     for (const gemModel of candidateModels) {
       try {
         const { GoogleGenAI } = await import("@google/genai");
@@ -210,12 +242,10 @@ User name: ${profile?.name || "Client"}.`
             }
           }
         }
-        contents.push({ role: "user", parts: [{ text: cleanMessage }] });
+        contents.push({ role: "user", parts: [{ text: enrichedUserMessage }] });
 
         const systemInstruction = `You are an elite Chief Financial Officer (CFO) and Senior Statutory Financial Advisor.
-Structure your output as follows:
-1. Always start with your dynamic, question-specific internal CFO reasoning enclosed strictly inside <thought>...</thought> tags, analyzing the exact numbers, statutes, and options.
-2. Outside <thought>, provide your executive-grade advisory with markdown headers (###), bullet points, and computational tables.
+Provide your executive-grade advisory directly in clean Markdown starting with ### Executive Summary, with markdown headers (###), bullet points, and computational tables. Do NOT output internal thinking process text in the main response.
 User name: ${profile?.name || "Client"}.`;
 
         const geminiRes = await ai.models.generateContent({
@@ -227,17 +257,13 @@ User name: ${profile?.name || "Client"}.`;
           }
         });
 
-        let genText = (geminiRes.text || "").trim();
-        let thought = "";
-        const thinkMatch = genText.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
-        if (thinkMatch) {
-          thought = thinkMatch[1].trim();
-          genText = genText.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
-        }
+        const extracted = extractReasoningAndCleanOutput(geminiRes.text || "");
+        const genText = extracted.text;
+        const thought = extracted.reasoning;
 
         if (genText.length > 0) {
-          const sanitizedText = sanitizeAIOutput(genText);
-          const sanitizedThought = sanitizeAIOutput(thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText));
+          const sanitizedText = sanitizeAIOutput(genText, cleanMessage);
+          const sanitizedThought = sanitizeAIOutput(thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText), cleanMessage);
 
           const functionCalls: any[] = [];
           const extractedDraft = extractDraftFromText(sanitizedText, { prompt: cleanMessage });
@@ -250,7 +276,9 @@ User name: ${profile?.name || "Client"}.`;
             text: sanitizedText,
             thought: sanitizedThought,
             functionCalls,
-            sources: ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013"],
+            sources: liveTregSources.length > 0
+              ? liveTregSources
+              : ["Income Tax Act, 1961", "Finance Act 2026", "CGST Act, 2017", "Companies Act, 2013"],
             mode: mode || "ai_advisory",
             model: "Personal CA Statutory Intelligence Core"
           });
@@ -259,6 +287,20 @@ User name: ${profile?.name || "Client"}.`;
         continue;
       }
     }
+  }
+
+  // If this was a live circular / regulatory / CA impact query, synthesize a structured CFO advisory from the live treg snippets
+  if (tregIntent.trigger || liveTregSnippets.length > 0) {
+    const synthesized = synthesizeLiveTregAdvisory(cleanMessage, liveTregSnippets, profile);
+    return res.status(200).json({
+      success: true,
+      text: sanitizeAIOutput(synthesized.text, cleanMessage),
+      thought: sanitizeAIOutput(synthesized.thought, cleanMessage),
+      functionCalls: synthesized.functionCalls,
+      sources: synthesized.sources,
+      mode: "treg_live_statutory_synthesis",
+      model: "Personal CA Statutory Intelligence Core"
+    });
   }
 
   // Authoritative statutory engine fallback

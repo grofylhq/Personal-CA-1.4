@@ -636,7 +636,7 @@ export default async function handler(req: any, res: any) {
               <p>${errMsg.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
               <script>
                 if (window.opener) {
-                  window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(errMsg)} }, '*');
+                  window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(errMsg)} }, window.location.origin);
                   setTimeout(function() { window.close(); }, 2000);
                 }
               </script>
@@ -708,7 +708,7 @@ export default async function handler(req: any, res: any) {
                       const user = syncData.user || { id: sub || ('auth0-' + Date.now()), email, name, avatarUrl };
 
                       if (window.opener) {
-                        window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', user: user }, '*');
+                        window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', user: user }, window.location.origin);
                         statusEl.innerText = 'Authentication verified! Closing window...';
                         setTimeout(function() { window.close(); }, 600);
                       } else {
@@ -721,7 +721,7 @@ export default async function handler(req: any, res: any) {
                     window.location.href = '/';
                   } catch (err) {
                     if (window.opener) {
-                      window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: err.message }, '*');
+                      window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: err.message }, window.location.origin);
                     }
                     statusEl.innerText = 'Authentication error: ' + err.message;
                     setTimeout(function() { window.close(); }, 3000);
@@ -817,7 +817,7 @@ export default async function handler(req: any, res: any) {
               </div>
               <script>
                 if (window.opener) {
-                  window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(failureNotice)} }, '*');
+                  window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(failureNotice)} }, window.location.origin);
                   setTimeout(function() { window.close(); }, 8000);
                 }
               </script>
@@ -849,7 +849,7 @@ export default async function handler(req: any, res: any) {
               (function() {
                 var userObj = ${safeUserJson};
                 if (window.opener) {
-                  window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: userObj }, '*');
+                  window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: userObj }, window.location.origin);
                   setTimeout(function() { window.close(); }, 500);
                 } else {
                   try {

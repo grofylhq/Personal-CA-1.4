@@ -4,6 +4,7 @@ import {
   Percent, Scale, Building, Coins, HelpCircle, CheckCircle2, AlertTriangle, FileText
 } from 'lucide-react';
 import { FinancialTooltip } from '../FinancialTooltip';
+import { LiveMarketPulse } from '../LiveMarketPulse';
 import { formatIndianUnits, clampSafe, LIMITS } from '../../utils/numberLimits';
 
 import { UserProfile } from '../../types';
@@ -11,6 +12,7 @@ import { UserProfile } from '../../types';
 interface Props { 
   initialData?: any;
   profile?: UserProfile;
+  onConsultPathway?: (prompt: string) => void;
 }
 
 type AssetCategory = 'Equity' | 'Property' | 'Gold' | 'Debt' | 'Unlisted';
@@ -46,7 +48,7 @@ const CII_DB: { [key: number]: { label: string; value: number } } = {
   2026: { label: '2026-27', value: 388 }
 };
 
-const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
+const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile, onConsultPathway }) => {
   const [assetType, setAssetType] = useState<AssetCategory>('Equity');
   const [purchasePrice, setPurchasePrice] = useState<number>(initialData?.purchase || 0);
   const [salePrice, setSalePrice] = useState<number>(initialData?.sale || 0);
@@ -704,6 +706,14 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile }) => {
                  <span className="font-bold">Tax Saving Strategy:</span> Under Section 54/54F, you can claim 100% exemption on LTCG from property/other assets by investing the capital gains or net consideration in purchasing another residential house in India within 2 years, or constructing one within 3 years. Alternatively, Section 54EC allows investing up to ₹50 Lakhs in specified bond instruments.
               </div>
            </div>
+
+           {/* Live Capital Gains & Market Policy Pulse via treg */}
+           <LiveMarketPulse
+             defaultCategory="TaxPolicy"
+             compact={true}
+             contextLabel="Live Capital Gains & Market Policy Pulse"
+             onConsultCA={onConsultPathway}
+           />
         </div>
       )}
     </div>
