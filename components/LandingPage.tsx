@@ -177,19 +177,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               onClick={() => scrollToSection('thesis')}
               className="text-xs font-mono text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white transition-colors duration-200 cursor-pointer min-h-[36px] flex items-center"
             >
-              Thesis
+              01 / Thesis
             </button>
             <button 
               onClick={() => scrollToSection('architecture')}
               className="text-xs font-mono text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white transition-colors duration-200 cursor-pointer min-h-[36px] flex items-center"
             >
-              Architecture
+              02 / Architecture
             </button>
             <button 
               onClick={() => scrollToSection('sandbox')}
               className="text-xs font-mono text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white transition-colors duration-200 cursor-pointer min-h-[36px] flex items-center"
             >
-              Research
+              03 / Research Preview
             </button>
           </div>
 
@@ -255,24 +255,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               <div className="flex flex-col gap-1 pt-1">
                 <button
                   onClick={() => scrollToSection('thesis')}
-                  className="flex items-center justify-between px-3 py-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-sm font-mono text-slate-800 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white transition-colors text-left min-h-[44px]"
+                  className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors text-left min-h-[44px] group"
                 >
-                  <span>01. The Architectural Thesis</span>
-                  <ChevronRight size={15} className="text-slate-400 dark:text-zinc-500" />
+                  <div className="flex flex-col gap-0.5 pr-3">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-600 dark:text-cyan-400 font-bold">01 / THESIS</span>
+                    <span className="text-xs sm:text-sm font-mono text-slate-800 dark:text-zinc-200 group-hover:text-slate-950 dark:group-hover:text-white">The Foundational Principles behind our Engine</span>
+                  </div>
+                  <ChevronRight size={15} className="text-slate-400 dark:text-zinc-500 shrink-0" />
                 </button>
                 <button
                   onClick={() => scrollToSection('architecture')}
-                  className="flex items-center justify-between px-3 py-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-sm font-mono text-slate-800 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white transition-colors text-left min-h-[44px]"
+                  className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors text-left min-h-[44px] group"
                 >
-                  <span>02. 3-Layer Technical Stack</span>
-                  <ChevronRight size={15} className="text-slate-400 dark:text-zinc-500" />
+                  <div className="flex flex-col gap-0.5 pr-3">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-600 dark:text-cyan-400 font-bold">02 / ARCHITECTURE</span>
+                    <span className="text-xs sm:text-sm font-mono text-slate-800 dark:text-zinc-200 group-hover:text-slate-950 dark:group-hover:text-white">A Vertically Integrated Stack for Indian Statutory Execution</span>
+                  </div>
+                  <ChevronRight size={15} className="text-slate-400 dark:text-zinc-500 shrink-0" />
                 </button>
                 <button
                   onClick={() => scrollToSection('sandbox')}
-                  className="flex items-center justify-between px-3 py-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-sm font-mono text-slate-800 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white transition-colors text-left min-h-[44px]"
+                  className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors text-left min-h-[44px] group"
                 >
-                  <span>03. Research &amp; Sandbox Access</span>
-                  <ChevronRight size={15} className="text-slate-400 dark:text-zinc-500" />
+                  <div className="flex flex-col gap-0.5 pr-3">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-600 dark:text-cyan-400 font-bold">03 / RESEARCH PREVIEW</span>
+                    <span className="text-xs sm:text-sm font-mono text-slate-800 dark:text-zinc-200 group-hover:text-slate-950 dark:group-hover:text-white">About the v0.1 Research Preview</span>
+                  </div>
+                  <ChevronRight size={15} className="text-slate-400 dark:text-zinc-500 shrink-0" />
                 </button>
               </div>
 
@@ -284,7 +293,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                   }}
                   className="w-full py-3 px-4 rounded-xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-gradient-to-r dark:from-cyan-500/20 dark:to-indigo-500/20 dark:border dark:border-cyan-400/30 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md dark:shadow-[0_0_20px_rgba(6,182,212,0.15)] min-h-[44px] active:scale-95"
                 >
-                  <span>Launch Research Prototype</span>
+                  <span>Launch Sandbox Mode (v0.1)</span>
                   <ArrowUpRight size={14} className="text-cyan-400 dark:text-cyan-300" />
                 </button>
               </div>
