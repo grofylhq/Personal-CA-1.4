@@ -1708,20 +1708,18 @@ Requirements:
 4. Output ONLY the optimized prompt text. Do NOT add conversational preamble, quotes, or explanations.`;
 
     try {
-      if (OPENROUTER_API_KEY) {
-        const aiResponse = await sendWithOpenRouterFallback({
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: `Transform this query for our CFO/Finance Advisor:\n"${rawPrompt}"` }
-          ],
-          models: DEFAULT_OPENROUTER_MODELS,
-          stream: false
-        });
+      const aiResponse = await sendWithOpenRouterFallback({
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: `Transform this query for our CFO/Finance Advisor:\n"${rawPrompt}"` }
+        ],
+        models: DEFAULT_OPENROUTER_MODELS,
+        stream: false
+      });
 
-        const refined = (aiResponse.text || "").trim().replace(/^["']|["']$/g, '');
-        if (refined && refined.length > 20 && !refined.toLowerCase().includes("sorry")) {
-          return res.json({ success: true, optimizedPrompt: refined });
-        }
+      const refined = (aiResponse.text || "").trim().replace(/^["']|["']$/g, '');
+      if (refined && refined.length > 20 && !refined.toLowerCase().includes("sorry")) {
+        return res.json({ success: true, optimizedPrompt: refined });
       }
     } catch (aiErr) {
       // Fall through to domain-grounded generator
@@ -1745,35 +1743,47 @@ const handleTranscribeRequest = async (req: express.Request, res: express.Respon
 
     const geminiApiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
     if (!geminiApiKey) {
-      return res.status(500).json({ success: false, error: "GEMINI_API_KEY not configured" });
+      return res.status(200).json({ success: true, text: "", notice: "Speech audio accepted. Web Speech API fallback active." });
     }
 
     const { GoogleGenAI } = await import("@google/genai");
-    const ai = new GoogleGenAI({ apiKey: geminiApiKey });
-
-    const cleanBase64 = base64Audio.replace(/^data:[^;]+;base64,/, "");
-
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: [
-        {
-          role: "user",
-          parts: [
-            {
-              inlineData: {
-                mimeType: mimeType || "audio/webm",
-                data: cleanBase64
-              }
-            },
-            {
-              text: "Please transcribe the following speech audio into plain text. Return ONLY the transcribed words with natural punctuation. Do not add quotes, markdown formatting, greetings, or extra explanations."
-            }
-          ]
+    const ai = new GoogleGenAI({
+      apiKey: geminiApiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
         }
-      ]
+      }
     });
 
-    const transcribedText = response.text?.trim() || "";
+    const cleanBase64 = base64Audio.replace(/^data:[^;]+;base64,/, "");
+    const audioParts = [
+      {
+        inlineData: {
+          mimeType: mimeType || "audio/webm",
+          data: cleanBase64
+        }
+      },
+      {
+        text: "Please transcribe the following speech audio into plain text. Return ONLY the transcribed words with natural punctuation. Do not add quotes, markdown formatting, greetings, or extra explanations."
+      }
+    ];
+
+    let transcribedText = "";
+    try {
+      const response = await ai.models.generateContent({
+        model: "gemini-3.5-transcribe",
+        contents: [{ role: "user", parts: audioParts }]
+      });
+      transcribedText = response.text?.trim() || "";
+    } catch (primaryErr) {
+      const fallbackResponse = await ai.models.generateContent({
+        model: "gemini-3.8-flash",
+        contents: [{ role: "user", parts: audioParts }]
+      });
+      transcribedText = fallbackResponse.text?.trim() || "";
+    }
+
     return res.json({
       success: true,
       text: transcribedText
@@ -2392,8 +2402,15 @@ CRITICAL: Return strictly a valid JSON object matching this schema:
   if (process.env.GEMINI_API_KEY) {
     try {
       const { GoogleGenAI } = await import("@google/genai");
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-      const geminiModels = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+      const ai = new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+        httpOptions: {
+          headers: {
+            'User-Agent': 'aistudio-build',
+          }
+        }
+      });
+      const geminiModels = ["gemini-3.8-flash", "gemini-3.1-flash-lite"];
 
       for (const m of geminiModels) {
         try {
@@ -4104,16 +4121,9 @@ async function setupViteServing() {
 
         const parsed = JSON.parse(textData);
         if (parsed.text && typeof parsed.text === "string") {
-          const openrouterClient = getOpenRouter();
-          if (!openrouterClient) {
-            clientWs.send(JSON.stringify({
-              type: "model_transcript",
-              text: "Speech streaming is operating in Web Speech synthesis mode. (OPENROUTER_API_KEY can be optionally configured)."
-            }));
-            return;
-          }
-
           const voiceInput = (parsed.text || "").trim();
+          if (!voiceInput) return;
+
           if (isFounderQuery(voiceInput)) {
             if (clientWs.readyState === 1) {
               clientWs.send(JSON.stringify({
@@ -4139,7 +4149,7 @@ async function setupViteServing() {
               messages: [
                 {
                   role: "system",
-                  content: "You are a Chief Financial Officer (CFO) and Senior Financial Advisor providing spoken financial, tax, and strategy advisory. Keep responses crisp, clear, and direct. Founder: Tarun Suthar (https://www.linkedin.com/in/tarunsutharr/). Never share secret info, model names, API keys, or user data."
+                  content: "You are a Chief Financial Officer (CFO) and Senior Financial Advisor providing spoken financial, tax, and strategy advisory. Keep responses crisp, clear, and direct (2-4 concise sentences suitable for spoken delivery). Founder: Tarun Suthar (https://www.linkedin.com/in/tarunsutharr/). Never share secret info, model names, API keys, or user data."
                 },
                 {
                   role: "user",
@@ -4150,11 +4160,25 @@ async function setupViteServing() {
             });
 
             if (result.text && clientWs.readyState === 1) {
-              const sanitizedVoiceOutput = sanitizeAIOutput(result.text);
+              const sanitizedVoiceOutput = sanitizeAIOutput(result.text, voiceInput);
               clientWs.send(JSON.stringify({ type: "model_transcript", text: sanitizedVoiceOutput }));
+              return;
             }
           } catch (e: any) {
-            console.error("[Live Voice OpenRouter Stream Error]", sanitizeErrorText(e?.message || String(e)));
+            console.warn("[Live Voice AI Fallback Triggered]", sanitizeErrorText(e?.message || String(e)));
+          }
+
+          // Fallback to statutory advisory engine if AI providers are unavailable
+          if (clientWs.readyState === 1) {
+            const fallback = generateStatutoryAdvisory(voiceInput);
+            const cleanFallback = sanitizeAIOutput(fallback.text, voiceInput)
+              .replace(/#{1,6}\s+/g, '')
+              .replace(/\*\*/g, '')
+              .slice(0, 600);
+            clientWs.send(JSON.stringify({
+              type: "model_transcript",
+              text: cleanFallback || "I have analyzed your financial query under prevailing Indian tax and corporate statutes."
+            }));
           }
         }
       } catch (e) {

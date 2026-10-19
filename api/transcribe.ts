@@ -29,7 +29,14 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({ success: true, text: "", notice: "Speech audio accepted. Web Speech API fallback active." });
     }
 
-    const ai = new GoogleGenAI({ apiKey: geminiKey });
+    const ai = new GoogleGenAI({
+      apiKey: geminiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        }
+      }
+    });
     const cleanBase64 = base64Audio.replace(/^data:[^;]+;base64,/, "");
 
     let transcribedText = "";

@@ -49,7 +49,14 @@ export const getGoogleGenAI = (customKey?: string): GoogleGenAI | null => {
   const key = getActiveGeminiKey(customKey);
   if (!key) return null;
   if (!genaiInstance || customKey) {
-    genaiInstance = new GoogleGenAI({ apiKey: key });
+    genaiInstance = new GoogleGenAI({
+      apiKey: key,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        }
+      }
+    });
   }
   return genaiInstance;
 };
@@ -216,7 +223,7 @@ export const executeGeminiCompletion = async (params: {
     const contents: any[] = [];
 
     const toolSystemPrompt = params.tools && params.tools.length > 0
-      ? `\n\n[CLIENT ACTIONS & TOOLS]:\nTo trigger an interactive calculation or interface tool on the user's screen, you can output a tool call formatted strictly as:\n\`\`\`tool_call\n{"name": "activate_tool", "args": {"toolId": "income_tax_estimator", "initialData": {}}}\n\`\`\`\nSupported tool IDs: 'income_tax_estimator', 'gst_calculator', 'capital_gains_calculator', 'hra_calculator', 'sip_calculator', 'gratuity_calculator', 'nps_calculator', 'corporate_tax_calculator', 'compliance_tracker', 'llp_pvt_comparator'.\nTo draft a legal document or contract on the interactive canvas:\n\`\`\`tool_call\n{"name": "draft_document", "args": {"title": "Document Title", "content": "Full markdown content...", "type": "Legal"}}\n\`\`\`\nTo save or remove a persistent profile memory:\n\`\`\`tool_call\n{"name": "add_memory_fact", "args": {"fact": "User is a tech startup founder in Bangalore...", "category": "Personal"}}\n\`\`\``
+      ? `\n\n[CLIENT ACTIONS & TOOLS]:\nTo trigger an interactive calculation or interface tool on the user's screen, you can output a tool call formatted strictly as:\n\`\`\`tool_call\n{"name": "activate_tool", "args": {"toolId": "income_tax_estimator", "initialData": {}}}\n\`\`\`\nSupported tool IDs: 'income_tax_estimator', 'tax_minimizer', 'gst_calculator', 'capital_gains_calculator', 'hra_calculator', 'sip_planner', 'loan_emi', 'cagr_calculator', 'nps_calculator', 'gratuity_calculator', 'fd_calculator', 'elss_calculator', 'goal_wizard', 'startup_runway', 'margin_calculator', 'break_even', 'inflation_calculator', 'depreciation_calculator', 'lease_vs_buy', 'compliance_calendar', 'startup_opportunities', 'document_auditor'.\nTo draft a legal document or contract on the interactive canvas:\n\`\`\`tool_call\n{"name": "draft_document", "args": {"title": "Document Title", "content": "Full markdown content...", "type": "Legal"}}\n\`\`\`\nTo save or remove a persistent profile memory:\n\`\`\`tool_call\n{"name": "add_memory_fact", "args": {"fact": "User is a tech startup founder in Bangalore...", "category": "Personal"}}\n\`\`\``
       : "";
 
     for (const msg of params.messages) {

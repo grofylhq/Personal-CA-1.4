@@ -163,6 +163,27 @@ export const InlineVoiceAssistant: React.FC<Props> = ({
       ws.onopen = async () => {
         setVoiceState('listening');
 
+        const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+        if (SpeechRecognition && !speechRecRef.current) {
+          try {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-IN';
+            recognition.onresult = (event: any) => {
+              let currentText = '';
+              for (let i = event.resultIndex; i < event.results.length; i++) {
+                currentText += event.results[i][0].transcript;
+              }
+              if (currentText.trim()) {
+                setTranscript(currentText);
+              }
+            };
+            recognition.start();
+            speechRecRef.current = recognition;
+          } catch (e) {}
+        }
+
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           mediaStreamRef.current = stream;
@@ -214,6 +235,9 @@ export const InlineVoiceAssistant: React.FC<Props> = ({
             stopAudioPlayback();
           } else if (msg.type === 'model_transcript') {
             setTranscript(prev => (prev ? prev + ' ' : '') + msg.text);
+            if (msg.text) {
+              speakResponse(msg.text);
+            }
           } else if (msg.type === 'user_transcript') {
             setTranscript(msg.text);
           } else if (msg.type === 'error') {
@@ -264,7 +288,7 @@ export const InlineVoiceAssistant: React.FC<Props> = ({
 
     try {
       const response = await onSendQuery(textToSend);
-      if (response && !isLiveS2S) {
+      if (response) {
         speakResponse(response);
       } else {
         setVoiceState('listening');

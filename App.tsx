@@ -932,7 +932,21 @@ const App: React.FC = () => {
   const toggleTheme = () => setTheme(prev => prev === 'light' ? 'dark' : 'light');
 
   const handleToolCall = (toolId: string, data: any) => {
-    setActiveToolId(toolId);
+    const clean = (toolId || '').trim().toLowerCase();
+    const aliasMap: Record<string, string> = {
+      'sip_calculator': 'sip_planner',
+      'compliance_tracker': 'compliance_calendar',
+      'break_even_calculator': 'break_even',
+      'loan_emi_calculator': 'loan_emi',
+      'lease_vs_buy_calculator': 'lease_vs_buy',
+      'corporate_tax_calculator': 'income_tax_estimator',
+      'llp_pvt_comparator': 'income_tax_estimator',
+      'document_audit': 'document_auditor',
+      'audit_document': 'document_auditor',
+      'tax_calculator': 'income_tax_estimator',
+      'capital_gains': 'capital_gains_calculator',
+    };
+    setActiveToolId(aliasMap[clean] || clean);
     setToolData(data);
     setShowTools(true);
   };

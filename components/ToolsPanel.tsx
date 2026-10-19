@@ -95,10 +95,31 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
     }
   };
 
+  const normalizeToolId = (id: string | null): string | null => {
+    if (!id) return null;
+    const clean = id.trim().toLowerCase();
+    const aliasMap: Record<string, string> = {
+      'sip_calculator': 'sip_planner',
+      'compliance_tracker': 'compliance_calendar',
+      'break_even_calculator': 'break_even',
+      'loan_emi_calculator': 'loan_emi',
+      'lease_vs_buy_calculator': 'lease_vs_buy',
+      'corporate_tax_calculator': 'income_tax_estimator',
+      'llp_pvt_comparator': 'income_tax_estimator',
+      'document_audit': 'document_auditor',
+      'audit_document': 'document_auditor',
+      'tax_calculator': 'income_tax_estimator',
+      'capital_gains': 'capital_gains_calculator',
+    };
+    return aliasMap[clean] || clean;
+  };
+
+  const resolvedToolId = normalizeToolId(activeToolId);
+
   const renderActiveTool = () => {
-    switch (activeToolId) {
+    switch (resolvedToolId) {
       case 'gst_calculator': return <GSTCalculator initialData={toolData} />;
-      case 'sip_planner': return <SIPCalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} onConsultPathway={onConsultPathway} />;
+      case 'sip_planner': return <SIPCalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} onConsultPathway={(prompt) => { onConsultPathway(prompt); onClose(); }} />;
       case 'income_tax_estimator': return <IncomeTaxEstimator initialData={toolData} profile={profile} />;
       case 'hra_calculator': return <HRACalculator initialData={toolData} />;
       case 'loan_emi': return <LoanEMICalculator initialData={toolData} profile={profile} onUpdateProfile={onUpdateProfile} />;
@@ -118,7 +139,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
       case 'lease_vs_buy': return <LeaseVsBuyCalculator initialData={toolData} />;
       case 'goal_wizard': return <GoalWizard profile={profile} onUpdateProfile={onUpdateProfile} />;
       case 'startup_opportunities': return <StartupOpportunities onConsultCFO={(prompt) => { onConsultPathway(prompt); onClose(); }} />;
-      case 'document_auditor': return <DocumentAuditor />;
+      case 'document_auditor': return <DocumentAuditor onConsultPathway={(prompt) => { onConsultPathway(prompt); onClose(); }} />;
       default:
         return (
           <div className="flex flex-col items-center justify-center h-96 text-center px-6 animate-fade-in">
@@ -127,7 +148,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
             </div>
             <h3 className="text-lg font-display font-bold text-slate-800 dark:text-white mb-2">Interface Pending</h3>
             <p className="text-slate-500 dark:text-slate-400 text-sm max-w-[250px] leading-relaxed">
-              The {TOOLS.find(t => t.id === activeToolId)?.name} interface is currently under development.
+              The {TOOLS.find(t => t.id === resolvedToolId)?.name || 'selected utility'} interface is currently under development.
             </p>
           </div>
         );
@@ -159,7 +180,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
             <div className="h-full flex flex-col bg-white dark:bg-black border-l border-slate-200 dark:border-white/[0.08] transition-colors">
           <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-white/[0.08] flex justify-between items-center gap-2 bg-white/90 dark:bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-10">
             <div className="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0 pr-1">
-              {activeToolId ? (
+              {resolvedToolId ? (
                 <button 
                   onClick={() => onSelectTool('')} 
                   className="p-2 -ml-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-[#141414] text-slate-600 dark:text-slate-400 transition-colors shrink-0"
@@ -173,9 +194,9 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
               
               <div className="flex-1 min-w-0">
                 <h2 className="font-display font-bold text-slate-900 dark:text-white text-sm sm:text-base md:text-lg leading-tight uppercase tracking-tight truncate">
-                  {activeToolId === 'startup_opportunities' ? 'Startup Hub · Opportunities' : (activeToolId ? TOOLS.find(t => t.id === activeToolId)?.name : 'Financial Tools')}
+                  {resolvedToolId === 'startup_opportunities' ? 'Startup Hub · Opportunities' : (resolvedToolId ? TOOLS.find(t => t.id === resolvedToolId)?.name : 'Financial Tools')}
                 </h2>
-                {!activeToolId && <p className="text-xs text-slate-600 dark:text-slate-400 font-medium truncate">Select a utility to begin</p>}
+                {!resolvedToolId && <p className="text-xs text-slate-600 dark:text-slate-400 font-medium truncate">Select a utility to begin</p>}
               </div>
             </div>
             

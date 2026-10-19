@@ -296,9 +296,9 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
           </div>
 
           {/* Main Content Area */}
-          <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-[#0a0a0a] overflow-hidden relative">
+          <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-white dark:bg-[#0a0a0a] overflow-hidden relative">
              <div ref={scrollContainerRef} className="flex-1 overflow-y-auto custom-scrollbar scroll-smooth">
-                <div className="max-w-4xl mx-auto p-5 md:p-10 pb-32 md:pb-20">
+                <div className="max-w-4xl mx-auto p-5 md:p-10 pb-10 md:pb-20">
                    
                    {saveToastMsg && (
                       <div className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 rounded-2xl flex items-center justify-between text-emerald-800 dark:text-emerald-300 text-xs font-bold animate-fade-in shadow-md">
@@ -1108,19 +1108,19 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
                          </section>
                       </div>
                    )}
-
-                   {/* Mobile Footer Actions */}
-                   <div className="md:hidden sticky bottom-0 -mx-5 -mb-32 mt-8 p-5 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md border-t border-slate-200 dark:border-white/5 space-y-3 z-50">
-                      <button onClick={handleSaveProfile} className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-black font-display font-bold text-[10px] uppercase tracking-widest shadow-xl hover:scale-[1.02] active:scale-95 transition-transform">
-                        <Save size={14} /> SAVE PROFILE
-                     </button>
-                     {onLogout && (
-                       <button onClick={onLogout} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 font-bold text-[10px] uppercase tracking-wider active:scale-95 transition-transform">
-                          <LogOut size={14} /> Sign Out
-                       </button>
-                     )}
-                   </div>
                 </div>
+             </div>
+
+             {/* Mobile Footer Actions */}
+             <div className="md:hidden shrink-0 p-4 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md border-t border-slate-200 dark:border-white/10 space-y-2.5 z-30">
+                <button onClick={handleSaveProfile} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-black font-display font-bold text-[10px] uppercase tracking-widest shadow-xl active:scale-95 transition-transform cursor-pointer">
+                  <Save size={14} /> SAVE PROFILE
+               </button>
+               {onLogout && (
+                 <button onClick={onLogout} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 font-bold text-[10px] uppercase tracking-wider active:scale-95 transition-transform cursor-pointer">
+                    <LogOut size={14} /> Sign Out
+                 </button>
+               )}
              </div>
           </div>
         </div>

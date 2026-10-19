@@ -91,7 +91,14 @@ export default async function handler(req: any, res: any) {
     const geminiKey = getActiveGeminiKey(clientKey);
     if (geminiKey) {
       try {
-        const ai = new GoogleGenAI({ apiKey: geminiKey });
+        const ai = new GoogleGenAI({
+          apiKey: geminiKey,
+          httpOptions: {
+            headers: {
+              'User-Agent': 'aistudio-build',
+            }
+          }
+        });
         const systemPrompt = `You are an elite Chief Financial Officer (CFO) and Senior Corporate Finance Advisory prompt engineer. 
 Your task is to transform a user's rough or informal financial/statutory query into an executive-level, high-precision CFO advisory prompt.
 Requirements:
