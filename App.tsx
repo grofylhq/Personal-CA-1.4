@@ -2400,9 +2400,9 @@ Please format this beautifully, reference appropriate statutory provisions (like
                         animate={{ x: 0, scale: 1, opacity: 1, filter: 'blur(0px)' }}
                         exit={{ x: 60, scale: 0.985, opacity: 0, filter: 'blur(6px)' }}
                         transition={APPLE_SPRING.sheet}
-                        className="flex-1 flex flex-col overflow-hidden w-full h-full"
+                        className="flex-1 flex flex-col overflow-hidden w-full h-full min-w-0"
                       >
-                        <div className="flex-1 overflow-y-auto custom-scrollbar pb-20">
+                        <div className="flex-1 overflow-y-auto overflow-x-hidden w-full custom-scrollbar pb-20">
                           <FinancialDashboard
                             profile={currentUser.profile}
                             onLaunchTool={handleToolCall}

@@ -535,7 +535,7 @@ Can you provide:
         </div>
 
         {/* Category Segmented Scrollable Control (Zero-Pill, Mobile Swipe Friendly) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 scrollbar-none scroll-smooth">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 scrollbar-none scroll-smooth w-full min-w-0">
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat;
             const count = cat === 'All' 
@@ -546,14 +546,14 @@ Can you provide:
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer shrink-0 max-w-full ${
                   isSelected
                     ? 'bg-amber-500 text-neutral-950 border-amber-500 font-bold shadow-xs'
                     : 'bg-white dark:bg-neutral-950 border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-neutral-850'
                 }`}
               >
-                <span>{cat}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-md ${
+                <span className="truncate max-w-[190px] sm:max-w-none">{cat}</span>
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-md shrink-0 ${
                   isSelected 
                     ? 'bg-black/15 text-neutral-950 font-bold' 
                     : 'bg-slate-100 dark:bg-neutral-800 text-slate-500 dark:text-neutral-400'
@@ -628,10 +628,10 @@ Can you provide:
                 }`}
               >
                 {/* CARD BODY */}
-                <div className="p-4 sm:p-6 space-y-4">
+                <div className="p-4 sm:p-6 space-y-3.5 sm:space-y-4">
                   {/* Clean Unboxed Metadata Header (Zero-Pill Rule) */}
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-neutral-400 flex-wrap">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex-1 min-w-0 flex items-center gap-x-2 gap-y-1 text-[11px] text-slate-500 dark:text-neutral-400 flex-wrap leading-snug">
                       <span className="font-bold text-amber-600 dark:text-amber-400">
                         {opp.provider}
                       </span>
@@ -646,14 +646,14 @@ Can you provide:
                         </>
                       )}
                       <span aria-hidden="true" className="text-slate-300 dark:text-neutral-700">·</span>
-                      <span className="flex items-center gap-1">
-                        <span className={`w-1.5 h-1.5 rounded-full ${isRolling ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+                      <span className="inline-flex items-center gap-1">
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isRolling ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
                         <span>{opp.deadline}</span>
                       </span>
                     </div>
 
-                    {/* Bookmark & Share Actions */}
-                    <div className="flex items-center gap-1 shrink-0 ml-auto">
+                    {/* Bookmark & Share Actions pinned cleanly to top-right */}
+                    <div className="flex items-center gap-0.5 shrink-0 -mt-1 -mr-1">
                       <button
                         onClick={(e) => toggleBookmark(opp.id, e)}
                         className={`p-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
@@ -696,13 +696,13 @@ Can you provide:
 
                   {/* High-Contrast Capital / Grant Financial Block */}
                   {opp.grantAmount && (
-                    <div className="flex items-center justify-between p-3 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 flex-wrap gap-2">
-                      <div className="space-y-0.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200/80 dark:border-neutral-800 gap-2.5">
+                      <div className="space-y-0.5 flex-1 min-w-0">
                         <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-neutral-400 block">
                           Grant / Capital Allocation
                         </span>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm sm:text-base font-black text-slate-900 dark:text-amber-300 font-display">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm sm:text-base font-black text-slate-900 dark:text-amber-300 font-display leading-snug">
                             {opp.grantAmount}
                           </span>
                           {opp.isEquityFree && (
@@ -714,7 +714,7 @@ Can you provide:
                       </div>
 
                       {/* Readiness Progress Indicator */}
-                      <div className="text-right">
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/70 dark:border-neutral-800/80 shrink-0">
                         <span className="text-[10px] font-mono text-slate-400 dark:text-neutral-500 uppercase">
                           Prerequisites
                         </span>

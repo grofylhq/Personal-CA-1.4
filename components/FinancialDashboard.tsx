@@ -292,21 +292,19 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6 md:space-y-8 animate-fade-in pb-24 px-1.5 sm:px-4 md:px-6 max-w-7xl mx-auto pt-1 sm:pt-3">
+    <div className="w-full max-w-7xl mx-auto space-y-4 sm:space-y-6 md:space-y-8 animate-fade-in pb-24 px-1 sm:px-4 md:px-6 pt-1 sm:pt-3 overflow-x-hidden box-border">
       
       {/* 1. EXECUTIVE ACTION & STATUS BAR */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white dark:bg-[#0a0a0a] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-white/[0.08] shadow-xs">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-[#0a0a0a] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-white/[0.08] shadow-xs w-full min-w-0 overflow-hidden">
+        <div className="flex items-start sm:items-center gap-3 w-full sm:w-auto flex-1 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold shrink-0">
             <BarChart3 size={18} />
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm sm:text-base font-display font-black text-slate-900 dark:text-white uppercase tracking-wider truncate">
-                Financial Dashboard & Analytics
-              </h1>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-neutral-400 font-medium truncate">
+          <div className="flex-1 min-w-0">
+            <h1 className="text-xs sm:text-base font-display font-black text-slate-900 dark:text-white uppercase tracking-wider leading-tight break-words sm:truncate">
+              Financial Dashboard & Analytics
+            </h1>
+            <p className="text-[11px] text-slate-500 dark:text-neutral-400 font-medium leading-snug mt-0.5 break-words sm:truncate">
               Real-time wealth tracking, liquidity metrics & compound roadmap
             </p>
           </div>
@@ -322,15 +320,15 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
       </div>
 
       {/* 2. HERO BENTO GRID: Financial Vitality Score & Quick Reconciliations */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 w-full min-w-0">
         
         {/* Vitality Score Card (8 Columns) */}
-        <div className="lg:col-span-8 bg-white dark:bg-[#0a0a0a] rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-white/[0.08] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div className="lg:col-span-8 bg-white dark:bg-[#0a0a0a] rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-slate-200 dark:border-white/[0.08] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-6 relative overflow-hidden min-w-0">
           <div className="absolute top-0 left-0 w-80 h-80 bg-brand-500/5 dark:bg-white/[0.02] rounded-full -ml-40 -mt-40 blur-3xl pointer-events-none" />
           
-          <div className="flex-1 space-y-3.5 relative z-10 text-center sm:text-left w-full">
-            <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-neutral-400 font-mono">
-              <ShieldCheck size={14} className="text-emerald-500" />
+          <div className="flex-1 space-y-3.5 relative z-10 text-center sm:text-left w-full min-w-0">
+            <div className="inline-flex flex-wrap items-center justify-center sm:justify-start gap-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-neutral-400 font-mono">
+              <ShieldCheck size={14} className="text-emerald-500 shrink-0" />
               <span>Statutory Health Framework</span>
               <span aria-hidden="true">·</span>
               <span className={`font-bold ${health.color}`}>{health.label}</span>
@@ -340,26 +338,26 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
               <h2 className="text-xl sm:text-2xl lg:text-3xl font-display font-black text-slate-900 dark:text-white tracking-tight">
                 Financial Vitality Score
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-300 mt-1 max-w-md font-normal leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-300 mt-1 max-w-md mx-auto sm:mx-0 font-normal leading-relaxed">
                 {health.description}
               </p>
             </div>
             
             {/* Contributor indicators */}
-            <div className="grid grid-cols-2 gap-2 sm:gap-3 pt-1">
-              <div className="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200/80 dark:border-white/[0.08] text-left">
-                <span className="text-[10px] font-mono uppercase text-slate-400 dark:text-neutral-500 block">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 pt-1 w-full min-w-0">
+              <div className="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200/80 dark:border-white/[0.08] text-left min-w-0 overflow-hidden">
+                <span className="text-[9px] sm:text-[10px] font-mono uppercase text-slate-400 dark:text-neutral-500 block leading-tight">
                   Savings Ratio
                 </span>
-                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5 block">
+                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-1 block leading-snug break-words">
                   {savingsRate.toFixed(0)}% of monthly revenue
                 </span>
               </div>
-              <div className="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200/80 dark:border-white/[0.08] text-left">
-                <span className="text-[10px] font-mono uppercase text-slate-400 dark:text-neutral-500 block">
+              <div className="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200/80 dark:border-white/[0.08] text-left min-w-0 overflow-hidden">
+                <span className="text-[9px] sm:text-[10px] font-mono uppercase text-slate-400 dark:text-neutral-500 block leading-tight">
                   Debt-to-Asset Leverage
                 </span>
-                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5 block">
+                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-1 block leading-snug break-words">
                   {((totalLiabilities / (totalAssetsSum || 1)) * 100).toFixed(0)}% debt ratio
                 </span>
               </div>
@@ -809,13 +807,13 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
       </div>
 
       {/* 8. COMPOUND TRAJECTORY & FIRE SIMULATION ENGINE */}
-      <div className="bg-white dark:bg-[#0a0a0a] p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-white/[0.08] shadow-xs space-y-6 apple-card">
+      <div className="bg-white dark:bg-[#0a0a0a] p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-white/[0.08] shadow-xs space-y-5 sm:space-y-6 apple-card min-w-0 overflow-hidden">
         {/* Top Header & Inspected Year Card */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-white/[0.08] relative z-10">
-          <div className="space-y-1.5 flex-1">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-white/[0.08] relative z-10 min-w-0">
+          <div className="space-y-1.5 flex-1 min-w-0">
             <div className="flex items-center gap-2 text-xs text-brand-600 dark:text-brand-400 font-mono">
-              <Sparkles size={13} />
-              <span>Multi-Trajectory Compound Simulation</span>
+              <Sparkles size={13} className="shrink-0" />
+              <span className="truncate">Multi-Trajectory Compound Simulation</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-display font-black text-slate-900 dark:text-white tracking-tight">
               Financial Freedom Trajectory
@@ -826,7 +824,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
           </div>
 
           {/* Inspected Target Card */}
-          <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200/80 dark:border-white/[0.08] shrink-0 w-full sm:w-auto min-w-[220px]">
+          <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200/80 dark:border-white/[0.08] shrink-0 w-full sm:w-auto min-w-0 sm:min-w-[220px]">
             <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 dark:text-neutral-500 uppercase">
               <span>Inspecting Year {selectedProjectionYear}</span>
               <span className="text-emerald-600 dark:text-emerald-400 font-bold">+{selectedYearData.yearIndex} Yrs</span>
@@ -842,14 +840,14 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
         </div>
 
         {/* Responsive Controls Toolbar */}
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200/80 dark:border-white/[0.08] relative z-10">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200/80 dark:border-white/[0.08] relative z-10 w-full min-w-0">
           {/* Segmented View Mode Tabs with Apple Fluid Spring Pill */}
-          <div className="relative flex items-center bg-slate-200/70 dark:bg-[#0a0a0a] p-1 rounded-xl border border-transparent dark:border-white/[0.06]">
+          <div className="relative grid grid-cols-3 sm:flex items-center bg-slate-200/70 dark:bg-[#0a0a0a] p-1 rounded-xl border border-transparent dark:border-white/[0.06] w-full sm:w-auto min-w-0">
             {(['breakdown', 'scenarios', 'cashflow'] as const).map(mode => (
               <button
                 key={mode}
                 onClick={() => setProjectionViewMode(mode)}
-                className={`relative z-10 flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer flex items-center justify-center gap-1.5 ${
+                className={`relative z-10 px-2 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors duration-200 cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 ${
                   projectionViewMode === mode
                     ? 'text-slate-900 dark:text-white'
                     : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
@@ -862,18 +860,18 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                     transition={{ type: "spring", stiffness: 450, damping: 35 }}
                   />
                 )}
-                <span className="relative z-10 flex items-center gap-1.5">
-                  {mode === 'breakdown' && <><Layers size={13} className="text-teal-500" /><span>Breakdown</span></>}
-                  {mode === 'scenarios' && <><Activity size={13} className="text-brand-500" /><span>Scenarios</span></>}
-                  {mode === 'cashflow' && <><BarChart3 size={13} className="text-indigo-500" /><span>Velocity</span></>}
+                <span className="relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 truncate">
+                  {mode === 'breakdown' && <><Layers size={12} className="text-teal-500 shrink-0" /><span className="truncate">Breakdown</span></>}
+                  {mode === 'scenarios' && <><Activity size={12} className="text-brand-500 shrink-0" /><span className="truncate">Scenarios</span></>}
+                  {mode === 'cashflow' && <><BarChart3 size={12} className="text-indigo-500 shrink-0" /><span className="truncate">Velocity</span></>}
                 </span>
               </button>
             ))}
           </div>
 
           {/* Time Horizon Selector & Inflation Toggle */}
-          <div className="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
-            <div className="relative flex items-center bg-slate-200/70 dark:bg-[#0a0a0a] p-1 rounded-xl border border-transparent dark:border-white/[0.06]">
+          <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto min-w-0">
+            <div className="relative flex items-center bg-slate-200/70 dark:bg-[#0a0a0a] p-1 rounded-xl border border-transparent dark:border-white/[0.06] shrink-0">
               {[5, 10, 15, 20].map((horizon) => (
                 <button
                   key={horizon}
@@ -881,7 +879,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                     setProjectionHorizon(horizon);
                     setSelectedProjectionYear(currentYear + horizon);
                   }}
-                  className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-colors duration-200 cursor-pointer ${
+                  className={`relative z-10 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-mono font-bold transition-colors duration-200 cursor-pointer ${
                     projectionHorizon === horizon
                       ? 'text-slate-900 dark:text-white'
                       : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
@@ -901,33 +899,35 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
 
             <button
               onClick={() => setAdjustForInflation(!adjustForInflation)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border flex items-center gap-1.5 cursor-pointer ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all border flex items-center gap-1.5 cursor-pointer shrink-0 ${
                 adjustForInflation 
                   ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400' 
                   : 'bg-white dark:bg-[#0a0a0a] border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-neutral-400'
               }`}
               title="Toggle between Nominal Value and Inflation-Adjusted (6% CPI)"
             >
-              <Flame size={13} className={adjustForInflation ? "text-amber-500" : "text-slate-400"} />
-              <span>{adjustForInflation ? 'Real (-6% CPI)' : 'Nominal'}</span>
+              <Flame size={13} className={adjustForInflation ? "text-amber-500 shrink-0" : "text-slate-400 shrink-0"} />
+              <span className="whitespace-nowrap">{adjustForInflation ? 'Real (-6%)' : 'Nominal'}</span>
             </button>
           </div>
         </div>
 
         {/* Dynamic CAGR Slider & Preset Strategy Buttons */}
-        <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200/80 dark:border-white/[0.08] space-y-3 relative z-10">
+        <div className="p-3 sm:p-4 rounded-xl bg-slate-50 dark:bg-[#141414] border border-slate-200/80 dark:border-white/[0.08] space-y-3 relative z-10 w-full min-w-0">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2">
-              <Sliders size={14} className="text-brand-500" />
-              <span className="text-xs font-mono font-bold text-slate-700 dark:text-neutral-300 uppercase tracking-wider">
-                Compounding Yield:
-              </span>
+            <div className="flex items-center justify-between sm:justify-start gap-2">
+              <div className="flex items-center gap-2">
+                <Sliders size={14} className="text-brand-500 shrink-0" />
+                <span className="text-xs font-mono font-bold text-slate-700 dark:text-neutral-300 uppercase tracking-wider">
+                  Compounding Yield:
+                </span>
+              </div>
               <span className="text-xs font-mono font-bold text-brand-600 dark:text-brand-400 bg-brand-500/10 px-2 py-0.5 rounded-lg border border-brand-500/20">
                 {customGrowthRate}% p.a.
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
               {[
                 { rate: 8, label: '8% FD/Debt', activeBg: 'bg-indigo-600' },
                 { rate: 12, label: '12% Nifty', activeBg: 'bg-teal-600' },
@@ -936,7 +936,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                 <button
                   key={preset.rate}
                   onClick={() => setCustomGrowthRate(preset.rate)}
-                  className={`relative z-10 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-colors cursor-pointer ${
+                  className={`relative z-10 px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[10px] font-bold uppercase transition-colors cursor-pointer text-center justify-center flex items-center ${
                     customGrowthRate === preset.rate
                       ? 'text-white'
                       : 'bg-white dark:bg-[#0a0a0a] text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-white/[0.08]'
@@ -949,7 +949,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                       transition={{ type: "spring", stiffness: 450, damping: 32 }}
                     />
                   )}
-                  {preset.label}
+                  <span className="truncate">{preset.label}</span>
                 </button>
               ))}
             </div>
@@ -971,12 +971,12 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
         </div>
 
         {/* Recharts Canvas */}
-        <div className="h-64 sm:h-80 md:h-96 w-full">
+        <div className="h-64 sm:h-80 md:h-96 w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
             {projectionViewMode === 'breakdown' ? (
               <AreaChart 
                 data={projectionData} 
-                margin={{ top: 15, right: 8, left: -22, bottom: 0 }}
+                margin={{ top: 15, right: 8, left: 0, bottom: 0 }}
                 onClick={(e: any) => {
                   if (e && e.activeLabel) setSelectedProjectionYear(parseInt(e.activeLabel));
                 }}
@@ -999,7 +999,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                   tickLine={false} 
                   tick={{ fill: '#64748b', fontSize: 10, fontWeight: 500 }}
                   tickFormatter={(v) => formatINR(v)}
-                  width={48}
+                  width={54}
                 />
                 <ReferenceLine 
                   x={selectedProjectionYear.toString()} 
@@ -1033,7 +1033,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             ) : projectionViewMode === 'scenarios' ? (
               <LineChart 
                 data={projectionData} 
-                margin={{ top: 15, right: 8, left: -22, bottom: 0 }}
+                margin={{ top: 15, right: 8, left: 0, bottom: 0 }}
                 onClick={(e: any) => {
                   if (e && e.activeLabel) setSelectedProjectionYear(parseInt(e.activeLabel));
                 }}
@@ -1046,7 +1046,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                   tickLine={false} 
                   tick={{ fill: '#64748b', fontSize: 10, fontWeight: 500 }}
                   tickFormatter={(v) => formatINR(v)}
-                  width={48}
+                  width={54}
                 />
                 <ReferenceLine 
                   x={selectedProjectionYear.toString()} 
@@ -1073,7 +1073,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             ) : (
               <BarChart 
                 data={projectionData} 
-                margin={{ top: 15, right: 8, left: -22, bottom: 0 }}
+                margin={{ top: 15, right: 8, left: 0, bottom: 0 }}
                 onClick={(e: any) => {
                   if (e && e.activeLabel) setSelectedProjectionYear(parseInt(e.activeLabel));
                 }}
@@ -1086,7 +1086,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
                   tickLine={false} 
                   tick={{ fill: '#64748b', fontSize: 10, fontWeight: 500 }}
                   tickFormatter={(v) => formatINR(v)}
-                  width={48}
+                  width={54}
                 />
                 <ReferenceLine 
                   x={selectedProjectionYear.toString()} 
