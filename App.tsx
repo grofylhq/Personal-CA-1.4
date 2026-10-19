@@ -25,7 +25,7 @@ import { AppleGlobalEffectsObserver, APPLE_SPRING } from './components/ui/apple-
 import { FileThumbnail } from './components/FileThumbnail';
 import PromptBar from './components/PromptBar';
 import { Attachment01Icon, Globe02Icon, ChartLineData01Icon, File02Icon, Mail01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
-import { SUGGESTIONS } from './constants';
+import { SUGGESTIONS, AVAILABLE_AI_MODELS } from './constants';
 import { getPersonalizedGreeting, GreetingData } from './utils/greeting';
 import { marked } from 'marked';
 import { 
@@ -62,7 +62,8 @@ import {
   WifiOff,
   RotateCcw,
   Printer,
-  Settings
+  Settings,
+  Cpu
 } from 'lucide-react';
 
 const ThinkingDots: React.FC = () => {
@@ -446,6 +447,7 @@ const App: React.FC = () => {
   const [showSubscription, setShowSubscription] = useState(false);
   const [showGuidedLearning, setShowGuidedLearning] = useState(false);
   const [showQuickActions, setShowQuickActions] = useState(false);
+  const [showModelSelector, setShowModelSelector] = useState(false);
   const [isVoiceAssistantOpen, setIsVoiceAssistantOpen] = useState(false);
   const [activeDraft, setActiveDraft] = useState<DraftDocument | null>(null);
   const [isDraftFullscreen, setIsDraftFullscreen] = useState(false);
@@ -496,6 +498,8 @@ const App: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const quickActionsRef = useRef<HTMLDivElement>(null);
   const strategicBtnRef = useRef<HTMLButtonElement>(null);
+  const modelSelectorRef = useRef<HTMLDivElement>(null);
+  const modelBtnRef = useRef<HTMLButtonElement>(null);
 
   const currentModelMsgIdRef = useRef<string | null>(null);
   const latestDraftRef = useRef<DraftDocument | null>(null);
@@ -681,6 +685,13 @@ const App: React.FC = () => {
         !strategicBtnRef.current?.contains(target)
       ) {
         setShowQuickActions(false);
+      }
+      if (
+        modelSelectorRef.current &&
+        !modelSelectorRef.current.contains(target) &&
+        !modelBtnRef.current?.contains(target)
+      ) {
+        setShowModelSelector(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -1903,7 +1914,6 @@ Our premium shared statutory AI engine is currently experiencing high query volu
                   className="flex-1 flex flex-col items-center justify-center px-6 md:px-10 pb-12"
                 >
                    <div className="mb-8 relative">
-                     <div className="absolute inset-0 bg-brand-400/20 dark:bg-brand-400/15 rounded-full blur-3xl scale-150 animate-apple-glow"></div>
                      <div className="w-24 h-24 relative z-10 animate-float"> <Logo size={96} className="shadow-2xl rounded-3xl" /> </div>
                    </div>
                    <h2 className="text-3xl md:text-5xl font-display font-bold text-slate-900 dark:text-white mb-2 text-center tracking-tight">Personal CFO</h2>
@@ -2485,6 +2495,82 @@ Please format this beautifully, reference appropriate statutory provisions (like
                           )}
                         </AnimatePresence>
 
+                        {/* AI Model Selection Popup - Shifted from System Settings */}
+                        <AnimatePresence>
+                          {showModelSelector && (
+                            <motion.div
+                              initial={{ opacity: 0, scale: 0.92, y: 12, filter: 'blur(6px)' }}
+                              animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+                              exit={{ opacity: 0, scale: 0.94, y: 8, filter: 'blur(4px)' }}
+                              transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                              className="absolute bottom-[calc(100%+14px)] left-2 w-[calc(100vw-2rem)] sm:w-96 max-h-[380px] overflow-y-auto custom-scrollbar apple-glass rounded-2xl shadow-2xl p-2.5 z-50 origin-bottom-left"
+                            >
+                              <div ref={modelSelectorRef} className="space-y-1.5">
+                                <div className="px-2.5 py-1.5 border-b border-slate-200/70 dark:border-white/10 mb-1">
+                                  <h4 className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest">AI Statutory Intelligence Model</h4>
+                                  <p className="text-[9px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Select active engine for CFO advisory, tax computations & drafting</p>
+                                </div>
+                                {AVAILABLE_AI_MODELS.map((m) => {
+                                  const activeModelKey = currentUser?.profile?.preferredModel || selectedModel || 'inclusionai/ling-3.1-flash';
+                                  const isSelected = activeModelKey === m.key;
+                                  return (
+                                    <button
+                                      key={m.key}
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        setSelectedModel(m.key);
+                                        if (currentUser) {
+                                          updateProfile({ ...currentUser.profile, preferredModel: m.key });
+                                        }
+                                        setShowModelSelector(false);
+                                      }}
+                                      className={`w-full text-left p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 apple-tap ${
+                                        isSelected
+                                          ? 'bg-brand-500/10 dark:bg-brand-500/15 border-brand-500/50 shadow-xs ring-1 ring-brand-500/20'
+                                          : 'bg-transparent border-transparent hover:bg-slate-100/80 dark:hover:bg-white/5'
+                                      }`}
+                                    >
+                                      <div className="flex items-center gap-2.5 min-w-0">
+                                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
+                                          isSelected
+                                            ? 'bg-brand-500 text-white border-brand-400'
+                                            : 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/10'
+                                        }`}>
+                                          {m.key === 'auto' ? <Sparkles size={14} className={isSelected ? 'animate-pulse' : ''} /> : <Cpu size={14} />}
+                                        </div>
+                                        <div className="min-w-0">
+                                          <div className="flex items-center gap-1.5 flex-wrap">
+                                            <span className="text-xs font-bold text-slate-900 dark:text-white truncate">{m.name}</span>
+                                            {m.badge && (
+                                              <span className="px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider bg-brand-500/20 text-brand-700 dark:text-brand-300 border border-brand-500/30">
+                                                {m.badge}
+                                              </span>
+                                            )}
+                                          </div>
+                                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 line-clamp-2 leading-snug">
+                                            {m.description}
+                                          </p>
+                                        </div>
+                                      </div>
+                                      <div className="shrink-0">
+                                        {isSelected ? (
+                                          <div className="w-5 h-5 rounded-full bg-brand-500 text-white flex items-center justify-center shadow-xs">
+                                            <Check size={12} strokeWidth={3} />
+                                          </div>
+                                        ) : (
+                                          <div className="w-5 h-5 rounded-full border border-slate-300 dark:border-white/20" />
+                                        )}
+                                      </div>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+
                         <input type="file" ref={fileInputRef} className="hidden" multiple onChange={onFilesSelected} accept="*/*" />
                         <BorderBeam 
                           size="md" 
@@ -2512,7 +2598,10 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                   <button 
                                     ref={strategicBtnRef}
                                     type="button"
-                                    onClick={() => setShowQuickActions(prev => !prev)} 
+                                    onClick={() => {
+                                      setShowQuickActions(prev => !prev);
+                                      setShowModelSelector(false);
+                                    }} 
                                     title="Strategic Options & Uploads"
                                     aria-label="Strategic Options & Uploads"
                                     className={`h-[28px] w-[28px] flex items-center justify-center rounded-full transition-all border shadow-xs cursor-pointer ${
@@ -2525,23 +2614,36 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                   </button>
                                 </div>
 
-                                {/* Improve Prompt */}
-                                <button 
-                                  type="button"
-                                  onClick={optimizePrompt}
-                                  disabled={!input.trim() || isOptimizing}
-                                  className={`h-[28px] flex items-center gap-1.5 px-3 py-1 rounded-full transition-all border shrink-0 text-[10px] font-bold shadow-xs ${
-                                    isOptimizing 
-                                      ? 'bg-amber-500 text-white animate-pulse border-transparent' 
-                                      : input.trim()
-                                        ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-300/70 dark:border-amber-500/30 hover:bg-amber-100 dark:hover:bg-amber-500/20 cursor-pointer'
-                                        : 'bg-transparent text-slate-400 dark:text-slate-500 border-slate-200/60 dark:border-white/5 opacity-50 cursor-not-allowed'
-                                  }`}
-                                  title="Improve prompt with CFO & statutory precision"
-                                >
-                                  {isOptimizing ? <Loader2 size={11} className="animate-spin text-white" /> : <Wand2 size={11} className={input.trim() ? "text-amber-600 dark:text-amber-400" : "text-slate-400"} />}
-                                  <span className="whitespace-nowrap">Improve Prompt</span>
-                                </button>
+                                {/* AI Model Select Button */}
+                                {(() => {
+                                  const activeModelKey = currentUser?.profile?.preferredModel || selectedModel || 'inclusionai/ling-3.1-flash';
+                                  const activeModelObj = AVAILABLE_AI_MODELS.find(m => m.key === activeModelKey) || AVAILABLE_AI_MODELS[0];
+                                  return (
+                                    <button 
+                                      ref={modelBtnRef}
+                                      type="button"
+                                      onClick={() => {
+                                        setShowModelSelector(prev => !prev);
+                                        setShowQuickActions(false);
+                                      }}
+                                      className={`h-[28px] flex items-center gap-1.5 px-3 py-1 rounded-full transition-all border shrink-0 text-[10px] font-bold shadow-xs cursor-pointer ${
+                                        showModelSelector
+                                          ? 'bg-brand-600 text-white border-brand-500 dark:bg-brand-500 dark:text-black'
+                                          : 'bg-slate-100 dark:bg-white/5 text-slate-800 dark:text-slate-200 border-slate-300/70 dark:border-white/10 hover:bg-slate-200/70 dark:hover:bg-white/10'
+                                      }`}
+                                      title={`Active AI Model: ${activeModelObj.name}`}
+                                      aria-label="Select AI Model"
+                                    >
+                                      {activeModelKey === 'auto' ? (
+                                        <Sparkles size={11} className={showModelSelector ? "text-current" : "text-brand-600 dark:text-brand-400"} />
+                                      ) : (
+                                        <Cpu size={11} className={showModelSelector ? "text-current" : "text-brand-600 dark:text-brand-400"} />
+                                      )}
+                                      <span className="whitespace-nowrap">AI Model</span>
+                                      <ChevronDown size={11} className={`transition-transform duration-200 opacity-70 ${showModelSelector ? 'rotate-180' : ''}`} />
+                                    </button>
+                                  );
+                                })()}
                               </div>
                             }
                             enableTokenMenu={false}

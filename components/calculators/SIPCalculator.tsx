@@ -491,56 +491,56 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
       </div>
 
       {/* METRICS DISPLAY SUMMARY HUD CARD */}
-      <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-3xl p-4 sm:p-6 text-white shadow-xl relative overflow-hidden">
         <div className="absolute right-0 top-0 p-4 opacity-5 pointer-events-none">
           <Coins size={120} />
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pb-6 border-b border-white/10 relative z-10">
-          <div>
-            <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold mb-1">Capital Invested</p>
-            <p className="text-lg font-mono font-bold text-slate-200">₹{computation.totalInvested.toLocaleString()}</p>
+        <div className="grid grid-cols-2 @md:grid-cols-4 md:grid-cols-4 gap-4 pb-6 border-b border-white/10 relative z-10 font-mono tabular-nums">
+          <div className="min-w-0">
+            <p className="text-[9px] font-sans text-slate-400 uppercase tracking-widest font-bold mb-1">Capital Invested</p>
+            <p className="text-base sm:text-lg font-bold text-slate-200 break-words">₹{computation.totalInvested.toLocaleString('en-IN')}</p>
           </div>
-          <div>
-            <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold mb-1">Gross Compound Gains</p>
-            <p className="text-lg font-mono font-bold text-emerald-400">₹{computation.grossGains.toLocaleString()}</p>
+          <div className="min-w-0">
+            <p className="text-[9px] font-sans text-slate-400 uppercase tracking-widest font-bold mb-1">Gross Compound Gains</p>
+            <p className="text-base sm:text-lg font-bold text-emerald-400 break-words">₹{computation.grossGains.toLocaleString('en-IN')}</p>
           </div>
-          <div>
-            <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold mb-1">LTCG Tax Outgo (12.5%)</p>
-            <p className="text-lg font-mono font-bold text-rose-400">
-              {enableLtcgTax ? `-₹${computation.finalLtcgTax.toLocaleString()}` : '₹0 (Exempt)'}
+          <div className="min-w-0">
+            <p className="text-[9px] font-sans text-slate-400 uppercase tracking-widest font-bold mb-1">LTCG Tax Outgo (12.5%)</p>
+            <p className="text-base sm:text-lg font-bold text-rose-400 break-words">
+              {enableLtcgTax ? `-₹${computation.finalLtcgTax.toLocaleString('en-IN')}` : '₹0 (Exempt)'}
             </p>
           </div>
           <div>
-            <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold mb-1">Wealth Multiplier</p>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-500/20 text-brand-300 rounded-lg text-xs font-mono font-black border border-brand-500/30">
+            <p className="text-[9px] font-sans text-slate-400 uppercase tracking-widest font-bold mb-1">Wealth Multiplier</p>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-500/20 text-brand-300 rounded-lg text-xs font-mono tabular-nums font-black border border-brand-500/30">
               <ArrowUpRight size={14} /> {computation.multiplier}x Yield
             </span>
           </div>
         </div>
 
-        <div className="pt-6 relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
-          <div>
+        <div className="pt-6 relative z-10 grid grid-cols-1 @sm:grid-cols-2 md:grid-cols-2 gap-6 items-end">
+          <div className="min-w-0">
             <p className="text-[10px] text-brand-300 uppercase tracking-widest font-black mb-1">
               Estimated Net Maturity Corpus
             </p>
-            <p className="text-3xl sm:text-4xl font-display font-black tracking-tight text-white">
-              ₹{computation.postTaxCorpus.toLocaleString()}
+            <p className="text-2xl sm:text-3xl @lg:text-4xl font-mono tabular-nums font-black tracking-tight text-white break-words">
+              ₹{computation.postTaxCorpus.toLocaleString('en-IN')}
             </p>
             {enableLtcgTax && (
-              <p className="text-[10px] text-slate-400 mt-1">
-                * Gross Value: ₹{computation.grossCorpus.toLocaleString()} less ₹{computation.finalLtcgTax.toLocaleString()} LTCG Tax.
+              <p className="text-[10px] text-slate-400 mt-1 font-mono tabular-nums">
+                * Gross Value: ₹{computation.grossCorpus.toLocaleString('en-IN')} less ₹{computation.finalLtcgTax.toLocaleString('en-IN')} LTCG Tax.
               </p>
             )}
           </div>
 
           {adjustInflation && (
-            <div className="p-3.5 bg-white/5 border border-white/10 rounded-2xl">
+            <div className="p-3.5 bg-white/5 border border-white/10 rounded-2xl min-w-0">
               <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">
                 Real Purchasing Power Equivalent
               </p>
-              <p className="text-2xl font-mono font-bold text-teal-300 mt-0.5">
-                ₹{computation.realCorpus.toLocaleString()}
+              <p className="text-xl sm:text-2xl font-mono tabular-nums font-bold text-teal-300 mt-0.5 break-words">
+                ₹{computation.realCorpus.toLocaleString('en-IN')}
               </p>
               <p className="text-[9px] text-slate-400 mt-0.5 italic">
                 Equivalent buying power today discounted at {inflationRate}% inflation over {years} years.
@@ -551,9 +551,9 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
       </div>
 
       {/* VISUALIZATION TABS (CHART vs TABLE vs RATIO) */}
-      <div className="bg-white dark:bg-slate-950 p-5 border border-slate-200 dark:border-slate-850 rounded-2xl space-y-4">
+      <div className="bg-white dark:bg-slate-950 p-4 sm:p-5 border border-slate-200 dark:border-slate-850 rounded-2xl space-y-4">
         
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-900 pb-3">
+        <div className="flex flex-col @sm:flex-row sm:flex-row @sm:items-center sm:items-center justify-between border-b border-slate-200 dark:border-slate-900 pb-3 gap-2.5">
           <h4 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2">
             <BarChart2 size={16} className="text-brand-500" /> Capital Growth Trajectory
           </h4>
@@ -561,7 +561,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
           <div className="flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl gap-1">
             <button
               onClick={() => setActiveView('chart')}
-              className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all flex items-center gap-1 ${
+              className={`flex-1 sm:flex-initial min-h-[36px] px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1 cursor-pointer ${
                 activeView === 'chart' 
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' 
                   : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -571,7 +571,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
             </button>
             <button
               onClick={() => setActiveView('breakdown')}
-              className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all flex items-center gap-1 ${
+              className={`flex-1 sm:flex-initial min-h-[36px] px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1 cursor-pointer ${
                 activeView === 'breakdown' 
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' 
                   : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -581,7 +581,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
             </button>
             <button
               onClick={() => setActiveView('table')}
-              className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all flex items-center gap-1 ${
+              className={`flex-1 sm:flex-initial min-h-[36px] px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1 cursor-pointer ${
                 activeView === 'table' 
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' 
                   : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -612,7 +612,7 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
                 <YAxis stroke="#888888" fontSize={9} tickLine={false} axisLine={false} tickFormatter={(val) => `₹${(val / 100000).toFixed(0)}L`} />
                 <Tooltip 
                   contentStyle={{ backgroundColor: isDarkMode ? '#0a0a0a' : '#fff', borderRadius: '12px', border: isDarkMode ? '1px solid #1a1a1a' : '1px solid #e2e8f0', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
-                  formatter={(value: number) => [`₹${value.toLocaleString()}`]}
+                  formatter={(value: number) => [`₹${value.toLocaleString('en-IN')}`]}
                   labelStyle={{ color: isDarkMode ? '#a3a3a3' : '#64748b', fontSize: '10px', textTransform: 'uppercase' }}
                 />
                 <Area type="monotone" dataKey="postTaxValue" name="Post-Tax Corpus" stroke="#14b8a6" strokeWidth={3} fill="url(#colorPostTax)" animationDuration={1000} />
@@ -644,46 +644,79 @@ const SIPCalculator: React.FC<SIPCalculatorProps> = ({
                 <Tooltip 
                   contentStyle={{ backgroundColor: '#0a0a0a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }} 
                   itemStyle={{ color: '#fff', fontSize: '11px', fontWeight: 'bold' }} 
-                  formatter={(value: number) => [`₹${value.toLocaleString()}`]}
+                  formatter={(value: number) => [`₹${value.toLocaleString('en-IN')}`]}
                 />
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <span className="text-[10px] text-slate-400 font-bold uppercase">Net Multiplier</span>
-              <span className="text-2xl font-mono font-black text-slate-900 dark:text-white">
+              <span className="text-2xl font-mono tabular-nums font-black text-slate-900 dark:text-white">
                 {computation.multiplier}x
               </span>
             </div>
           </div>
         )}
 
-        {/* VIEW 3: DETAILED YEARLY AMORTIZATION TABLE */}
+        {/* VIEW 3: DETAILED YEARLY PROJECTION (Dual-View: Mobile Card Stack <640px & Full Table >=640px) */}
         {activeView === 'table' && (
-          <div className="overflow-x-auto max-h-64 scrollbar-thin">
-            <table className="w-full text-left text-xs font-mono">
-              <thead className="bg-slate-50 dark:bg-slate-900 text-[10px] font-black uppercase text-slate-400 sticky top-0">
-                <tr>
-                  <th className="p-2">Year</th>
-                  <th className="p-2">Invested Cap</th>
-                  <th className="p-2">Gross Value</th>
-                  <th className="p-2">LTCG Tax</th>
-                  <th className="p-2 text-emerald-600 dark:text-emerald-400">Post-Tax Value</th>
-                  <th className="p-2 text-brand-600 dark:text-brand-400">Real Power</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-900 text-slate-700 dark:text-slate-300">
-                {computation.tableData.map((row) => (
-                  <tr key={row.year} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/40">
-                    <td className="p-2 font-bold text-slate-900 dark:text-white">Yr {row.year}</td>
-                    <td className="p-2">₹{row.cumulativeInvested.toLocaleString()}</td>
-                    <td className="p-2">₹{row.grossCorpus.toLocaleString()}</td>
-                    <td className="p-2 text-rose-500">₹{row.ltcgTax.toLocaleString()}</td>
-                    <td className="p-2 font-bold text-emerald-600 dark:text-emerald-400">₹{row.postTaxCorpus.toLocaleString()}</td>
-                    <td className="p-2 font-bold text-brand-600 dark:text-brand-400">₹{row.realPurchasingPower.toLocaleString()}</td>
+          <div>
+            {/* Mobile Card Stack (< 640px) */}
+            <div className="@sm:hidden sm:hidden space-y-2.5 max-h-80 overflow-y-auto custom-scrollbar pr-1">
+              {computation.tableData.map((row) => (
+                <div key={row.year} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/[0.08] space-y-2 font-mono tabular-nums">
+                  <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-white/[0.06] pb-1.5">
+                    <span className="text-xs font-black text-slate-900 dark:text-white">Year {row.year}</span>
+                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Net: ₹{row.postTaxCorpus.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                    <div>
+                      <span className="text-[9px] font-sans uppercase text-slate-400 block">Invested Capital</span>
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">₹{row.cumulativeInvested.toLocaleString('en-IN')}</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] font-sans uppercase text-slate-400 block">Gross Corpus</span>
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">₹{row.grossCorpus.toLocaleString('en-IN')}</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] font-sans uppercase text-rose-500 block">LTCG Tax</span>
+                      <span className="font-semibold text-rose-500">₹{row.ltcgTax.toLocaleString('en-IN')}</span>
+                    </div>
+                    <div>
+                      <span className="text-[9px] font-sans uppercase text-brand-600 dark:text-brand-400 block">Real Power</span>
+                      <span className="font-bold text-brand-600 dark:text-brand-400">₹{row.realPurchasingPower.toLocaleString('en-IN')}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Tablet & Desktop Full Table (>= 640px) */}
+            <div className="hidden @sm:block sm:block overflow-x-auto max-h-72 custom-scrollbar">
+              <table className="w-full text-left text-xs font-mono tabular-nums">
+                <thead className="bg-slate-50 dark:bg-slate-900 text-[10px] font-sans font-black uppercase text-slate-400 sticky top-0 z-10">
+                  <tr>
+                    <th className="p-2.5">Year</th>
+                    <th className="p-2.5 text-right">Invested Cap</th>
+                    <th className="p-2.5 text-right">Gross Value</th>
+                    <th className="p-2.5 text-right">LTCG Tax</th>
+                    <th className="p-2.5 text-right text-emerald-600 dark:text-emerald-400">Post-Tax Value</th>
+                    <th className="p-2.5 text-right text-brand-600 dark:text-brand-400">Real Power</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-900 text-slate-700 dark:text-slate-300">
+                  {computation.tableData.map((row) => (
+                    <tr key={row.year} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/40">
+                      <td className="p-2.5 font-bold text-slate-900 dark:text-white">Yr {row.year}</td>
+                      <td className="p-2.5 text-right">₹{row.cumulativeInvested.toLocaleString('en-IN')}</td>
+                      <td className="p-2.5 text-right">₹{row.grossCorpus.toLocaleString('en-IN')}</td>
+                      <td className="p-2.5 text-right text-rose-500">₹{row.ltcgTax.toLocaleString('en-IN')}</td>
+                      <td className="p-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400">₹{row.postTaxCorpus.toLocaleString('en-IN')}</td>
+                      <td className="p-2.5 text-right font-bold text-brand-600 dark:text-brand-400">₹{row.realPurchasingPower.toLocaleString('en-IN')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

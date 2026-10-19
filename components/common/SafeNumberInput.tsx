@@ -121,10 +121,10 @@ export const SafeNumberInput: React.FC<SafeNumberInputProps> = ({
   const unitBadge = getUnitDisplay(numVal);
 
   return (
-    <div className={`space-y-1 ${className}`}>
-      <div className="flex justify-between items-center gap-1.5">
+    <div className={`space-y-1.5 min-w-0 ${className}`}>
+      <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-1">
         <div className="flex items-center gap-1 min-w-0">
-          <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+          <span className="block text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider leading-tight">
             {tooltipTerm || label ? (
               <FinancialTooltip term={tooltipTerm || label} iconOnly={true}>
                 {label}
@@ -136,19 +136,19 @@ export const SafeNumberInput: React.FC<SafeNumberInputProps> = ({
         </div>
 
         {/* Live Denomination / Unit Badge */}
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1 shrink-0 ml-auto">
           {isAtLimit && (
             <span className="inline-flex items-center gap-0.5 text-[8.5px] font-black uppercase tracking-tight px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
               <AlertCircle size={9} /> Max Cap
             </span>
           )}
           {unitBadge && (
-            <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 shadow-2xs">
+            <span className="text-[9.5px] font-mono tabular-nums font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 shadow-2xs">
               {unitBadge}
             </span>
           )}
           {desc && !unitBadge && (
-            <span className="text-[9px] text-slate-400 dark:text-slate-500 italic truncate max-w-[120px]">
+            <span className="text-[9px] text-slate-400 dark:text-slate-500 italic truncate max-w-[140px] sm:max-w-[180px]">
               {desc}
             </span>
           )}
@@ -157,12 +157,13 @@ export const SafeNumberInput: React.FC<SafeNumberInputProps> = ({
 
       <div className="relative">
         {effectivePrefix && (
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-xs font-bold pointer-events-none select-none">
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-xs font-mono font-bold pointer-events-none select-none">
             {effectivePrefix}
           </span>
         )}
         <input
           type="number"
+          inputMode="decimal"
           value={localVal}
           placeholder={placeholder}
           min={min}
@@ -172,14 +173,14 @@ export const SafeNumberInput: React.FC<SafeNumberInputProps> = ({
           onChange={handleChange}
           onBlur={handleBlur}
           maxLength={15}
-          className={`w-full ${effectivePrefix ? 'pl-7' : 'pl-3'} ${effectiveSuffix ? 'pr-9' : 'pr-3'} py-2.5 bg-slate-50 dark:bg-slate-900 border ${
+          className={`w-full min-h-[44px] ${effectivePrefix ? 'pl-8' : 'pl-3.5'} ${effectiveSuffix ? 'pr-11' : 'pr-3.5'} py-2.5 bg-slate-50 dark:bg-slate-900 border ${
             isAtLimit 
               ? 'border-amber-400 dark:border-amber-500/50 ring-1 ring-amber-400/20' 
               : 'border-slate-200 dark:border-slate-800'
-          } rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all dark:text-white disabled:opacity-50 ${inputClassName}`}
+          } rounded-xl text-sm font-mono tabular-nums font-semibold focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all dark:text-white disabled:opacity-50 ${inputClassName}`}
         />
         {effectiveSuffix && (
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-xs font-bold pointer-events-none select-none">
+          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-xs font-mono font-bold pointer-events-none select-none">
             {effectiveSuffix}
           </span>
         )}

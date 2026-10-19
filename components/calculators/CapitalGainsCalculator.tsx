@@ -297,7 +297,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile, onConsu
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Asset Class</span>
             <FinancialTooltip term="Asset Class" iconOnly={true} />
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 @sm:grid-cols-3 @md:grid-cols-5 md:grid-cols-5 gap-2">
             {[
               { id: 'Equity', label: 'Listed Equity', icon: Coins },
               { id: 'Property', label: 'Real Estate', icon: Building },
@@ -310,7 +310,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile, onConsu
                 <button
                   key={type.id}
                   onClick={() => setAssetType(type.id as AssetCategory)}
-                  className={`py-2.5 px-2 flex flex-col items-center gap-1 text-[10px] font-bold rounded-xl border transition-all ${
+                  className={`min-h-[48px] py-2.5 px-2 flex flex-col items-center justify-center gap-1 text-[10px] font-bold rounded-xl border transition-all cursor-pointer ${
                     assetType === type.id 
                       ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900' 
                       : 'bg-slate-50 dark:bg-slate-900 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
@@ -325,7 +325,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile, onConsu
         </div>
 
         {/* Pricing Inputs */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 @sm:grid-cols-3 sm:grid-cols-3 gap-4">
           <div className="space-y-1">
             <div className="flex justify-between items-center px-1">
               <div className="flex items-center gap-1">
@@ -333,7 +333,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile, onConsu
                 <FinancialTooltip term="Purchase Price" iconOnly={true} />
               </div>
               {purchasePrice > 0 && (
-                <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-[9.5px] font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
                   {formatIndianUnits(purchasePrice)}
                 </span>
               )}
@@ -345,7 +345,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile, onConsu
               value={purchasePrice === 0 ? '' : purchasePrice} 
               placeholder="0"
               onChange={(e) => setPurchasePrice(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.INVESTMENT_MAX))} 
-              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+              className="w-full min-h-[44px] p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-mono tabular-nums font-bold text-sm outline-none dark:text-white" 
             />
           </div>
           <div className="space-y-1">
@@ -355,7 +355,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile, onConsu
                 <FinancialTooltip term="Sale Consideration" iconOnly={true} />
               </div>
               {salePrice > 0 && (
-                <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-[9.5px] font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
                   {formatIndianUnits(salePrice)}
                 </span>
               )}
@@ -367,7 +367,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile, onConsu
               value={salePrice === 0 ? '' : salePrice} 
               placeholder="0"
               onChange={(e) => setSalePrice(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.INVESTMENT_MAX))} 
-              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+              className="w-full min-h-[44px] p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-mono tabular-nums font-bold text-sm outline-none dark:text-white" 
             />
           </div>
           <div className="space-y-1">
@@ -377,7 +377,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile, onConsu
                 <FinancialTooltip term="Transfer Expenses / Brokerage" iconOnly={true} />
               </div>
               {transferExpenses > 0 && (
-                <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-[9.5px] font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
                   {formatIndianUnits(transferExpenses)}
                 </span>
               )}
@@ -389,7 +389,7 @@ const CapitalGainsCalculator: React.FC<Props> = ({ initialData, profile, onConsu
               value={transferExpenses === 0 ? '' : transferExpenses} 
               placeholder="0"
               onChange={(e) => setTransferExpenses(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.INVESTMENT_MAX))} 
-              className="w-full p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white" 
+              className="w-full min-h-[44px] p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-mono tabular-nums font-bold text-sm outline-none dark:text-white" 
             />
           </div>
         </div>

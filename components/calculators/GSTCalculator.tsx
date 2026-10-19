@@ -454,60 +454,61 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
       </div>
 
       {/* Navigation tabs */}
-      <div className="flex bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl border border-slate-200/50 dark:border-slate-800">
+      <div className="flex bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl border border-slate-200/50 dark:border-slate-800 overflow-x-auto no-scrollbar">
         <button 
           onClick={() => setActiveTab('quick')} 
-          className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${activeTab === 'quick' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'}`}
+          className={`flex-1 min-h-[42px] px-2.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${activeTab === 'quick' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'}`}
         >
           Quick GST
         </button>
         <button 
           onClick={() => setActiveTab('invoice')} 
-          className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${activeTab === 'invoice' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'}`}
+          className={`flex-1 min-h-[42px] px-2.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${activeTab === 'invoice' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'}`}
         >
           Itemized Invoice
         </button>
         <button 
           onClick={() => setActiveTab('composition')} 
-          className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${activeTab === 'composition' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'}`}
+          className={`flex-1 min-h-[42px] px-2.5 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer ${activeTab === 'composition' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'}`}
         >
-          Composition Scheme
+          Composition
         </button>
       </div>
 
       {/* Global Supply Location selector (Shared between Quick & Invoice mode) */}
       {activeTab !== 'composition' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/80 rounded-2xl">
-          <div className="flex items-center justify-between sm:border-r border-slate-200/50 dark:border-slate-850 sm:pr-4">
-             <div className="flex items-center gap-2.5">
-                <Globe size={16} className="text-indigo-500" />
-                <div>
+        <div className="grid grid-cols-1 @sm:grid-cols-2 sm:grid-cols-2 gap-3 p-4 bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/80 rounded-2xl">
+          <div className="flex items-center justify-between @sm:border-r sm:border-r border-slate-200/50 dark:border-slate-850 @sm:pr-4 sm:pr-4">
+             <div className="flex items-center gap-2.5 min-w-0">
+                <Globe size={16} className="text-indigo-500 shrink-0" />
+                <div className="min-w-0">
                    <div className="flex items-center gap-1">
                       <span className="text-[10px] font-bold text-slate-400 uppercase leading-none">Inter-State Supply</span>
                       <FinancialTooltip term="Inter-State Supply" iconOnly={true} />
                    </div>
-                   <p className="text-xs text-slate-700 dark:text-slate-300 font-bold mt-1">
+                   <p className="text-xs text-slate-700 dark:text-slate-300 font-bold mt-1 truncate">
                      {isInterState ? 'IGST Applicable (Outside State)' : 'CGST + SGST (Local State)'}
                    </p>
                 </div>
              </div>
              <button 
                onClick={() => setIsInterState(!isInterState)}
-               className={`w-9 h-5 rounded-full p-0.5 transition-colors ${isInterState ? 'bg-brand-500' : 'bg-slate-300 dark:bg-slate-700'} relative shrink-0`}
+               className={`w-11 h-6 rounded-full p-0.5 transition-colors ${isInterState ? 'bg-brand-500' : 'bg-slate-300 dark:bg-slate-700'} relative shrink-0 cursor-pointer ml-2`}
+               aria-label="Toggle Inter-State Supply"
              >
-               <div className={`w-4 h-4 bg-white rounded-full transition-transform ${isInterState ? 'translate-x-4' : 'translate-x-0'}`}></div>
+               <div className={`w-5 h-5 bg-white rounded-full transition-transform ${isInterState ? 'translate-x-5' : 'translate-x-0'}`}></div>
              </button>
           </div>
 
-          <div className="flex items-center justify-between sm:pl-4">
-             <div className="flex items-center gap-2.5">
-                <Scale size={16} className="text-indigo-500" />
-                <div>
+          <div className="flex items-center justify-between @sm:pl-4 sm:pl-4 pt-2 @sm:pt-0 sm:pt-0 border-t @sm:border-t-0 sm:border-t-0 border-slate-200/50 dark:border-slate-850">
+             <div className="flex items-center gap-2.5 min-w-0">
+                <Scale size={16} className="text-indigo-500 shrink-0" />
+                <div className="min-w-0">
                    <div className="flex items-center gap-1">
                       <span className="text-[10px] font-bold text-slate-400 uppercase leading-none">Reverse Charge (RCM)</span>
                       <FinancialTooltip term="Reverse Charge (RCM)" iconOnly={true} />
                    </div>
-                   <p className="text-xs text-slate-700 dark:text-slate-300 font-bold mt-1">
+                   <p className="text-xs text-slate-700 dark:text-slate-300 font-bold mt-1 truncate">
                      {isRcm ? 'Recipient pays tax directly' : 'Supplier files standard GST'}
                    </p>
                 </div>
@@ -515,9 +516,10 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
              <button 
                disabled={activeTab === 'invoice'}
                onClick={() => setIsRcm(!isRcm)}
-               className={`w-9 h-5 rounded-full p-0.5 transition-colors ${isRcm ? 'bg-brand-500' : 'bg-slate-300 dark:bg-slate-700'} relative shrink-0 disabled:opacity-40`}
+               className={`w-11 h-6 rounded-full p-0.5 transition-colors ${isRcm ? 'bg-brand-500' : 'bg-slate-300 dark:bg-slate-700'} relative shrink-0 disabled:opacity-40 cursor-pointer ml-2`}
+               aria-label="Toggle Reverse Charge Mechanism"
              >
-               <div className={`w-4 h-4 bg-white rounded-full transition-transform ${isRcm ? 'translate-x-4' : 'translate-x-0'}`}></div>
+               <div className={`w-5 h-5 bg-white rounded-full transition-transform ${isRcm ? 'translate-x-5' : 'translate-x-0'}`}></div>
              </button>
           </div>
         </div>
@@ -526,12 +528,12 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
       {/* QUICK MODE */}
       {activeTab === 'quick' && (
         <div className="space-y-5 animate-fade-in">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 @sm:grid-cols-2 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <div className="flex justify-between items-center px-1">
                 <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Base Amount (₹)</label>
                 {amount > 0 && (
-                  <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 tabular-nums">
                     {formatIndianUnits(amount)}
                   </span>
                 )}
@@ -540,12 +542,13 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">₹</span>
                 <input 
                   type="number" 
+                  inputMode="decimal"
                   max={LIMITS.TURNOVER_MAX}
                   maxLength={15}
                   value={amount === 0 ? '' : amount} 
                   placeholder="0"
                   onChange={(e) => setAmount(e.target.value === '' ? 0 : clampSafe(parseFloat(e.target.value) || 0, 0, LIMITS.TURNOVER_MAX))}
-                  className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-bold text-sm outline-none dark:text-white"
+                  className="w-full min-h-[44px] pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl font-mono font-bold tabular-nums text-sm outline-none dark:text-white"
                 />
               </div>
             </div>
@@ -555,9 +558,9 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pricing Treatment</span>
                 <FinancialTooltip term="GST Exclusive" iconOnly={true} />
               </div>
-              <div className="flex bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl">
-                 <button onClick={() => setType('exclusive')} className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg transition-all ${type === 'exclusive' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>GST Exclusive</button>
-                 <button onClick={() => setType('inclusive')} className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg transition-all ${type === 'inclusive' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>GST Inclusive</button>
+              <div className="flex bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl min-h-[44px]">
+                 <button onClick={() => setType('exclusive')} className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg transition-all cursor-pointer ${type === 'exclusive' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>GST Exclusive</button>
+                 <button onClick={() => setType('inclusive')} className={`flex-1 py-1.5 text-[10px] font-bold rounded-lg transition-all cursor-pointer ${type === 'inclusive' ? 'bg-white dark:bg-slate-800 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>GST Inclusive</button>
               </div>
             </div>
           </div>
@@ -572,7 +575,7 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
                 <button
                   key={r}
                   onClick={() => setRate(r)}
-                  className={`py-2 text-[11px] font-bold rounded-xl border transition-all ${rate === r ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900' : 'bg-slate-50 dark:bg-slate-900 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+                  className={`min-h-[44px] py-2 text-xs font-mono font-bold tabular-nums rounded-xl border transition-all cursor-pointer ${rate === r ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900' : 'bg-slate-50 dark:bg-slate-900 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                 >
                   {r}%
                 </button>
@@ -582,48 +585,48 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
 
           {result && (
             <div className="space-y-4">
-              <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-[2.5rem] p-6 text-white shadow-xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 p-4 opacity-5"><Receipt size={100} /></div>
+              <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-3xl p-5 sm:p-6 text-white shadow-xl relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none"><Receipt size={100} /></div>
                 
-                <div className="flex justify-between items-end mb-6 border-b border-white/10 pb-4">
-                   <div>
+                <div className="flex flex-col @sm:flex-row sm:flex-row justify-between @sm:items-end sm:items-end gap-3 mb-6 border-b border-white/10 pb-4">
+                   <div className="min-w-0">
                       <span className="text-slate-400 text-[10px] uppercase tracking-widest font-bold block mb-1">Total Transaction Price (Inclusive)</span>
-                      <span className="text-3xl font-display font-bold text-indigo-400">₹{result.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                      <span className="text-2xl sm:text-3xl font-mono font-bold text-indigo-400 tabular-nums break-words">₹{result.total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                    </div>
-                   <div className="text-right">
+                   <div className="@sm:text-right sm:text-right">
                       <span className="text-slate-400 text-[10px] uppercase tracking-widest font-bold block mb-1">Net Base Value</span>
-                      <span className="text-lg font-bold text-white opacity-90">₹{result.net.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                      <span className="text-base sm:text-lg font-mono font-bold text-white opacity-90 tabular-nums">₹{result.net.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                    </div>
                 </div>
 
-                <div className="space-y-2.5 text-xs">
+                <div className="space-y-2.5 text-xs font-mono tabular-nums">
                    <div className="flex justify-between text-slate-400">
-                     <span>Total GST Component ({rate}%):</span>
-                     <span className="font-bold text-slate-200">₹{result.gst.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                     <span className="font-sans">Total GST Component ({rate}%):</span>
+                     <span className="font-bold text-slate-200">₹{result.gst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                    </div>
 
                    {!isInterState && !isRcm && (
-                     <div className="grid grid-cols-2 gap-4 p-3 bg-white/5 rounded-xl border border-white/10">
+                     <div className="grid grid-cols-1 @xs:grid-cols-2 sm:grid-cols-2 gap-3 p-3 bg-white/5 rounded-xl border border-white/10">
                         <div>
-                          <p className="text-[9px] text-slate-400 uppercase font-black">CGST (Central Tax: {rate/2}%)</p>
-                          <p className="text-sm font-mono font-bold mt-0.5 text-indigo-300">₹{result.cgst.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                          <p className="text-[9px] text-slate-400 font-sans uppercase font-black">CGST (Central Tax: {rate/2}%)</p>
+                          <p className="text-sm font-mono font-bold mt-0.5 text-indigo-300 tabular-nums">₹{result.cgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                         </div>
                         <div>
-                          <p className="text-[9px] text-slate-400 uppercase font-black">SGST (State Tax: {rate/2}%)</p>
-                          <p className="text-sm font-mono font-bold mt-0.5 text-indigo-300">₹{result.sgst.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                          <p className="text-[9px] text-slate-400 font-sans uppercase font-black">SGST (State Tax: {rate/2}%)</p>
+                          <p className="text-sm font-mono font-bold mt-0.5 text-indigo-300 tabular-nums">₹{result.sgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                         </div>
                      </div>
                    )}
 
                    {isInterState && !isRcm && (
                      <div className="p-3 bg-white/5 rounded-xl border border-white/10 flex justify-between items-center">
-                        <span className="text-[10px] text-slate-400 uppercase font-black">IGST (Integrated Tax: {rate}%)</span>
-                        <span className="text-sm font-mono font-bold text-indigo-300">₹{result.igst.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                        <span className="text-[10px] text-slate-400 font-sans uppercase font-black">IGST (Integrated Tax: {rate}%)</span>
+                        <span className="text-sm font-mono font-bold text-indigo-300 tabular-nums">₹{result.igst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                      </div>
                    )}
 
                    {isRcm && (
-                     <div className="p-3.5 bg-brand-500/10 border border-brand-500/20 text-brand-300 rounded-xl leading-relaxed text-[11px] font-medium">
+                     <div className="p-3.5 bg-brand-500/10 border border-brand-500/20 text-brand-300 rounded-xl leading-relaxed text-[11px] font-sans font-medium">
                         {result.rcmDutyText}
                      </div>
                    )}

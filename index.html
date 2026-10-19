@@ -25,7 +25,7 @@
     </script>
 
     <!-- Tailwind via CDN -->
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography,container-queries"></script>
     <!-- Google Identity Services (GIS) for Google Auth -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -557,6 +557,49 @@
       #root {
         min-height: 100%;
         width: 100%;
+      }
+
+      /* Container Query Context & Responsive Financial Ergonomics */
+      .cq-workspace {
+        container-type: inline-size;
+        container-name: workspace;
+      }
+
+      /* Tabular numerals discipline for all currency and financial metrics */
+      .font-mono,
+      .tabular-nums,
+      input[type="number"],
+      table td,
+      table th {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Touch-friendly range inputs across mobile & tablet */
+      input[type="range"] {
+        touch-action: pan-y;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 9999px;
+        cursor: pointer;
+      }
+      @media (max-width: 768px) {
+        input[type="range"] {
+          min-height: 28px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+          width: 24px;
+          height: 24px;
+        }
+      }
+
+      /* Safe area utilities for mobile notched devices */
+      .pb-safe {
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+      }
+      .pt-safe {
+        padding-top: max(0px, env(safe-area-inset-top, 0px));
       }
     </style>
 </head>

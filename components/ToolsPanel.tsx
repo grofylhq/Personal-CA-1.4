@@ -65,7 +65,10 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
       }
       return 'md:left-0 md:w-full right-0';
     }
-    return 'md:w-[500px] lg:w-[520px] xl:w-[540px]';
+    if (activeToolId) {
+      return 'sm:w-[88vw] sm:max-w-[740px] lg:w-[780px] xl:w-[900px]';
+    }
+    return 'sm:w-[420px] md:w-[460px] lg:w-[480px]';
   };
 
   const getIcon = (iconName: string, active: boolean) => {
@@ -145,7 +148,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 bg-slate-900/10 dark:bg-black/60 backdrop-blur-[2px] z-40 cursor-pointer"
+            className="fixed inset-0 bg-slate-900/20 dark:bg-black/65 backdrop-blur-[2px] z-40 cursor-pointer"
             onClick={onClose}
           />
 
@@ -157,46 +160,60 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
             className={`fixed inset-y-0 right-0 z-50 w-full ${getPanelWidthClass()} bg-white dark:bg-black shadow-2xl transition-all duration-300`}
           >
             <div className="h-full flex flex-col bg-white dark:bg-black border-l border-slate-200 dark:border-white/[0.08] transition-colors">
-          <div className="px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] flex justify-between items-center bg-white/90 dark:bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-10">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 dark:border-white/[0.08] flex justify-between items-center gap-2 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md sticky top-0 z-20 pt-safe">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               {activeToolId ? (
                 <button 
                   onClick={() => onSelectTool('')} 
-                  className="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-[#141414] text-slate-600 dark:text-slate-400 transition-colors shrink-0"
+                  className="min-w-[44px] min-h-[44px] -ml-1.5 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#141414] text-slate-600 dark:text-slate-300 transition-colors shrink-0 cursor-pointer active:scale-95"
                   title="Back to financial tools list"
+                  aria-label="Back to financial tools list"
                 >
-                  <ChevronLeft size={20} />
+                  <ChevronLeft size={22} />
                 </button>
               ) : (
-                <Logo size={40} className="shadow-lg rounded-xl shrink-0" />
+                <Logo size={38} className="shadow-lg rounded-xl shrink-0" />
               )}
               
               <div className="min-w-0">
-                <h2 className="font-display font-bold text-slate-900 dark:text-white text-base md:text-lg leading-tight uppercase tracking-tight truncate">
+                <h2 className="font-display font-bold text-slate-900 dark:text-white text-sm sm:text-base md:text-lg leading-tight uppercase tracking-tight truncate">
                   {activeToolId === 'startup_opportunities' ? 'Startup Hub · Opportunities' : (activeToolId ? TOOLS.find(t => t.id === activeToolId)?.name : 'Financial Tools')}
                 </h2>
-                {!activeToolId && <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">Select a utility to begin</p>}
+                {!activeToolId ? (
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 font-medium truncate">22 Statutory &amp; Financial Utilities</p>
+                ) : (
+                  <p className="text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-zinc-500 truncate">
+                    {TOOLS.find(t => t.id === activeToolId)?.category?.replace('_', ' ') || 'Statutory Utility'}
+                  </p>
+                )}
               </div>
             </div>
             
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 onClick={() => setIsExpandedWidth(!isExpandedWidth)}
-                className="hidden md:flex items-center justify-center w-8 h-8 rounded-full text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#141414] transition-all border border-slate-200 dark:border-white/10"
-                title={isExpandedWidth ? "Compact view" : "Expand to 100% desktop view"}
-                aria-label={isExpandedWidth ? "Compact view" : "Expand to 100% desktop view"}
+                className="hidden sm:flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl text-xs font-mono font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#141414] transition-all border border-slate-200 dark:border-white/10 cursor-pointer"
+                title={isExpandedWidth ? "Restore drawer width" : "Expand workspace to full width"}
+                aria-label={isExpandedWidth ? "Restore drawer width" : "Expand workspace to full width"}
               >
                 {isExpandedWidth ? (
-                  <Minimize2 size={16} />
+                  <>
+                    <Minimize2 size={14} />
+                    <span className="hidden lg:inline">Compact</span>
+                  </>
                 ) : (
-                  <Maximize2 size={16} />
+                  <>
+                    <Maximize2 size={14} />
+                    <span className="hidden lg:inline">Expand</span>
+                  </>
                 )}
               </button>
               
               <button 
                 onClick={onClose} 
-                className="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#141414] transition-all"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#141414] transition-all cursor-pointer active:scale-95"
                 title="Close panel"
+                aria-label="Close panel"
               >
                 <X size={20} />
               </button>
@@ -205,12 +222,12 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
 
           {/* Category Filter Pills (Apple Segmented Style) */}
           {!activeToolId && (
-            <div className="px-6 py-2.5 border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#0a0a0a] overflow-x-auto scrollbar-none flex items-center gap-1.5 shrink-0">
+            <div className="px-4 sm:px-6 py-2.5 border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/50 dark:bg-[#0a0a0a] overflow-x-auto scrollbar-none flex items-center gap-1.5 shrink-0">
               {['all', ...categories].map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`relative z-10 px-3 py-1.5 rounded-full text-xs font-mono font-medium capitalize whitespace-nowrap transition-colors duration-200 cursor-pointer ${
+                  className={`relative z-10 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-mono font-medium capitalize whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                     selectedCategory === cat
                       ? 'text-white dark:text-black font-bold'
                       : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
@@ -229,7 +246,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
             </div>
           )}
 
-          <div className="flex-1 overflow-y-auto custom-scrollbar">
+          <div className="flex-1 overflow-y-auto custom-scrollbar cq-workspace @container">
             <AnimatePresence mode="wait" initial={false}>
               {activeToolId ? (
                 <motion.div
@@ -238,7 +255,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
                   animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
                   exit={{ opacity: 0, x: 28, scale: 0.985, filter: 'blur(6px)' }}
                   transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}
-                  className="p-4 sm:p-6 md:p-8"
+                  className="p-3.5 sm:p-6 md:p-8 pb-24 max-w-5xl mx-auto"
                 >
                   {renderActiveTool()}
                 </motion.div>
@@ -249,7 +266,7 @@ const ToolsPanel: React.FC<ToolsPanelProps> = ({
                   animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
                   exit={{ opacity: 0, x: -24, scale: 0.985, filter: 'blur(6px)' }}
                   transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}
-                  className="p-6 pb-20 space-y-6"
+                  className="p-4 sm:p-6 pb-24 space-y-6"
                 >
                   {/* UNIQUE STARTUP OPPORTUNITIES PROMO CARD with Apple Sheen */}
                   {(selectedCategory === 'all' || selectedCategory === 'business') && (

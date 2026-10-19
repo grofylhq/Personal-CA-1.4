@@ -452,13 +452,13 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
         </div>
       </div>
 
-      {/* 3. CORE FINANCIAL STATS ROW */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+      {/* 3. CORE FINANCIAL STATS ROW (1 col mobile, 2x2 tablet, 4-col executive ribbon desktop) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         {/* Net Worth Card */}
         <motion.div 
           whileHover={{ y: -4, scale: 1.015 }}
           transition={{ type: "spring", stiffness: 350, damping: 25 }}
-          className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-colors"
+          className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-colors min-w-0"
         >
           <div className="flex items-start justify-between">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -469,18 +469,18 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             </span>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-4 min-w-0">
             <span className="text-[10px] font-mono uppercase text-slate-500 dark:text-neutral-400 tracking-wider">
               Net Solvency Value
             </span>
-            <div className="text-2xl sm:text-3xl font-mono font-black text-slate-900 dark:text-white mt-0.5">
-              ₹{(netWorth / 100000).toFixed(2)}L
+            <div className="text-2xl sm:text-3xl font-mono tabular-nums font-black text-slate-900 dark:text-white mt-0.5 break-words">
+              {formatINR(netWorth)}
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-between text-xs font-mono text-slate-600 dark:text-neutral-400">
-            <span>Assets: ₹{(totalAssetsSum / 100000).toFixed(1)}L</span>
-            <span className="text-rose-600 dark:text-rose-400">Debt: ₹{(totalLiabilities / 100000).toFixed(1)}L</span>
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-between text-xs font-mono tabular-nums text-slate-600 dark:text-neutral-400">
+            <span>Assets: {formatINR(totalAssetsSum)}</span>
+            <span className="text-rose-600 dark:text-rose-400">Debt: {formatINR(totalLiabilities)}</span>
           </div>
         </motion.div>
 
@@ -488,7 +488,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
         <motion.div 
           whileHover={{ y: -4, scale: 1.015 }}
           transition={{ type: "spring", stiffness: 350, damping: 25 }}
-          className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-colors"
+          className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-colors min-w-0"
         >
           <div className="flex items-start justify-between">
             <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
@@ -496,24 +496,54 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             </div>
             <button 
               onClick={() => setShowIncomeExpenseModal(true)}
-              className="text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer"
+              className="min-h-[32px] px-2 -mr-2 text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer"
             >
               Edit Flow
             </button>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-4 min-w-0">
             <span className="text-[10px] font-mono uppercase text-slate-500 dark:text-neutral-400 tracking-wider">
               Monthly Surplus
             </span>
-            <div className="text-2xl sm:text-3xl font-mono font-black text-slate-900 dark:text-white mt-0.5">
-              ₹{(savings / 1000).toFixed(1)}k
+            <div className="text-2xl sm:text-3xl font-mono tabular-nums font-black text-slate-900 dark:text-white mt-0.5 break-words">
+              {formatINR(savings)}
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-between text-xs font-mono text-slate-600 dark:text-neutral-400">
-            <span>Inflow: ₹{(monthlyIncome / 1000).toFixed(0)}k</span>
-            <span>Outflow: ₹{(monthlyExpenses / 1000).toFixed(0)}k</span>
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-between text-xs font-mono tabular-nums text-slate-600 dark:text-neutral-400">
+            <span>Inflow: {formatINR(monthlyIncome)}</span>
+            <span>Outflow: {formatINR(monthlyExpenses)}</span>
+          </div>
+        </motion.div>
+
+        {/* Liquidity & Emergency Runway Card */}
+        <motion.div 
+          whileHover={{ y: -4, scale: 1.015 }}
+          transition={{ type: "spring", stiffness: 350, damping: 25 }}
+          className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-colors min-w-0"
+        >
+          <div className="flex items-start justify-between">
+            <div className="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+              <ShieldCheck size={20} />
+            </div>
+            <span className="text-[11px] font-mono text-slate-500 dark:text-neutral-400">
+              Liquidity Cushion
+            </span>
+          </div>
+
+          <div className="mt-4 min-w-0">
+            <span className="text-[10px] font-mono uppercase text-slate-500 dark:text-neutral-400 tracking-wider">
+              Emergency Reserve
+            </span>
+            <div className="text-2xl sm:text-3xl font-mono tabular-nums font-black text-slate-900 dark:text-white mt-0.5 break-words">
+              {((Number(profile?.assets?.emergencyFund) || 0) / (monthlyExpenses || 1)).toFixed(1)} Mo
+            </div>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-between text-xs font-mono tabular-nums text-slate-600 dark:text-neutral-400">
+            <span>Fund: {formatINR(Number(profile?.assets?.emergencyFund) || 0)}</span>
+            <span className="text-teal-600 dark:text-teal-400">Target: 6.0 Mo</span>
           </div>
         </motion.div>
 
@@ -521,7 +551,7 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
         <motion.div 
           whileHover={{ y: -4, scale: 1.015 }}
           transition={{ type: "spring", stiffness: 350, damping: 25 }}
-          className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-colors"
+          className="bg-white dark:bg-neutral-900 p-5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-xs relative overflow-hidden transition-colors min-w-0"
         >
           <div className="flex items-start justify-between">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -532,11 +562,11 @@ const FinancialDashboard: React.FC<Props> = ({ profile, onLaunchTool, onUpdatePr
             </span>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-4 min-w-0">
             <span className="text-[10px] font-mono uppercase text-slate-500 dark:text-neutral-400 tracking-wider">
               Active Goals
             </span>
-            <div className="text-2xl sm:text-3xl font-mono font-black text-slate-900 dark:text-white mt-0.5">
+            <div className="text-2xl sm:text-3xl font-mono tabular-nums font-black text-slate-900 dark:text-white mt-0.5">
               {(profile.goals || []).length} Milestones
             </div>
           </div>

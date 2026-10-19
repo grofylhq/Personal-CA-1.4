@@ -47,7 +47,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
       }
       return 'md:left-0 md:w-full right-0';
     }
-    return 'md:w-[500px] lg:w-[520px] xl:w-[540px]';
+    return 'sm:w-[440px] md:w-[560px] lg:w-[680px] xl:w-[760px]';
   };
   // Helper to map circular to relevant app tool
   const getMatchingToolInfo = (item: NewsItem): { toolId: string; toolName: string } | null => {
@@ -502,41 +502,50 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                 <div className="flex items-center gap-1.5 shrink-0 ml-2">
                   <button
                     onClick={() => setIsExpandedWidth(!isExpandedWidth)}
-                    className="hidden md:flex items-center justify-center w-9 h-9 rounded-full bg-slate-100/80 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer shadow-xs"
-                    title={isExpandedWidth ? "Compact view" : "Expand to 100% desktop view"}
-                    aria-label={isExpandedWidth ? "Compact view" : "Expand to 100% desktop view"}
+                    className="hidden sm:flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl bg-slate-100/80 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer shadow-xs text-xs font-mono font-bold"
+                    title={isExpandedWidth ? "Compact view" : "Expand workspace"}
+                    aria-label={isExpandedWidth ? "Compact view" : "Expand workspace"}
                   >
                     {isExpandedWidth ? (
-                      <Minimize2 size={15} />
+                      <>
+                        <Minimize2 size={14} />
+                        <span className="hidden lg:inline">Compact</span>
+                      </>
                     ) : (
-                      <Maximize2 size={15} />
+                      <>
+                        <Maximize2 size={14} />
+                        <span className="hidden lg:inline">Expand</span>
+                      </>
                     )}
                   </button>
 
                   <button 
                     onClick={() => setShowSettings(!showSettings)}
-                    className={`w-9 h-9 flex items-center justify-center rounded-full border transition-all cursor-pointer ${
+                    className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border transition-all cursor-pointer ${
                       showSettings 
                         ? 'bg-slate-900 dark:bg-white text-white dark:text-black border-slate-900 dark:border-white shadow-xs' 
                         : 'bg-slate-100/80 dark:bg-white/5 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:border-brand-500/40 hover:bg-slate-200/60 dark:hover:bg-white/10'
                     }`}
                     title="Configure Intel Hub Preferences"
+                    aria-label="Configure Intel Hub Preferences"
                   >
-                    <SlidersHorizontal size={15} className={showSettings ? 'text-amber-400 dark:text-brand-600' : 'text-slate-400'} />
+                    <SlidersHorizontal size={16} className={showSettings ? 'text-amber-400 dark:text-brand-600' : 'text-slate-400'} />
                   </button>
 
                   <button 
                     onClick={() => handleRefresh(true)}
                     disabled={isLoading}
-                    className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-white/10 border border-transparent hover:border-slate-200 dark:hover:border-white/10 transition-all disabled:opacity-50 cursor-pointer"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-white/10 border border-transparent hover:border-slate-200 dark:hover:border-white/10 transition-all disabled:opacity-50 cursor-pointer"
                     title="Refresh Government Portals Feed"
+                    aria-label="Refresh Government Portals Feed"
                   >
                     <RefreshCcw size={16} className={isLoading ? 'animate-spin text-brand-500' : ''} />
                   </button>
                   <button 
                     onClick={onClose} 
-                    className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer" 
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer" 
                     title="Close Panel"
+                    aria-label="Close Panel"
                   >
                     <X size={20} />
                   </button>
@@ -544,7 +553,7 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
               </div>
 
               {/* Scrollable Container */}
-              <div className="flex-1 overflow-y-auto custom-scrollbar pb-12">
+              <div className="flex-1 overflow-y-auto custom-scrollbar pb-12 @container">
 
                 {/* Personalization & Settings Panel */}
                 <AnimatePresence>

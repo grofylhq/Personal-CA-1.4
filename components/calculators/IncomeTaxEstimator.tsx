@@ -933,99 +933,142 @@ const IncomeTaxEstimator: React.FC<Props> = ({ initialData, profile }) => {
       </div>
 
       {/* COMPACT REGIME ADVICE SUMMARY */}
-      <div className="bg-slate-900 dark:bg-slate-950 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden group border border-slate-800">
-        <div className="absolute top-0 right-0 p-6 opacity-5 rotate-12 group-hover:rotate-0 transition-transform duration-1000">
+      <div className="bg-slate-900 dark:bg-slate-950 rounded-3xl p-4 sm:p-6 text-white shadow-xl relative overflow-hidden group border border-slate-800">
+        <div className="absolute top-0 right-0 p-6 opacity-5 rotate-12 group-hover:rotate-0 transition-transform duration-1000 pointer-events-none">
            <Calculator size={100} />
         </div>
         
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+        <div className="flex flex-col @sm:flex-row sm:flex-row justify-between items-start @sm:items-center sm:items-center gap-4 mb-6">
           <div>
             <div className="inline-flex items-center gap-2 bg-emerald-500/10 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-emerald-400 border border-emerald-500/20">
               <Award size={12} /> Optimal Regime Selection
             </div>
-            <h4 className="text-2xl font-display font-black text-white tracking-tight mt-1">
+            <h4 className="text-xl sm:text-2xl font-display font-black text-white tracking-tight mt-1.5">
               Select: <span className="underline decoration-emerald-500 decoration-wavy">{recommended} Regime</span>
             </h4>
           </div>
-          <div className="text-left md:text-right">
+          <div className="text-left @sm:text-right sm:text-right bg-white/5 @sm:bg-transparent sm:bg-transparent p-3 @sm:p-0 sm:p-0 rounded-2xl w-full @sm:w-auto sm:w-auto border border-white/10 @sm:border-none sm:border-none">
              <p className="text-[10px] text-slate-400 uppercase font-extrabold tracking-widest mb-0.5">Potential Tax Savings</p>
-             <p className="text-2xl font-display font-black text-emerald-400">₹{taxSavings.toLocaleString()}</p>
+             <p className="text-xl sm:text-2xl font-mono font-black text-emerald-400 tabular-nums">₹{Math.round(taxSavings).toLocaleString('en-IN')}</p>
           </div>
         </div>
 
-        {/* STATUTORY COMPARATIVE LEDGER GRID */}
-        <div className="space-y-3.5 text-[11px] font-medium relative z-10">
+        {/* MOBILE STACKED REGIME COMPARISON CARDS (< 640px container/viewport) */}
+        <div className="@sm:hidden sm:hidden space-y-3 relative z-10">
+          {[
+            { label: 'Gross Total Income', oldVal: `₹${Math.round(computation.old.gross).toLocaleString('en-IN')}`, newVal: `₹${Math.round(computation.new.gross).toLocaleString('en-IN')}`, tone: 'text-white' },
+            { label: 'Standard Deduction (Salaried)', oldVal: `-₹${stdDedSalaryOld.toLocaleString('en-IN')}`, newVal: `-₹${stdDedSalaryNew.toLocaleString('en-IN')}`, tone: 'text-rose-400' },
+            { label: 'Chapter VI-A Deductions', oldVal: `-₹${deductionsOldTotal.toLocaleString('en-IN')}`, newVal: deduction80CCD2 > 0 ? `-₹${deduction80CCD2.toLocaleString('en-IN')}` : '—', tone: 'text-rose-400' },
+            { label: 'House Property Loss Set-off (u/s 71)', oldVal: `-₹${hpLossToSetOffOld.toLocaleString('en-IN')}`, newVal: '—', tone: 'text-rose-400' },
+            { label: 'Net Taxable Income', oldVal: `₹${Math.round(computation.old.totalTaxable).toLocaleString('en-IN')}`, newVal: `₹${Math.round(computation.new.totalTaxable).toLocaleString('en-IN')}`, tone: 'text-white font-bold', highlight: true },
+            { label: 'Base Slab Tax', oldVal: `₹${Math.round(computation.old.slabCalculated.tax).toLocaleString('en-IN')}`, newVal: `₹${Math.round(computation.new.slabCalculated.tax).toLocaleString('en-IN')}`, tone: 'text-slate-200' },
+            { label: 'Special Capital Gains Tax', oldVal: `₹${Math.round(computation.old.specialTax).toLocaleString('en-IN')}`, newVal: `₹${Math.round(computation.new.specialTax).toLocaleString('en-IN')}`, tone: 'text-slate-200' },
+            { label: 'Rebate (Sec 87A / Marginal Relief)', oldVal: `-₹${Math.round(computation.old.rebate).toLocaleString('en-IN')}`, newVal: `-₹${Math.round(computation.new.rebate).toLocaleString('en-IN')}`, tone: 'text-emerald-400' },
+            { label: 'Surcharge & Education Cess (4%)', oldVal: `+₹${Math.round(computation.old.surcharge + computation.old.cess).toLocaleString('en-IN')}`, newVal: `+₹${Math.round(computation.new.surcharge + computation.new.cess).toLocaleString('en-IN')}`, tone: 'text-rose-400' },
+          ].map((row, idx) => (
+            <div key={idx} className={`p-3 rounded-2xl border ${row.highlight ? 'bg-white/10 border-white/20' : 'bg-white/[0.03] border-white/[0.06]'}`}>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">{row.label}</p>
+              <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums">
+                <div className="p-2 rounded-xl bg-black/30 border border-white/5">
+                  <span className="text-[9px] text-slate-500 uppercase block mb-0.5">Old Regime</span>
+                  <span className={row.tone}>{row.oldVal}</span>
+                </div>
+                <div className="p-2 rounded-xl bg-black/30 border border-white/5">
+                  <span className="text-[9px] text-slate-500 uppercase block mb-0.5">New Regime</span>
+                  <span className={row.tone}>{row.newVal}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+            <p className="text-[10px] font-black uppercase tracking-widest text-emerald-400">Final Tax Liability</p>
+            <div className="grid grid-cols-2 gap-3 font-mono tabular-nums">
+              <div>
+                <span className="text-[9px] text-slate-400 uppercase block">Old Regime</span>
+                <span className="text-base font-black text-white">₹{Math.round(computation.old.totalTax).toLocaleString('en-IN')}</span>
+              </div>
+              <div>
+                <span className="text-[9px] text-emerald-300 uppercase block">New Regime</span>
+                <span className="text-base font-black text-emerald-400">₹{Math.round(computation.new.totalTax).toLocaleString('en-IN')}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* TABLET & DESKTOP STATUTORY COMPARATIVE LEDGER TABLE (>= 640px) */}
+        <div className="hidden @sm:block sm:block space-y-3.5 text-[11px] font-medium relative z-10 font-mono tabular-nums">
            
-           <div className="grid grid-cols-3 gap-2 py-2 border-b border-white/10 text-[9px] text-slate-400 font-black uppercase tracking-widest">
+           <div className="grid grid-cols-3 gap-2 py-2 border-b border-white/10 text-[9px] text-slate-400 font-sans font-black uppercase tracking-widest">
              <span>Computation Particulars</span>
              <span className="text-right">Old Regime</span>
              <span className="text-right">New Regime</span>
            </div>
            
            <div className="grid grid-cols-3 gap-2 py-0.5">
-             <span className="text-slate-400">Gross Total Income</span>
-             <span className="text-right">₹{computation.old.gross.toLocaleString()}</span>
-             <span className="text-right">₹{computation.new.gross.toLocaleString()}</span>
+             <span className="text-slate-400 font-sans">Gross Total Income</span>
+             <span className="text-right">₹{computation.old.gross.toLocaleString('en-IN')}</span>
+             <span className="text-right">₹{computation.new.gross.toLocaleString('en-IN')}</span>
            </div>
            
            <div className="grid grid-cols-3 gap-2 py-0.5">
-             <span className="text-slate-400">Standard Deduction (Salaried)</span>
-             <span className="text-right text-rose-400">-₹{stdDedSalaryOld.toLocaleString()}</span>
-             <span className="text-right text-rose-400">-₹{stdDedSalaryNew.toLocaleString()}</span>
+             <span className="text-slate-400 font-sans">Standard Deduction (Salaried)</span>
+             <span className="text-right text-rose-400">-₹{stdDedSalaryOld.toLocaleString('en-IN')}</span>
+             <span className="text-right text-rose-400">-₹{stdDedSalaryNew.toLocaleString('en-IN')}</span>
            </div>
 
            <div className="grid grid-cols-3 gap-2 py-0.5">
-             <span className="text-slate-400">Chapter VI-A Deductions</span>
-             <span className="text-right text-rose-400">-₹{deductionsOldTotal.toLocaleString()}</span>
-             <span className="text-right text-rose-400">{deduction80CCD2 > 0 ? `-₹${deduction80CCD2.toLocaleString()}` : "—"}</span>
+             <span className="text-slate-400 font-sans">Chapter VI-A Deductions</span>
+             <span className="text-right text-rose-400">-₹{deductionsOldTotal.toLocaleString('en-IN')}</span>
+             <span className="text-right text-rose-400">{deduction80CCD2 > 0 ? `-₹${deduction80CCD2.toLocaleString('en-IN')}` : "—"}</span>
            </div>
 
            <div className="grid grid-cols-3 gap-2 py-0.5">
-             <span className="text-slate-400">House Property Loss Set-off (u/s 71)</span>
-             <span className="text-right text-rose-400">-₹{hpLossToSetOffOld.toLocaleString()}</span>
+             <span className="text-slate-400 font-sans">House Property Loss Set-off (u/s 71)</span>
+             <span className="text-right text-rose-400">-₹{hpLossToSetOffOld.toLocaleString('en-IN')}</span>
              <span className="text-right text-rose-400">—</span>
            </div>
            
            <div className="grid grid-cols-3 gap-2 font-bold py-2.5 bg-white/5 rounded-xl px-3 -mx-3 border border-white/5">
-             <span className="text-white">Net Taxable Income</span>
-             <span className="text-right text-white">₹{Math.round(computation.old.totalTaxable).toLocaleString()}</span>
-             <span className="text-right text-white">₹{Math.round(computation.new.totalTaxable).toLocaleString()}</span>
+             <span className="text-white font-sans">Net Taxable Income</span>
+             <span className="text-right text-white">₹{Math.round(computation.old.totalTaxable).toLocaleString('en-IN')}</span>
+             <span className="text-right text-white">₹{Math.round(computation.new.totalTaxable).toLocaleString('en-IN')}</span>
            </div>
            
            <div className="grid grid-cols-3 gap-2 py-0.5">
-             <span className="text-slate-400">Base Slab Tax</span>
-             <span className="text-right">₹{Math.round(computation.old.slabCalculated.tax).toLocaleString()}</span>
-             <span className="text-right">₹{Math.round(computation.new.slabCalculated.tax).toLocaleString()}</span>
+             <span className="text-slate-400 font-sans">Base Slab Tax</span>
+             <span className="text-right">₹{Math.round(computation.old.slabCalculated.tax).toLocaleString('en-IN')}</span>
+             <span className="text-right">₹{Math.round(computation.new.slabCalculated.tax).toLocaleString('en-IN')}</span>
            </div>
 
            <div className="grid grid-cols-3 gap-2 py-0.5">
-             <span className="text-slate-400">Special Capital Gains Tax</span>
-             <span className="text-right">₹{Math.round(computation.old.specialTax).toLocaleString()}</span>
-             <span className="text-right">₹{Math.round(computation.new.specialTax).toLocaleString()}</span>
+             <span className="text-slate-400 font-sans">Special Capital Gains Tax</span>
+             <span className="text-right">₹{Math.round(computation.old.specialTax).toLocaleString('en-IN')}</span>
+             <span className="text-right">₹{Math.round(computation.new.specialTax).toLocaleString('en-IN')}</span>
            </div>
            
            <div className="grid grid-cols-3 gap-2 py-0.5 text-emerald-400">
-             <span className="text-emerald-400">Rebate (Sec 87A / Marginal Relief)</span>
-             <span className="text-right">-₹{Math.round(computation.old.rebate).toLocaleString()}</span>
-             <span className="text-right">-₹{Math.round(computation.new.rebate).toLocaleString()}</span>
+             <span className="text-emerald-400 font-sans">Rebate (Sec 87A / Marginal Relief)</span>
+             <span className="text-right">-₹{Math.round(computation.old.rebate).toLocaleString('en-IN')}</span>
+             <span className="text-right">-₹{Math.round(computation.new.rebate).toLocaleString('en-IN')}</span>
            </div>
 
            <div className="grid grid-cols-3 gap-2 py-0.5">
-             <span className="text-slate-400">Surcharge (Marginal Relief Applied)</span>
-             <span className="text-right">+₹{Math.round(computation.old.surcharge).toLocaleString()}</span>
-             <span className="text-right">+₹{Math.round(computation.new.surcharge).toLocaleString()}</span>
+             <span className="text-slate-400 font-sans">Surcharge (Marginal Relief Applied)</span>
+             <span className="text-right">+₹{Math.round(computation.old.surcharge).toLocaleString('en-IN')}</span>
+             <span className="text-right">+₹{Math.round(computation.new.surcharge).toLocaleString('en-IN')}</span>
            </div>
            
            <div className="grid grid-cols-3 gap-2 py-0.5">
-             <span className="text-slate-400">Education Cess (4%)</span>
-             <span className="text-right text-rose-400">+₹{Math.round(computation.old.cess).toLocaleString()}</span>
-             <span className="text-right text-rose-400">+₹{Math.round(computation.new.cess).toLocaleString()}</span>
+             <span className="text-slate-400 font-sans">Education Cess (4%)</span>
+             <span className="text-right text-rose-400">+₹{Math.round(computation.old.cess).toLocaleString('en-IN')}</span>
+             <span className="text-right text-rose-400">+₹{Math.round(computation.new.cess).toLocaleString('en-IN')}</span>
            </div>
            
-           <div className="grid grid-cols-3 gap-2 pt-4 text-lg font-display font-black items-end border-t border-white/10">
-             <span className="text-brand-400">Final Tax Liability</span>
-             <span className="text-right text-white">₹{Math.round(computation.old.totalTax).toLocaleString()}</span>
-             <span className="text-right text-emerald-400">₹{Math.round(computation.new.totalTax).toLocaleString()}</span>
+           <div className="grid grid-cols-3 gap-2 pt-4 text-base lg:text-lg font-mono font-black items-end border-t border-white/10 tabular-nums">
+             <span className="text-brand-400 font-display">Final Tax Liability</span>
+             <span className="text-right text-white">₹{Math.round(computation.old.totalTax).toLocaleString('en-IN')}</span>
+             <span className="text-right text-emerald-400">₹{Math.round(computation.new.totalTax).toLocaleString('en-IN')}</span>
            </div>
         </div>
       </div>

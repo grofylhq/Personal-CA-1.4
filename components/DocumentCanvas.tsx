@@ -1,6 +1,6 @@
 
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { X, FileText, Download, Printer, Sparkles, ChevronDown, ChevronLeft, ChevronRight, History, Copy, Check, Pencil } from 'lucide-react';
+import { X, FileText, Download, Printer, Sparkles, ChevronDown, ChevronLeft, ChevronRight, History, Copy, Check, Pencil, Maximize2, Minimize2 } from 'lucide-react';
 import { marked } from 'marked';
 import { DraftDocument } from '../types';
 import { secureSanitize, escapeHtml, sanitizeFilename } from '../utils/security';
@@ -229,30 +229,41 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
   return (
     <div className="h-full flex flex-col bg-slate-50 dark:bg-black border-l border-slate-200 dark:border-white/5 animate-fade-in relative overflow-hidden transition-colors duration-500">
       {/* Visual Top Bar */}
-      <div className="h-[72px] flex items-center justify-between px-4 md:px-6 bg-white dark:bg-black border-b border-slate-200 dark:border-white/5 z-[60] shrink-0">
-        <div className="flex items-center gap-3 overflow-hidden flex-1 mr-4">
-           <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center shrink-0 border border-brand-500/20">
-              <FileText size={22} />
+      <div className="min-h-[60px] sm:h-[72px] py-2 sm:py-0 flex items-center justify-between px-3 sm:px-4 md:px-6 bg-white dark:bg-black border-b border-slate-200 dark:border-white/5 z-[60] shrink-0 gap-2">
+        <div className="flex items-center gap-2 sm:gap-3 overflow-hidden flex-1 min-w-0">
+           {/* Mobile & Tablet Back to Chat Button (< 1024px) */}
+           <button
+             onClick={onClose}
+             className="lg:hidden min-h-[44px] px-3 rounded-xl bg-slate-100 dark:bg-[#141414] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1f1f1f] border border-slate-200 dark:border-white/10 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider shrink-0 cursor-pointer active:scale-95 transition-all"
+             title="Back to Chat"
+             aria-label="Back to Chat"
+           >
+             <ChevronLeft size={16} />
+             <span className="hidden xs:inline">Chat</span>
+           </button>
+
+           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-500/10 text-brand-500 hidden sm:flex items-center justify-center shrink-0 border border-brand-500/20">
+              <FileText size={20} />
            </div>
            <div className="min-w-0 flex flex-col justify-center">
              <div className="flex items-center gap-2 mb-0.5 min-w-0">
-               <h2 className="text-sm md:text-base font-display font-black text-slate-900 dark:text-white uppercase tracking-tight truncate leading-tight flex-1 min-w-0" title={isEditing ? editedTitle : currentDisplayedDraft.title}>
+               <h2 className="text-xs sm:text-sm md:text-base font-display font-black text-slate-900 dark:text-white uppercase tracking-tight truncate leading-tight flex-1 min-w-0" title={isEditing ? editedTitle : currentDisplayedDraft.title}>
                  {isEditing ? editedTitle : currentDisplayedDraft.title}
                </h2>
-               <span className="shrink-0 px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-[8px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest border border-slate-200/50 dark:border-white/10">
+               <span className="hidden sm:inline-block shrink-0 px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-[8px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest border border-slate-200/50 dark:border-white/10">
                  {currentDisplayedDraft.type}
                </span>
              </div>
              <div className="flex items-center gap-2">
-               <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest flex items-center gap-1.5 whitespace-nowrap">
-                  <Sparkles size={10} className="animate-pulse" /> COMPLIANCE VALIDATED
+               <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest flex items-center gap-1 whitespace-nowrap">
+                  <Sparkles size={10} className="animate-pulse shrink-0" /> <span className="truncate">COMPLIANCE VALIDATED</span>
                </span>
                {totalVersions > 1 && !isEditing && (
                  <>
-                   <span className="text-slate-300 dark:text-slate-700">•</span>
-                   <div className="flex items-center gap-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider">
+                   <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
+                   <div className="hidden sm:flex items-center gap-1.5 text-[9px] font-bold text-slate-500 uppercase tracking-wider font-mono tabular-nums">
                      <History size={10} className="text-slate-400" />
-                     <span>VERSION {selectedVersionIndex === -1 ? totalVersions : selectedVersionIndex + 1} / {totalVersions}</span>
+                     <span>V{selectedVersionIndex === -1 ? totalVersions : selectedVersionIndex + 1}/{totalVersions}</span>
                    </div>
                  </>
                )}
@@ -260,11 +271,11 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
            </div>
         </div>
 
-        <div className="flex items-center gap-2 md:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 md:gap-2.5 shrink-0">
           {isEditing ? (
             <>
               {(isAutoSaving || lastAutoSaved) && (
-                <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-white/5 rounded-xl border border-slate-200 dark:border-white/5">
+                <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-white/5 rounded-xl border border-slate-200 dark:border-white/5">
                   <div className={`w-2 h-2 rounded-full ${isAutoSaving ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
                   <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {isAutoSaving ? 'Saving...' : `Autosaved ${lastAutoSaved?.toLocaleTimeString()}`}
@@ -273,13 +284,13 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
               )}
               <button 
                 onClick={handleManualSave}
-                className="h-10 px-4 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white dark:text-black flex items-center gap-2 text-[10px] font-black uppercase tracking-widest hover:opacity-90 shadow-sm transition-all border border-emerald-700 dark:border-transparent"
+                className="min-h-[44px] px-3.5 sm:px-4 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white dark:text-black flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest hover:opacity-90 shadow-sm transition-all border border-emerald-700 dark:border-transparent cursor-pointer"
               >
                 Save
               </button>
               <button 
                 onClick={handleCancelEdit}
-                className="h-10 px-4 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-white/10 shadow-sm transition-all border border-slate-200 dark:border-white/10"
+                className="min-h-[44px] px-3 sm:px-4 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-white/10 shadow-sm transition-all border border-slate-200 dark:border-white/10 cursor-pointer"
               >
                 Cancel
               </button>
@@ -287,11 +298,11 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
           ) : (
             <>
               {totalVersions > 1 && (
-                <div className="hidden sm:flex items-center gap-1 mr-2 bg-slate-100 dark:bg-white/5 p-1 rounded-lg border border-slate-200 dark:border-white/10">
+                <div className="hidden sm:flex items-center gap-1 mr-1 bg-slate-100 dark:bg-white/5 p-1 rounded-xl border border-slate-200 dark:border-white/10">
                   <button 
                     onClick={handlePrevVersion}
                     disabled={selectedVersionIndex === 0}
-                    className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-black text-slate-500 dark:text-slate-400 disabled:opacity-30 disabled:hover:bg-transparent transition-all shadow-sm disabled:shadow-none"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-black text-slate-500 dark:text-slate-400 disabled:opacity-30 disabled:hover:bg-transparent transition-all shadow-sm disabled:shadow-none cursor-pointer"
                     title="Previous Version"
                   >
                     <ChevronLeft size={16} />
@@ -299,12 +310,22 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                   <button 
                     onClick={handleNextVersion}
                     disabled={selectedVersionIndex === -1}
-                    className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white dark:hover:bg-black text-slate-500 dark:text-slate-400 disabled:opacity-30 disabled:hover:bg-transparent transition-all shadow-sm disabled:shadow-none"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white dark:hover:bg-black text-slate-500 dark:text-slate-400 disabled:opacity-30 disabled:hover:bg-transparent transition-all shadow-sm disabled:shadow-none cursor-pointer"
                     title="Next Version"
                   >
                     <ChevronRight size={16} />
                   </button>
                 </div>
+              )}
+              {onToggleFullscreen && (
+                <button
+                  onClick={onToggleFullscreen}
+                  className="hidden lg:flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-[10px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer"
+                  title={isFullscreen ? "Restore split view" : "Expand document workspace"}
+                >
+                  {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                  <span className="hidden xl:inline">{isFullscreen ? 'Split' : 'Expand'}</span>
+                </button>
               )}
               <button 
                 onClick={() => {
@@ -312,43 +333,43 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
                   setEditedContent(currentDisplayedDraft.content);
                   setIsEditing(true);
                 }}
-                className="h-10 px-3.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-white/10 shadow-sm transition-all border border-slate-200 dark:border-white/10"
+                className="min-h-[44px] px-3 sm:px-3.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-white/10 shadow-sm transition-all border border-slate-200 dark:border-white/10 cursor-pointer"
                 title="Edit Document"
               >
-                <Pencil size={13} /> Edit
+                <Pencil size={13} /> <span className="hidden xs:inline">Edit</span>
               </button>
               <div className="relative" ref={exportMenuRef}>
                 <button 
                   onClick={() => setShowExportMenu(!showExportMenu)}
-                  className="h-10 px-4 rounded-xl bg-slate-100 dark:bg-white text-slate-900 dark:text-black flex items-center gap-2 text-[10px] font-black uppercase tracking-widest hover:opacity-90 shadow-sm transition-all border border-slate-200 dark:border-transparent"
+                  className="min-h-[44px] px-3 sm:px-4 rounded-xl bg-slate-100 dark:bg-white text-slate-900 dark:text-black flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest hover:opacity-90 shadow-sm transition-all border border-slate-200 dark:border-transparent cursor-pointer"
                 >
-                  Export <ChevronDown size={14} className={`transition-transform duration-300 ${showExportMenu ? 'rotate-180' : ''}`} />
+                  <span>Export</span> <ChevronDown size={14} className={`transition-transform duration-300 ${showExportMenu ? 'rotate-180' : ''}`} />
                 </button>
 
                 {showExportMenu && (
                   <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl p-2 z-[70] animate-scale-in">
-                    <button onClick={handleExportWord} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                    <button onClick={handleExportWord} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer">
                       <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Download size={16}/></div>
                       <div>
                         <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider block">MS Word (.doc)</span>
                         <span className="text-[9px] text-slate-500 dark:text-slate-400">Formatted headings & clauses</span>
                       </div>
                     </button>
-                    <button onClick={handlePrint} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                    <button onClick={handlePrint} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer">
                       <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Printer size={16}/></div>
                       <div>
                         <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider block">PDF / Print</span>
                         <span className="text-[9px] text-slate-500 dark:text-slate-400">Executive court-ready format</span>
                       </div>
                     </button>
-                    <button onClick={handleCopyCleanText} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                    <button onClick={handleCopyCleanText} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer">
                       <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform"><Copy size={16}/></div>
                       <div>
                         <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider block">Clean Plain Text</span>
                         <span className="text-[9px] text-slate-500 dark:text-slate-400">Pure text without symbols</span>
                       </div>
                     </button>
-                    <button onClick={handleCopyMarkdown} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group">
+                    <button onClick={handleCopyMarkdown} className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-left transition-colors group cursor-pointer">
                       <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center group-hover:scale-110 transition-transform"><FileText size={16}/></div>
                       <div>
                         <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider block">Markdown</span>
@@ -363,7 +384,9 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
           
           <button 
             onClick={onClose} 
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-[#141414] text-slate-500 dark:text-rose-500 hover:bg-rose-50 dark:hover:bg-[#1f1f1f] transition-all border border-slate-200 dark:border-white/10"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-[#141414] text-slate-500 dark:text-rose-500 hover:bg-rose-50 dark:hover:bg-[#1f1f1f] transition-all border border-slate-200 dark:border-white/10 cursor-pointer"
+            title="Close Document Canvas"
+            aria-label="Close Document Canvas"
           >
              <X size={20} />
           </button>
@@ -371,7 +394,7 @@ const DocumentCanvas: React.FC<Props> = ({ draft, onClose, isFullscreen, onToggl
       </div>
 
       {/* Drafting Area */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-3 sm:p-5 md:p-8 print:p-0">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-3 sm:p-5 md:p-8 print:p-0 @container">
         <div className="max-w-4xl mx-auto">
           {showRestoreBanner && restoreData && (
             <div className="mb-6 p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-500/20 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in no-print">

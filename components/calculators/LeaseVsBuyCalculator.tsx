@@ -264,46 +264,71 @@ const LeaseVsBuyCalculator: React.FC<Props> = ({ initialData }) => {
           </div>
 
           {/* Side-by-side present values */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 @sm:grid-cols-2 sm:grid-cols-2 gap-4">
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-850">
-               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Borrow & Buy Option</p>
-               <h4 className="text-lg font-bold text-slate-800 dark:text-slate-200 mt-1">₹{result.buyNPV.toLocaleString()} <span className="text-xs text-slate-400">NPV</span></h4>
-               <p className="text-[10px] text-slate-500 mt-1">Absolute cash outflow: ₹{result.buyNetCash.toLocaleString()}</p>
+               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Borrow &amp; Buy Option</p>
+               <h4 className="text-lg font-mono tabular-nums font-bold text-slate-800 dark:text-slate-200 mt-1">₹{result.buyNPV.toLocaleString('en-IN')} <span className="text-xs text-slate-400">NPV</span></h4>
+               <p className="text-[10px] font-mono tabular-nums text-slate-500 mt-1">Absolute cash outflow: ₹{result.buyNetCash.toLocaleString('en-IN')}</p>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-850">
                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Leasing Option</p>
-               <h4 className="text-lg font-bold text-slate-800 dark:text-slate-200 mt-1">₹{result.leaseNPV.toLocaleString()} <span className="text-xs text-slate-400">NPV</span></h4>
-               <p className="text-[10px] text-slate-500 mt-1">Absolute cash outflow: ₹{result.leaseNetCash.toLocaleString()}</p>
+               <h4 className="text-lg font-mono tabular-nums font-bold text-slate-800 dark:text-slate-200 mt-1">₹{result.leaseNPV.toLocaleString('en-IN')} <span className="text-xs text-slate-400">NPV</span></h4>
+               <p className="text-[10px] font-mono tabular-nums text-slate-500 mt-1">Absolute cash outflow: ₹{result.leaseNetCash.toLocaleString('en-IN')}</p>
             </div>
           </div>
 
-          {/* Year-by-year cash flows */}
+          {/* Year-by-year cash flows (Dual-View: Mobile Card Stack <640px & Full Table >=640px) */}
           <div className="bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm">
             <div className="p-4 border-b border-slate-200 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Discounted Net Outflows Schedule</p>
-              <span className="text-[9px] bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded font-bold uppercase">{tenure} Years</span>
+              <span className="text-[9px] bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded font-mono tabular-nums font-bold uppercase">{tenure} Years</span>
             </div>
             
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+            {/* Mobile Card Stack (< 640px) */}
+            <div className="sm:hidden p-3 space-y-2.5">
+              {schedule.map((row) => (
+                <div key={row.year} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/[0.08] space-y-2 font-mono tabular-nums">
+                  <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-white/[0.06] pb-1.5">
+                    <span className="text-xs font-black text-slate-900 dark:text-white">Year {row.year}</span>
+                    <span className="text-[10px] font-bold text-slate-400">PV Comparison</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 text-[11px]">
+                    <div className="p-2 rounded-lg bg-white dark:bg-black/40 border border-slate-200/60 dark:border-white/5">
+                      <span className="text-[9px] uppercase text-emerald-600 dark:text-emerald-400 font-bold block">Buy PV</span>
+                      <span className="font-bold text-slate-900 dark:text-white block">₹{row.buyDiscounted.toLocaleString('en-IN')}</span>
+                      <span className="text-[9px] text-slate-400 block mt-0.5">Net: ₹{row.buyNetOutflow.toLocaleString('en-IN')}</span>
+                    </div>
+                    <div className="p-2 rounded-lg bg-white dark:bg-black/40 border border-slate-200/60 dark:border-white/5">
+                      <span className="text-[9px] uppercase text-indigo-600 dark:text-indigo-400 font-bold block">Lease PV</span>
+                      <span className="font-bold text-slate-900 dark:text-white block">₹{row.leaseDiscounted.toLocaleString('en-IN')}</span>
+                      <span className="text-[9px] text-slate-400 block mt-0.5">Net: ₹{row.leaseNetOutflow.toLocaleString('en-IN')}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Tablet & Desktop Full Table (>= 640px) */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs font-mono tabular-nums">
                 <thead>
                   <tr className="bg-slate-100/50 dark:bg-slate-900/20 text-slate-400 font-bold border-b border-slate-200 dark:border-slate-850">
                     <th className="p-3 text-center">Yr</th>
-                    <th className="p-3">Buy Net Out</th>
-                    <th className="p-3">Buy Discounted</th>
-                    <th className="p-3">Lease Net Out</th>
-                    <th className="p-3">Lease Discounted</th>
+                    <th className="p-3 text-right">Buy Net Out</th>
+                    <th className="p-3 text-right">Buy Discounted</th>
+                    <th className="p-3 text-right">Lease Net Out</th>
+                    <th className="p-3 text-right">Lease Discounted</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-850">
                   {schedule.map((row) => (
                     <tr key={row.year} className="hover:bg-slate-50/30 dark:hover:bg-slate-900/20">
                       <td className="p-3 text-center font-bold text-slate-400">{row.year}</td>
-                      <td className="p-3 text-slate-600 dark:text-slate-400">₹{row.buyNetOutflow.toLocaleString()}</td>
-                      <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">₹{row.buyDiscounted.toLocaleString()}</td>
-                      <td className="p-3 text-slate-600 dark:text-slate-400">₹{row.leaseNetOutflow.toLocaleString()}</td>
-                      <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">₹{row.leaseDiscounted.toLocaleString()}</td>
+                      <td className="p-3 text-right text-slate-600 dark:text-slate-400">₹{row.buyNetOutflow.toLocaleString('en-IN')}</td>
+                      <td className="p-3 text-right font-semibold text-slate-800 dark:text-slate-200">₹{row.buyDiscounted.toLocaleString('en-IN')}</td>
+                      <td className="p-3 text-right text-slate-600 dark:text-slate-400">₹{row.leaseNetOutflow.toLocaleString('en-IN')}</td>
+                      <td className="p-3 text-right font-semibold text-slate-800 dark:text-slate-200">₹{row.leaseDiscounted.toLocaleString('en-IN')}</td>
                     </tr>
                   ))}
                 </tbody>

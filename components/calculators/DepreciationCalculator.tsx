@@ -198,56 +198,81 @@ const DepreciationCalculator: React.FC<Props> = ({ initialData }) => {
       {summary && (
         <div className="space-y-4">
           {/* Side by side overview card */}
-          <div className="p-5 bg-slate-900 dark:bg-slate-950 rounded-[2rem] text-white shadow-xl relative overflow-hidden">
+          <div className="p-4 sm:p-5 bg-slate-900 dark:bg-slate-950 rounded-[2rem] text-white shadow-xl relative overflow-hidden">
             <div className="absolute top-0 right-0 p-4 opacity-5"><Percent size={80} className="text-brand-400" /></div>
             
             <h4 className="text-xs uppercase font-bold tracking-widest text-slate-400 mb-4 flex items-center gap-1.5">
               <Scale size={13} className="text-brand-400" /> Method Comparison Summary
             </h4>
 
-            <div className="grid grid-cols-2 gap-6">
-              <div className="border-r border-white/10 pr-4">
-                <p className="text-[10px] uppercase font-bold text-slate-400">SLM (Book - Companies Act)</p>
-                <p className="text-2xl font-bold font-display text-brand-400 mt-1">₹{summary.totalSlmDep.toLocaleString()}</p>
-                <p className="text-[10px] text-slate-400 mt-1">Total depreciation. Rate: {summary.calculatedSlmRate}%</p>
-                <p className="text-[11px] font-semibold text-slate-200 mt-2">End Book Value: ₹{summary.finalSlmValue.toLocaleString()}</p>
+            <div className="grid grid-cols-1 @sm:grid-cols-2 sm:grid-cols-2 gap-4 sm:gap-6 font-mono tabular-nums">
+              <div className="border-b @sm:border-b-0 sm:border-b-0 @sm:border-r sm:border-r border-white/10 pb-4 @sm:pb-0 sm:pb-0 @sm:pr-4 sm:pr-4 min-w-0">
+                <p className="text-[10px] font-sans uppercase font-bold text-slate-400">SLM (Book - Companies Act)</p>
+                <p className="text-xl sm:text-2xl font-bold text-brand-400 mt-1 break-words">₹{summary.totalSlmDep.toLocaleString('en-IN')}</p>
+                <p className="text-[10px] font-sans text-slate-400 mt-1">Total depreciation. Rate: {summary.calculatedSlmRate}%</p>
+                <p className="text-[11px] font-semibold text-slate-200 mt-2">End Book Value: ₹{summary.finalSlmValue.toLocaleString('en-IN')}</p>
               </div>
 
-              <div>
-                <p className="text-[10px] uppercase font-bold text-slate-400">WDV (Tax - Income Tax Act)</p>
-                <p className="text-2xl font-bold font-display text-indigo-400 mt-1">₹{summary.totalWdvDep.toLocaleString()}</p>
-                <p className="text-[10px] text-slate-400 mt-1">Total depreciation. Rate: {wdvRate}%</p>
-                <p className="text-[11px] font-semibold text-slate-200 mt-2">End Book Value: ₹{summary.finalWdvValue.toLocaleString()}</p>
+              <div className="min-w-0">
+                <p className="text-[10px] font-sans uppercase font-bold text-slate-400">WDV (Tax - Income Tax Act)</p>
+                <p className="text-xl sm:text-2xl font-bold text-indigo-400 mt-1 break-words">₹{summary.totalWdvDep.toLocaleString('en-IN')}</p>
+                <p className="text-[10px] font-sans text-slate-400 mt-1">Total depreciation. Rate: {wdvRate}%</p>
+                <p className="text-[11px] font-semibold text-slate-200 mt-2">End Book Value: ₹{summary.finalWdvValue.toLocaleString('en-IN')}</p>
               </div>
             </div>
           </div>
 
-          {/* Schedule Table */}
+          {/* Schedule (Dual-View: Mobile Card Stack <640px & Full Table >=640px) */}
           <div className="bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm">
             <div className="p-4 border-b border-slate-200 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Year-by-Year Depreciation Schedule</p>
-              <span className="text-[9px] bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 px-2 py-0.5 rounded font-bold uppercase">Up to {usefulLife} Years</span>
+              <span className="text-[9px] bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 px-2 py-0.5 rounded font-mono tabular-nums font-bold uppercase">Up to {usefulLife} Years</span>
             </div>
             
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+            {/* Mobile Card Stack (< 640px) */}
+            <div className="@sm:hidden sm:hidden p-3 space-y-2.5 max-h-80 overflow-y-auto custom-scrollbar">
+              {schedule.map((row) => (
+                <div key={row.year} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/[0.08] space-y-2 font-mono tabular-nums">
+                  <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-white/[0.06] pb-1.5">
+                    <span className="text-xs font-black text-slate-900 dark:text-white">Year {row.year}</span>
+                    <span className="text-[10px] font-sans font-bold text-slate-400">SLM vs WDV</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 text-[11px]">
+                    <div className="p-2 rounded-lg bg-white dark:bg-black/40 border border-slate-200/60 dark:border-white/5">
+                      <span className="text-[9px] font-sans uppercase text-brand-600 dark:text-brand-400 font-bold block">SLM Dep</span>
+                      <span className="font-bold text-slate-900 dark:text-white block">₹{row.slmDep.toLocaleString('en-IN')}</span>
+                      <span className="text-[9px] text-slate-400 block mt-0.5">Book: ₹{row.slmBookValue.toLocaleString('en-IN')}</span>
+                    </div>
+                    <div className="p-2 rounded-lg bg-white dark:bg-black/40 border border-slate-200/60 dark:border-white/5">
+                      <span className="text-[9px] font-sans uppercase text-indigo-600 dark:text-indigo-400 font-bold block">WDV Dep</span>
+                      <span className="font-bold text-indigo-600 dark:text-indigo-400 block">₹{row.wdvDep.toLocaleString('en-IN')}</span>
+                      <span className="text-[9px] text-slate-400 block mt-0.5">Book: ₹{row.wdvBookValue.toLocaleString('en-IN')}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Tablet & Desktop Full Table (>= 640px) */}
+            <div className="hidden @sm:block sm:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs font-mono tabular-nums">
                 <thead>
-                  <tr className="bg-slate-100/50 dark:bg-slate-900/20 text-slate-400 font-bold border-b border-slate-200 dark:border-slate-850">
+                  <tr className="bg-slate-100/50 dark:bg-slate-900/20 text-slate-400 font-sans font-bold border-b border-slate-200 dark:border-slate-850">
                     <th className="p-3 text-center">Yr</th>
-                    <th className="p-3">SLM Dep</th>
-                    <th className="p-3">SLM Book Val</th>
-                    <th className="p-3">WDV Dep</th>
-                    <th className="p-3">WDV Book Val</th>
+                    <th className="p-3 text-right">SLM Dep</th>
+                    <th className="p-3 text-right">SLM Book Val</th>
+                    <th className="p-3 text-right">WDV Dep</th>
+                    <th className="p-3 text-right">WDV Book Val</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-850">
                   {schedule.map((row) => (
                     <tr key={row.year} className="hover:bg-slate-50/30 dark:hover:bg-slate-900/20">
                       <td className="p-3 text-center font-bold text-slate-400">{row.year}</td>
-                      <td className="p-3 text-slate-600 dark:text-slate-400">₹{row.slmDep.toLocaleString()}</td>
-                      <td className="p-3 font-medium text-slate-800 dark:text-slate-200">₹{row.slmBookValue.toLocaleString()}</td>
-                      <td className="p-3 text-indigo-600 dark:text-indigo-400">₹{row.wdvDep.toLocaleString()}</td>
-                      <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">₹{row.wdvBookValue.toLocaleString()}</td>
+                      <td className="p-3 text-right text-slate-600 dark:text-slate-400">₹{row.slmDep.toLocaleString('en-IN')}</td>
+                      <td className="p-3 text-right font-medium text-slate-800 dark:text-slate-200">₹{row.slmBookValue.toLocaleString('en-IN')}</td>
+                      <td className="p-3 text-right text-indigo-600 dark:text-indigo-400">₹{row.wdvDep.toLocaleString('en-IN')}</td>
+                      <td className="p-3 text-right font-semibold text-slate-800 dark:text-slate-200">₹{row.wdvBookValue.toLocaleString('en-IN')}</td>
                     </tr>
                   ))}
                 </tbody>

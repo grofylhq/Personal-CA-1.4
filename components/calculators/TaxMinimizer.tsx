@@ -1022,7 +1022,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
           <span className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-widest">Legal Minimizer Playbook Vouchers</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 @md:grid-cols-2 md:grid-cols-2 gap-4">
           {saversPlaybook.map((saver, idx) => {
             const utilizationPercent = Math.round((saver.stateValue / saver.limit) * 100);
             
@@ -1030,7 +1030,7 @@ const TaxMinimizer: React.FC<TaxMinimizerProps> = ({ initialData, profile, onUpd
   return (
               <div 
                 key={idx}
-                className={`p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between h-56 relative overflow-hidden ${
+                className={`p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between min-h-[14rem] relative overflow-hidden ${
                   saver.applied && utilizationPercent >= 95
                     ? 'bg-emerald-500/5 border-emerald-500/20 dark:border-emerald-500/15'
                     : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800/80 shadow-sm'

@@ -210,7 +210,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                <Percent size={14} className="text-amber-500" /> CTC Salary Components ({frequency === 'monthly' ? 'Monthly' : 'Annual'})
             </h4>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 @md:grid-cols-3 md:grid-cols-3 gap-4">
               <div className="space-y-1.5">
                  <div className="flex justify-between items-center px-1">
                     <div className="flex items-center gap-1">
@@ -218,7 +218,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                       <FinancialTooltip term="Basic Salary" iconOnly={true} />
                     </div>
                     {basic > 0 && (
-                      <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="text-[9.5px] font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
                         {formatIndianUnits(basic)}
                       </span>
                     )}
@@ -232,7 +232,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                      value={basic === 0 ? '' : basic} 
                      placeholder="0" 
                      onChange={(e) => setBasic(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.SALARY_MAX))} 
-                     className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" 
+                     className="w-full min-h-[44px] pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono tabular-nums font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" 
                    />
                  </div>
               </div>
@@ -244,7 +244,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                       <FinancialTooltip term="Dearness Allowance (DA)" iconOnly={true} />
                     </div>
                     {da > 0 && (
-                      <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="text-[9.5px] font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
                         {formatIndianUnits(da)}
                       </span>
                     )}
@@ -258,7 +258,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                      value={da === 0 ? '' : da} 
                      placeholder="0" 
                      onChange={(e) => setDa(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.SALARY_MAX))} 
-                     className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" 
+                     className="w-full min-h-[44px] pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono tabular-nums font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" 
                    />
                  </div>
               </div>
@@ -270,7 +270,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                       <FinancialTooltip term="Fixed Commission" iconOnly={true} />
                     </div>
                     {commission > 0 && (
-                      <span className="text-[9.5px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="text-[9.5px] font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
                         {formatIndianUnits(commission)}
                       </span>
                     )}
@@ -284,7 +284,7 @@ const HRACalculator: React.FC<Props> = ({ initialData }) => {
                      value={commission === 0 ? '' : commission} 
                      placeholder="0" 
                      onChange={(e) => setCommission(e.target.value === '' ? 0 : clampSafe(Number(e.target.value) || 0, 0, LIMITS.SALARY_MAX))} 
-                     className="w-full pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" 
+                     className="w-full min-h-[44px] pl-7 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-mono tabular-nums font-semibold outline-none dark:text-white focus:ring-1 focus:ring-brand-500" 
                    />
                  </div>
               </div>

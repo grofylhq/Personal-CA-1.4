@@ -363,40 +363,40 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
       {result && (
         <div className="space-y-5 animate-fade-in">
           {/* Main Repayment Badge stats */}
-          <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-[2.5rem] p-7 text-white shadow-xl relative overflow-hidden group">
+          <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 dark:border-slate-800 rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-7 text-white shadow-xl relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 opacity-5"><TrendingDown size={100} /></div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 pb-4 border-b border-white/10 relative z-10">
-               <div>
+            <div className="grid grid-cols-1 @sm:grid-cols-2 sm:grid-cols-2 gap-4 mb-4 pb-4 border-b border-white/10 relative z-10">
+               <div className="min-w-0">
                   <p className="text-slate-400 text-[10px] uppercase font-black tracking-wider mb-1">Standard Monthly EMI</p>
-                  <h4 className="text-4xl font-display font-black text-white">₹{result.emi.toLocaleString()}</h4>
+                  <h4 className="text-2xl sm:text-4xl font-mono tabular-nums font-black text-white break-words">₹{result.emi.toLocaleString('en-IN')}</h4>
                </div>
                {result.interestSaved > 0 && (
-                 <div className="md:text-right">
+                 <div className="@sm:text-right sm:text-right min-w-0">
                     <span className="inline-flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full text-[10px] font-extrabold text-emerald-400 uppercase tracking-widest mb-1.5">
                       <ShieldCheck size={12} /> Optimization Active
                     </span>
                     <p className="text-slate-400 text-[10px] uppercase font-black block mb-0.5">Interest Wealth Saved u/s Prepay</p>
-                    <p className="text-2xl font-bold text-emerald-400">₹{result.interestSaved.toLocaleString()}</p>
+                    <p className="text-xl sm:text-2xl font-mono tabular-nums font-bold text-emerald-400 break-words">₹{result.interestSaved.toLocaleString('en-IN')}</p>
                  </div>
                )}
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs relative z-10 pt-2">
+            <div className="grid grid-cols-2 @md:grid-cols-4 md:grid-cols-4 gap-4 text-xs relative z-10 pt-2 font-mono tabular-nums">
                <div>
-                  <p className="text-slate-400 text-[9px] uppercase font-bold mb-1">Standard Net Interest</p>
-                  <p className="font-bold text-slate-200">₹{result.totalInterestStandard.toLocaleString()}</p>
+                  <p className="text-slate-400 text-[9px] font-sans uppercase font-bold mb-1">Standard Net Interest</p>
+                  <p className="font-bold text-slate-200">₹{result.totalInterestStandard.toLocaleString('en-IN')}</p>
                </div>
                <div>
-                  <p className="text-slate-400 text-[9px] uppercase font-bold mb-1">Amortized Interest</p>
-                  <p className="font-bold text-slate-200">₹{result.totalInterestWithPrepay.toLocaleString()}</p>
+                  <p className="text-slate-400 text-[9px] font-sans uppercase font-bold mb-1">Amortized Interest</p>
+                  <p className="font-bold text-slate-200">₹{result.totalInterestWithPrepay.toLocaleString('en-IN')}</p>
                </div>
                <div>
-                  <p className="text-slate-400 text-[9px] uppercase font-bold mb-1">Actual Loan Period</p>
+                  <p className="text-slate-400 text-[9px] font-sans uppercase font-bold mb-1">Actual Loan Period</p>
                   <p className="font-bold text-indigo-300">{result.actualYearsPaid} Years <span className="opacity-65 text-[10px]">({result.actualMonthsPaid}m)</span></p>
                </div>
                <div>
-                  <p className="text-slate-400 text-[9px] uppercase font-bold mb-1">Time Period Saved</p>
+                  <p className="text-slate-400 text-[9px] font-sans uppercase font-bold mb-1">Time Period Saved</p>
                   <p className="font-bold text-indigo-300">{result.yearsSaved} Years <span className="opacity-65 text-[10px]">({result.monthsSaved}m)</span></p>
                </div>
             </div>
@@ -419,7 +419,7 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
                    <YAxis stroke="#888888" fontSize={9} tickLine={false} axisLine={false} tickFormatter={(val) => `₹${(val / 100000).toFixed(0)}L`} />
                    <Tooltip 
                      contentStyle={{ backgroundColor: isDarkMode ? '#0a0a0a' : '#fff', borderRadius: '12px', border: isDarkMode ? '1px solid #1a1a1a' : 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
-                     formatter={(value: number) => [`₹${value.toLocaleString()}`]}
+                     formatter={(value: number) => [`₹${value.toLocaleString('en-IN')}`]}
                      labelStyle={{ color: isDarkMode ? '#666' : '#999', fontSize: '10px', textTransform: 'uppercase' }}
                    />
                    <Area type="monotone" dataKey="balance" name="With Prepayments" stroke="#a855f7" strokeWidth={3} fill="url(#colorBalance)" animationDuration={1000} />
@@ -429,19 +429,50 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
              </div>
           </div>
 
-          {/* Amortization Schedule Table */}
+          {/* Amortization Schedule (Dual-View: Mobile Card Stack <640px & Full Table >=640px) */}
           <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-2xl overflow-hidden shadow-xs">
-             <div className="p-4 border-b border-slate-50 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
+             <div className="p-4 border-b border-slate-200 dark:border-slate-850 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1">
                    <Calendar size={11} /> Detailed Amortization Timeline (Yearly)
                 </p>
                 <span className="text-[8px] bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold px-2 py-0.5 rounded-full uppercase">Computed</span>
              </div>
              
-             <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                   <thead>
-                      <tr className="bg-slate-50/40 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-850 text-[10px] text-slate-400 uppercase font-bold tracking-wider">
+             {/* Mobile Card Stack (< 640px) */}
+             <div className="@sm:hidden sm:hidden p-3 space-y-2.5 max-h-80 overflow-y-auto custom-scrollbar">
+                {schedule.map((row) => (
+                  <div key={row.year} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/[0.08] space-y-2 font-mono tabular-nums">
+                    <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-white/[0.06] pb-1.5">
+                      <span className="text-xs font-black text-slate-900 dark:text-white">Year {row.year}</span>
+                      <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">Closing: ₹{row.endingBalance.toLocaleString('en-IN')}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-[11px]">
+                      <div>
+                        <span className="text-[9px] font-sans uppercase text-slate-400 block">Opening Balance</span>
+                        <span className="font-semibold text-slate-700 dark:text-slate-300">₹{row.startingBalance.toLocaleString('en-IN')}</span>
+                      </div>
+                      <div>
+                        <span className="text-[9px] font-sans uppercase text-emerald-600 dark:text-emerald-400 block">Principal Paid</span>
+                        <span className="font-bold text-emerald-600 dark:text-emerald-400">₹{row.principalRepaid.toLocaleString('en-IN')}</span>
+                      </div>
+                      <div>
+                        <span className="text-[9px] font-sans uppercase text-rose-500 block">Interest Paid</span>
+                        <span className="font-bold text-rose-500">₹{row.interestPaid.toLocaleString('en-IN')}</span>
+                      </div>
+                      <div>
+                        <span className="text-[9px] font-sans uppercase text-purple-500 block">Prepayments</span>
+                        <span className="font-bold text-purple-500">{row.prepayments > 0 ? `₹${row.prepayments.toLocaleString('en-IN')}` : '—'}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+             </div>
+
+             {/* Tablet & Desktop Full Table (>= 640px) */}
+             <div className="hidden @sm:block sm:block overflow-x-auto max-h-96 custom-scrollbar">
+                <table className="w-full text-left text-xs border-collapse font-mono tabular-nums">
+                   <thead className="sticky top-0 z-10">
+                      <tr className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-850 text-[10px] text-slate-400 uppercase font-sans font-bold tracking-wider">
                          <th className="py-2.5 px-4">Year</th>
                          <th className="py-2.5 px-4 text-right">Start Balance</th>
                          <th className="py-2.5 px-4 text-right">Principal Paid</th>
@@ -453,14 +484,14 @@ const LoanEMICalculator: React.FC<Props> = ({ initialData, profile, onUpdateProf
                    <tbody className="divide-y divide-slate-100/50 dark:divide-slate-850">
                       {schedule.map((row) => (
                          <tr key={row.year} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/30 transition-colors font-medium">
-                            <td className="py-2 px-4 text-slate-500 dark:text-slate-400">Yr {row.year}</td>
-                            <td className="py-2 px-4 text-right font-mono">₹{row.startingBalance.toLocaleString()}</td>
-                            <td className="py-2 px-4 text-right text-emerald-500 font-mono">₹{row.principalRepaid.toLocaleString()}</td>
-                            <td className="py-2 px-4 text-right text-rose-500 font-mono">₹{row.interestPaid.toLocaleString()}</td>
-                            <td className="py-2 px-4 text-right text-purple-500 font-mono">
-                              {row.prepayments > 0 ? `₹${row.prepayments.toLocaleString()}` : '-'}
+                            <td className="py-2 px-4 text-slate-500 dark:text-slate-400 font-bold">Yr {row.year}</td>
+                            <td className="py-2 px-4 text-right">₹{row.startingBalance.toLocaleString('en-IN')}</td>
+                            <td className="py-2 px-4 text-right text-emerald-500">₹{row.principalRepaid.toLocaleString('en-IN')}</td>
+                            <td className="py-2 px-4 text-right text-rose-500">₹{row.interestPaid.toLocaleString('en-IN')}</td>
+                            <td className="py-2 px-4 text-right text-purple-500">
+                              {row.prepayments > 0 ? `₹${row.prepayments.toLocaleString('en-IN')}` : '-'}
                             </td>
-                            <td className="py-2 px-4 text-right font-bold font-mono text-slate-850 dark:text-slate-200">₹{row.endingBalance.toLocaleString()}</td>
+                            <td className="py-2 px-4 text-right font-bold text-slate-850 dark:text-slate-200">₹{row.endingBalance.toLocaleString('en-IN')}</td>
                          </tr>
                       ))}
                    </tbody>

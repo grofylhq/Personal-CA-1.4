@@ -499,59 +499,109 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
           </div>
 
           {profile.transactions && profile.transactions.length > 0 ? (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-100 dark:bg-white/5 text-[9px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                  <tr>
-                    <th className="p-3">Date</th>
-                    <th className="p-3">Description</th>
-                    <th className="p-3">Category</th>
-                    <th className="p-3">Type</th>
-                    <th className="p-3 text-right">Amount</th>
-                    <th className="p-3 text-center">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5 text-slate-800 dark:text-slate-200">
-                  {(profile.transactions || []).map((tx) => (
-                    <tr key={tx.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors">
-                      <td className="p-3 font-mono text-[11px] whitespace-nowrap">{tx.date}</td>
-                      <td className="p-3 font-semibold">{tx.description}</td>
-                      <td className="p-3">
-                        <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-[10px] font-bold text-slate-600 dark:text-slate-400">
-                          {tx.category}
-                        </span>
-                      </td>
-                      <td className="p-3">
-                        <span className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase ${
-                          tx.type === 'Credit' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400'
+            <>
+              {/* Mobile Card Stack (< 640px) */}
+              <div className="sm:hidden space-y-2.5">
+                {(profile.transactions || []).map((tx) => (
+                  <div
+                    key={tx.id}
+                    className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase shrink-0 ${
+                          tx.type === 'Credit'
+                            ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
+                            : 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400'
                         }`}>
                           {tx.type}
                         </span>
-                      </td>
-                      <td className={`p-3 text-right font-mono font-bold ${tx.type === 'Credit' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}>
+                        <span className="font-mono text-[11px] text-slate-400 dark:text-neutral-500 tabular-nums">
+                          {tx.date}
+                        </span>
+                      </div>
+                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        {tx.description}
+                      </p>
+                      <span className="inline-block px-2 py-0.5 rounded-md bg-white dark:bg-white/5 text-[10px] font-semibold text-slate-600 dark:text-slate-400 border border-slate-200/60 dark:border-white/5">
+                        {tx.category}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className={`font-mono text-sm font-black tabular-nums ${
+                        tx.type === 'Credit' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'
+                      }`}>
                         {tx.type === 'Credit' ? '+' : '-'}₹{tx.amount.toLocaleString('en-IN')}
-                      </td>
-                      <td className="p-3 text-center">
-                        <button
-                          onClick={() => handleDeleteTransaction(tx.id)}
-                          className="p-1 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
-                          title="Delete Transaction"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </td>
+                      </span>
+                      <button
+                        onClick={() => handleDeleteTransaction(tx.id)}
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-rose-500 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        title="Delete Transaction"
+                        aria-label={`Delete ${tx.description}`}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Tablet & Desktop Full Table (>= 640px) */}
+              <div className="hidden sm:block overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-100 dark:bg-white/5 text-[9px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                    <tr>
+                      <th className="p-3">Date</th>
+                      <th className="p-3">Description</th>
+                      <th className="p-3">Category</th>
+                      <th className="p-3">Type</th>
+                      <th className="p-3 text-right">Amount</th>
+                      <th className="p-3 text-center">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-white/5 text-slate-800 dark:text-slate-200">
+                    {(profile.transactions || []).map((tx) => (
+                      <tr key={tx.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors">
+                        <td className="p-3 font-mono text-[11px] whitespace-nowrap tabular-nums">{tx.date}</td>
+                        <td className="p-3 font-semibold">{tx.description}</td>
+                        <td className="p-3">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/5 text-[10px] font-bold text-slate-600 dark:text-slate-400">
+                            {tx.category}
+                          </span>
+                        </td>
+                        <td className="p-3">
+                          <span className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase ${
+                            tx.type === 'Credit' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400'
+                          }`}>
+                            {tx.type}
+                          </span>
+                        </td>
+                        <td className={`p-3 text-right font-mono font-bold tabular-nums ${tx.type === 'Credit' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}>
+                          {tx.type === 'Credit' ? '+' : '-'}₹{tx.amount.toLocaleString('en-IN')}
+                        </td>
+                        <td className="p-3 text-center">
+                          <button
+                            onClick={() => handleDeleteTransaction(tx.id)}
+                            className="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                            title="Delete Transaction"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : (
             <div className="p-6 text-center border-2 border-dashed border-slate-200 dark:border-white/10 rounded-2xl text-slate-400 space-y-2">
               <Receipt size={24} className="mx-auto text-slate-300" />
               <p className="text-xs font-semibold">No custom transactions logged yet.</p>
               <button
                 onClick={() => setShowAddTxModal(true)}
-                className="px-3 py-1.5 bg-brand-500 text-white rounded-xl text-[10px] font-bold uppercase tracking-wider"
+                className="min-h-[40px] px-4 py-2 bg-brand-500 text-white rounded-xl text-[10px] font-bold uppercase tracking-wider cursor-pointer"
               >
                 + Log First Entry
               </button>
@@ -560,19 +610,23 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
         </div>
       )}
 
-      {/* LOG TRANSACTION MODAL */}
+      {/* LOG TRANSACTION MODAL (Bottom Sheet on Mobile, Centered Modal on Tablet/Desktop) */}
       {showAddTxModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-[#0a0a0a] border border-slate-200 dark:border-white/10 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5 animate-scale-in relative">
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white dark:bg-[#0a0a0a] border-t sm:border border-slate-200 dark:border-white/10 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-w-md w-full shadow-2xl space-y-5 animate-scale-in relative max-h-[90dvh] overflow-y-auto">
+            {/* Mobile Drag Handle Affordance */}
+            <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-white/20 mx-auto sm:hidden -mt-1 mb-2" />
+
             <button
               onClick={() => setShowAddTxModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
+              className="absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl cursor-pointer"
+              aria-label="Close modal"
             >
               <X size={18} />
             </button>
 
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2.5 pr-10">
+              <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center shrink-0">
                 <PlusCircle size={20} />
               </div>
               <div>
@@ -582,30 +636,31 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
             </div>
 
             <form onSubmit={handleAddTransaction} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Entry Type</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Entry Type</label>
                   <select
                     value={txType}
                     onChange={(e) => setTxType(e.target.value as any)}
-                    className="w-full bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    className="w-full min-h-[44px] bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-900 dark:text-white"
                   >
                     <option value="Debit">Debit (Outflow / Expense)</option>
                     <option value="Credit">Credit (Inflow / Income)</option>
                   </select>
                 </div>
 
-                <div className="space-y-1">
-                  <div className="flex justify-between items-center">
-                    <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Amount (₹)</label>
+                <div className="space-y-1.5">
+                  <div className="flex justify-between items-center gap-1">
+                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Amount (₹)</label>
                     {Number(txAmount) > 0 && (
-                      <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 tabular-nums">
                         {formatIndianUnits(Number(txAmount))}
                       </span>
                     )}
                   </div>
                   <input
                     type="number"
+                    inputMode="decimal"
                     required
                     max={LIMITS.CURRENCY_MAX}
                     maxLength={15}
@@ -620,30 +675,30 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
                         setTxAmount(String(clampSafe(parsed, 0, LIMITS.CURRENCY_MAX)));
                       }
                     }}
-                    className="w-full bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
+                    className="w-full min-h-[44px] bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono font-bold tabular-nums text-slate-900 dark:text-white"
                   />
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Description / Note</label>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Description / Note</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Monthly Office Rent / Client Retainer"
                   value={txDescription}
                   onChange={(e) => setTxDescription(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                  className="w-full min-h-[44px] bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Category</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Category</label>
                   <select
                     value={txCategory}
                     onChange={(e) => setTxCategory(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    className="w-full min-h-[44px] bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-900 dark:text-white"
                   >
                     <option value="Living & Personal">Living & Personal</option>
                     <option value="Business & Office">Business & Office</option>
@@ -653,31 +708,31 @@ export const HistoricalTrendsChart: React.FC<Props> = ({ profile, onUpdateProfil
                   </select>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[9px] font-black uppercase tracking-wider text-slate-400">Date</label>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Date</label>
                   <input
                     type="date"
                     required
                     value={txDate}
                     onChange={(e) => setTxDate(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    className="w-full min-h-[44px] bg-slate-50 dark:bg-[#141414] border border-slate-200 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white"
                   />
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-end gap-2">
+              <div className="pt-2 flex flex-col-reverse sm:flex-row justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowAddTxModal(false)}
-                  className="px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-brand-600 dark:bg-brand-500 text-white dark:text-black flex items-center gap-1.5 shadow-md"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-brand-600 dark:bg-brand-500 text-white dark:text-black flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
                 >
-                  <Check size={13} /> Save Entry
+                  <Check size={14} /> Save Entry
                 </button>
               </div>
             </form>
