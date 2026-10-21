@@ -27,9 +27,15 @@ export const FALLBACK_OPENROUTER_KEY = "";
 
 export const FREE_MODELS_LIST = [
   {
+    id: "openrouter/free",
+    name: "Personal CFO RAG",
+    tag: "Default",
+    desc: "Automatically routes to the fastest, top-performing free models with zero queue delays"
+  },
+  {
     id: "inclusionai/ling-3.1-flash",
     name: "InclusionAI Ling 3.1 Flash",
-    tag: "Default",
+    tag: "Fast & Reliable",
     desc: "High-speed reasoning model tailored for statutory queries & instant answers"
   },
   {
@@ -43,12 +49,6 @@ export const FREE_MODELS_LIST = [
     name: "InclusionAI Ling 3.0 Flash Fin",
     tag: "Financial Specialist",
     desc: "Domain-adapted financial & regulatory specialist model with instant latency"
-  },
-  {
-    id: "openrouter/free",
-    name: "OpenRouter Auto Free",
-    tag: "Auto-Failover",
-    desc: "Automatically routes to the fastest, top-performing free models with zero queue delays"
   },
   {
     id: "google/gemma-4-26b-a4b-it:free",
@@ -95,8 +95,8 @@ export const getStoredOpenRouterKey = (): string => {
 };
 
 export const getStoredSelectedModel = (): string => {
-  if (typeof window === 'undefined') return 'inclusionai/ling-3.1-flash';
-  return localStorage.getItem('personal_ca_selected_model') || 'inclusionai/ling-3.1-flash';
+  if (typeof window === 'undefined') return 'openrouter/free';
+  return localStorage.getItem('personal_ca_selected_model') || 'openrouter/free';
 };
 
 interface OpenRouterKeyModalProps {
@@ -107,7 +107,7 @@ interface OpenRouterKeyModalProps {
 
 export const OpenRouterKeyModal: React.FC<OpenRouterKeyModalProps> = ({ isOpen, onClose, onSave }) => {
   const [apiKey, setApiKey] = useState('');
-  const [selectedModel, setSelectedModel] = useState('inclusionai/ling-3.1-flash');
+  const [selectedModel, setSelectedModel] = useState('openrouter/free');
   const [showKey, setShowKey] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);

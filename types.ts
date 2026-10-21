@@ -146,6 +146,7 @@ export interface UserProfile {
   vault: VaultItem[];
   subscription: SubscriptionStatus;
   preferredModel?: string;
+  preferredModelCustomized?: boolean;
   savedIntel?: NewsItem[];
 }
 

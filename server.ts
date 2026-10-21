@@ -123,6 +123,7 @@ export {
   DEFAULT_OPENROUTER_MODEL,
   READ_ALOUD_TTS_MODEL,
   normalizeModelSlug,
+  getModelPersonaInstruction,
   DEFAULT_OPENROUTER_MODELS,
   isFreeModel,
   FOUNDER_NAME,
@@ -138,6 +139,7 @@ import {
   DEFAULT_OPENROUTER_MODEL,
   READ_ALOUD_TTS_MODEL,
   normalizeModelSlug,
+   getModelPersonaInstruction,
   DEFAULT_OPENROUTER_MODELS,
   isFreeModel,
   isFounderQuery,
@@ -166,6 +168,7 @@ interface OpenRouterExecutionResult {
 }
 
 const GEMINI_CANDIDATE_MODELS = [
+  "gemini-3-flash-preview",
   "gemini-2.5-flash",
   "gemini-2.5-pro"
 ];
@@ -1340,32 +1343,8 @@ const handleChatRequest = async (req: express.Request, res: express.Response) =>
   // Smart Intent-Based Live Treg Regulatory & Market Grounding check first
   const tregIntent = shouldTriggerLiveTregLookup(cleanMessage, mode);
 
-  // 0c. High-Performance Semantic Caching Layer for Statutory Compliance Queries
-  // Bypass static cache when user asks for live circulars/notifications or CA impact analysis
-  if ((!Array.isArray(attachments) || attachments.length === 0) && !tregIntent.trigger) {
-    const cachedAdvisory = statutorySemanticCache.lookup(cleanMessage, { profile });
-    if (cachedAdvisory && cachedAdvisory.hit) {
-      const cleanedCache = extractReasoningAndCleanOutput(cachedAdvisory.text || "", cachedAdvisory.thought || "");
-      if (cleanedCache.text && cleanedCache.text.length > 40) {
-        console.log(`[SemanticCache] Instant Hit for topic: "${cachedAdvisory.topic}" (similarity: ${cachedAdvisory.similarityScore}, saved: ${cachedAdvisory.latencySavedMs}ms)`);
-        const responseText = sanitizeAIOutput(cleanedCache.text, cleanMessage);
-        const finalThought = sanitizeAIOutput(cleanedCache.reasoning, cleanMessage);
-        return res.json({
-          success: true,
-          text: responseText,
-          thought: finalThought,
-          functionCalls: cachedAdvisory.functionCalls || [],
-          sources: cachedAdvisory.sources || ["Income Tax Act, 1961", "Finance Act 2026", "Central GST Act, 2017", "Companies Act, 2013"],
-          mode: "semantic_cache",
-          cacheHit: true,
-          cachedTopic: cachedAdvisory.topic,
-          similarityScore: cachedAdvisory.similarityScore,
-          latencySavedMs: cachedAdvisory.latencySavedMs,
-          model: "Personal CA Statutory Intelligence Core"
-        });
-      }
-    }
-  }
+  // Online queries always execute live AI models for fresh, query-specific responses.
+  // Statutory semantic cache is reserved strictly as an offline fallback if live AI endpoints are unreachable.
 
   // Tools in OpenAI tool definition format for OpenRouter
   const tools = [
@@ -1471,7 +1450,7 @@ const handleChatRequest = async (req: express.Request, res: express.Response) =>
     tickersContextStr = "- Nifty 50 (^NSEI): ₹24350.25 (+0.50%)\n- BSE Sensex (^BSESN): ₹79820.50 (+0.47%)\n- Nifty Bank (^NSEBANK): ₹52150.80 (+0.46%)\n- USD / INR (INR=X): ₹83.5400 (+0.07%)\n- Gold Spot (INR/10g) (GC=F): ₹72850.00 (+0.62%)\n- Crude Oil (WTI) (CL=F): ₹78.45 (-0.82%)";
   }
 
-  const systemInstruction = getSystemInstruction(profile, tickersContextStr, message);
+  const systemInstruction = getSystemInstruction(profile, tickersContextStr, message) + "\n" + getModelPersonaInstruction(requestedModel);
 
   // Build messages array
   const messages: Array<{ role: string; content: any }> = [
@@ -1602,7 +1581,7 @@ const handleChatRequest = async (req: express.Request, res: express.Response) =>
       model: "Personal CA Statutory Intelligence Core"
     });
   } catch (error: any) {
-    console.log(`[Advisory Flow] Serving response via statutory knowledge engine.`);
+    console.log(`[Advisory Flow] Live AI endpoints unreachable, serving response via offline statutory cache / knowledge engine.`);
 
     // If this was a live circular / regulatory / CA impact query, synthesize a structured CFO advisory from the live treg snippets
     if (tregIntent.trigger || liveTregSnippets.length > 0) {
@@ -1616,6 +1595,23 @@ const handleChatRequest = async (req: express.Request, res: express.Response) =>
         mode: "treg_live_statutory_synthesis",
         model: "Personal CA Statutory Intelligence Core"
       });
+    }
+
+    // Offline fallback: check statutory semantic cache first when live AI is unreachable
+    const cachedAdvisory = statutorySemanticCache.lookup(cleanMessage, { profile });
+    if (cachedAdvisory && cachedAdvisory.hit) {
+      const cleanedCache = extractReasoningAndCleanOutput(cachedAdvisory.text || "", cachedAdvisory.thought || "");
+      if (cleanedCache.text && cleanedCache.text.length > 40) {
+        return res.json({
+          success: true,
+          text: sanitizeAIOutput(cleanedCache.text, cleanMessage),
+          thought: sanitizeAIOutput(cleanedCache.reasoning, cleanMessage),
+          functionCalls: cachedAdvisory.functionCalls || [],
+          sources: cachedAdvisory.sources || ["Income Tax Act, 1961", "Finance Act 2026", "Central GST Act, 2017", "Companies Act, 2013"],
+          mode: "semantic_cache_offline",
+          model: "Personal CA Statutory Intelligence Core"
+        });
+      }
     }
 
     const fallback = generateStatutoryAdvisory(cleanMessage, profile);

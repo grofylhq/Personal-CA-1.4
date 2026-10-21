@@ -4,14 +4,14 @@ import { cleanDraftMarkdown, extractDraftFromText } from "../services/statutoryE
 export const FOUNDER_NAME = "Tarun Suthar";
 export const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/tarunsutharr/";
 
-export const DEFAULT_OPENROUTER_MODEL = "inclusionai/ling-3.0-flash-fin";
+export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
 export const FILE_ANALYSIS_MODEL = "google/gemma-4-26b-a4b-it:free";
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
 export const DEFAULT_OPENROUTER_MODELS = [
+  "openrouter/free",
   "inclusionai/ling-3.0-flash-fin",
   "inclusionai/ling-3.1-flash",
-  "openrouter/free",
   "google/gemma-4-26b-a4b-it:free",
   "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3.5-lightning:free",

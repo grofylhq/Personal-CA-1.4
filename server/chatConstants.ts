@@ -1,18 +1,21 @@
 import fs from 'fs';
 import path from 'path';
 
-// Primary default model: inclusionai/ling-3.1-flash
-export const DEFAULT_OPENROUTER_MODEL = "inclusionai/ling-3.1-flash";
+// Primary default model: openrouter/free (Personal CFO RAG)
+export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
 
 // Dedicated model strictly and exclusively for the "Read Aloud" feature
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
-// Normalize model slug to handle variations of Ling 3.1 Flash, Ling 3.0 Fin, and Auto
+// Normalize model slug to handle variations of Personal CFO RAG, Ling 3.1 Flash, Ling 3.0 Fin, and Auto
 export const normalizeModelSlug = (model?: string): string => {
-  if (!model) return "inclusionai/ling-3.1-flash";
+  if (!model) return "openrouter/free";
   const m = model.trim().toLowerCase();
   if (m === "auto") {
     return "auto";
+  }
+  if (m === "openrouter/free" || m.includes("personal cfo rag")) {
+    return "openrouter/free";
   }
   if (m.includes("ling") && (m.includes("3.1") || m.includes("flash"))) {
     return "inclusionai/ling-3.1-flash";
@@ -29,8 +32,9 @@ export const normalizeModelSlug = (model?: string): string => {
   return model;
 };
 
-// ONLY Free tier & finance models from OpenRouter (Ling 3.1 Flash first)
+// ONLY Free tier & finance models from OpenRouter (Personal CFO RAG first)
 export const DEFAULT_OPENROUTER_MODELS = [
+  "openrouter/free",
   "inclusionai/ling-3.1-flash",
   "inclusionai/ling-3.0-flash-fin",
   "google/gemma-4-31b-it:free",
@@ -38,7 +42,6 @@ export const DEFAULT_OPENROUTER_MODELS = [
   "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",
   "google/gemma-4-26b-a4b-it:free",
-  "openrouter/free",
   "thinkingmachines/inkling-small:free"
 ];
 
@@ -52,6 +55,18 @@ export const isFreeModel = (model: string): boolean => {
     norm === "openrouter/free" || 
     norm.startsWith("inclusionai/ling-")
   );
+};
+
+// Return model-specific persona directive for statutory/CFO advisory
+export const getModelPersonaInstruction = (model?: string): string => {
+  const norm = normalizeModelSlug(model);
+  if (norm === "openrouter/free") {
+    return "ACTIVE ENGINE: Personal CFO RAG — Emphasize 4-Tier Statutory Knowledge Base RAG grounding, verified Indian tax & corporate law provisions, and authoritative executive CFO synthesis.";
+  }
+  if (norm === "inclusionai/ling-3.0-flash-fin") {
+    return "ACTIVE ENGINE: Financial Specialist — Emphasize quantitative financial modeling, capital allocation ratios, and deep regulatory metrics.";
+  }
+  return "ACTIVE ENGINE: Statutory & CFO Intelligence — Provide structured, high-precision statutory and financial advisory.";
 };
 
 // Helper to safely read env variables in serverless and node environments

@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     resolve: {
+      dedupe: ['react', 'react-dom', 'three'],
       alias: {
         '@': path.resolve(__dirname, '.'),
         '@vercel/analytics/next': '@vercel/analytics/react',

@@ -356,9 +356,14 @@ export interface AIModelOption {
 
 export const AVAILABLE_AI_MODELS: AIModelOption[] = [
   { 
+    key: 'openrouter/free', 
+    name: 'Personal CFO RAG', 
+    badge: 'Default',
+    description: 'Auto-routing statutory RAG cluster across top available foundation models.'
+  },
+  { 
     key: 'inclusionai/ling-3.1-flash', 
     name: 'InclusionAI Ling 3.1 Flash', 
-    badge: 'Default',
     description: 'High-speed reasoning model with ultra-low latency for financial and corporate calculations.'
   },
   { 
@@ -396,11 +401,6 @@ export const AVAILABLE_AI_MODELS: AIModelOption[] = [
     key: 'google/gemma-4-26b-a4b-it:free', 
     name: 'Google Gemma 4 26B', 
     description: 'Next-generation instruction-tuned model for legal drafting, compliance checklists, and analytics.'
-  },
-  { 
-    key: 'openrouter/free', 
-    name: 'Personal CFO RAG', 
-    description: 'Auto-routing statutory RAG cluster across top available foundation models.'
   }
 ];
 

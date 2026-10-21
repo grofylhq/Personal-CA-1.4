@@ -75,13 +75,14 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
 
   // Debounced auto-sync to parent in background so user changes are saved with zero typing lag
   useEffect(() => {
+    if (!isOpen) return;
     const timer = setTimeout(() => {
       if (JSON.stringify(localProfile) !== JSON.stringify(profile)) {
         onUpdate(localProfile);
       }
     }, 800);
     return () => clearTimeout(timer);
-  }, [localProfile, profile, onUpdate]);
+  }, [localProfile, profile, onUpdate, isOpen]);
 
   const handleSaveProfile = () => {
     onUpdate(localProfile);

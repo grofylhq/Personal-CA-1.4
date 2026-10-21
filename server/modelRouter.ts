@@ -237,7 +237,7 @@ export function selectBestModelAtMoment(
   }
 
   return {
-    primaryModel: candidateList[0] || 'inclusionai/ling-3.1-flash',
+    primaryModel: candidateList[0] || 'openrouter/free',
     candidateList,
     taskType
   };

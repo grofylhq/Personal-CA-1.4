@@ -397,8 +397,29 @@ export function extractReasoningAndCleanOutput(
 ): { text: string; reasoning: string } {
   let text = (rawContent || "").trim();
   const reasoningParts: string[] = [];
+
+  // Filter out content-safety guard outputs (e.g. "User Safety: safe") so router falls back to an advisory model
+  if (/^user\s+safety\s*:\s*(?:safe|unsafe)/i.test(text)) {
+    return { text: "", reasoning: "" };
+  }
+
   if (initialReasoning && initialReasoning.trim()) {
-    reasoningParts.push(initialReasoning.trim());
+    const cleanReason = initialReasoning.trim();
+    if (!text) {
+      // Check if the model placed its final markdown response inside reasoning
+      const mdHeadingMatch = cleanReason.match(/(?:^|\n)(#{2,3}\s+[\s\S]*)$/);
+      if (mdHeadingMatch && mdHeadingMatch.index !== undefined) {
+        const preamble = cleanReason.slice(0, mdHeadingMatch.index).trim();
+        if (preamble) reasoningParts.push(preamble);
+        text = mdHeadingMatch[1].trim();
+      } else if (cleanReason.length > 60 && !/^we\s+need\s+to\s+determine\s+if\s+user\s+input/i.test(cleanReason)) {
+        text = cleanReason;
+      } else {
+        reasoningParts.push(cleanReason);
+      }
+    } else {
+      reasoningParts.push(cleanReason);
+    }
   }
 
   if (!text) {

@@ -471,7 +471,7 @@ const App: React.FC = () => {
     return (localStorage.getItem('theme') as 'light' | 'dark') || 'dark';
   });
   const [selectedModel, setSelectedModel] = useState<string>(() => {
-    return currentUser?.profile?.preferredModel || "inclusionai/ling-3.1-flash";
+    return currentUser?.profile?.preferredModel || "openrouter/free";
   });
   const [profileInitialTab, setProfileInitialTab] = useState<'personal' | 'finance' | 'intelligence' | 'vault' | 'bank' | 'settings'>('personal');
   
@@ -1355,7 +1355,7 @@ const App: React.FC = () => {
         controller.signal,
         draftMeta,
         undefined,
-        modelOverride || currentUser?.profile?.preferredModel || selectedModel || "inclusionai/ling-3.1-flash"
+        modelOverride || currentUser?.profile?.preferredModel || selectedModel || "openrouter/free"
       );
       
       let memoryFeedback = "";
@@ -2517,15 +2517,11 @@ Please format this beautifully, reference appropriate statutory provisions (like
                               animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
                               exit={{ opacity: 0, scale: 0.94, y: 8, filter: 'blur(4px)' }}
                               transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                              className="absolute bottom-[calc(100%+14px)] left-2 w-[calc(100vw-2rem)] sm:w-96 max-h-[380px] overflow-y-auto custom-scrollbar apple-glass rounded-2xl shadow-2xl p-2.5 z-50 origin-bottom-left"
+                              className="absolute bottom-[calc(100%+14px)] left-2 w-60 max-h-[320px] overflow-y-auto custom-scrollbar apple-glass rounded-2xl shadow-2xl p-1.5 z-50 origin-bottom-left"
                             >
-                              <div ref={modelSelectorRef} className="space-y-1.5">
-                                <div className="px-2.5 py-1.5 border-b border-slate-200/70 dark:border-white/10 mb-1">
-                                  <h4 className="text-[10px] font-black text-slate-900 dark:text-white uppercase tracking-widest">AI Statutory Intelligence Model</h4>
-                                  <p className="text-[9px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Select active engine for CFO advisory, tax computations & drafting</p>
-                                </div>
+                              <div ref={modelSelectorRef} className="space-y-0.5">
                                 {AVAILABLE_AI_MODELS.map((m) => {
-                                  const activeModelKey = currentUser?.profile?.preferredModel || selectedModel || 'inclusionai/ling-3.1-flash';
+                                  const activeModelKey = currentUser?.profile?.preferredModel || selectedModel || 'openrouter/free';
                                   const isSelected = activeModelKey === m.key;
                                   return (
                                     <button
@@ -2536,47 +2532,17 @@ Please format this beautifully, reference appropriate statutory provisions (like
                                         e.stopPropagation();
                                         setSelectedModel(m.key);
                                         if (currentUser) {
-                                          updateProfile({ ...currentUser.profile, preferredModel: m.key });
+                                          updateProfile({ ...currentUser.profile, preferredModel: m.key, preferredModelCustomized: true });
                                         }
                                         setShowModelSelector(false);
                                       }}
-                                      className={`w-full text-left p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 apple-tap ${
+                                      className={`w-full text-left px-3 py-2 rounded-xl transition-all cursor-pointer flex items-center justify-between gap-2 apple-tap ${
                                         isSelected
-                                          ? 'bg-brand-500/10 dark:bg-brand-500/15 border-brand-500/50 shadow-xs ring-1 ring-brand-500/20'
-                                          : 'bg-transparent border-transparent hover:bg-slate-100/80 dark:hover:bg-white/5'
+                                          ? 'bg-brand-500/15 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 font-bold'
+                                          : 'bg-transparent text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-100/80 dark:hover:bg-white/5'
                                       }`}
                                     >
-                                      <div className="flex items-center gap-2.5 min-w-0">
-                                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
-                                          isSelected
-                                            ? 'bg-brand-500 text-white border-brand-400'
-                                            : 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-white/10'
-                                        }`}>
-                                          {m.key === 'auto' ? <Sparkles size={14} className={isSelected ? 'animate-pulse' : ''} /> : <Cpu size={14} />}
-                                        </div>
-                                        <div className="min-w-0">
-                                          <div className="flex items-center gap-1.5 flex-wrap">
-                                            <span className="text-xs font-bold text-slate-900 dark:text-white truncate">{m.name}</span>
-                                            {m.badge && (
-                                              <span className="px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider bg-brand-500/20 text-brand-700 dark:text-brand-300 border border-brand-500/30">
-                                                {m.badge}
-                                              </span>
-                                            )}
-                                          </div>
-                                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 line-clamp-2 leading-snug">
-                                            {m.description}
-                                          </p>
-                                        </div>
-                                      </div>
-                                      <div className="shrink-0">
-                                        {isSelected ? (
-                                          <div className="w-5 h-5 rounded-full bg-brand-500 text-white flex items-center justify-center shadow-xs">
-                                            <Check size={12} strokeWidth={3} />
-                                          </div>
-                                        ) : (
-                                          <div className="w-5 h-5 rounded-full border border-slate-300 dark:border-white/20" />
-                                        )}
-                                      </div>
+                                      <span className="text-xs truncate">{m.name}</span>
                                     </button>
                                   );
                                 })}
@@ -2630,7 +2596,7 @@ Please format this beautifully, reference appropriate statutory provisions (like
 
                                 {/* AI Model Select Button */}
                                 {(() => {
-                                  const activeModelKey = currentUser?.profile?.preferredModel || selectedModel || 'inclusionai/ling-3.1-flash';
+                                  const activeModelKey = currentUser?.profile?.preferredModel || selectedModel || 'openrouter/free';
                                   const activeModelObj = AVAILABLE_AI_MODELS.find(m => m.key === activeModelKey) || AVAILABLE_AI_MODELS[0];
                                   return (
                                     <button 

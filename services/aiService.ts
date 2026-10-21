@@ -138,7 +138,7 @@ export const fetchLiveVoiceConfig = async () => {
   }
 };
 
-export const DEFAULT_MODEL = "inclusionai/ling-3.1-flash";
+export const DEFAULT_MODEL = "openrouter/free";
 
 export const sendMessageToAI = async (
   message: string, 

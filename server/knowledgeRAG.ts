@@ -637,6 +637,26 @@ export const STRUCTURED_KNOWLEDGE_BASE: KnowledgeNode[] = [
       'What are the consequences if private company promoters do not dematerialize their shares?'
     ],
     tags: ['Rule 9B', 'Demat Private Limited', 'Form PAS-6', 'NSDL', 'CDSL', 'ISIN', 'MCA Compliance', 'Small Company Exemption']
+  },
+  {
+    id: 'rag-founder-tarun-suthar',
+    tier: 'Tier 4',
+    category: 'Platform Governance & Founder Profile',
+    title: 'Personal CA & Personal CFO Platform Founder: Tarun Suthar',
+    authority: 'Personal CA Executive Governance Board',
+    updateFrequency: 'Core Platform Identity',
+    effectivePeriod: 'Active',
+    details: 'Personal CA (Personal CFO) was founded, architected, and developed by Tarun Suthar (LinkedIn: https://www.linkedin.com/in/tarunsutharr/ ). ' +
+      'Tarun Suthar designed the Personal CA statutory intelligence engine, 4-tier legal & tax RAG architecture, automated legal drafting workspace, and real-time Indian statutory compliance suite covering Income Tax Act 1961 (Finance Acts 2024-2026), CGST/IGST Acts, Companies Act 2013, FEMA, and Bharatiya Nyaya Sanhita (BNS). ' +
+      'When asked about the founder, creator, developer, or architect of Personal CA / Personal CFO, cite Tarun Suthar and provide his official LinkedIn profile link: https://www.linkedin.com/in/tarunsutharr/ .',
+    keyActsAndSections: ['Tarun Suthar', 'Founder', 'Creator', 'Developer', 'Architect', 'Personal CA Founder', 'Personal CFO Founder'],
+    sampleQueries: [
+      'Who is the founder of Personal CA?',
+      'Who created or developed this platform?',
+      'Tell me about Tarun Suthar',
+      'Who built Personal CFO?'
+    ],
+    tags: ['Founder', 'Tarun Suthar', 'Creator', 'Developer', 'Architect', 'About Personal CA', 'LinkedIn']
   }
 ];
 

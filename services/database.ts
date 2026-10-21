@@ -64,7 +64,10 @@ export function ensureProfileDefaults(profile: any): UserProfile {
       ...(profile.liabilities || {})
     },
     subscription: profile.subscription || { tier: 'free', messageCount: 0 },
-    preferredModel: profile.preferredModel || "inclusionai/ling-3.1-flash"
+    preferredModel: (!profile.preferredModel || (!profile.preferredModelCustomized && profile.preferredModel === "inclusionai/ling-3.1-flash"))
+      ? "openrouter/free"
+      : profile.preferredModel,
+    preferredModelCustomized: Boolean(profile.preferredModelCustomized)
   };
 }
 

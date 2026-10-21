@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { UserAccount } from '../types';
 import { authAPI } from '../services/database';
-import { StructureFlowCollection } from "@designcodeio/threeui";
-import "@designcodeio/threeui/style.css";
+import { FluidFieldScene } from "./Scene";
 import { 
   Mail, Lock, ArrowRight, UserPlus, KeyRound,
   Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, 
@@ -241,14 +240,9 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
         {/* Base Ambient Mesh */}
         <div className="absolute inset-0 bg-slate-50 dark:bg-black transition-colors duration-300" />
 
-        {/* StructureFlowCollection Fluid Field Shader Frame */}
+        {/* Fluid Field Shader Frame */}
         <div className="shader-frame absolute inset-0 w-full h-full pointer-events-none opacity-85 dark:opacity-95">
-          <StructureFlowCollection
-            variant="fluid-field"
-            hue={0}
-            saturation={0.93}
-            brightness={1.04}
-          />
+          <FluidFieldScene />
         </div>
       </div>
 

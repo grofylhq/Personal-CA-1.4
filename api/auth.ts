@@ -90,6 +90,7 @@ function createInitialProfile(id: string, email: string, name: string, avatarUrl
     currentSessionId: null,
     memoryBank: [],
     vault: [],
+    preferredModel: 'openrouter/free',
     subscription: { tier: 'free', messageCount: 0 }
   };
 }
