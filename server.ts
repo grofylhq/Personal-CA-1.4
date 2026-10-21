@@ -326,13 +326,14 @@ const sendWithOpenRouterFallback = async (params: {
       const callStartTime = Date.now();
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 16000);
+        const timeoutId = setTimeout(() => controller.abort(), 28000);
 
-          const requestBody: any = {
+        const requestBody: any = {
           model,
           messages: messagesToSend,
           temperature: 0.3,
           max_tokens: 4096,
+          reasoning: { effort: "low" },
           stream: false
         };
 

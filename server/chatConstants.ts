@@ -7,7 +7,7 @@ export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
 // Dedicated model strictly and exclusively for the "Read Aloud" feature
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
-// Normalize model slug to handle variations of Personal CFO RAG, Ling 3.1 Flash, Ling 3.0 Fin, and Auto
+// Normalize model slug and map any legacy/deprecated slugs to verified working free models
 export const normalizeModelSlug = (model?: string): string => {
   if (!model) return "openrouter/free";
   const m = model.trim().toLowerCase();
@@ -17,43 +17,40 @@ export const normalizeModelSlug = (model?: string): string => {
   if (m === "openrouter/free" || m.includes("personal cfo rag")) {
     return "openrouter/free";
   }
-  if (m.includes("ling") && (m.includes("3.1") || m.includes("flash"))) {
-    return "inclusionai/ling-3.1-flash";
+  // Map deprecated/unavailable models to verified fast free models
+  if (
+    m.includes("ling-3") ||
+    m.includes("gemma-4") ||
+    m.includes("nemotron-3-super-120b") ||
+    m.includes("inkling-small")
+  ) {
+    return "nvidia/nemotron-3.5-super-vl:free";
   }
-  if (m.includes("ling") && m.includes("fin")) {
-    return "inclusionai/ling-3.0-flash-fin";
-  }
-  if (m === "inclusionai/ling-3.1-flash:free") {
-    return "inclusionai/ling-3.1-flash";
-  }
-  if (m === "inclusionai/ling-3.0-flash-fin:free") {
-    return "inclusionai/ling-3.0-flash-fin";
-  }
-  return model;
+  return model.trim();
 };
 
-// ONLY Free tier & finance models from OpenRouter (Personal CFO RAG first)
+// Verified working free models on OpenRouter (Personal CFO RAG first)
 export const DEFAULT_OPENROUTER_MODELS = [
   "openrouter/free",
-  "inclusionai/ling-3.1-flash",
-  "inclusionai/ling-3.0-flash-fin",
-  "google/gemma-4-31b-it:free",
   "nvidia/nemotron-3.5-lightning:free",
-  "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google/gemma-4-26b-a4b-it:free",
-  "thinkingmachines/inkling-small:free"
+  "nvidia/nemotron-3.5-super-vl:free",
+  "minimax/minimax-m3.1-flash:free",
+  "poolside/laguna-s-2.1:free",
+  "dots-studio/dots-3-note-preview:free",
+  "cohere/north-mini-code:free",
+  "liquid/lfm-2.5-2.6b:free"
 ];
 
-// Ensure any model requested is free or user-approved Ling models or auto
+// Ensure any model requested is free or auto
 export const isFreeModel = (model: string): boolean => {
   if (!model || model === 'auto') return true;
   const norm = normalizeModelSlug(model);
   if (norm === 'auto') return true;
   return (
-    norm.endsWith(":free") || 
-    norm === "openrouter/free" || 
-    norm.startsWith("inclusionai/ling-")
+    norm.endsWith(":free") ||
+    norm === "openrouter/free" ||
+    DEFAULT_OPENROUTER_MODELS.includes(norm)
   );
 };
 
@@ -63,8 +60,8 @@ export const getModelPersonaInstruction = (model?: string): string => {
   if (norm === "openrouter/free") {
     return "ACTIVE ENGINE: Personal CFO RAG — Emphasize 4-Tier Statutory Knowledge Base RAG grounding, verified Indian tax & corporate law provisions, and authoritative executive CFO synthesis.";
   }
-  if (norm === "inclusionai/ling-3.0-flash-fin") {
-    return "ACTIVE ENGINE: Financial Specialist — Emphasize quantitative financial modeling, capital allocation ratios, and deep regulatory metrics.";
+  if (norm === "nvidia/nemotron-3.5-super-vl:free" || norm === "nvidia/nemotron-3-ultra-550b-a55b:free") {
+    return "ACTIVE ENGINE: Deep Statutory & Financial Specialist — Emphasize quantitative financial modeling, capital allocation ratios, and deep regulatory metrics.";
   }
   return "ACTIVE ENGINE: Statutory & CFO Intelligence — Provide structured, high-precision statutory and financial advisory.";
 };

@@ -138,7 +138,7 @@ User name: ${profile?.name || "Client"}.`;
       const startTime = Date.now();
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 16000);
+        const timeoutId = setTimeout(() => controller.abort(), 28000);
 
         const messages: any[] = [
           {
@@ -171,7 +171,8 @@ User name: ${profile?.name || "Client"}.`;
           body: JSON.stringify({
             model,
             messages,
-            max_tokens: 3000,
+            max_tokens: 4096,
+            reasoning: { effort: "low" },
             temperature: 0.35
           }),
           signal: controller.signal

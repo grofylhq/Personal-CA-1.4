@@ -297,7 +297,7 @@ export const sendMessageToAI = async (
     if (clientKey) {
       try {
         const effectiveModel = (!modelOverride || modelOverride === 'auto')
-          ? (/draft|deed|resolution|agreement/i.test(promptText) ? 'nvidia/nemotron-3-super-120b-a12b:free' : 'inclusionai/ling-3.0-flash-fin')
+          ? (/draft|deed|resolution|agreement/i.test(promptText) ? 'nvidia/nemotron-3.5-super-vl:free' : 'openrouter/free')
           : modelOverride;
 
           const directRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -318,7 +318,8 @@ export const sendMessageToAI = async (
               })),
               userMessage
             ],
-            max_tokens: 3500
+            max_tokens: 4096,
+            reasoning: { effort: "low" }
           }),
           signal
         });

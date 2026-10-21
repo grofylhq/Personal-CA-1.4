@@ -5,18 +5,19 @@ export const FOUNDER_NAME = "Tarun Suthar";
 export const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/tarunsutharr/";
 
 export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
-export const FILE_ANALYSIS_MODEL = "google/gemma-4-26b-a4b-it:free";
+export const FILE_ANALYSIS_MODEL = "nvidia/nemotron-3.5-super-vl:free";
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
 export const DEFAULT_OPENROUTER_MODELS = [
   "openrouter/free",
-  "inclusionai/ling-3.0-flash-fin",
-  "inclusionai/ling-3.1-flash",
-  "google/gemma-4-26b-a4b-it:free",
-  "nvidia/nemotron-3-super-120b-a12b:free",
   "nvidia/nemotron-3.5-lightning:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "google/gemma-4-31b-it:free"
+  "nvidia/nemotron-3.5-super-vl:free",
+  "minimax/minimax-m3.1-flash:free",
+  "poolside/laguna-s-2.1:free",
+  "dots-studio/dots-3-note-preview:free",
+  "cohere/north-mini-code:free",
+  "liquid/lfm-2.5-2.6b:free"
 ];
 
 export const ALL_INTEGRATED_MODELS = [

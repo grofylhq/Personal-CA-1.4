@@ -64,7 +64,17 @@ export function ensureProfileDefaults(profile: any): UserProfile {
       ...(profile.liabilities || {})
     },
     subscription: profile.subscription || { tier: 'free', messageCount: 0 },
-    preferredModel: (!profile.preferredModel || (!profile.preferredModelCustomized && profile.preferredModel === "inclusionai/ling-3.1-flash"))
+    preferredModel: (
+      !profile.preferredModel ||
+      [
+        "inclusionai/ling-3.1-flash",
+        "inclusionai/ling-3.0-flash-fin",
+        "google/gemma-4-31b-it:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "nvidia/nemotron-3-super-120b-a12b:free",
+        "thinkingmachines/inkling-small:free"
+      ].includes(profile.preferredModel)
+    )
       ? "openrouter/free"
       : profile.preferredModel,
     preferredModelCustomized: Boolean(profile.preferredModelCustomized)

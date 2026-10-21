@@ -99,59 +99,62 @@ function getBaseCandidatesForTask(task: QueryTaskType): string[] {
   switch (task) {
     case 'drafting':
       return [
-        'nvidia/nemotron-3-super-120b-a12b:free',
-        'google/gemma-4-31b-it:free',
+        'nvidia/nemotron-3.5-super-vl:free',
         'nvidia/nemotron-3-ultra-550b-a55b:free',
-        'inclusionai/ling-3.0-flash-fin',
-        'inclusionai/ling-3.1-flash',
-        'google/gemma-4-26b-a4b-it:free',
+        'poolside/laguna-s-2.1:free',
+        'dots-studio/dots-3-note-preview:free',
+        'minimax/minimax-m3.1-flash:free',
         'nvidia/nemotron-3.5-lightning:free',
+        'cohere/north-mini-code:free',
         'openrouter/free'
       ];
 
     case 'calculation':
       return [
-        'inclusionai/ling-3.0-flash-fin',
-        'inclusionai/ling-3.1-flash',
-        'google/gemma-4-26b-a4b-it:free',
+        'nvidia/nemotron-3.5-super-vl:free',
+        'poolside/laguna-s-2.1:free',
         'nvidia/nemotron-3.5-lightning:free',
-        'google/gemma-4-31b-it:free',
-        'nvidia/nemotron-3-super-120b-a12b:free',
+        'nvidia/nemotron-3-ultra-550b-a55b:free',
+        'minimax/minimax-m3.1-flash:free',
+        'cohere/north-mini-code:free',
+        'dots-studio/dots-3-note-preview:free',
         'openrouter/free'
       ];
 
     case 'forensic_document':
       return [
-        'google/gemma-4-31b-it:free',
-        'nvidia/nemotron-3-super-120b-a12b:free',
-        'inclusionai/ling-3.0-flash-fin',
-        'google/gemma-4-26b-a4b-it:free',
+        'nvidia/nemotron-3.5-super-vl:free',
+        'dots-studio/dots-3-note-preview:free',
+        'nvidia/nemotron-3-ultra-550b-a55b:free',
+        'poolside/laguna-s-2.1:free',
+        'minimax/minimax-m3.1-flash:free',
         'nvidia/nemotron-3.5-lightning:free',
-        'inclusionai/ling-3.1-flash',
         'openrouter/free'
       ];
 
     case 'rapid_qa':
       return [
-        'inclusionai/ling-3.1-flash',
+        'nvidia/nemotron-3.5-super-vl:free',
+        'poolside/laguna-s-2.1:free',
+        'dots-studio/dots-3-note-preview:free',
         'nvidia/nemotron-3.5-lightning:free',
-        'google/gemma-4-26b-a4b-it:free',
-        'inclusionai/ling-3.0-flash-fin',
-        'google/gemma-4-31b-it:free',
+        'minimax/minimax-m3.1-flash:free',
+        'liquid/lfm-2.5-2.6b:free',
         'openrouter/free'
       ];
 
     case 'general_cfo':
     default:
       return [
-        'inclusionai/ling-3.0-flash-fin',
-        'inclusionai/ling-3.1-flash',
-        'google/gemma-4-31b-it:free',
+        'openrouter/free',
+        'nvidia/nemotron-3.5-super-vl:free',
+        'poolside/laguna-s-2.1:free',
         'nvidia/nemotron-3.5-lightning:free',
-        'nvidia/nemotron-3-super-120b-a12b:free',
-        'google/gemma-4-26b-a4b-it:free',
         'nvidia/nemotron-3-ultra-550b-a55b:free',
-        'openrouter/free'
+        'minimax/minimax-m3.1-flash:free',
+        'dots-studio/dots-3-note-preview:free',
+        'cohere/north-mini-code:free',
+        'liquid/lfm-2.5-2.6b:free'
       ];
   }
 }

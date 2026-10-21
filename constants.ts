@@ -362,35 +362,15 @@ export const AVAILABLE_AI_MODELS: AIModelOption[] = [
     description: 'Auto-routing statutory RAG cluster across top available foundation models.'
   },
   { 
-    key: 'inclusionai/ling-3.1-flash', 
-    name: 'InclusionAI Ling 3.1 Flash', 
-    description: 'High-speed reasoning model with ultra-low latency for financial and corporate calculations.'
-  },
-  { 
     key: 'auto', 
     name: 'Auto-Select (Best at Moment)', 
     badge: 'Dynamic Auto',
-    description: 'Intelligently analyzes query complexity and model health in real-time to auto-select the model that works best right now.'
-  },
-  { 
-    key: 'inclusionai/ling-3.0-flash-fin', 
-    name: 'InclusionAI Ling 3.0 Fin', 
-    description: 'Specialized finance reasoning model for Indian direct tax, GST regulations, and statutory drafting.'
-  },
-  { 
-    key: 'google/gemma-4-31b-it:free', 
-    name: 'Google Gemma 4 31B', 
-    description: 'High parameter dense open-weights model for statutory research and legal structuring.'
+    description: 'Intelligently analyzes query complexity and model health in real-time to auto-select the fastest working model.'
   },
   { 
     key: 'nvidia/nemotron-3.5-lightning:free', 
     name: 'Nvidia Nemotron 3.5 Lightning', 
-    description: 'Optimized enterprise assistant for commercial contracts and analytical modeling.'
-  },
-  { 
-    key: 'nvidia/nemotron-3-super-120b-a12b:free', 
-    name: 'Nvidia Nemotron 3 Super 120B', 
-    description: '120B parameter enterprise architecture for statutory compliance and complex corporate advisory.'
+    description: 'Optimized high-speed enterprise model for commercial contracts, tax computations, and analytical modeling.'
   },
   { 
     key: 'nvidia/nemotron-3-ultra-550b-a55b:free', 
@@ -398,9 +378,34 @@ export const AVAILABLE_AI_MODELS: AIModelOption[] = [
     description: '550B ultra-scale frontier intelligence for statutory dispute strategy and intricate tax structuring.'
   },
   { 
-    key: 'google/gemma-4-26b-a4b-it:free', 
-    name: 'Google Gemma 4 26B', 
-    description: 'Next-generation instruction-tuned model for legal drafting, compliance checklists, and analytics.'
+    key: 'nvidia/nemotron-3.5-super-vl:free', 
+    name: 'Nvidia Nemotron 3.5 Super VL', 
+    description: '1M-context multimodal & statutory reasoning powerhouse for document analysis and corporate advisory.'
+  },
+  { 
+    key: 'minimax/minimax-m3.1-flash:free', 
+    name: 'MiniMax M3.1 Flash', 
+    description: '1M-context high-speed reasoning model for Indian direct tax, GST regulations, and statutory drafting.'
+  },
+  { 
+    key: 'poolside/laguna-s-2.1:free', 
+    name: 'Poolside Laguna S 2.1', 
+    description: 'Low-latency 262K-context engineering & financial synthesis model for instant structured advisory.'
+  },
+  { 
+    key: 'dots-studio/dots-3-note-preview:free', 
+    name: 'Dots 3 Note Preview', 
+    description: '512K-context executive note & legal synthesis model for comprehensive CFO briefings and deeds.'
+  },
+  { 
+    key: 'cohere/north-mini-code:free', 
+    name: 'Cohere North Mini', 
+    description: '256K-context enterprise analytical model for precise tax calculations and compliance checklists.'
+  },
+  { 
+    key: 'liquid/lfm-2.5-2.6b:free', 
+    name: 'LiquidAI LFM 2.5', 
+    description: 'Fluid foundation model optimized for rapid statutory lookups and concise executive summaries.'
   }
 ];
 

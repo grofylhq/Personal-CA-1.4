@@ -33,52 +33,58 @@ export const FREE_MODELS_LIST = [
     desc: "Automatically routes to the fastest, top-performing free models with zero queue delays"
   },
   {
-    id: "inclusionai/ling-3.1-flash",
-    name: "InclusionAI Ling 3.1 Flash",
-    tag: "Fast & Reliable",
-    desc: "High-speed reasoning model tailored for statutory queries & instant answers"
-  },
-  {
     id: "auto",
     name: "Auto-Select (Best at Moment)",
     tag: "Dynamic Auto",
     desc: "Intelligently auto-selects the fastest, highest-accuracy reasoning engine based on live health and query type"
   },
   {
-    id: "inclusionai/ling-3.0-flash-fin",
-    name: "InclusionAI Ling 3.0 Flash Fin",
-    tag: "Financial Specialist",
-    desc: "Domain-adapted financial & regulatory specialist model with instant latency"
-  },
-  {
-    id: "google/gemma-4-26b-a4b-it:free",
-    name: "Google Gemma 4 26B A4B",
-    tag: "Fast & Precise",
-    desc: "High throughput, concise executive statutory advisory & document analysis"
-  },
-  {
-    id: "nvidia/nemotron-3-super-120b-a12b:free",
-    name: "NVIDIA Nemotron 3 Super 120B",
-    tag: "Ultra Reasoning",
-    desc: "120B parameter statutory & financial powerhouse for complex tax computations"
-  },
-  {
     id: "nvidia/nemotron-3.5-lightning:free",
-    name: "NVIDIA Nemotron 3.5 Lightning",
+    name: "Nvidia Nemotron 3.5 Lightning",
     tag: "Lightning Speed",
-    desc: "Ultra-low latency for instant calculations & quick advisory"
+    desc: "1M-context high-speed model for instant tax calculations, commercial contracts & quick advisory"
   },
   {
     id: "nvidia/nemotron-3-ultra-550b-a55b:free",
-    name: "NVIDIA Nemotron 3 Ultra 550B",
+    name: "Nvidia Nemotron 3 Ultra 550B",
     tag: "Deep Cross-Ref",
     desc: "550B ultra-large model for deep legal cross-referencing and statutory notice defense"
   },
   {
-    id: "google/gemma-4-31b-it:free",
-    name: "Google Gemma 4 31B IT",
-    tag: "Vision & Files Free",
-    desc: "Optimized for document attachments, tax notice analysis & multimodal reasoning"
+    id: "nvidia/nemotron-3.5-super-vl:free",
+    name: "Nvidia Nemotron 3.5 Super VL",
+    tag: "Vision & Super Reasoning",
+    desc: "1M-context multimodal & statutory powerhouse for document analysis and complex tax computations"
+  },
+  {
+    id: "minimax/minimax-m3.1-flash:free",
+    name: "MiniMax M3.1 Flash",
+    tag: "1M Context Flash",
+    desc: "High-speed 1M-context reasoning model tailored for Indian direct tax, GST & corporate structuring"
+  },
+  {
+    id: "poolside/laguna-s-2.1:free",
+    name: "Poolside Laguna S 2.1",
+    tag: "Fast & Precise",
+    desc: "Low-latency 262K-context model for rapid structured CFO synthesis and statutory tables"
+  },
+  {
+    id: "dots-studio/dots-3-note-preview:free",
+    name: "Dots 3 Note Preview",
+    tag: "Executive Briefing",
+    desc: "512K-context specialist for structured executive advisories, legal deeds & compliance memos"
+  },
+  {
+    id: "cohere/north-mini-code:free",
+    name: "Cohere North Mini",
+    tag: "Analytical Logic",
+    desc: "256K-context enterprise model for quantitative tax calculations and statutory logic"
+  },
+  {
+    id: "liquid/lfm-2.5-2.6b:free",
+    name: "LiquidAI LFM 2.5",
+    tag: "Lightweight Fluid",
+    desc: "Compact fluid foundation model for quick statutory definitions and checklist generation"
   }
 ];
 
