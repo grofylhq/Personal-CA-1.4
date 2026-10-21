@@ -9,9 +9,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     resolve: {
-      dedupe: ['react', 'react-dom', 'three'],
+      dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'three'],
       alias: {
         '@': path.resolve(__dirname, '.'),
+        'react': path.resolve(__dirname, 'node_modules/react'),
+        'react-dom': path.resolve(__dirname, 'node_modules/react-dom'),
         '@vercel/analytics/next': '@vercel/analytics/react',
         '@vercel/speed-insights/next': '@vercel/speed-insights/react',
       }
@@ -20,6 +22,18 @@ export default defineConfig(({ mode }) => {
       target: 'esnext'
     },
     optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'motion/react',
+        'lucide-react',
+        '@designcodeio/threeui/components/PortalFieldCollection',
+        '@designcodeio/threeui/components/NebulaBackground',
+        '@designcodeio/threeui/components/FluidFieldBackground',
+        '@designcodeio/threeui/components/PlasmaButton',
+      ],
       esbuildOptions: {
         target: 'esnext'
       }
