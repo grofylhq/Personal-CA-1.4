@@ -11,6 +11,46 @@
     <script>
       (function() {
         try {
+          var NativeWebSocket = window.WebSocket;
+          if (NativeWebSocket) {
+            var WrappedWebSocket = function(url, protocols) {
+              var isViteHmr = protocols === 'vite-hmr' || protocols === 'vite-ping' ||
+                (Array.isArray(protocols) && (protocols.indexOf('vite-hmr') !== -1 || protocols.indexOf('vite-ping') !== -1));
+              if (isViteHmr) {
+                var dummy = new EventTarget();
+                dummy.url = String(url || '');
+                dummy.protocol = typeof protocols === 'string' ? protocols : 'vite-hmr';
+                dummy.readyState = 1;
+                dummy.CONNECTING = 0;
+                dummy.OPEN = 1;
+                dummy.CLOSING = 2;
+                dummy.CLOSED = 3;
+                dummy.bufferedAmount = 0;
+                dummy.extensions = '';
+                dummy.binaryType = 'blob';
+                dummy.send = function() {};
+                dummy.close = function() { dummy.readyState = 3; };
+                return dummy;
+              }
+              return protocols !== undefined ? new NativeWebSocket(url, protocols) : new NativeWebSocket(url);
+            };
+            WrappedWebSocket.prototype = NativeWebSocket.prototype;
+            WrappedWebSocket.CONNECTING = NativeWebSocket.CONNECTING;
+            WrappedWebSocket.OPEN = NativeWebSocket.OPEN;
+            WrappedWebSocket.CLOSING = NativeWebSocket.CLOSING;
+            WrappedWebSocket.CLOSED = NativeWebSocket.CLOSED;
+            window.WebSocket = WrappedWebSocket;
+          }
+          window.addEventListener('unhandledrejection', function(event) {
+            var msg = event && event.reason && (event.reason.message || String(event.reason));
+            if (typeof msg === 'string' && msg.indexOf('WebSocket closed without opened') !== -1) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          }, true);
+        } catch (e) {}
+
+        try {
           var saved = localStorage.getItem('theme');
           var isDark = saved ? saved === 'dark' : true;
           if (isDark) {
@@ -31,6 +71,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/assets/aistudio/Britney_Complete/Fonts/WEB/css/britney.css" rel="stylesheet">
     
     <script>
       tailwind.config = {
@@ -41,6 +82,7 @@
               sans: ['Geist', 'Inter', 'sans-serif'],
               geist: ['Geist', 'sans-serif'],
               display: ['Geist', 'Plus Jakarta Sans', 'sans-serif'],
+              britney: ['Britney', 'Britney-Variable', 'cursive'],
               mono: ['JetBrains Mono', 'monospace'],
               serif: ['Lora', 'serif'],
               thought: ['Lora', 'serif'],
@@ -186,6 +228,16 @@
       };
     </script>
     <style>
+      @font-face {
+        font-family: 'Britney';
+        src: url('/assets/aistudio/Britney_Complete/Fonts/WEB/fonts/Britney-Variable.woff2') format('woff2'),
+             url('/assets/aistudio/Britney_Complete/Fonts/WEB/fonts/Britney-Variable.woff') format('woff'),
+             url('/assets/aistudio/Britney_Complete/Fonts/WEB/fonts/Britney-Variable.ttf') format('truetype');
+        font-weight: 300 1000;
+        font-display: swap;
+        font-style: normal;
+      }
+
       :root {
         --background: 210 40% 98%;
         --foreground: 222.2 84% 4.9%;

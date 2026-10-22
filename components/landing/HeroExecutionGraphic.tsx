@@ -66,22 +66,23 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
     >
       {/* Interactive Mode Switcher Bar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-200 dark:border-white/10 relative z-10">
-        <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-full bg-[#6366F1] animate-pulse shadow-[0_0_10px_rgba(99,102,241,0.8)]" />
-          <span className="text-[0.65rem] font-mono uppercase tracking-[0.2em] text-slate-900 dark:text-white font-bold">
-            Interactive Architecture
+        <div className="flex items-center gap-2 text-xs font-mono text-slate-600 dark:text-zinc-300">
+          <span className="font-semibold text-slate-900 dark:text-white">
+            01. Interactive Execution Pipeline
           </span>
-          <span className="text-[0.65rem] font-mono text-slate-500 dark:text-zinc-500 uppercase tracking-widest hidden md:inline">
-            // Deterministic Logic Flow
+          <span aria-hidden="true">·</span>
+          <span className="text-slate-500 dark:text-zinc-400 hidden md:inline">
+            Deterministic Logic Flow
           </span>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-full bg-slate-100/90 dark:bg-[#141414] border border-slate-200/80 dark:border-white/10 backdrop-blur-xl">
+        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#141414] border border-slate-200/80 dark:border-white/10">
           {(['reconciliation', 'statute', 'legal'] as const).map((mode) => (
             <button
               key={mode}
+              type="button"
               onClick={() => setActivePipeline(mode)}
-              className={`relative px-3.5 py-1.5 rounded-full text-[0.7rem] font-mono font-medium transition-colors cursor-pointer z-10 ${
+              className={`relative px-3.5 py-1.5 rounded-md text-xs font-mono font-medium transition-colors cursor-pointer z-10 whitespace-nowrap shrink-0 ${
                 activePipeline === mode
                   ? 'text-white'
                   : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
@@ -91,7 +92,7 @@ export const HeroExecutionGraphic: React.FC<{ onExplore?: () => void }> = ({ onE
                 <motion.div
                   layoutId="hero-pipeline-active-pill"
                   transition={APPLE_SPRING.snappy}
-                  className="absolute inset-0 rounded-full bg-[#6366F1] shadow-[0_0_16px_rgba(99,102,241,0.5)] -z-10"
+                  className="absolute inset-0 rounded-md bg-sky-600 shadow-sm -z-10"
                 />
               )}
               {mode === 'reconciliation' && 'Tax Mismatch'}

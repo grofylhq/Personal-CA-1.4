@@ -354,7 +354,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             delay={0.1}
             speedReveal={1.5}
             speedSegment={0.5}
-            className="text-3xl xs:text-4xl sm:text-6xl md:text-7xl lg:text-[76px] font-display font-bold tracking-tight sm:tracking-[-0.03em] leading-[1.12] sm:leading-[1.04] max-w-5xl mx-auto text-slate-950 dark:text-white break-words"
+            style={{ fontFamily: "'Britney', 'Britney-Variable', cursive", fontWeight: 330, fontVariationSettings: "'wght' 330" }}
+            className="text-3xl xs:text-4xl sm:text-6xl md:text-7xl lg:text-[76px] font-britney tracking-tight sm:tracking-[-0.03em] leading-[1.12] sm:leading-[1.04] max-w-5xl mx-auto text-slate-950 dark:text-white break-words"
           >
             Engineering the Sovereign Intelligence Layer for Indian Finance &amp; Law.
           </BlurReveal>

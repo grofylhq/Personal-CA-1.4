@@ -4049,7 +4049,7 @@ async function setupViteServing() {
   if (process.env.NODE_ENV !== "production") {
     console.log("Setting up Vite dev server middleware...");
     const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: "spa",
     });
     app.use(vite.middlewares);

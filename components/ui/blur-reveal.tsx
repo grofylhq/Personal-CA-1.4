@@ -2,8 +2,16 @@
 import { AnimatePresence, motion } from "motion/react";
 import type React from "react";
 
+export interface BlurRevealSegment {
+  text: string;
+  className?: string;
+  superscript?: string;
+  superscriptClassName?: string;
+}
+
 export interface BlurRevealProps {
-  children: string;
+  children?: string;
+  segments?: BlurRevealSegment[];
   className?: string;
   delay?: number;
   speedReveal?: number;
@@ -19,7 +27,8 @@ export interface BlurRevealProps {
 }
 
 export function BlurReveal({
-  children,
+  children = "",
+  segments,
   className,
   delay = 0,
   speedReveal = 1.5,
@@ -68,6 +77,13 @@ export function BlurReveal({
     exit: { opacity: 0, filter: "blur(12px)", y: 10 },
   };
 
+  const normalizedSegments: BlurRevealSegment[] =
+    segments && segments.length > 0
+      ? segments
+      : [{ text: children || "" }];
+
+  const fullAccessibleText = normalizedSegments.map((s) => s.text).join(" ");
+
   return (
     <AnimatePresence mode="popLayout">
       {trigger && (
@@ -83,37 +99,63 @@ export function BlurReveal({
           onAnimationStart={onAnimationStart}
           style={style}
         >
-          <span className="sr-only">{children}</span>
-          {children &&
-            children.split(" ").map((word, wordIndex, wordsArray) => (
+          <span className="sr-only">{fullAccessibleText}</span>
+          {normalizedSegments.map((segment, segIndex) => {
+            const words = segment.text.split(" ").filter(Boolean);
+            return (
               <span
-                key={`word-${wordIndex}`}
-                className="inline-block whitespace-nowrap"
+                key={`seg-${segIndex}`}
+                className={segment.className}
                 aria-hidden="true"
               >
-                {word.split("").map((char, charIndex) => (
-                  <motion.span
-                    key={`char-${wordIndex}-${charIndex}`}
-                    variants={itemVariants}
-                    className="inline-block"
-                    style={
-                      letterSpacing ? { marginRight: letterSpacing } : undefined
-                    }
-                  >
-                    {char}
-                  </motion.span>
-                ))}
-                {wordIndex < wordsArray.length - 1 && (
-                  <motion.span
-                    key={`space-${wordIndex}`}
-                    variants={itemVariants}
-                    className="inline-block"
-                  >
-                    &nbsp;
-                  </motion.span>
-                )}
+                {words.map((word, wordIndex) => {
+                  const isLastWordInSegment = wordIndex === words.length - 1;
+                  const isLastSegment = segIndex === normalizedSegments.length - 1;
+                  return (
+                    <span
+                      key={`seg-${segIndex}-word-${wordIndex}`}
+                      className="inline-block whitespace-nowrap"
+                    >
+                      {word.split("").map((char, charIndex) => (
+                        <motion.span
+                          key={`seg-${segIndex}-char-${wordIndex}-${charIndex}`}
+                          variants={itemVariants}
+                          className="inline-block"
+                          style={
+                            letterSpacing
+                              ? { marginRight: letterSpacing }
+                              : undefined
+                          }
+                        >
+                          {char}
+                        </motion.span>
+                      ))}
+                      {isLastWordInSegment && segment.superscript && (
+                        <motion.sup
+                          variants={itemVariants}
+                          className={
+                            segment.superscriptClassName ||
+                            "inline-block align-super text-[0.28em] font-plex not-italic font-semibold tracking-widest ml-1 px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30"
+                          }
+                        >
+                          {segment.superscript}
+                        </motion.sup>
+                      )}
+                      {(!isLastWordInSegment || !isLastSegment) && (
+                        <motion.span
+                          key={`seg-${segIndex}-space-${wordIndex}`}
+                          variants={itemVariants}
+                          className="inline-block"
+                        >
+                          &nbsp;
+                        </motion.span>
+                      )}
+                    </span>
+                  );
+                })}
               </span>
-            ))}
+            );
+          })}
         </MotionTag>
       )}
     </AnimatePresence>
@@ -121,3 +163,4 @@ export function BlurReveal({
 }
 
 export default BlurReveal;
+

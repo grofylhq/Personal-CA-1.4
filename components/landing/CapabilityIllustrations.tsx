@@ -98,7 +98,7 @@ export const RadarSweepSVG: React.FC = () => {
       </div>
 
       <div className="absolute bottom-2 left-3 text-[9px] font-mono text-zinc-500">
-        GAZETTE STREAM // 360° STATUTORY SWEEP
+        Gazette Stream · 360° Statutory Sweep
       </div>
     </div>
   );

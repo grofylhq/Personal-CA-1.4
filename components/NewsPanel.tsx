@@ -526,14 +526,6 @@ export const NewsPanel: React.FC<NewsPanelProps> = ({
                   </button>
 
                   <button 
-                    onClick={() => handleRefresh(true)}
-                    disabled={isLoading}
-                    className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-white/10 border border-transparent hover:border-slate-200 dark:hover:border-white/10 transition-all disabled:opacity-50 cursor-pointer"
-                    title="Refresh Government Portals Feed"
-                  >
-                    <RefreshCcw size={16} className={isLoading ? 'animate-spin text-brand-500' : ''} />
-                  </button>
-                  <button 
                     onClick={onClose} 
                     className="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer" 
                     title="Close Panel"
