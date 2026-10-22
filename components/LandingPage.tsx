@@ -783,10 +783,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               speedSegment={0.5}
               className="text-xl sm:text-3xl font-display font-bold text-slate-950 dark:text-white tracking-tight"
             >
-              Build the future of Indian capital infrastructure.
+              Building the Future of Indian Capital Infrastructure.
             </BlurReveal>
             <p className="text-slate-600 dark:text-[#8F9098] text-xs sm:text-sm max-w-xl mx-auto px-2">
-              We collaborate with leading ML researchers, tax authorities, and forward-thinking chartered accountancy firms across India.
+              We Collaborate with Leading Finance Engineers, AI-ML Developers, Forward-Thinking CA, CS and Legal firms across India.
             </p>
           </motion.div>
 
