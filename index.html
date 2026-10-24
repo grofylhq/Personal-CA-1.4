@@ -74,6 +74,7 @@
     <link href="/assets/aistudio/Britney_Complete/Fonts/WEB/css/britney.css" rel="stylesheet">
     <link href="/assets/aistudio/GeneralSans_Complete/Fonts/WEB/css/general-sans.css" rel="stylesheet">
     <link href="/assets/aistudio/Array_Complete/Fonts/WEB/css/array.css" rel="stylesheet">
+    <link href="/assets/aistudio/Satoshi_Complete/Fonts/WEB/css/satoshi.css" rel="stylesheet">
     
     <script>
       tailwind.config = {
@@ -87,6 +88,7 @@
               britney: ['Britney', 'Britney-Variable', 'cursive'],
               general: ['General Sans', 'GeneralSans-Variable', 'sans-serif'],
               array: ['Array-Regular', 'Array', 'sans-serif'],
+              satoshi: ['Satoshi', 'Satoshi-Variable', 'sans-serif'],
               mono: ['JetBrains Mono', 'monospace'],
               serif: ['Lora', 'serif'],
               thought: ['Lora', 'serif'],
@@ -270,6 +272,26 @@
         font-weight: 400;
         font-display: swap;
         font-style: normal;
+      }
+
+      @font-face {
+        font-family: 'Satoshi';
+        src: url('/assets/aistudio/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-Variable.woff2') format('woff2'),
+             url('/assets/aistudio/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-Variable.woff') format('woff'),
+             url('/assets/aistudio/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-Variable.ttf') format('truetype');
+        font-weight: 300 900;
+        font-display: swap;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: 'Satoshi';
+        src: url('/assets/aistudio/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-VariableItalic.woff2') format('woff2'),
+             url('/assets/aistudio/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-VariableItalic.woff') format('woff'),
+             url('/assets/aistudio/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-VariableItalic.ttf') format('truetype');
+        font-weight: 300 900;
+        font-display: swap;
+        font-style: italic;
       }
 
       :root {

@@ -355,7 +355,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             speedReveal={1.5}
             speedSegment={0.5}
             style={{ fontFamily: "'Britney', 'Britney-Variable', cursive", fontWeight: 330, fontVariationSettings: "'wght' 330" }}
-            className="text-3xl xs:text-4xl sm:text-6xl md:text-7xl lg:text-[76px] font-britney tracking-tight sm:tracking-[-0.03em] leading-[1.12] sm:leading-[1.04] max-w-5xl mx-auto text-slate-950 dark:text-white break-words"
+            className="text-[45px] md:text-[65px] font-britney tracking-tight sm:tracking-[-0.03em] leading-[1.12] sm:leading-[1.04] max-w-5xl mx-auto text-slate-950 dark:text-white break-words"
           >
             Engineering the Sovereign Intelligence Layer for Indian Finance &amp; Law.
           </BlurReveal>
@@ -371,13 +371,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
               className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-zinc-300 font-general font-normal leading-relaxed tracking-normal antialiased"
             >
-              India’s financial and legal systems are governed by decades of statutes, judgments, and regulations scattered across disconnected sources - creating immense complexity and manual friction. General-purpose AI can reason over language, but high-stakes finance and law require verified knowledge and deterministic computation.
-            </p>
-            <p
-              style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
-              className="text-base sm:text-lg md:text-xl text-slate-950 dark:text-white font-general font-semibold leading-relaxed tracking-tight antialiased"
-            >
-              We are building the sovereign intelligence layer for Indian finance and law - combining domain-specialized AI, verified statutory knowledge, and deterministic execution to automate complex financial and compliance workflows.
+              Generic AI guesses probabilities; high-stakes Indian finance, Tax and law require verified proof. We combine a native legal-financial language model with deterministic computation to automate complex statutory and compliance workflows from end to end.
             </p>
           </motion.div>
 
@@ -432,7 +426,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               inView={true}
               speedReveal={1.5}
               speedSegment={0.5}
-              className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight leading-[1.15] antialiased"
+              style={{ fontFamily: "'Satoshi', 'Satoshi-Variable', sans-serif" }}
+              className="text-2xl sm:text-4xl md:text-5xl font-satoshi font-bold text-slate-950 dark:text-white tracking-tight leading-[1.15] antialiased"
             >
               The Foundational Principles behind our Engine
             </BlurReveal>
@@ -457,7 +452,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
                   01 / THE CONTEXT PROBLEM
                 </div>
-                <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
+                <h3
+                  style={{ fontFamily: "'Satoshi', 'Satoshi-Variable', sans-serif" }}
+                  className="text-lg sm:text-xl md:text-2xl font-bold font-satoshi text-slate-900 dark:text-white"
+                >
                   The Information Exists. The Complete Context does not.
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
@@ -479,7 +477,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-cyan-700 dark:text-cyan-400 uppercase">
                   02 / THE REASONING PROBLEM
                 </div>
-                <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
+                <h3
+                  style={{ fontFamily: "'Satoshi', 'Satoshi-Variable', sans-serif" }}
+                  className="text-lg sm:text-xl md:text-2xl font-bold font-satoshi text-slate-900 dark:text-white"
+                >
                   Rules can be found. Applying them to reality is harder.
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
@@ -501,7 +502,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 <div className="text-[10px] sm:text-[11px] font-mono font-bold tracking-widest text-violet-600 dark:text-violet-400 uppercase">
                   03 / THE VERIFICATION PROBLEM
                 </div>
-                <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-display text-slate-900 dark:text-white">
+                <h3
+                  style={{ fontFamily: "'Satoshi', 'Satoshi-Variable', sans-serif" }}
+                  className="text-lg sm:text-xl md:text-2xl font-bold font-satoshi text-slate-900 dark:text-white"
+                >
                   In high-stakes finance and law, even 1% hallucination can have consequences.
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
@@ -532,7 +536,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               inView={true}
               speedReveal={1.5}
               speedSegment={0.5}
-              className="text-2xl sm:text-4xl md:text-5xl font-display font-bold text-slate-950 dark:text-white tracking-tight"
+              style={{ fontFamily: "'Satoshi', 'Satoshi-Variable', sans-serif" }}
+              className="text-2xl sm:text-4xl md:text-5xl font-satoshi font-bold text-slate-950 dark:text-white tracking-tight"
             >
               A Vertically Integrated Stack for Indian Statutory Execution.
             </BlurReveal>
@@ -563,7 +568,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[10px] sm:text-[11px] font-mono text-indigo-700 dark:text-indigo-300 font-bold uppercase tracking-wider">
                     <span>LAYER 01 / THE FOUNDATION</span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-slate-900 dark:text-white">
+                  <h3
+                    style={{ fontFamily: "'Satoshi', 'Satoshi-Variable', sans-serif" }}
+                    className="text-xl sm:text-2xl md:text-3xl font-bold font-satoshi text-slate-900 dark:text-white"
+                  >
                     Sovereign Domain Small Language Model
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
@@ -615,7 +623,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-[10px] sm:text-[11px] font-mono text-cyan-700 dark:text-cyan-300 font-bold uppercase tracking-wider">
                     <span>LAYER 02 / THE LOGIC CORE</span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-slate-900 dark:text-white">
+                  <h3
+                    style={{ fontFamily: "'Satoshi', 'Satoshi-Variable', sans-serif" }}
+                    className="text-xl sm:text-2xl md:text-3xl font-bold font-satoshi text-slate-900 dark:text-white"
+                  >
                     Deterministic Verification &amp; Symbolic Math Engine
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
@@ -667,7 +678,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-[10px] sm:text-[11px] font-mono text-violet-700 dark:text-violet-300 font-bold uppercase tracking-wider">
                     <span>LAYER 03 / THE ACTION FABRIC</span>
                   </div>
-                  <h3 className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-slate-900 dark:text-white">
+                  <h3
+                    style={{ fontFamily: "'Satoshi', 'Satoshi-Variable', sans-serif" }}
+                    className="text-xl sm:text-2xl md:text-3xl font-bold font-satoshi text-slate-900 dark:text-white"
+                  >
                     Autonomous Execution &amp; Verification Fabric
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
