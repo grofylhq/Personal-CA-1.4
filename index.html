@@ -140,6 +140,16 @@
               },
               background: 'hsl(var(--background))',
               foreground: 'hsl(var(--foreground))',
+              card: {
+                DEFAULT: 'var(--color-card)',
+                foreground: 'var(--color-card-foreground)',
+              },
+              muted: {
+                DEFAULT: 'var(--color-muted)',
+                foreground: 'var(--color-muted-foreground)',
+              },
+              border: 'var(--color-border)',
+              ring: 'var(--color-ring)',
             },
             boxShadow: {
               'premium': '0 20px 40px -10px rgba(0, 0, 0, 0.05)',
@@ -302,6 +312,13 @@
         --accent: #0d9488;
         --card-bg: #ffffff;
         --border: #e2e8f0;
+        --color-card: #ffffff;
+        --color-card-foreground: #0f172a;
+        --color-foreground: #0f172a;
+        --color-muted: #f1f5f9;
+        --color-muted-foreground: #64748b;
+        --color-border: #e2e8f0;
+        --color-ring: #6366f1;
       }
 
       .dark:root, .dark {
@@ -315,6 +332,13 @@
         --surface-2: #141414;
         --surface-3: #1f1f1f;
         --border: rgba(255, 255, 255, 0.08);
+        --color-card: #0c0c0e;
+        --color-card-foreground: #f5f5f5;
+        --color-foreground: #f5f5f5;
+        --color-muted: #18181b;
+        --color-muted-foreground: #8f9098;
+        --color-border: rgba(255, 255, 255, 0.09);
+        --color-ring: #6366f1;
       }
 
       * { box-sizing: border-box; }
