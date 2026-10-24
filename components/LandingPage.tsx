@@ -367,37 +367,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-sm sm:text-lg md:text-xl text-slate-600 dark:text-[#8F9098] max-w-3xl mx-auto mt-6 sm:mt-10 font-normal leading-relaxed text-center space-y-3 sm:space-y-4 px-2"
           >
-            <p className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-zinc-300 font-normal leading-relaxed tracking-normal antialiased">
+            <p
+              style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+              className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-zinc-300 font-general font-normal leading-relaxed tracking-normal antialiased"
+            >
               India’s financial and legal systems are governed by decades of statutes, judgments, and regulations scattered across disconnected sources - creating immense complexity and manual friction. General-purpose AI can reason over language, but high-stakes finance and law require verified knowledge and deterministic computation.
             </p>
-            <p className="text-base sm:text-lg md:text-xl text-slate-950 dark:text-white font-semibold leading-relaxed tracking-tight antialiased">
+            <p
+              style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+              className="text-base sm:text-lg md:text-xl text-slate-950 dark:text-white font-general font-semibold leading-relaxed tracking-tight antialiased"
+            >
               We are building the sovereign intelligence layer for Indian finance and law - combining domain-specialized AI, verified statutory knowledge, and deterministic execution to automate complex financial and compliance workflows.
             </p>
-          </motion.div>
-
-          {/* Apple-style Liquid Glass Ambient Floating Badges */}
-          <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="hidden xl:flex absolute left-2 top-48 items-center gap-2.5 px-4 py-2 rounded-full backdrop-blur-2xl saturate-180 bg-white/65 dark:bg-white/[0.05] border border-white/70 dark:border-white/[0.16] shadow-[0_8px_32px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.22)] animate-float pointer-events-none select-none z-20"
-          >
-            <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-            <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-zinc-100">
-              100% Deterministic Engine
-            </span>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="hidden xl:flex absolute right-2 top-40 items-center gap-2.5 px-4 py-2 rounded-full backdrop-blur-2xl saturate-180 bg-white/65 dark:bg-white/[0.05] border border-white/70 dark:border-white/[0.16] shadow-[0_8px_32px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.22)] animate-float-reverse pointer-events-none select-none z-20"
-          >
-            <div className="w-2 h-2 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
-            <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-zinc-100">
-              CBDT &amp; Gazette Grounded
-            </span>
           </motion.div>
 
           {/* Dual Call-to-Action - Mobile optimized column / desktop row */}
@@ -782,7 +763,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               inView={true}
               speedReveal={1.5}
               speedSegment={0.5}
-              className="text-xl sm:text-3xl font-display font-bold text-slate-950 dark:text-white tracking-tight"
+              style={{ fontFamily: "'Array-Regular', 'Array', sans-serif", fontWeight: 400 }}
+              className="text-xl sm:text-3xl font-array font-normal text-slate-950 dark:text-white tracking-tight"
             >
               Building the Future of Indian Capital Infrastructure.
             </BlurReveal>

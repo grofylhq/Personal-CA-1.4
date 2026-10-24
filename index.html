@@ -72,6 +72,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="/assets/aistudio/Britney_Complete/Fonts/WEB/css/britney.css" rel="stylesheet">
+    <link href="/assets/aistudio/GeneralSans_Complete/Fonts/WEB/css/general-sans.css" rel="stylesheet">
+    <link href="/assets/aistudio/Array_Complete/Fonts/WEB/css/array.css" rel="stylesheet">
     
     <script>
       tailwind.config = {
@@ -83,6 +85,8 @@
               geist: ['Geist', 'sans-serif'],
               display: ['Geist', 'Plus Jakarta Sans', 'sans-serif'],
               britney: ['Britney', 'Britney-Variable', 'cursive'],
+              general: ['General Sans', 'GeneralSans-Variable', 'sans-serif'],
+              array: ['Array-Regular', 'Array', 'sans-serif'],
               mono: ['JetBrains Mono', 'monospace'],
               serif: ['Lora', 'serif'],
               thought: ['Lora', 'serif'],
@@ -234,6 +238,36 @@
              url('/assets/aistudio/Britney_Complete/Fonts/WEB/fonts/Britney-Variable.woff') format('woff'),
              url('/assets/aistudio/Britney_Complete/Fonts/WEB/fonts/Britney-Variable.ttf') format('truetype');
         font-weight: 300 1000;
+        font-display: swap;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: 'General Sans';
+        src: url('/assets/aistudio/GeneralSans_Complete/Fonts/WEB/fonts/GeneralSans-Variable.woff2') format('woff2'),
+             url('/assets/aistudio/GeneralSans_Complete/Fonts/WEB/fonts/GeneralSans-Variable.woff') format('woff'),
+             url('/assets/aistudio/GeneralSans_Complete/Fonts/WEB/fonts/GeneralSans-Variable.ttf') format('truetype');
+        font-weight: 200 700;
+        font-display: swap;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: 'General Sans';
+        src: url('/assets/aistudio/GeneralSans_Complete/Fonts/WEB/fonts/GeneralSans-VariableItalic.woff2') format('woff2'),
+             url('/assets/aistudio/GeneralSans_Complete/Fonts/WEB/fonts/GeneralSans-VariableItalic.woff') format('woff'),
+             url('/assets/aistudio/GeneralSans_Complete/Fonts/WEB/fonts/GeneralSans-VariableItalic.ttf') format('truetype');
+        font-weight: 200 700;
+        font-display: swap;
+        font-style: italic;
+      }
+
+      @font-face {
+        font-family: 'Array';
+        src: url('/assets/aistudio/Array_Complete/Fonts/WEB/fonts/Array-Regular.woff2') format('woff2'),
+             url('/assets/aistudio/Array_Complete/Fonts/WEB/fonts/Array-Regular.woff') format('woff'),
+             url('/assets/aistudio/Array_Complete/Fonts/WEB/fonts/Array-Regular.ttf') format('truetype');
+        font-weight: 400;
         font-display: swap;
         font-style: normal;
       }
