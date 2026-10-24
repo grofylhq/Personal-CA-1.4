@@ -244,15 +244,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               transition={{ duration: 0.2 }}
               className="md:hidden mt-2 backdrop-blur-3xl saturate-180 bg-white/80 dark:bg-black/65 border border-white/60 dark:border-white/20 rounded-3xl p-5 shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.25)] flex flex-col gap-2 overflow-hidden"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-cyan-600 dark:text-cyan-400 font-bold">Navigation Index</span>
-                <span className="text-[10px] font-mono text-slate-600 dark:text-zinc-400 flex items-center gap-1.5 font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-                  v0.1 Sandbox Active
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-1 pt-1">
+              <div className="flex flex-col gap-1">
                 <button
                   onClick={() => scrollToSection('thesis')}
                   className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors text-left min-h-[44px] group"
@@ -282,19 +274,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                     <span className="text-xs sm:text-sm font-mono text-slate-800 dark:text-zinc-200 group-hover:text-slate-950 dark:group-hover:text-white">About the v0.1 Research Preview</span>
                   </div>
                   <ChevronRight size={15} className="text-slate-400 dark:text-zinc-500 shrink-0" />
-                </button>
-              </div>
-
-              <div className="pt-3 border-t border-slate-200/60 dark:border-white/10 mt-1">
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onGetStarted();
-                  }}
-                  className="w-full py-3 px-4 rounded-xl backdrop-blur-xl bg-slate-900/90 text-white hover:bg-slate-800 dark:bg-gradient-to-r dark:from-cyan-500/20 dark:to-indigo-500/20 dark:border dark:border-cyan-400/35 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md dark:shadow-[0_0_20px_rgba(6,182,212,0.18),inset_0_1px_1px_rgba(255,255,255,0.2)] min-h-[44px] active:scale-95"
-                >
-                  <span>Launch Sandbox Mode (v0.1)</span>
-                  <ArrowUpRight size={14} className="text-cyan-400 dark:text-cyan-300" />
                 </button>
               </div>
             </motion.div>
@@ -824,12 +803,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
 
           {/* Bottom Row */}
           <div className="pt-6 sm:pt-8 border-t border-slate-200 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] sm:text-xs font-mono text-slate-600 dark:text-zinc-500 text-center sm:text-left">
-            <div>
+            <div
+              style={{ fontFamily: 'Verdana', fontWeight: 'normal', fontStyle: 'normal', textAlign: 'left', fontSize: '12px' }}
+              className="font-normal not-italic text-left text-[12px]"
+            >
               © 2026 Personal CA. All rights reserved.
             </div>
             <div className="flex items-center gap-2 text-slate-700 dark:text-zinc-400 font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-600 dark:bg-cyan-400" />
-              <span>Engineered for Indian Jurisprudence.</span>
+              <span
+                style={{ fontFamily: 'Verdana', fontWeight: 'normal' }}
+                className="font-normal"
+              >
+                Engineered for Indian Jurisprudence.
+              </span>
             </div>
           </div>
 
