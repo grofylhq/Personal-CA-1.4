@@ -458,7 +458,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 >
                   The Information Exists. The Complete Context does not.
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                <p
+                  style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+                  className="text-xs sm:text-sm font-general text-slate-600 dark:text-zinc-300 leading-relaxed"
+                >
                   Financial and legal information is spread across accounting systems softwares, invoices, filings, contracts, documents, regulations, judgments, and historical records. The challenge is not simply accessing the data - it is understanding the complete context required to make the right decision.
                 </p>
               </div>
@@ -483,7 +486,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 >
                   Rules can be found. Applying them to reality is harder.
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                <p
+                  style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+                  className="text-xs sm:text-sm font-general text-slate-600 dark:text-zinc-300 leading-relaxed"
+                >
                   Real-world financial and legal problems specifically the complex indian statues rarely fit neatly into predefined workflows. They require reasoning across facts, laws, exceptions, dates, calculations, precedents, and business circumstances to determine what actually applies when multiple laws are applicable and what should happen next.
                 </p>
               </div>
@@ -508,7 +514,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                 >
                   In high-stakes finance and law, even 1% hallucination can have consequences.
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                <p
+                  style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+                  className="text-xs sm:text-sm font-general text-slate-600 dark:text-zinc-300 leading-relaxed"
+                >
                   An incorrect provision, calculation, interpretation, or fact can lead to penalties, financial loss, or legal exposure. High-stakes intelligence therefore cannot simply produce an answer - it must be grounded in authoritative sources, accurate calculations, supporting evidence, and a traceable basis for its conclusion.
                 </p>
               </div>
@@ -574,7 +583,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                   >
                     Sovereign Domain Small Language Model
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                  <p
+                    style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+                    className="text-xs sm:text-sm font-general text-slate-600 dark:text-zinc-300 leading-relaxed"
+                  >
                     A Finance-Legal domain-specialized model engineered specifically for Indian finance, taxation, accounting, and legal reasoning.
                   </p>
                 </div>
@@ -591,15 +603,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200/70 dark:border-white/10">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold uppercase text-[10px] block">Dataset Corpus</span>
-                  <span>A curated corpus spanning decades of Indian jurisprudence and statutory material - including Supreme Court and High Court decisions, ITAT orders, MCA notifications, CBDT/GST materials, and ICAI accounting frameworks.</span>
+                  <span style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }} className="font-general">A curated corpus spanning decades of Indian jurisprudence and statutory material - including Supreme Court and High Court decisions, ITAT orders, MCA notifications, CBDT/GST materials, and ICAI accounting frameworks.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold uppercase text-[10px] block">Architecture</span>
-                  <span>Optimized for domain-specific reasoning rather than general-purpose generation, reducing irrelevant context and improving statutory grounding.</span>
+                  <span style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }} className="font-general">Optimized for domain-specific reasoning rather than general-purpose generation, reducing irrelevant context and improving statutory grounding.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300 sm:col-span-2 md:col-span-1">
                   <span className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold uppercase text-[10px] block">Semantic Specialization</span>
-                  <span>Focused on legal comprehension, contextual interpretation, clause-level reasoning, and source-grounded outputs - without relying on the model for deterministic computation.</span>
+                  <span style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }} className="font-general">Focused on legal comprehension, contextual interpretation, clause-level reasoning, and source-grounded outputs - without relying on the model for deterministic computation.</span>
                 </div>
               </div>
             </motion.div>
@@ -629,7 +641,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                   >
                     Deterministic Verification &amp; Symbolic Math Engine
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                  <p
+                    style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+                    className="text-xs sm:text-sm font-general text-slate-600 dark:text-zinc-300 leading-relaxed"
+                  >
                     A rule-execution layer that separates statutory computation from probabilistic language generation.
                   </p>
                 </div>
@@ -646,15 +661,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200/70 dark:border-white/10">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 01 — Arithmetic Isolation</span>
-                  <span>Language models never perform authoritative tax computation. Mathematical execution is isolated in deterministic systems.</span>
+                  <span style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }} className="font-general">Language models never perform authoritative tax computation. Mathematical execution is isolated in deterministic systems.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 02 — Rule Compilation</span>
-                  <span>Statutory provisions, rates, thresholds, and notifications are translated into machine-executable rules.</span>
+                  <span style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }} className="font-general">Statutory provisions, rates, thresholds, and notifications are translated into machine-executable rules.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300 sm:col-span-2 md:col-span-1">
                   <span className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold uppercase text-[10px] block">Invariant 03 — Deterministic Computation</span>
-                  <span>Surcharges, marginal relief, capital-gains calculations, depreciation schedules, and other statutory computations execute through deterministic logic.</span>
+                  <span style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }} className="font-general">Surcharges, marginal relief, capital-gains calculations, depreciation schedules, and other statutory computations execute through deterministic logic.</span>
                 </div>
               </div>
             </motion.div>
@@ -684,7 +699,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
                   >
                     Autonomous Execution &amp; Verification Fabric
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                  <p
+                    style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+                    className="text-xs sm:text-sm font-general text-slate-600 dark:text-zinc-300 leading-relaxed"
+                  >
                     The execution layer that turns financial and statutory understanding into reconciled, auditable outputs.
                   </p>
                 </div>
@@ -701,15 +719,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-200/70 dark:border-white/10">
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-violet-600 dark:text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 01 — Ingestion</span>
-                  <span>Document-parsing engines ingest bank feeds, GST returns, invoices, receipts, and other unstructured financial records while preserving cross-document context.</span>
+                  <span style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }} className="font-general">Document-parsing engines ingest bank feeds, GST returns, invoices, receipts, and other unstructured financial records while preserving cross-document context.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300">
                   <span className="font-mono text-violet-600 dark:text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 02 — Execution</span>
-                  <span>Specialized Agents that generate reconciliations, audit workpapers, compliance analyses, and structured legal and corporate documents.</span>
+                  <span style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }} className="font-general">Specialized Agents that generate reconciliations, audit workpapers, compliance analyses, and structured legal and corporate documents.</span>
                 </div>
                 <div className="space-y-1 text-xs text-slate-700 dark:text-zinc-300 sm:col-span-2 md:col-span-1">
                   <span className="font-mono text-violet-600 dark:text-violet-400 font-semibold uppercase text-[10px] block">Pipeline 03 — Professional Integration</span>
-                  <span>A fiduciary integration layer keeps practicing Chartered Accountants and legal professionals in the loop - augmenting professional judgment rather than bypassing it.</span>
+                  <span style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }} className="font-general">A fiduciary integration layer keeps practicing Chartered Accountants and legal professionals in the loop - augmenting professional judgment rather than bypassing it.</span>
                 </div>
               </div>
             </motion.div>
@@ -738,10 +756,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
 
             {/* Body Text */}
             <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-4 text-xs sm:text-base text-slate-700 dark:text-zinc-300 leading-relaxed">
-              <p>
+              <p
+                style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+                className="font-general"
+              >
                 The prototype hosted on this domain today is not the final platform. It is an experimental v0.1 sandbox—a conversational wrapper paired with prototype calculators to test workflows and gather qualitative feedback directly in public.
               </p>
-              <p>
+              <p
+                style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+                className="font-general"
+              >
                 We do not sell premature promises. We do not claim certified SEBI advisory or autonomous government filing today. We are building foundational technology for the long term. If you test our sandbox today, you are helping build the feedback loops that train India&apos;s sovereign financial intelligence.
               </p>
             </div>
@@ -782,13 +806,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             >
               Building the Future of Indian Capital Infrastructure.
             </BlurReveal>
-            <p className="text-slate-600 dark:text-[#8F9098] text-xs sm:text-sm max-w-xl mx-auto px-2">
+            <p
+              style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+              className="text-slate-600 dark:text-[#8F9098] font-general text-xs sm:text-sm max-w-xl mx-auto px-2"
+            >
               We Collaborate with Leading Finance Engineers, AI-ML Developers, Forward-Thinking CA, CS and Legal firms across India.
             </p>
           </motion.div>
 
           {/* Institutional Disclaimer */}
-          <div className="max-w-3xl mx-auto mb-8 sm:mb-12 p-3.5 sm:p-4 rounded-xl backdrop-blur-xl bg-white/60 dark:bg-white/[0.03] border border-white/60 dark:border-white/[0.12] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] text-[10px] sm:text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed font-sans text-center">
+          <div
+            style={{ fontFamily: "'General Sans', 'GeneralSans-Variable', sans-serif" }}
+            className="max-w-3xl mx-auto mb-8 sm:mb-12 p-3.5 sm:p-4 rounded-xl backdrop-blur-xl bg-white/60 dark:bg-white/[0.03] border border-white/60 dark:border-white/[0.12] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] text-[10px] sm:text-[11px] text-slate-600 dark:text-zinc-400 leading-relaxed font-general text-center"
+          >
             Personal CA is an AI research initiative and productivity software in active MVP testing. It does not provide registered legal advice or SEBI-certified investment advisory. Statutory filings require verification by qualified Chartered Accountants and advocates.
           </div>
 
