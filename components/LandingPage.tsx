@@ -75,11 +75,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
       .then(res => res.json())
       .then(data => {
         if (data && data.success && Array.isArray(data.users) && data.users.length > 0) {
-          const merged: CommunityMember[] = [...data.users];
-          DEFAULT_REAL_MEMBERS.forEach(def => {
-            const existing = merged.find(m => m.avatarUrl === def.avatarUrl || m.name.toLowerCase() === def.name.toLowerCase());
+          const merged: CommunityMember[] = [...DEFAULT_REAL_MEMBERS];
+          data.users.forEach((u: CommunityMember) => {
+            const existing = merged.find(
+              m => m.avatarUrl === u.avatarUrl || m.name.toLowerCase() === u.name.toLowerCase()
+            );
             if (!existing) {
-              merged.push(def);
+              merged.push(u);
             }
           });
           // Ensure Tarun Suthar is strictly displayed as "Founder and CEO"
@@ -110,7 +112,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             avatarUrl: currentAvatar,
             role: activeSession.profile?.designation || 'Active Member'
           };
-          const next = [currentMember, ...prev];
+          const next = [...prev, currentMember];
           setTotalUserCount(next.length);
           return next;
         });
@@ -293,18 +295,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             transition={{ duration: 0.5 }}
             className="mb-8 sm:mb-10 inline-flex items-center gap-2 max-w-full bg-transparent border-0 shadow-none p-0"
           >
-            {/* Overlapping Real Signed-in Profile Photos */}
-            <div className="flex items-center -space-x-2 sm:-space-x-2.5 shrink-0">
+            {/* Overlapping Real Signed-in Profile Photos (Left over Right stack) */}
+            <div className="flex items-center -space-x-2.5 sm:-space-x-3 shrink-0">
               {communityUsers.slice(0, 6).map((user, idx) => {
                 const displayName = user.name;
                 const displayRole = displayName.toLowerCase().includes('tarun') ? 'Founder and CEO' : (user.role || 'Member');
                 return (
-                  <div key={idx} className="relative group/avatar">
+                  <div
+                    key={idx}
+                    style={{ zIndex: 20 - idx }}
+                    className="relative group/avatar hover:!z-30"
+                  >
                     <img 
                       src={user.avatarUrl}
                       alt={displayName}
                       title={`${displayName} — ${displayRole}`}
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-white dark:ring-black shadow-xs cursor-pointer hover:scale-115 hover:z-20 transition-all duration-200"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover ring-[2.5px] sm:ring-[3px] ring-[#f8fafc] dark:ring-black cursor-pointer hover:scale-110 transition-transform duration-200 block"
                       loading="eager"
                       referrerPolicy="no-referrer"
                       onError={(e) => {
