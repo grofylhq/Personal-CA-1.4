@@ -797,6 +797,32 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, theme, o
             >
               We Collaborate with Leading Finance Engineers, AI-ML Developers, Forward-Thinking CA, CS and Legal firms across India.
             </p>
+
+            {/* Collaborative Social Links — Logo Only, No Box */}
+            <div className="pt-3 flex items-center justify-center gap-6 bg-transparent border-0 shadow-none p-0">
+              <a
+                href="https://x.com/tarunsuthar__"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="X"
+                className="text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white transition-all duration-200 hover:scale-110 bg-transparent border-0 shadow-none p-0"
+              >
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/tarunsutharr"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="text-slate-600 hover:text-slate-950 dark:text-zinc-400 dark:hover:text-white transition-all duration-200 hover:scale-110 bg-transparent border-0 shadow-none p-0"
+              >
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002ZM7 8.48H3V21h4V8.48Zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68Z" />
+                </svg>
+              </a>
+            </div>
           </motion.div>
 
           {/* Institutional Disclaimer */}

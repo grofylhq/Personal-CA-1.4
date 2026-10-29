@@ -26,6 +26,7 @@
     "dompurify": "^3.4.15",
     "esbuild": "^0.28.1",
     "express": "^5.2.1",
+    "gsap": "^3.15.0",
     "lucide-react": "^0.344.0",
     "marked": "^18.0.6",
     "motion": "^12.42.2",
@@ -35,6 +36,7 @@
     "recharts": "^2.12.2",
     "three": "^0.186.1",
     "tsx": "^4.23.0",
+    "vecteur": "^0.3.0",
     "ws": "^8.21.1"
   },
   "overrides": {

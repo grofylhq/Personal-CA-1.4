@@ -22,6 +22,7 @@ import { InlineVoiceAssistant } from './components/InlineVoiceAssistant';
 import { Logo } from './components/Logo';
 import { BorderBeam } from './components/ui/border-beam';
 import { AppleGlobalEffectsObserver, APPLE_SPRING } from './components/ui/apple-motion';
+import { ReasoningText } from './components/ui/reasoning-text';
 import { FileThumbnail } from './components/FileThumbnail';
 import PromptBar from './components/PromptBar';
 import { Attachment01Icon, Globe02Icon, ChartLineData01Icon, File02Icon, Mail01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
@@ -66,37 +67,24 @@ import {
   Cpu
 } from 'lucide-react';
 
+const CFO_REASONING_PHRASES = [
+  "Thinking",
+  "Reviewing CFO strategy & statutory guidelines",
+  "Evaluating compliance rules & financial impact",
+  "Formulating executive advisory playbook",
+  "Computing structured recommendations",
+];
+
 const ThinkingDots: React.FC = () => {
-  const steps = [
-    "Thinking...",
-    "Reviewing CFO strategy & statutory guidelines...",
-    "Evaluating compliance rules & financial impact...",
-    "Formulating executive advisory playbook...",
-    "Computing structured recommendations..."
-  ];
-  const [currentStep, setCurrentStep] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentStep((prev) => (prev + 1) % steps.length);
-    }, 1800);
-    return () => clearInterval(interval);
-  }, []);
-
   return (
     <div className="py-2.5 flex items-center select-none min-h-[28px]">
-      <AnimatePresence mode="wait">
-        <motion.span
-          key={currentStep}
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.25, ease: "easeInOut" }}
-          className="text-sm font-serif italic font-medium text-slate-500 dark:text-slate-400 tracking-wide"
-        >
-          {steps[currentStep]}
-        </motion.span>
-      </AnimatePresence>
+      <ReasoningText
+        phrases={CFO_REASONING_PHRASES}
+        variant="cascade"
+        interval={1800}
+        shimmerDuration={2.2}
+        className="text-slate-600 dark:text-slate-300 font-mono text-xs sm:text-sm"
+      />
     </div>
   );
 };
