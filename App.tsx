@@ -22,7 +22,6 @@ import { InlineVoiceAssistant } from './components/InlineVoiceAssistant';
 import { Logo } from './components/Logo';
 import { BorderBeam } from './components/ui/border-beam';
 import { AppleGlobalEffectsObserver, APPLE_SPRING } from './components/ui/apple-motion';
-import { ReasoningText } from './components/ui/reasoning-text';
 import { FileThumbnail } from './components/FileThumbnail';
 import PromptBar from './components/PromptBar';
 import { Attachment01Icon, Globe02Icon, ChartLineData01Icon, File02Icon, Mail01Icon, Calendar03Icon } from '@hugeicons/core-free-icons';
@@ -68,23 +67,38 @@ import {
 } from 'lucide-react';
 
 const CFO_REASONING_PHRASES = [
-  "Thinking",
-  "Reviewing CFO strategy & statutory guidelines",
-  "Evaluating compliance rules & financial impact",
-  "Formulating executive advisory playbook",
-  "Computing structured recommendations",
+  "Thinking...",
+  "Reviewing CFO strategy & statutory guidelines...",
+  "Evaluating compliance rules & financial impact...",
+  "Formulating executive advisory playbook...",
+  "Computing structured recommendations...",
 ];
 
 const ThinkingDots: React.FC = () => {
+  const [phraseIdx, setPhraseIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setPhraseIdx((prev) => (prev + 1) % CFO_REASONING_PHRASES.length);
+    }, 1800);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    <div className="py-2.5 flex items-center select-none min-h-[28px]">
-      <ReasoningText
-        phrases={CFO_REASONING_PHRASES}
-        variant="cascade"
-        interval={1800}
-        shimmerDuration={2.2}
-        className="text-slate-600 dark:text-slate-300 font-mono text-xs sm:text-sm"
-      />
+    <div className="py-2.5 flex items-center gap-2.5 select-none min-h-[28px]">
+      <Loader2 size={14} className="animate-spin text-teal-600 dark:text-teal-400 shrink-0" />
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={phraseIdx}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.22 }}
+          className="text-slate-600 dark:text-slate-300 font-mono text-xs sm:text-sm"
+        >
+          {CFO_REASONING_PHRASES[phraseIdx]}
+        </motion.span>
+      </AnimatePresence>
     </div>
   );
 };
