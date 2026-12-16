@@ -4,7 +4,7 @@ import fs from "fs";
 import os from "os";
 import crypto from "crypto";
 import { createServer as createViteServer } from "vite";
-import { OpenRouter } from "@openrouter/sdk";
+import { getServerOpenRouterKey as getActiveOpenRouterKey } from "./server/openRouterCredential.ts";
 import { WebSocketServer } from "ws";
 import { 
   saveIntelCirculars, 
@@ -65,45 +65,6 @@ try {
 } catch (e) {
   // Graceful fallback
 }
-
-const OPENROUTER_API_KEY = (process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim();
-
-export const getActiveOpenRouterKey = (customKey?: string): string => {
-  let key = (customKey || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim();
-  if (key) return key;
-
-  // Dynamically re-check .env.local and .env if added/updated at runtime
-  try {
-    const envFiles = [path.join(process.cwd(), ".env.local"), path.join(process.cwd(), ".env")];
-    for (const ef of envFiles) {
-      if (fs.existsSync(ef)) {
-        const lines = fs.readFileSync(ef, "utf-8").split("\n");
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (trimmed.startsWith("OPENROUTER_API_KEY=") || trimmed.startsWith("VITE_OPENROUTER_API_KEY=")) {
-            const val = trimmed.substring(trimmed.indexOf("=") + 1).trim();
-            if (val) {
-              process.env.OPENROUTER_API_KEY = val;
-              return val;
-            }
-          }
-        }
-      }
-    }
-  } catch (_) {}
-
-  return "";
-};
-
-let openrouterInstance: OpenRouter | null = null;
-const getOpenRouter = (customKey?: string): OpenRouter | null => {
-  const key = getActiveOpenRouterKey(customKey);
-  if (!key) return null;
-  if (!openrouterInstance || customKey) {
-    openrouterInstance = new OpenRouter({ apiKey: key });
-  }
-  return openrouterInstance;
-};
 
 // Helper to strip sensitive credentials and API keys from logs and error outputs safely
 const sanitizeErrorText = (text: string): string => {
@@ -287,7 +248,7 @@ const sendWithOpenRouterFallback = async (params: {
   stream?: boolean;
   apiKey?: string;
 }): Promise<OpenRouterExecutionResult> => {
-  const activeKey = (params.apiKey || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim();
+  const activeKey = getActiveOpenRouterKey();
 
   // If active OpenRouter key is available, execute via OpenRouter using free models
   if (activeKey) {
@@ -1808,9 +1769,7 @@ const handleTextToSpeechRequest = async (req: express.Request, res: express.Resp
       return res.status(400).json({ success: false, error: "Text cannot be empty" });
     }
 
-    const activeKey = getActiveOpenRouterKey(
-      (req.headers["x-openrouter-key"] || "").toString().trim()
-    );
+    const activeKey = getActiveOpenRouterKey();
 
     if (!activeKey) {
       // Gracefully signal client to use browser speech synthesis fallback
@@ -1882,7 +1841,7 @@ app.get("/api/tts/model-info", (req, res) => {
     feature: "read_aloud",
     model: READ_ALOUD_TTS_MODEL,
     provider: "Fish Audio S2.1 Pro Free (OpenRouter)",
-    hasKey: Boolean((process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim())
+    hasKey: Boolean(getActiveOpenRouterKey())
   });
 });
 
@@ -2468,7 +2427,7 @@ CRITICAL: Return strictly a valid JSON object matching this schema:
   }
 
   // 2. Try OpenRouter fallback if API key is present
-  if (process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY) {
+  if (getActiveOpenRouterKey()) {
     try {
       const result = await sendWithOpenRouterFallback({
         messages: [

@@ -1,11 +1,11 @@
+import { getServerOpenRouterKey } from "../server/openRouterCredential.ts";
 import { generateStatutoryAdvisory, extractDraftFromText, generateComprehensiveCFOThought } from "../services/statutoryEngine.ts";
 import { 
   isSecurityOrSecretProbe, 
   getSecurityRefusalPayload, 
   sanitizeAIOutput, 
   getModelPersonaInstruction,
-  DEFAULT_OPENROUTER_MODELS,
-  readEnvKey
+  DEFAULT_OPENROUTER_MODELS
 } from "../server/chatConstants.ts";
 import { selectBestModelAtMoment, recordModelSuccess, recordModelFailure } from "../server/modelRouter.ts";
 import { getKnowledgeRAGContext } from "../server/knowledgeRAG.ts";
@@ -54,17 +54,7 @@ export default async function handler(req: any, res: any) {
     return res.status(200).json({ success: true, ...getSecurityRefusalPayload() });
   }
 
-  const authHeader = req.headers?.authorization;
-  const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
-  const OPENROUTER_API_KEY = (
-    apiKeyFromHeader || 
-    req.body?.apiKey || 
-    process.env.OPENROUTER_API_KEY || 
-    process.env.VITE_OPENROUTER_API_KEY || 
-    readEnvKey('OPENROUTER_API_KEY') || 
-    readEnvKey('VITE_OPENROUTER_API_KEY') || 
-    ""
-  ).trim();
+  const OPENROUTER_API_KEY = getServerOpenRouterKey();
 
   // 1. Retrieve 4-Tier Knowledge Base & Statutory RAG Grounding (including Founder & Statutory provisions)
   const ragGroundingContext = getKnowledgeRAGContext(cleanMessage, profile);
@@ -218,6 +208,7 @@ User name: ${profile?.name || "Client"}.`;
           }
         } else {
           recordModelFailure(model, `http_${openRouterRes.status}`);
+          if (openRouterRes.status === 401 || openRouterRes.status === 403) break;
         }
       } catch (e: any) {
         recordModelFailure(model, e?.message || "network_timeout");

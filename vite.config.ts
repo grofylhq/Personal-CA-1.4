@@ -5,7 +5,11 @@ import path from 'path';
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   // Load env file based on `mode` in the current working directory.
-  const env = loadEnv(mode, (process as any).cwd(), '');
+  const env = loadEnv(mode, process.cwd(), '');
+  const publicProviderKeys = ['VITE_OPENROUTER_API_KEY', 'NEXT_PUBLIC_OPENROUTER_API_KEY'];
+  if (publicProviderKeys.some((name) => env[name]?.trim() || process.env[name]?.trim())) {
+    throw new Error('Remove public OpenRouter variables. Use the server-only OPENROUTER_API_KEY.');
+  }
   return {
     plugins: [react()],
     server: {

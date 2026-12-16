@@ -48,7 +48,7 @@ export default async function handler(req: any, res: any) {
     const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
     const clientKey = (apiKeyFromHeader || req.body?.apiKey || "").trim();
 
-    const openRouterKey = getActiveOpenRouterKey(clientKey);
+    const openRouterKey = getActiveOpenRouterKey();
     if (openRouterKey) {
       for (const model of DEFAULT_OPENROUTER_MODELS) {
         try {

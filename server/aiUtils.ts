@@ -62,18 +62,7 @@ export const getGoogleGenAI = (customKey?: string): GoogleGenAI | null => {
   return genaiInstance;
 };
 
-export const getActiveOpenRouterKey = (customKey?: string): string => {
-  if (customKey && (customKey.startsWith("sk-or-") || customKey.length > 20)) {
-    return customKey.trim();
-  }
-  return (
-    process.env.OPENROUTER_API_KEY ||
-    process.env.VITE_OPENROUTER_API_KEY ||
-    process.env.NEXT_PUBLIC_OPENROUTER_API_KEY ||
-    customKey ||
-    ""
-  ).trim();
-};
+export { getServerOpenRouterKey as getActiveOpenRouterKey } from "./openRouterCredential.ts";
 
 export const isFounderQuery = (text: string): boolean => {
   if (!text) return false;

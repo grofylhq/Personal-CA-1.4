@@ -195,8 +195,7 @@ export const sendMessageToAI = async (
         profile,
         attachments,
         mode,
-        model: modelOverride || DEFAULT_MODEL,
-        apiKey: (import.meta as any).env?.VITE_OPENROUTER_API_KEY || (import.meta as any).env?.OPENROUTER_API_KEY
+        model: modelOverride || DEFAULT_MODEL
       }),
       signal
     });
@@ -291,61 +290,6 @@ export const sendMessageToAI = async (
       throw error;
     }
     console.warn("Server /api/chat unavailable, attempting client fallback:", error.message || error);
-
-    // Direct browser fallback if client has VITE_OPENROUTER_API_KEY
-    const clientKey = ((import.meta as any).env?.VITE_OPENROUTER_API_KEY || (import.meta as any).env?.OPENROUTER_API_KEY || "").trim();
-    if (clientKey) {
-      try {
-        const effectiveModel = (!modelOverride || modelOverride === 'auto')
-          ? (/draft|deed|resolution|agreement/i.test(promptText) ? 'nvidia/nemotron-3.5-super-vl:free' : 'openrouter/free')
-          : modelOverride;
-
-          const directRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${clientKey}`,
-              "Content-Type": "application/json",
-              "HTTP-Referer": typeof window !== 'undefined' ? window.location.origin : "https://personal-ca.app",
-              "X-Title": "Personal CA Platform"
-            },
-            body: JSON.stringify({
-              model: effectiveModel,
-              messages: [
-              { role: "system", content: getSystemInstruction(profile) },
-              ...(customHistory || chatHistory || []).slice(-8).map(h => ({
-                role: h.role === "assistant" || h.role === "model" ? "assistant" : "user",
-                content: typeof h.content === "string" ? h.content : JSON.stringify(h.content)
-              })),
-              userMessage
-            ],
-            max_tokens: 4096,
-            reasoning: { effort: "low" }
-          }),
-          signal
-        });
-
-        if (directRes.ok) {
-          const directData = await directRes.json();
-          let directText = (directData.choices?.[0]?.message?.content || "").trim();
-          let directThought = (directData.choices?.[0]?.message?.reasoning || "").trim();
-          const thinkMatch = directText.match(/<(?:think|thought)>([\s\S]*?)<\/(?:think|thought)>/i);
-          if (thinkMatch) {
-            directThought = thinkMatch[1].trim();
-            directText = directText.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, "").trim();
-          }
-          if (!directText && directThought) directText = directThought;
-          directText = stripUnsolicitedFounderCredit(directText, promptText);
-          if (directText) {
-            if (onStream) onStream(directText, [], directThought);
-            chatHistory.push(userMessage);
-            chatHistory.push({ role: 'assistant', content: directText });
-            return { text: directText, sources: [], thought: directThought, mode: "openrouter_direct" };
-          }
-        }
-      } catch (directErr) {
-        console.warn("Direct OpenRouter fallback error:", directErr);
-      }
-    }
 
     // Secure fallback: Offline Statutory Engine
     const fallback = generateStatutoryAdvisory(message, profile);

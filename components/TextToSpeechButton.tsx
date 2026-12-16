@@ -235,23 +235,15 @@ export const TextToSpeechButton: React.FC<Props> = ({
     setIsSynthesizing(true);
 
     try {
-      const storedKey = (
-        localStorage.getItem('personal_ca_openrouter_key') ||
-        localStorage.getItem('openrouter_api_key') ||
-        ''
-      ).trim();
-
       const response = await fetch('/api/tts', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          ...(storedKey ? { 'Authorization': `Bearer ${storedKey}`, 'x-openrouter-key': storedKey } : {})
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           text: cleanText,
           speed: rate,
-          model: READ_ALOUD_MODEL_NAME,
-          apiKey: storedKey || undefined
+          model: READ_ALOUD_MODEL_NAME
         })
       });
 
