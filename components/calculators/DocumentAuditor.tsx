@@ -6,6 +6,7 @@ import {
   Building2, Receipt, Scale, ExternalLink, HelpCircle,
   FileCode, Layers, Info
 } from 'lucide-react';
+import { getAuthHeaders } from '../../services/database';
 
 interface AuditSummary {
   overallHealth: string;
@@ -212,9 +213,10 @@ export const DocumentAuditor: React.FC<DocumentAuditorProps> = ({ onConsultPathw
     try {
       const response = await fetch('/api/audit-document', {
         method: 'POST',
-        headers: {
+        credentials: 'same-origin',
+        headers: getAuthHeaders({
           'Content-Type': 'application/json',
-        },
+        }),
         body: JSON.stringify({
           base64Data,
           fileName: file?.name || 'document.pdf',

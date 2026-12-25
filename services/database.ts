@@ -6,6 +6,28 @@ const DB_KEY_USERS = 'pca_users';
 const DB_KEY_SESSION = 'pca_current_user';
 const SALT = "pca_v2_core_salt_738491";
 
+// In-memory only signed session token (paired with HttpOnly cookie set by server)
+let inMemorySessionToken: string | null = null;
+
+export function setInMemorySessionToken(token: string | null | undefined): void {
+  inMemorySessionToken = token && typeof token === 'string' && token.trim() ? token.trim() : null;
+}
+
+export function getInMemorySessionToken(): string | null {
+  return inMemorySessionToken;
+}
+
+export function getAuthHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const headers: Record<string, string> = {
+    'X-Requested-With': 'XMLHttpRequest',
+    ...extra
+  };
+  if (inMemorySessionToken) {
+    headers['Authorization'] = `Bearer ${inMemorySessionToken}`;
+  }
+  return headers;
+}
+
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 async function hashPassword(password: string): Promise<string> {
@@ -312,6 +334,7 @@ export const authAPI = {
           }
 
           if (data.user) {
+            if (data.sessionToken) setInMemorySessionToken(data.sessionToken);
             try {
               await supabase.auth.signInWithPassword({ email: cleanEmail, password });
             } catch (_) {}
@@ -456,6 +479,7 @@ export const authAPI = {
           }
 
           if (data.user) {
+            if (data.sessionToken) setInMemorySessionToken(data.sessionToken);
             try {
               await supabase.auth.signInWithPassword({ email: cleanEmail, password });
             } catch (_) {}
@@ -601,6 +625,7 @@ export const authAPI = {
           }
 
           if (data.user) {
+            if (data.sessionToken) setInMemorySessionToken(data.sessionToken);
             try {
               await supabase.auth.signInWithPassword({ email: cleanEmail, password: newPassword });
             } catch (_) {}
@@ -762,12 +787,20 @@ export const authAPI = {
   },
 
   logout: async () => {
+    setInMemorySessionToken(null);
     localStorage.removeItem(DB_KEY_SESSION);
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch (_) {}
     await supabaseLogOut();
     await delay(100);
   },
 
-  loginWithAuth0: async (auth0User: { id?: string; email: string; name?: string; avatarUrl?: string; picture?: string; sub?: string; profile?: any }): Promise<UserAccount> => {
+  loginWithAuth0: async (
+    auth0User: { id?: string; email: string; name?: string; avatarUrl?: string; picture?: string; sub?: string; profile?: any },
+    sessionToken?: string
+  ): Promise<UserAccount> => {
+    if (sessionToken) setInMemorySessionToken(sessionToken);
     const cleanEmail = (auth0User.email || '').toLowerCase().trim();
     const cleanName = (auth0User.name || '').trim() || cleanEmail.split('@')[0] || 'CA Client';
     const avatarUrl = auth0User.avatarUrl || auth0User.picture || '';

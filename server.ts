@@ -33,6 +33,22 @@ import { getKnowledgeRAGContext, STRUCTURED_KNOWLEDGE_BASE } from "./server/know
 import { statutorySemanticCache } from "./server/semanticCache.ts";
 import { generateStatutoryAdvisory, generateComprehensiveCFOThought, generateComprehensiveCAThought, extractDraftFromText, cleanDraftMarkdown } from "./services/statutoryEngine.ts";
 import { selectBestModelAtMoment, recordModelSuccess, recordModelFailure } from "./server/modelRouter.ts";
+import {
+  getServerOpenRouterKey,
+  getServerGeminiKey,
+  MAX_OPENROUTER_ATTEMPTS,
+  isFatalOpenRouterStatus,
+  isOpenRouterInCooldown,
+  recordOpenRouterFatalStatus,
+  recordOpenRouterSuccess,
+  redactSecrets,
+  issueSessionToken,
+  setSessionCookie,
+  clearSessionCookie,
+  verifySessionFromRequest,
+  isOriginAllowed,
+  guardAiEndpoint
+} from "./server/securityGuard.ts";
 
 const currentDirname = typeof __dirname !== "undefined" ? __dirname : process.cwd();
 
@@ -66,33 +82,8 @@ try {
   // Graceful fallback
 }
 
-const OPENROUTER_API_KEY = (process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim();
-
-export const getActiveOpenRouterKey = (customKey?: string): string => {
-  let key = (customKey || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim();
-  if (key) return key;
-
-  // Dynamically re-check .env.local and .env if added/updated at runtime
-  try {
-    const envFiles = [path.join(process.cwd(), ".env.local"), path.join(process.cwd(), ".env")];
-    for (const ef of envFiles) {
-      if (fs.existsSync(ef)) {
-        const lines = fs.readFileSync(ef, "utf-8").split("\n");
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (trimmed.startsWith("OPENROUTER_API_KEY=") || trimmed.startsWith("VITE_OPENROUTER_API_KEY=")) {
-            const val = trimmed.substring(trimmed.indexOf("=") + 1).trim();
-            if (val) {
-              process.env.OPENROUTER_API_KEY = val;
-              return val;
-            }
-          }
-        }
-      }
-    }
-  } catch (_) {}
-
-  return "";
+export const getActiveOpenRouterKey = (_customKey?: string): string => {
+  return getServerOpenRouterKey();
 };
 
 let openrouterInstance: OpenRouter | null = null;
@@ -287,10 +278,10 @@ const sendWithOpenRouterFallback = async (params: {
   stream?: boolean;
   apiKey?: string;
 }): Promise<OpenRouterExecutionResult> => {
-  const activeKey = (params.apiKey || process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim();
+  const activeKey = getServerOpenRouterKey();
 
-  // If active OpenRouter key is available, execute via OpenRouter using free models
-  if (activeKey) {
+  // If active OpenRouter key is available and not in cooldown, execute at most 2 models
+  if (activeKey && !isOpenRouterInCooldown()) {
     let modelsToTry = (params.models && params.models.length > 0 ? params.models : DEFAULT_OPENROUTER_MODELS)
       .map(normalizeModelSlug)
       .filter(isFreeModel);
@@ -320,6 +311,9 @@ const sendWithOpenRouterFallback = async (params: {
         messagesToSend.unshift({ role: 'system', content: toolSystemPrompt });
       }
     }
+
+    // Strictly cap retries to MAX_OPENROUTER_ATTEMPTS (2) per request
+    modelsToTry = Array.from(new Set(modelsToTry.filter(m => m !== 'auto'))).slice(0, MAX_OPENROUTER_ATTEMPTS);
 
     for (const model of modelsToTry) {
       if (model === 'auto') continue;
@@ -365,6 +359,7 @@ const sendWithOpenRouterFallback = async (params: {
 
           if (text.length > 0) {
             recordModelSuccess(model, Date.now() - callStartTime);
+            recordOpenRouterSuccess();
           } else {
             recordModelFailure(model, "empty_final_text_only_reasoning");
             continue;
@@ -450,11 +445,16 @@ const sendWithOpenRouterFallback = async (params: {
             };
           }
         } else {
-          recordModelFailure(model, `HTTP ${response.status}`);
+          const status = response.status;
+          recordModelFailure(model, `HTTP ${status}`);
+          if (isFatalOpenRouterStatus(status)) {
+            recordOpenRouterFatalStatus(status);
+            break;
+          }
         }
       } catch (err: any) {
-        recordModelFailure(model, err?.message || 'timeout/network_error');
-        // Try next candidate model
+        recordModelFailure(model, redactSecrets(err?.message || 'timeout/network_error'));
+        // Try at most the second candidate model
       }
     }
   }
@@ -521,18 +521,43 @@ const createRateLimiter = (windowMs: number, maxRequests: number, endpointName =
   };
 };
 
-const sensitiveAiLimiter = createRateLimiter(60000, 60, 'AI Advisory Service');
-const uploadLimiter = createRateLimiter(60000, 30, 'Document Forensic Service');
+const sensitiveAiLimiter = createRateLimiter(60000, 15, 'AI Advisory Service');
+const uploadLimiter = createRateLimiter(60000, 10, 'Document Forensic Service');
 const generalLimiter = createRateLimiter(60000, 180, 'API Service');
 
-// Standard HTTP Security Headers & Cross-Origin Resource Policy
+// Per-user + per-IP session guard middleware for AI endpoints
+const makeAiAuthGuard = (bucketName: string, maxPerUser: number, maxPerIp: number) => {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const { allowed } = guardAiEndpoint(req, res, {
+      bucketName,
+      windowMs: 60_000,
+      maxPerUser,
+      maxPerIp,
+      methods: 'POST,OPTIONS'
+    });
+    if (!allowed) return;
+    next();
+  };
+};
+
+const chatAiGuard = makeAiAuthGuard('chat', 15, 30);
+const ttsAiGuard = makeAiAuthGuard('tts', 10, 20);
+const optimizeAiGuard = makeAiAuthGuard('optimize-prompt', 10, 20);
+const transcribeAiGuard = makeAiAuthGuard('transcribe', 10, 20);
+const docAiGuard = makeAiAuthGuard('doc-ai', 10, 20);
+
+// Standard HTTP Security Headers & Strict Cross-Origin Resource Policy
 app.use((req, res, next) => {
-  const origin = req.headers.origin;
+  const origin = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : undefined;
+  res.setHeader('Vary', 'Origin');
+
   if (origin) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
-  } else {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    if (isOriginAllowed(req, origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+    } else if (req.path.startsWith('/api/')) {
+      return res.status(403).json({ success: false, error: 'Cross-origin request blocked.' });
+    }
   }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, apikey');
@@ -1516,19 +1541,12 @@ const handleChatRequest = async (req: express.Request, res: express.Response) =>
   const modelsToTry = modelSelection.candidateList;
   console.log(`[ModelRouter] Query classified as: "${modelSelection.taskType}" | Dynamically auto-selected model: ${modelSelection.primaryModel}`);
 
-  // Extract API key from request if supplied by client
-  const authHeader = req.headers.authorization;
-  const apiKeyFromHeader = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
-  const apiKeyFromBody = typeof req.body?.apiKey === 'string' ? req.body.apiKey.trim() : undefined;
-  const clientApiKey = apiKeyFromHeader || apiKeyFromBody;
-
   try {
     const result = await sendWithOpenRouterFallback({
       messages,
       tools,
       models: modelsToTry,
-      stream: true,
-      apiKey: clientApiKey
+      stream: true
     });
 
     const sanitizedText = sanitizeAIOutput(result.text, cleanMessage);
@@ -1659,7 +1677,7 @@ app.post("/api/cache/lookup", (req, res) => {
   res.json({ success: true, result });
 });
 
-app.post("/api/chat", sensitiveAiLimiter, handleChatRequest);
+app.post("/api/chat", chatAiGuard, handleChatRequest);
 
 // 2b. Executive CFO Prompt Optimizer Endpoint
 const handleOptimizePrompt = async (req: express.Request, res: express.Response) => {
@@ -1728,7 +1746,7 @@ Requirements:
     return res.status(500).json({ success: false, error: err.message || "Failed to optimize prompt" });
   }
 };
-app.post("/api/optimize-prompt", sensitiveAiLimiter, handleOptimizePrompt);
+app.post("/api/optimize-prompt", optimizeAiGuard, handleOptimizePrompt);
 
 // 2b. Voice transcription endpoint
 const handleTranscribeRequest = async (req: express.Request, res: express.Response) => {
@@ -1738,7 +1756,7 @@ const handleTranscribeRequest = async (req: express.Request, res: express.Respon
       return res.status(400).json({ success: false, error: "Audio data is required" });
     }
 
-    const geminiApiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+    const geminiApiKey = getServerGeminiKey();
     if (!geminiApiKey) {
       return res.status(200).json({ success: true, text: "", notice: "Speech audio accepted. Web Speech API fallback active." });
     }
@@ -1793,7 +1811,7 @@ const handleTranscribeRequest = async (req: express.Request, res: express.Respon
     });
   }
 };
-app.post("/api/transcribe", sensitiveAiLimiter, handleTranscribeRequest);
+app.post("/api/transcribe", transcribeAiGuard, handleTranscribeRequest);
 
 // 2bb. Read Aloud Text-to-Speech Endpoint - Powered strictly by fish-audio/s2.1-pro-free:free
 const handleTextToSpeechRequest = async (req: express.Request, res: express.Response) => {
@@ -1808,17 +1826,15 @@ const handleTextToSpeechRequest = async (req: express.Request, res: express.Resp
       return res.status(400).json({ success: false, error: "Text cannot be empty" });
     }
 
-    const activeKey = getActiveOpenRouterKey(
-      (req.headers["x-openrouter-key"] || "").toString().trim()
-    );
+    const activeKey = getServerOpenRouterKey();
 
-    if (!activeKey) {
+    if (!activeKey || isOpenRouterInCooldown()) {
       // Gracefully signal client to use browser speech synthesis fallback
       return res.status(200).json({
         success: false,
         fallback: true,
         model: READ_ALOUD_TTS_MODEL,
-        message: `OpenRouter API key not configured. Using browser speech synthesis fallback for ${READ_ALOUD_TTS_MODEL}.`
+        message: "Using browser speech synthesis fallback."
       });
     }
 
@@ -1846,15 +1862,20 @@ const handleTextToSpeechRequest = async (req: express.Request, res: express.Resp
     clearTimeout(timeoutId);
 
     if (!openRouterRes.ok) {
-      const errText = await openRouterRes.text();
-      console.warn(`[Read Aloud TTS API Notice (${READ_ALOUD_TTS_MODEL})]:`, openRouterRes.status, errText);
+      const status = openRouterRes.status;
+      if (isFatalOpenRouterStatus(status)) {
+        recordOpenRouterFatalStatus(status);
+      }
+      console.warn(`[Read Aloud TTS] Upstream status ${status}`);
       return res.status(200).json({
         success: false,
         fallback: true,
         model: READ_ALOUD_TTS_MODEL,
-        error: `OpenRouter returned ${openRouterRes.status}`
+        error: `Speech service returned ${status}`
       });
     }
+
+    recordOpenRouterSuccess();
 
     const audioBuffer = await openRouterRes.arrayBuffer();
     const contentType = openRouterRes.headers.get("content-type") || "audio/mpeg";
@@ -1875,14 +1896,14 @@ const handleTextToSpeechRequest = async (req: express.Request, res: express.Resp
   }
 };
 
-app.post("/api/tts", sensitiveAiLimiter, handleTextToSpeechRequest);
-app.post("/api/read-aloud", sensitiveAiLimiter, handleTextToSpeechRequest);
+app.post("/api/tts", ttsAiGuard, handleTextToSpeechRequest);
+app.post("/api/read-aloud", ttsAiGuard, handleTextToSpeechRequest);
 app.get("/api/tts/model-info", (req, res) => {
   res.json({
     feature: "read_aloud",
     model: READ_ALOUD_TTS_MODEL,
     provider: "Fish Audio S2.1 Pro Free (OpenRouter)",
-    hasKey: Boolean((process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || "").trim())
+    hasKey: Boolean(getServerOpenRouterKey())
   });
 });
 
@@ -2279,7 +2300,7 @@ const runDeterministicStatutoryAudit = (text: string, fileName: string) => {
 };
 
 // 2bb. Audit Document forensic parsing u/s direct & indirect tax compliance
-app.post("/api/audit-document", uploadLimiter, async (req, res) => {
+app.post("/api/audit-document", docAiGuard, async (req, res) => {
   const { base64Data, fileName, mimeType, textContent } = req.body || {};
 
   if ((!base64Data || typeof base64Data !== 'string') && (!textContent || typeof textContent !== 'string')) {
@@ -2467,8 +2488,8 @@ CRITICAL: Return strictly a valid JSON object matching this schema:
     }
   }
 
-  // 2. Try OpenRouter fallback if API key is present
-  if (process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY) {
+  // 2. Try OpenRouter fallback if server API key is present
+  if (getServerOpenRouterKey()) {
     try {
       const result = await sendWithOpenRouterFallback({
         messages: [
@@ -2586,7 +2607,7 @@ Return strictly a JSON object inside a \`\`\`json\`\`\` code block.`;
   }
 };
 
-app.post("/api/scan-invoice", uploadLimiter, handleScanInvoiceRequest);
+app.post("/api/scan-invoice", docAiGuard, handleScanInvoiceRequest);
 
 // Reusable function to fetch live, second-by-second spot market tickers using direct API integration & fallback Search Grounding
 async function fetchCurrentTickersOnly() {
@@ -2872,7 +2893,9 @@ app.post("/api/auth/login", generalLimiter, async (req, res) => {
       return res.status(401).json(result);
     }
 
-    res.json(result);
+    const token = result.user ? issueSessionToken(result.user) : null;
+    if (token) setSessionCookie(res, token);
+    res.json({ ...result, ...(token ? { sessionToken: token } : {}) });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || "Internal authentication error" });
   }
@@ -2891,7 +2914,9 @@ app.post("/api/auth/register", generalLimiter, async (req, res) => {
       return res.status(400).json(result);
     }
 
-    res.json(result);
+    const token = result.user ? issueSessionToken(result.user) : null;
+    if (token) setSessionCookie(res, token);
+    res.json({ ...result, ...(token ? { sessionToken: token } : {}) });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || "Internal registration error" });
   }
@@ -2911,10 +2936,18 @@ app.post("/api/auth/reset-password", generalLimiter, async (req, res) => {
       return res.status(400).json(result);
     }
 
-    res.json(result);
+    const token = result.user ? issueSessionToken(result.user) : null;
+    if (token) setSessionCookie(res, token);
+    res.json({ ...result, ...(token ? { sessionToken: token } : {}) });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || "Internal password reset error" });
   }
+});
+
+// Secure Authentication - Logout
+app.post("/api/auth/logout", (req, res) => {
+  clearSessionCookie(res);
+  res.json({ success: true });
 });
 
 // Google Authentication Client Config
@@ -3003,7 +3036,9 @@ app.post("/api/auth/google", generalLimiter, async (req, res) => {
       return res.status(400).json(result);
     }
 
-    res.json(result);
+    const token = result.user ? issueSessionToken(result.user) : null;
+    if (token) setSessionCookie(res, token);
+    res.json({ ...result, ...(token ? { sessionToken: token } : {}) });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || "Google authentication service error" });
   }
@@ -3335,7 +3370,11 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
       auth0Sub
     });
 
+    const auth0SessionToken = userResult.user ? issueSessionToken(userResult.user) : null;
+    if (auth0SessionToken) setSessionCookie(res, auth0SessionToken);
+
     const safeUserJson = JSON.stringify(userResult.user || { email, name });
+    const safeTokenJson = JSON.stringify(auth0SessionToken || '');
 
     res.send(`
       <!DOCTYPE html>
@@ -3355,8 +3394,9 @@ const handleAuth0Callback = async (req: express.Request, res: express.Response) 
           <script>
             (function() {
               var userObj = ${safeUserJson};
+              var sessionToken = ${safeTokenJson};
               if (window.opener) {
-                window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: userObj }, '*');
+                window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: userObj, sessionToken: sessionToken }, window.location.origin);
                 setTimeout(function() { window.close(); }, 500);
               } else {
                 try {
@@ -3428,7 +3468,9 @@ app.post("/api/auth/auth0", generalLimiter, async (req, res) => {
       auth0Sub: targetSub
     });
 
-    res.json(result);
+    const token = result.user ? issueSessionToken(result.user) : null;
+    if (token) setSessionCookie(res, token);
+    res.json({ ...result, ...(token ? { sessionToken: token } : {}) });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err?.message || "Auth0 authentication service error" });
   }
@@ -3703,7 +3745,7 @@ Be extremely specific, professional, and detailed. Do not use generic placeholde
   }
 };
 
-app.post("/api/draft-advisory", sensitiveAiLimiter, handleDraftAdvisory);
+app.post("/api/draft-advisory", docAiGuard, handleDraftAdvisory);
 
 // Helper to provide realistic fallback Indian startup opportunities
 const getFallbackStartupOpportunities = () => {
@@ -3957,7 +3999,7 @@ Schema:
   }
 };
 
-app.post("/api/scan-memory", sensitiveAiLimiter, handleScanMemory);
+app.post("/api/scan-memory", docAiGuard, handleScanMemory);
 
 // 3. Real-time Backend Synchronization Endpoint
 app.post("/api/sync/realtime", (req, res) => {

@@ -1,18 +1,14 @@
-import { getActiveGeminiKey } from "../server/aiUtils.ts";
+import { guardAiEndpoint, getServerGeminiKey } from "../server/securityGuard.ts";
 import { GoogleGenAI } from "@google/genai";
 
 export default async function handler(req: any, res: any) {
-  const origin = req.headers?.origin;
-  if (origin) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-  } else {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-  }
-  res.setHeader("Access-Control-Allow-Methods", "POST,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-
-  if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") return res.status(405).json({ success: false, error: "Method not allowed" });
+  const { allowed } = guardAiEndpoint(req, res, {
+    bucketName: "transcribe",
+    windowMs: 60_000,
+    maxPerUser: 10,
+    maxPerIp: 20,
+  });
+  if (!allowed) return;
 
   try {
     const { base64Audio, mimeType } = req.body || {};
@@ -20,11 +16,7 @@ export default async function handler(req: any, res: any) {
       return res.status(400).json({ success: false, error: "Audio data is required" });
     }
 
-    const authHeader = req.headers?.authorization;
-    const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
-    const clientKey = (apiKeyFromHeader || req.body?.apiKey || "").trim();
-
-    const geminiKey = getActiveGeminiKey(clientKey);
+    const geminiKey = getServerGeminiKey();
     if (!geminiKey) {
       return res.status(200).json({ success: true, text: "", notice: "Speech audio accepted. Web Speech API fallback active." });
     }

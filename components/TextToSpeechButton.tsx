@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Volume2, VolumeX, Play, Pause, Square, Settings2, Sparkles, Check, ChevronDown, X, Loader2 } from 'lucide-react';
+import { getAuthHeaders } from '../services/database';
 
 interface Props {
   text: string;
@@ -235,23 +236,16 @@ export const TextToSpeechButton: React.FC<Props> = ({
     setIsSynthesizing(true);
 
     try {
-      const storedKey = (
-        localStorage.getItem('personal_ca_openrouter_key') ||
-        localStorage.getItem('openrouter_api_key') ||
-        ''
-      ).trim();
-
       const response = await fetch('/api/tts', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(storedKey ? { 'Authorization': `Bearer ${storedKey}`, 'x-openrouter-key': storedKey } : {})
-        },
+        credentials: 'same-origin',
+        headers: getAuthHeaders({
+          'Content-Type': 'application/json'
+        }),
         body: JSON.stringify({
           text: cleanText,
           speed: rate,
-          model: READ_ALOUD_MODEL_NAME,
-          apiKey: storedKey || undefined
+          model: READ_ALOUD_MODEL_NAME
         })
       });
 

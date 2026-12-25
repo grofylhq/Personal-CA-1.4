@@ -851,7 +851,7 @@ const App: React.FC = () => {
         setAuth0Loading(true);
         setAuth0Error('');
         try {
-          const userAccount = await authAPI.loginWithAuth0(event.data.user);
+          const userAccount = await authAPI.loginWithAuth0(event.data.user, event.data.sessionToken);
           handleLogin(userAccount);
         } catch (err: any) {
           setAuth0Error(err?.message || 'Failed to complete Auth0 session login.');

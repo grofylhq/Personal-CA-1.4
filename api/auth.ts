@@ -2,6 +2,12 @@ import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import {
+  issueSessionToken,
+  setSessionCookie,
+  clearSessionCookie,
+  applyStrictCors
+} from '../server/securityGuard.ts';
 
 function readEnvKey(key: string): string {
   if (process.env[key]) return process.env[key]!.trim();
@@ -473,20 +479,21 @@ async function resetPasswordWithCredentials(email: string, newPass: string) {
 // Serverless HTTP Handler for /api/auth
 // ==============================================================================
 export default async function handler(req: any, res: any) {
-  // CORS & Security Headers
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.setHeader("X-Content-Type-Options", "nosniff");
+  const originOk = applyStrictCors(req, res, "GET,POST,OPTIONS");
 
   if (req.method === "OPTIONS") {
-    return res.status(200).end();
+    return res.status(originOk ? 200 : 403).end();
+  }
+
+  if (!originOk) {
+    return res.status(403).json({ success: false, error: "Cross-origin request blocked." });
   }
 
   try {
     const url = req.url || "";
     const queryAction = typeof req.query?.action === "string" ? req.query.action : "";
 
+    const isLogout = queryAction.includes("logout") || url.includes("logout");
     const isGoogleConfig = queryAction.includes("google-config") || queryAction.includes("google/config") || url.includes("google/config");
     const isGoogle = !isGoogleConfig && (queryAction.includes("google") || url.includes("google"));
     const isAuth0Url = queryAction.includes("auth0/url") || queryAction.includes("auth0-url") || url.includes("auth0/url");
@@ -494,6 +501,11 @@ export default async function handler(req: any, res: any) {
     const isAuth0Post = !isAuth0Url && !isAuth0Callback && (queryAction.includes("auth0") || url.includes("auth0"));
     const isRegister = queryAction.includes("register") || url.includes("register");
     const isReset = queryAction.includes("reset") || url.includes("reset");
+
+    if (isLogout && req.method === "POST") {
+      clearSessionCookie(res);
+      return res.status(200).json({ success: true });
+    }
 
     // 1. Google OAuth Config Discovery (GET)
     if (isGoogleConfig || (url.includes("google") && req.method === "GET")) {
@@ -568,7 +580,12 @@ export default async function handler(req: any, res: any) {
       }
 
       const result = await syncGoogleUser({ email, name, avatarUrl, googleSub });
-      return res.status(result.success ? 200 : 400).json(result);
+      if (result.success && result.user) {
+        const token = issueSessionToken(result.user);
+        if (token) setSessionCookie(res, token);
+        return res.status(200).json({ ...result, ...(token ? { sessionToken: token } : {}) });
+      }
+      return res.status(400).json(result);
     }
 
     // 3. Auth0 URL Discovery (GET)
@@ -707,9 +724,10 @@ export default async function handler(req: any, res: any) {
                       });
                       const syncData = await syncRes.json();
                       const user = syncData.user || { id: sub || ('auth0-' + Date.now()), email, name, avatarUrl };
+                      const sessionToken = syncData.sessionToken || '';
 
                       if (window.opener) {
-                        window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', user: user }, window.location.origin);
+                        window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', user: user, sessionToken: sessionToken }, window.location.origin);
                         statusEl.innerText = 'Authentication verified! Closing window...';
                         setTimeout(function() { window.close(); }, 600);
                       } else {
@@ -828,7 +846,11 @@ export default async function handler(req: any, res: any) {
       }
 
       const userResult = await syncAuth0User({ email, name, avatarUrl, auth0Sub });
+      const auth0SessionToken = userResult.user ? issueSessionToken(userResult.user) : null;
+      if (auth0SessionToken) setSessionCookie(res, auth0SessionToken);
+
       const safeUserJson = JSON.stringify(userResult.user || { email, name });
+      const safeTokenJson = JSON.stringify(auth0SessionToken || '');
 
       res.setHeader("Content-Type", "text/html");
       return res.send(`
@@ -849,8 +871,9 @@ export default async function handler(req: any, res: any) {
             <script>
               (function() {
                 var userObj = ${safeUserJson};
+                var sessionToken = ${safeTokenJson};
                 if (window.opener) {
-                  window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: userObj }, window.location.origin);
+                  window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: 'auth0', user: userObj, sessionToken: sessionToken }, window.location.origin);
                   setTimeout(function() { window.close(); }, 500);
                 } else {
                   try {
@@ -906,7 +929,12 @@ export default async function handler(req: any, res: any) {
         avatarUrl: targetAvatar,
         auth0Sub: targetSub
       });
-      return res.status(result.success ? 200 : 400).json(result);
+      if (result.success && result.user) {
+        const token = issueSessionToken(result.user);
+        if (token) setSessionCookie(res, token);
+        return res.status(200).json({ ...result, ...(token ? { sessionToken: token } : {}) });
+      }
+      return res.status(400).json(result);
     }
 
     // 6. Email / Password Routes (POST)
@@ -918,18 +946,33 @@ export default async function handler(req: any, res: any) {
 
     if (isRegister) {
       const result = await registerWithCredentials(email, password, name);
-      return res.status(result.success ? 200 : 400).json(result);
+      if (result.success && result.user) {
+        const token = issueSessionToken(result.user);
+        if (token) setSessionCookie(res, token);
+        return res.status(200).json({ ...result, ...(token ? { sessionToken: token } : {}) });
+      }
+      return res.status(400).json(result);
     }
 
     if (isReset) {
       const targetPass = newPassword || password;
       const result = await resetPasswordWithCredentials(email, targetPass);
-      return res.status(result.success ? 200 : 400).json(result);
+      if (result.success && result.user) {
+        const token = issueSessionToken(result.user);
+        if (token) setSessionCookie(res, token);
+        return res.status(200).json({ ...result, ...(token ? { sessionToken: token } : {}) });
+      }
+      return res.status(400).json(result);
     }
 
     // Default: Sign In
     const result = await loginWithCredentials(email, password);
-    return res.status(result.success ? 200 : 401).json(result);
+    if (result.success && result.user) {
+      const token = issueSessionToken(result.user);
+      if (token) setSessionCookie(res, token);
+      return res.status(200).json({ ...result, ...(token ? { sessionToken: token } : {}) });
+    }
+    return res.status(401).json(result);
 
   } catch (globalErr: any) {
     console.error('[API Auth Uncaught Error]', globalErr);

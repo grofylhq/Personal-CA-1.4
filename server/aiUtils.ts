@@ -29,27 +29,21 @@ export const isFreeModel = (model: string): boolean => {
   return model.endsWith(":free") || model === "openrouter/free" || ALL_INTEGRATED_MODELS.includes(model);
 };
 
-export const getActiveGeminiKey = (customKey?: string): string => {
-  if (customKey && (customKey.startsWith("sk-or-") || customKey.startsWith("sk-"))) {
-    return "";
-  }
-  let key = (
-    (customKey && customKey.startsWith("AIzaSy") ? customKey : "") ||
+export const getActiveGeminiKey = (_customKey?: string): string => {
+  const key = (
     process.env.GEMINI_API_KEY ||
-    process.env.VITE_GEMINI_API_KEY ||
     process.env.GOOGLE_API_KEY ||
-    process.env.NEXT_PUBLIC_GEMINI_API_KEY ||
     ""
   ).trim();
-  if (key.startsWith("sk-or-") || key.startsWith("sk-")) return "";
+  if (!key || key.startsWith("sk-or-") || key.startsWith("sk-")) return "";
   return key;
 };
 
 let genaiInstance: GoogleGenAI | null = null;
-export const getGoogleGenAI = (customKey?: string): GoogleGenAI | null => {
-  const key = getActiveGeminiKey(customKey);
+export const getGoogleGenAI = (_customKey?: string): GoogleGenAI | null => {
+  const key = getActiveGeminiKey();
   if (!key) return null;
-  if (!genaiInstance || customKey) {
+  if (!genaiInstance) {
     genaiInstance = new GoogleGenAI({
       apiKey: key,
       httpOptions: {
@@ -62,17 +56,10 @@ export const getGoogleGenAI = (customKey?: string): GoogleGenAI | null => {
   return genaiInstance;
 };
 
-export const getActiveOpenRouterKey = (customKey?: string): string => {
-  if (customKey && (customKey.startsWith("sk-or-") || customKey.length > 20)) {
-    return customKey.trim();
-  }
-  return (
-    process.env.OPENROUTER_API_KEY ||
-    process.env.VITE_OPENROUTER_API_KEY ||
-    process.env.NEXT_PUBLIC_OPENROUTER_API_KEY ||
-    customKey ||
-    ""
-  ).trim();
+export const getActiveOpenRouterKey = (_customKey?: string): string => {
+  const key = (process.env.OPENROUTER_API_KEY || "").trim();
+  if (!key || key === "your_openrouter_key_here") return "";
+  return key;
 };
 
 export const isFounderQuery = (text: string): boolean => {

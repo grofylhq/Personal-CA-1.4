@@ -16,6 +16,7 @@ import { Logo } from './Logo';
 import { FinancialTooltip } from './FinancialTooltip';
 import { formatIndianUnits, clampSafe, LIMITS } from '../utils/numberLimits';
 import { AVAILABLE_AI_MODELS } from '../constants';
+import { getAuthHeaders } from '../services/database';
 
 interface Props {
   isOpen: boolean;
@@ -135,7 +136,8 @@ const ProfilePanel: React.FC<Props> = ({ isOpen, onClose, profile, onUpdate, the
     try {
       const res = await fetch('/api/scan-memory', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           messages: messages.map(m => ({ role: m.role, content: m.content })),
           currentMemory: localProfile.memoryBank || []

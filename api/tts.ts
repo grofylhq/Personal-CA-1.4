@@ -1,19 +1,23 @@
-import { getActiveOpenRouterKey } from "../server/aiUtils.ts";
+import {
+  guardAiEndpoint,
+  getServerOpenRouterKey,
+  isFatalOpenRouterStatus,
+  isOpenRouterInCooldown,
+  recordOpenRouterFatalStatus,
+  recordOpenRouterSuccess,
+  redactSecrets
+} from "../server/securityGuard.ts";
 
 export const READ_ALOUD_TTS_MODEL = "fish-audio/s2.1-pro-free:free";
 
 export default async function handler(req: any, res: any) {
-  const origin = req.headers?.origin;
-  if (origin) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-  } else {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-  }
-  res.setHeader("Access-Control-Allow-Methods", "POST,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-openrouter-key");
-
-  if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") return res.status(405).json({ success: false, error: "Method not allowed" });
+  const { allowed } = guardAiEndpoint(req, res, {
+    bucketName: "tts",
+    windowMs: 60_000,
+    maxPerUser: 10,
+    maxPerIp: 20,
+  });
+  if (!allowed) return;
 
   try {
     const { text, speed = 1.0, voice = "alloy" } = req.body || {};
@@ -26,19 +30,14 @@ export default async function handler(req: any, res: any) {
       return res.status(400).json({ success: false, error: "Text cannot be empty" });
     }
 
-    const authHeader = req.headers?.authorization;
-    const bearerKey = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
-    const headerKey = req.headers?.["x-openrouter-key"];
-    const clientKey = bearerKey || (typeof headerKey === "string" ? headerKey.trim() : undefined) || req.body?.apiKey;
+    const activeKey = getServerOpenRouterKey();
 
-    const activeKey = getActiveOpenRouterKey(clientKey);
-
-    if (!activeKey) {
+    if (!activeKey || isOpenRouterInCooldown()) {
       return res.status(200).json({
         success: false,
         fallback: true,
         model: READ_ALOUD_TTS_MODEL,
-        message: `OpenRouter API key not configured. Using browser speech synthesis fallback for ${READ_ALOUD_TTS_MODEL}.`
+        message: "Using browser speech synthesis fallback."
       });
     }
 
@@ -66,16 +65,20 @@ export default async function handler(req: any, res: any) {
     clearTimeout(timeoutId);
 
     if (!openRouterRes.ok) {
-      const errText = await openRouterRes.text().catch(() => "");
-      console.warn(`[Read Aloud TTS API Notice (${READ_ALOUD_TTS_MODEL})]:`, openRouterRes.status, errText);
+      const status = openRouterRes.status;
+      if (isFatalOpenRouterStatus(status)) {
+        recordOpenRouterFatalStatus(status);
+      }
+      console.warn(`[Read Aloud TTS] Upstream status ${status}`);
       return res.status(200).json({
         success: false,
         fallback: true,
         model: READ_ALOUD_TTS_MODEL,
-        message: `Free TTS model ${READ_ALOUD_TTS_MODEL} unavailable or rate-limited. Falling back to browser speech synthesis.`
+        message: "Speech service temporarily unavailable. Falling back to browser speech synthesis."
       });
     }
 
+    recordOpenRouterSuccess();
     const audioArrayBuffer = await openRouterRes.arrayBuffer();
     const audioBase64 = Buffer.from(audioArrayBuffer).toString("base64");
 
@@ -86,12 +89,12 @@ export default async function handler(req: any, res: any) {
       model: READ_ALOUD_TTS_MODEL
     });
   } catch (err: any) {
-    console.warn(`[Read Aloud TTS Engine Error]:`, err?.message || err);
+    console.warn("[Read Aloud TTS] Error:", redactSecrets(err?.message || String(err)));
     return res.status(200).json({
       success: false,
       fallback: true,
       model: READ_ALOUD_TTS_MODEL,
-      message: `Speech synthesis falling back to browser voice.`
+      message: "Speech synthesis falling back to browser voice."
     });
   }
 }

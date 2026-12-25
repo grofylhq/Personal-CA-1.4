@@ -64,7 +64,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onBack, theme, onToggl
         setIsLoading(true);
         setError('');
         try {
-          const userAccount = await authAPI.loginWithAuth0(event.data.user);
+          const userAccount = await authAPI.loginWithAuth0(event.data.user, event.data.sessionToken);
           setSuccessMessage('Auth0 authentication verified! Loading session...');
           setTimeout(() => {
             onLogin(userAccount);

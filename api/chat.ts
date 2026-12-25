@@ -4,8 +4,7 @@ import {
   getSecurityRefusalPayload, 
   sanitizeAIOutput, 
   getModelPersonaInstruction,
-  DEFAULT_OPENROUTER_MODELS,
-  readEnvKey
+  DEFAULT_OPENROUTER_MODELS
 } from "../server/chatConstants.ts";
 import { selectBestModelAtMoment, recordModelSuccess, recordModelFailure } from "../server/modelRouter.ts";
 import { getKnowledgeRAGContext } from "../server/knowledgeRAG.ts";
@@ -18,26 +17,25 @@ import {
   LiveRegulatorySnippet
 } from "../server/tregService.ts";
 
+import {
+  guardAiEndpoint,
+  getServerOpenRouterKey,
+  getServerGeminiKey,
+  MAX_OPENROUTER_ATTEMPTS,
+  isFatalOpenRouterStatus,
+  isOpenRouterInCooldown,
+  recordOpenRouterFatalStatus,
+  recordOpenRouterSuccess
+} from "../server/securityGuard.ts";
+
 export default async function handler(req: any, res: any) {
-  // CORS & Security Headers
-  const origin = req.headers?.origin;
-  if (origin) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-  } else {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-  }
-  res.setHeader("Access-Control-Allow-Methods", "POST,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-XSS-Protection", "1; mode=block");
-
-  if (req.method === "OPTIONS") {
-    return res.status(200).end();
-  }
-
-  if (req.method !== "POST") {
-    return res.status(405).json({ success: false, error: "Method not allowed" });
-  }
+  const { allowed } = guardAiEndpoint(req, res, {
+    bucketName: "chat",
+    windowMs: 60_000,
+    maxPerUser: 15,
+    maxPerIp: 30,
+  });
+  if (!allowed) return;
 
   const { message, history, profile, attachments, mode, model: requestedModel } = req.body || {};
 
@@ -54,17 +52,7 @@ export default async function handler(req: any, res: any) {
     return res.status(200).json({ success: true, ...getSecurityRefusalPayload() });
   }
 
-  const authHeader = req.headers?.authorization;
-  const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
-  const OPENROUTER_API_KEY = (
-    apiKeyFromHeader || 
-    req.body?.apiKey || 
-    process.env.OPENROUTER_API_KEY || 
-    process.env.VITE_OPENROUTER_API_KEY || 
-    readEnvKey('OPENROUTER_API_KEY') || 
-    readEnvKey('VITE_OPENROUTER_API_KEY') || 
-    ""
-  ).trim();
+  const OPENROUTER_API_KEY = getServerOpenRouterKey();
 
   // 1. Retrieve 4-Tier Knowledge Base & Statutory RAG Grounding (including Founder & Statutory provisions)
   const ragGroundingContext = getKnowledgeRAGContext(cleanMessage, profile);
@@ -124,15 +112,15 @@ Your advisory principles:
 4. FOUNDER RESTRAINT: Only mention founder details (Tarun Suthar, LinkedIn: https://www.linkedin.com/in/tarunsutharr/) when the user asks about the founder, creator, developer, or architect of Personal CA / Personal CFO.
 User name: ${profile?.name || "Client"}.`;
 
-  // 3. Query OpenRouter Free Models (Primary + Multi-Tier Free Fallback Chain)
-  if (OPENROUTER_API_KEY) {
+  // 3. Query OpenRouter Free Models (Bounded to max 2 attempts, fail-fast on 401/402/403/429)
+  if (OPENROUTER_API_KEY && !isOpenRouterInCooldown()) {
     const modelSelection = selectBestModelAtMoment(cleanMessage, attachments, requestedModel);
     
-    // Combine primary candidate list with all verified free OpenRouter models as fallback
+    // Limit strictly to at most MAX_OPENROUTER_ATTEMPTS (2) models per request
     const modelsToTry = Array.from(new Set([
       ...modelSelection.candidateList,
       ...DEFAULT_OPENROUTER_MODELS
-    ]));
+    ])).slice(0, MAX_OPENROUTER_ATTEMPTS);
 
     for (const model of modelsToTry) {
       const startTime = Date.now();
@@ -192,6 +180,7 @@ User name: ${profile?.name || "Client"}.`;
           // Verify we got a genuine, substantive response
           if (responseText && responseText.length > 15) {
             recordModelSuccess(model, Date.now() - startTime);
+            recordOpenRouterSuccess();
 
             const sanitizedText = sanitizeAIOutput(responseText, cleanMessage);
             const sanitizedThought = sanitizeAIOutput(thought || generateComprehensiveCFOThought(cleanMessage, profile, sanitizedText), cleanMessage);
@@ -217,7 +206,12 @@ User name: ${profile?.name || "Client"}.`;
             recordModelFailure(model, "empty_or_safety_only_output");
           }
         } else {
-          recordModelFailure(model, `http_${openRouterRes.status}`);
+          const status = openRouterRes.status;
+          recordModelFailure(model, `http_${status}`);
+          if (isFatalOpenRouterStatus(status)) {
+            recordOpenRouterFatalStatus(status);
+            break;
+          }
         }
       } catch (e: any) {
         recordModelFailure(model, e?.message || "network_timeout");
@@ -226,7 +220,7 @@ User name: ${profile?.name || "Client"}.`;
   }
 
   // 4. Server-side Gemini Fallback if OpenRouter is rate-limited
-  const geminiApiKey = process.env.GEMINI_API_KEY || readEnvKey('GEMINI_API_KEY');
+  const geminiApiKey = getServerGeminiKey();
   if (geminiApiKey) {
     try {
       const { GoogleGenAI } = await import("@google/genai");

@@ -1,18 +1,24 @@
-import { getActiveGeminiKey, getActiveOpenRouterKey, DEFAULT_OPENROUTER_MODELS } from "../server/aiUtils.ts";
+import { DEFAULT_OPENROUTER_MODELS } from "../server/aiUtils.ts";
+import {
+  guardAiEndpoint,
+  getServerOpenRouterKey,
+  getServerGeminiKey,
+  MAX_OPENROUTER_ATTEMPTS,
+  isFatalOpenRouterStatus,
+  isOpenRouterInCooldown,
+  recordOpenRouterFatalStatus,
+  recordOpenRouterSuccess
+} from "../server/securityGuard.ts";
 import { GoogleGenAI } from "@google/genai";
 
 export default async function handler(req: any, res: any) {
-  const origin = req.headers?.origin;
-  if (origin) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-  } else {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-  }
-  res.setHeader("Access-Control-Allow-Methods", "POST,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-
-  if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") return res.status(405).json({ success: false, error: "Method not allowed" });
+  const { allowed } = guardAiEndpoint(req, res, {
+    bucketName: "optimize-prompt",
+    windowMs: 60_000,
+    maxPerUser: 10,
+    maxPerIp: 20,
+  });
+  if (!allowed) return;
 
   try {
     const { prompt, profile, preset } = req.body || {};
@@ -44,13 +50,9 @@ export default async function handler(req: any, res: any) {
       return `Acting as our Chief Financial Officer (CFO) and Senior Finance Advisor, provide an authoritative, highly structured strategic analysis and compliance roadmap for: "${text}". Please cite prevailing Indian statutes (Income Tax Act 1961, Companies Act 2013, GST Acts, Finance Acts), calculate quantified financial impacts, outline potential balance sheet risks, and deliver concrete CFO action items.`;
     };
 
-    const authHeader = req.headers?.authorization;
-    const apiKeyFromHeader = authHeader && typeof authHeader === "string" && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
-    const clientKey = (apiKeyFromHeader || req.body?.apiKey || "").trim();
-
-    const openRouterKey = getActiveOpenRouterKey(clientKey);
-    if (openRouterKey) {
-      for (const model of DEFAULT_OPENROUTER_MODELS) {
+    const openRouterKey = getServerOpenRouterKey();
+    if (openRouterKey && !isOpenRouterInCooldown()) {
+      for (const model of DEFAULT_OPENROUTER_MODELS.slice(0, MAX_OPENROUTER_ATTEMPTS)) {
         try {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), 12000);
@@ -67,7 +69,7 @@ export default async function handler(req: any, res: any) {
               model,
               messages: [
                 { role: "system", content: "You are an elite Chief Financial Officer prompt optimizer. Transform the user's query into an executive CFO prompt under Indian statutory finance/tax/corporate laws. Return ONLY the optimized prompt text without conversational preamble or markdown code blocks." },
-                { role: "user", content: `Query: "${rawPrompt}"` }
+                { role: "user", content: `Query: "${rawPrompt.slice(0, 4000)}"` }
               ],
               max_tokens: 500,
               temperature: 0.2
@@ -78,17 +80,21 @@ export default async function handler(req: any, res: any) {
           clearTimeout(timeoutId);
 
           if (orRes.ok) {
+            recordOpenRouterSuccess();
             const data: any = await orRes.json();
             const refined = (data.choices?.[0]?.message?.content || "").trim().replace(/^["']|["']$/g, '');
             if (refined && refined.length > 20) {
               return res.status(200).json({ success: true, optimizedPrompt: refined });
             }
+          } else if (isFatalOpenRouterStatus(orRes.status)) {
+            recordOpenRouterFatalStatus(orRes.status);
+            break;
           }
         } catch (e) {}
       }
     }
 
-    const geminiKey = getActiveGeminiKey(clientKey);
+    const geminiKey = getServerGeminiKey();
     if (geminiKey) {
       try {
         const ai = new GoogleGenAI({

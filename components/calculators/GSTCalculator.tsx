@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { FinancialTooltip } from '../FinancialTooltip';
 import { formatIndianUnits, clampSafe, LIMITS } from '../../utils/numberLimits';
+import { getAuthHeaders } from '../../services/database';
 
 interface GSTItem {
   id: string;
@@ -200,9 +201,10 @@ const GSTCalculator: React.FC<GSTCalculatorProps> = ({ initialData }) => {
     try {
       const response = await fetch('/api/scan-invoice', {
         method: 'POST',
-        headers: {
+        credentials: 'same-origin',
+        headers: getAuthHeaders({
           'Content-Type': 'application/json'
-        },
+        }),
         body: JSON.stringify({ base64Image, mimeType })
       });
 
